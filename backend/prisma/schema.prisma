@@ -1,0 +1,727 @@
+generator client {
+  provider      = "prisma-client"
+  output        = "./generated/prisma"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── ENUMS ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  PLATFORM_SUPER_ADMIN
+  ORG_ADMIN
+  EMPLOYEE
+}
+
+/// Ticket list/detail visibility for an OrgRole (enterprise RBAC)
+enum TicketVisibility {
+  OWN
+  ASSIGNED
+  DEPARTMENT
+  ORGANIZATION
+}
+
+enum SuperAdminLevel {
+  LEVEL_1
+  LEVEL_2
+  LEVEL_3
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  PENDING
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+/// Customer-facing vs internal staff request
+enum TicketChannel {
+  EXTERNAL
+  INTERNAL
+}
+
+enum TicketSource {
+  WEB
+  PHONE
+  EMAIL
+  WHATSAPP
+  CHAT
+  PORTAL
+  TECH_APP
+  INTERNAL
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+  TRIAL
+}
+
+enum AuditAction {
+  TICKET_CREATED
+  TICKET_CREATED_BY_CUSTOMER
+  TICKET_UPDATED
+  TICKET_CLOSED
+  TICKET_DELETED
+  TICKET_STATUS_CHANGED
+  USER_ASSIGNED
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  CUSTOMER_CREATED
+  CUSTOMER_UPDATED
+  CUSTOMER_DELETED
+  ADMIN_CREATED
+  ADMIN_UPDATED
+  ADMIN_DELETED
+  PRODUCT_CATEGORY_CREATED
+  PRODUCT_CATEGORY_UPDATED
+  PRODUCT_CATEGORY_DELETED
+  ISSUE_TYPE_CREATED
+  ISSUE_TYPE_UPDATED
+  ISSUE_TYPE_DELETED
+  JOB_TYPE_CREATED
+  JOB_TYPE_UPDATED
+  JOB_TYPE_DELETED
+  CUSTOMER_TYPE_CREATED
+  CUSTOMER_TYPE_UPDATED
+  CUSTOMER_TYPE_DELETED
+  TICKET_CATEGORY_CREATED
+  TICKET_CATEGORY_UPDATED
+  TICKET_CATEGORY_DELETED
+  ESCALATION_SENT
+  NOTIFICATION_SENT
+  LOGIN
+  ORG_CREATED
+  ORG_UPDATED
+  ORG_SUSPENDED
+  ORG_ACTIVATED
+  PLAN_ASSIGNED
+  PLAN_CREATED
+  PLAN_UPDATED
+  ROLE_CREATED
+  ROLE_UPDATED
+  ROLE_DELETED
+  DEPARTMENT_CREATED
+  DEPARTMENT_UPDATED
+  DEPARTMENT_DELETED
+  USER_ROLE_CHANGED
+}
+
+enum NotificationType {
+  TICKET_CREATED
+  TICKET_CLOSED
+  TICKET_ESCALATION
+  USER_ASSIGNED
+}
+
+enum ActorType {
+  USER
+  CUSTOMER
+}
+
+// ─── SaaS Plans ───────────────────────────────────────────────────────────────
+model Plan {
+  id          String  @id @default(cuid())
+  /// Unique plan code (e.g. BASIC, BUSINESS, or custom slug)
+  code        String  @unique
+  name        String
+  description String?
+  /// Support SLA label: 48h | 24h | 8x5 | custom
+  supportTier String?
+  sortOrder   Int     @default(0)
+
+  maxAgents      Int?
+  maxOrgAdmins   Int?
+  maxTicketsYear Int?
+  /// Active contacts / customers quota
+  maxContacts    Int?
+  /// Secure storage quota in megabytes (null = unlimited / custom)
+  storageMb      Int?
+
+  /// Included product capabilities (mirrors public pricing)
+  featureTicketing          Boolean @default(true)
+  featureAssignAgents       Boolean @default(true)
+  featureEmailNotifications Boolean @default(true)
+  featureAuditLogs          Boolean @default(true)
+  featureRbac               Boolean @default(true)
+  featureReports            Boolean @default(false)
+  featureSla                Boolean @default(false)
+  featureMfa                Boolean @default(false)
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organizations Organization[]
+
+  @@map("plans")
+}
+
+model Organization {
+  id     String             @id @default(cuid())
+  name   String
+  slug   String             @unique
+  status OrganizationStatus @default(ACTIVE)
+
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Restrict)
+  planId String
+
+  storageUsedBytes BigInt @default(0)
+  ticketCountYear  Int    @default(0)
+  yearKey          Int
+
+  /// Org-level JSON settings (tickets SLA, escalation hours, etc.)
+  settings Json @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users              User[]
+  orgRoles           OrgRole[]
+  departments        Department[]
+  customers          Customer[]
+  customerTypes      CustomerType[]
+  customerCategories CustomerCategory[]
+  productCategories  ProductCategory[]
+  jobTypes           JobType[]
+  tickets            Ticket[]
+  auditLogs          AuditLog[]
+  notifications      Notification[]
+  idCounters         IdCounter[]
+  savedViews         TicketSavedView[]
+  cannedResponses    CannedResponse[]
+  ticketCategories   TicketCategory[]
+  helpArticles       HelpArticle[]
+
+  @@index([status])
+  @@index([planId])
+  @@map("organizations")
+}
+
+model IdCounter {
+  prefix         String
+  lastValue      Int          @default(0)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, prefix])
+  @@map("id_counters")
+}
+
+// ─── Unified org members (platform SA + org admins + employees) ───────────────
+model OrgRole {
+  id               String           @id @default(cuid())
+  organizationId   String
+  name             String
+  slug             String
+  description      String?
+  baseRole         Role
+  /// When false, users with this role cannot sign into any org portal
+  portalAccess     Boolean          @default(true)
+  permissions      String[]         @default([])
+  ticketVisibility TicketVisibility @default(OWN)
+  isBuiltIn        Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  users        User[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+  @@map("org_roles")
+}
+
+model Department {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  code           String?
+  email          String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  managerId    String?
+  manager      User?        @relation("DepartmentManager", fields: [managerId], references: [id], onDelete: SetNull)
+  users        User[]       @relation("UserDepartment")
+  tickets      Ticket[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@index([managerId])
+  @@map("departments")
+}
+
+model User {
+  id              String           @id @default(cuid())
+  name            String
+  email           String
+  phone           String
+  passwordHash    String
+  role            Role             @default(ORG_ADMIN)
+  superAdminLevel SuperAdminLevel?
+  isSystemAdmin   Boolean          @default(false)
+  /// Display id for employees e.g. EMP-0001
+  employeeId      String?
+  city            String?
+  address         String?
+  joinDate        DateTime?
+  dob             DateTime?        @db.Date
+  isActive        Boolean          @default(true)
+  tokenVersion    Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  orgRoleId String?
+  orgRole   OrgRole? @relation(fields: [orgRoleId], references: [id], onDelete: SetNull)
+
+  departmentId String?
+  department   Department? @relation("UserDepartment", fields: [departmentId], references: [id], onDelete: SetNull)
+
+  createdTickets      Ticket[]           @relation("TicketCreatedByUser")
+  assignedTickets     Ticket[]           @relation("TicketAssignee")
+  requestedTickets    Ticket[]           @relation("TicketRequestedByUser")
+  ticketsAssignedByMe Ticket[]           @relation("TicketAssignedBy")
+  ticketAssignments   TicketAssignment[] @relation("TicketAssignmentAssignee")
+  assignmentsMade     TicketAssignment[] @relation("TicketAssignmentAssignedBy")
+  auditLogs           AuditLog[]         @relation("AuditPerformedByUser")
+  notifications       Notification[]     @relation("NotificationRecipient")
+  ticketComments      TicketComment[]    @relation("TicketCommentAuthor")
+  ticketAttachments   TicketAttachment[] @relation("TicketAttachmentUploader")
+  deletedTickets      Ticket[]           @relation("TicketDeletedBy")
+  restoredTickets     Ticket[]           @relation("TicketRestoredBy")
+  deletedCustomers    Customer[]         @relation("CustomerDeletedBy")
+  restoredCustomers   Customer[]         @relation("CustomerRestoredBy")
+  savedViews          TicketSavedView[]
+  managedDepartments  Department[]       @relation("DepartmentManager")
+
+  @@unique([organizationId, email])
+  @@unique([organizationId, phone])
+  @@unique([organizationId, employeeId])
+  @@index([email])
+  @@index([phone])
+  @@index([role, isActive])
+  @@index([organizationId])
+  @@index([orgRoleId])
+  @@index([departmentId])
+  @@map("users")
+}
+
+// ─── Contacts (ticket requesters / companies) ───────────────────────────────
+// CustomerType / CustomerCategory / ProductCategory are retained as catalog
+// taxonomy (Services admin pages) but are no longer linked to Customer.
+model CustomerType {
+  id                    String  @id @default(cuid())
+  name                  String
+  allowsProductCategory Boolean @default(false)
+  isSystem              Boolean @default(false)
+  isActive              Boolean @default(true)
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, name])
+  @@index([isActive])
+  @@index([organizationId])
+  @@map("customer_types")
+}
+
+model CustomerCategory {
+  id        String   @id @default(cuid())
+  name      String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("customer_categories")
+}
+
+/// Customer company record for EXTERNAL tickets.
+model Customer {
+  id          String   @id @default(cuid())
+  customerId  String
+  companyName String
+  pocName     String
+  pocPhone    String
+  pocEmail    String
+  city        String
+  address     String?
+  gmapLink    String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  /// Portal login token (reserved). portalEnabled marks who may use a future customer portal.
+  portalAccessToken String  @unique @default(cuid())
+  portalEnabled     Boolean @default(false)
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  deletedAt        DateTime?
+  deletedByUserId  String?
+  deletedByUser    User?     @relation("CustomerDeletedBy", fields: [deletedByUserId], references: [id], onDelete: SetNull)
+  deleteReason     String?
+  restoredAt       DateTime?
+  restoredByUserId String?
+  restoredByUser   User?     @relation("CustomerRestoredBy", fields: [restoredByUserId], references: [id], onDelete: SetNull)
+
+  tickets Ticket[]
+
+  @@unique([organizationId, customerId])
+  @@index([isActive, companyName])
+  @@index([pocPhone])
+  @@index([pocEmail])
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@map("customers")
+}
+
+model ProductCategory {
+  id        String  @id @default(cuid())
+  name      String
+  isDefault Boolean @default(false)
+  isOther   Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  issueTypes IssueType[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("product_categories")
+}
+
+model IssueType {
+  id                String          @id @default(cuid())
+  name              String
+  isDefault         Boolean         @default(false)
+  isOther           Boolean         @default(false)
+  sortOrder         Int             @default(0)
+  productCategoryId String
+  productCategory   ProductCategory @relation(fields: [productCategoryId], references: [id], onDelete: Cascade)
+
+  @@unique([name, productCategoryId])
+  @@index([productCategoryId])
+  @@map("issue_types")
+}
+
+model JobType {
+  id        String  @id @default(cuid())
+  name      String
+  isDefault Boolean @default(false)
+  isOther   Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("job_types")
+}
+
+// ─── Ticket Category (Support, Installation, Billing, Bug, etc.) ─────────────
+model TicketCategory {
+  id             String       @id @default(cuid())
+  name           String
+  isDefault      Boolean      @default(false)
+  sortOrder      Int          @default(0)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  tickets         Ticket[]
+  cannedResponses CannedResponse[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("ticket_categories")
+}
+
+model HelpArticle {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  moduleKey      String
+  title          String
+  body           String
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, moduleKey])
+  @@index([organizationId, sortOrder])
+  @@map("help_articles")
+}
+
+// ─── Tickets ──────────────────────────────────────────────────────────────────
+model Ticket {
+  id       String         @id @default(cuid())
+  ticketNo String
+  channel  TicketChannel  @default(INTERNAL)
+  status   TicketStatus   @default(OPEN)
+  priority TicketPriority @default(MEDIUM)
+  source   TicketSource   @default(INTERNAL)
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  customerId     String?
+  customer       Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  secondaryPhone String?
+
+  categoryId String?
+  category   TicketCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  subject         String
+  description     String
+  serviceLocation String?
+
+  assigneeId String?
+  assignee   User?   @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  requestedByUserId String?
+  requestedByUser   User?   @relation("TicketRequestedByUser", fields: [requestedByUserId], references: [id], onDelete: SetNull)
+
+  assignedById String?
+  assignedBy   User?   @relation("TicketAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  resolution     String?
+  proofPhotoUrls String[] @default([])
+
+  dueAt            DateTime?
+  /// Computed from org SLA hours × priority (recalc on priority change)
+  slaDueAt         DateTime?
+  firstRespondedAt DateTime?
+
+  createdByUserId String?
+  createdByUser   User?   @relation("TicketCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  closedByActorId   String?
+  closedByActorType ActorType?
+
+  deletedAt        DateTime?
+  deletedByUserId  String?
+  deletedByUser    User?     @relation("TicketDeletedBy", fields: [deletedByUserId], references: [id], onDelete: SetNull)
+  deleteReason     String?
+  restoredAt       DateTime?
+  restoredByUserId String?
+  restoredByUser   User?     @relation("TicketRestoredBy", fields: [restoredByUserId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  closedAt  DateTime?
+
+  ticketAssignments TicketAssignment[]
+  statusHistory     TicketStatusHistory[]
+  escalations       TicketEscalation[]
+  comments          TicketComment[]
+  attachments       TicketAttachment[]
+  auditLogs         AuditLog[]
+
+  @@unique([organizationId, ticketNo])
+  @@index([organizationId])
+  @@index([status])
+  @@index([assigneeId])
+  @@index([customerId])
+  @@index([categoryId])
+  @@index([createdAt])
+  @@index([slaDueAt])
+  @@index([organizationId, deletedAt])
+  @@index([organizationId, status, createdAt(sort: Desc)])
+  @@index([assigneeId, status, createdAt(sort: Desc)])
+  @@index([departmentId])
+  @@map("tickets")
+}
+
+model TicketComment {
+  id         String   @id @default(cuid())
+  ticketId   String
+  ticket     Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  body       String
+  isInternal Boolean  @default(false)
+  authorId   String?
+  author     User?    @relation("TicketCommentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String
+  createdAt  DateTime @default(now())
+
+  @@index([ticketId])
+  @@index([ticketId, createdAt(sort: Asc)])
+  @@map("ticket_comments")
+}
+
+model TicketAttachment {
+  id           String   @id @default(cuid())
+  ticketId     String
+  ticket       Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  fileName     String
+  fileUrl      String
+  mimeType     String?
+  uploadedById String
+  uploadedBy   User     @relation("TicketAttachmentUploader", fields: [uploadedById], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+
+  @@index([ticketId])
+  @@map("ticket_attachments")
+}
+
+model TicketSavedView {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  filters        Json         @default("{}")
+  isDefault      Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, userId, name])
+  @@index([organizationId, userId])
+  @@map("ticket_saved_views")
+}
+
+model CannedResponse {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  body           String
+  categoryId     String?
+  category       TicketCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([organizationId, isActive])
+  @@map("canned_responses")
+}
+
+model TicketAssignment {
+  id           String   @id @default(cuid())
+  ticketId     String
+  ticket       Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  assigneeId   String
+  assignee     User     @relation("TicketAssignmentAssignee", fields: [assigneeId], references: [id], onDelete: Cascade)
+  assignedById String?
+  assignedBy   User?    @relation("TicketAssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+  assignedAt   DateTime @default(now())
+
+  @@unique([ticketId, assigneeId])
+  @@index([ticketId])
+  @@index([assigneeId])
+  @@map("ticket_assignments")
+}
+
+model TicketStatusHistory {
+  id         String        @id @default(cuid())
+  fromStatus TicketStatus?
+  toStatus   TicketStatus
+  actorId    String
+  actorName  String
+  actorType  ActorType
+  note       String?
+  changedAt  DateTime      @default(now())
+
+  ticketId String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+  @@index([ticketId, changedAt(sort: Asc)])
+  @@map("ticket_status_history")
+}
+
+model TicketEscalation {
+  id           String          @id @default(cuid())
+  level        SuperAdminLevel
+  hoursElapsed Int
+  sentAt       DateTime        @default(now())
+
+  ticketId       String
+  ticket         Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  notificationId String       @unique
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Restrict)
+
+  @@unique([ticketId, level])
+  @@index([ticketId])
+  @@map("ticket_escalations")
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  action     AuditAction
+  entityType String
+  entityId   String
+  detail     Json?
+  ipAddress  String?
+  createdAt  DateTime    @default(now())
+
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  performedByUserId String?
+  performedByUser   User?   @relation("AuditPerformedByUser", fields: [performedByUserId], references: [id], onDelete: SetNull)
+
+  actorName String
+  actorType ActorType
+
+  ticketId String?
+  ticket   Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([entityType, entityId])
+  @@index([performedByUserId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id         String           @id @default(cuid())
+  type       NotificationType
+  title      String
+  body       String
+  isRead     Boolean          @default(false)
+  entityType String?
+  entityId   String?
+  createdAt  DateTime         @default(now())
+
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  recipientId String
+  recipient   User   @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  ticketEscalation TicketEscalation?
+
+  @@index([organizationId])
+  @@index([recipientId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}

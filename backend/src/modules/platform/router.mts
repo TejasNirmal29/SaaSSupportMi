@@ -1,0 +1,107 @@
+import { Router } from "express";
+import platformController from "./controller.mts";
+import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
+import { validate } from "@/lib/validator.mts";
+import asyncHandler from "@/lib/asyncHandler.mts";
+import {
+  CreateOrganizationDto,
+  UpdateOrganizationDto,
+  IdParamDto,
+  CreatePlanDto,
+  UpdatePlanDto,
+  PlanCodeParamDto,
+  AssignPlanDto,
+  CreatePlatformOperatorDto,
+  UpdatePlatformOperatorDto,
+  PlatformAuditQueryDto,
+} from "./dto.mts";
+
+const router = Router();
+
+router.use(authMiddleware, requireRole("PLATFORM_SUPER_ADMIN"));
+
+router.get("/dashboard", asyncHandler(platformController.getDashboard));
+
+router.get("/plans", asyncHandler(platformController.listPlans));
+router.post(
+  "/plans",
+  validate(CreatePlanDto),
+  asyncHandler(platformController.createPlan),
+);
+router.patch(
+  "/plans/:code",
+  validate(PlanCodeParamDto, "params"),
+  validate(UpdatePlanDto),
+  asyncHandler(platformController.updatePlan),
+);
+
+router.get("/organizations", asyncHandler(platformController.listOrganizations));
+
+router.get(
+  "/organizations/:id",
+  validate(IdParamDto, "params"),
+  asyncHandler(platformController.getOrganization),
+);
+
+router.post(
+  "/organizations",
+  validate(CreateOrganizationDto),
+  asyncHandler(platformController.createOrganization),
+);
+
+router.patch(
+  "/organizations/:id",
+  validate(IdParamDto, "params"),
+  validate(UpdateOrganizationDto),
+  asyncHandler(platformController.updateOrganization),
+);
+
+router.post(
+  "/organizations/:id/suspend",
+  validate(IdParamDto, "params"),
+  asyncHandler(platformController.suspendOrganization),
+);
+
+router.post(
+  "/organizations/:id/activate",
+  validate(IdParamDto, "params"),
+  asyncHandler(platformController.activateOrganization),
+);
+
+router.post(
+  "/organizations/:id/assign-plan",
+  validate(IdParamDto, "params"),
+  validate(AssignPlanDto),
+  asyncHandler(platformController.assignPlan),
+);
+
+router.get("/operators", asyncHandler(platformController.listOperators));
+router.post(
+  "/operators",
+  validate(CreatePlatformOperatorDto),
+  asyncHandler(platformController.createOperator),
+);
+router.patch(
+  "/operators/:id",
+  validate(IdParamDto, "params"),
+  validate(UpdatePlatformOperatorDto),
+  asyncHandler(platformController.updateOperator),
+);
+router.patch(
+  "/operators/:id/toggle",
+  validate(IdParamDto, "params"),
+  asyncHandler(platformController.toggleOperator),
+);
+
+router.get(
+  "/audit",
+  validate(PlatformAuditQueryDto, "query"),
+  asyncHandler(platformController.listAuditLogs),
+);
+router.get(
+  "/audit/:id",
+  validate(IdParamDto, "params"),
+  asyncHandler(platformController.getAuditLog),
+);
+
+export default router;

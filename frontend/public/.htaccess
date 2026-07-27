@@ -1,0 +1,30 @@
+# Racca SupportMI robots.txt
+# Optimized for Client & Technical Support Discovery
+
+User-agent: *
+Allow: /
+# Block sensitive routes
+Disallow: /admin/
+Disallow: /private/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /node_modules/
+Disallow: /dist/
+Disallow: /*.json$
+
+# Prevent crawling of development-related files
+Disallow: .env
+Disallow: package.json
+
+# Delay for minor bots to prevent server load
+Crawl-delay: 1
+
+# Sitemaps (Updated to Racca domain)
+Sitemap: https://support.raccainfotech.com/sitemap.xml
+
+# High-priority bots (No delay)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /

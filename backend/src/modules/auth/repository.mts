@@ -1,0 +1,147 @@
+import { prisma } from "@/lib/prisma.mts";
+import type { Role } from "@prisma/client.ts";
+import type { IAuthUserWithPassword } from "./interface.mts";
+
+const authUserSelect = {
+  id: true,
+  name: true,
+  email: true,
+  phone: true,
+  role: true,
+  superAdminLevel: true,
+  dob: true,
+  isActive: true,
+  isSystemAdmin: true,
+  tokenVersion: true,
+  passwordHash: true,
+  organizationId: true,
+  employeeId: true,
+  city: true,
+  address: true,
+  joinDate: true,
+  orgRole: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      permissions: true,
+      ticketVisibility: true,
+      portalAccess: true,
+      baseRole: true,
+    },
+  },
+  createdAt: true,
+  updatedAt: true,
+};
+
+class AuthRepository {
+  async findUserByIdentity(
+    identity: string,
+    organizationId?: string | null,
+  ): Promise<IAuthUserWithPassword | null> {
+    const isEmail = identity.includes("@");
+    return prisma.user.findFirst({
+      where: {
+        ...(isEmail ? { email: identity } : { phone: identity }),
+        ...(organizationId ? { organizationId } : {}),
+      },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword | null>;
+  }
+
+  async findOrganizationIdBySlug(slug: string): Promise<string | null> {
+    const org = await prisma.organization.findUnique({
+      where: { slug: slug.toLowerCase() },
+      select: { id: true, status: true },
+    });
+    if (!org || org.status === "SUSPENDED") return null;
+    return org.id;
+  }
+
+  async findUserById(id: string): Promise<IAuthUserWithPassword | null> {
+    return prisma.user.findUnique({
+      where: { id },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword | null>;
+  }
+
+  async incrementUserTokenVersion(userId: string): Promise<number> {
+    const { tokenVersion } = await prisma.user.update({
+      where: { id: userId },
+      data: { tokenVersion: { increment: 1 } },
+      select: { tokenVersion: true },
+    });
+    return tokenVersion;
+  }
+
+  async updateUserPasswordAndRotateToken(
+    userId: string,
+    passwordHash: string,
+  ): Promise<void> {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
+    });
+  }
+
+  async findTechnicianByEmail(
+    email: string,
+    organizationId?: string,
+  ): Promise<IAuthUserWithPassword | null> {
+    return prisma.user.findFirst({
+      where: {
+        email,
+        role: "EMPLOYEE" as Role,
+        isActive: true,
+        ...(organizationId ? { organizationId } : {}),
+      },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword | null>;
+  }
+
+  async findUserByEmailInOrg(
+    email: string,
+    organizationId: string,
+  ): Promise<IAuthUserWithPassword | null> {
+    return prisma.user.findFirst({
+      where: {
+        email,
+        organizationId,
+        isActive: true,
+        role: { in: ["ORG_ADMIN", "EMPLOYEE"] },
+      },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword | null>;
+  }
+
+  async findOrganizationBySlug(slug: string) {
+    return prisma.organization.findUnique({
+      where: { slug: slug.toLowerCase() },
+      select: { id: true, name: true, slug: true, status: true },
+    });
+  }
+
+  async findTechnicianById(
+    id: string,
+  ): Promise<IAuthUserWithPassword | null> {
+    return prisma.user.findFirst({
+      where: { id, role: "EMPLOYEE" as Role },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword | null>;
+  }
+
+  /** @deprecated use incrementUserTokenVersion — agents are User rows */
+  async incrementTechnicianTokenVersion(id: string): Promise<number> {
+    return this.incrementUserTokenVersion(id);
+  }
+
+  /** @deprecated use updateUserPasswordAndRotateToken — agents are User rows */
+  async updateTechnicianPasswordAndRotateToken(
+    id: string,
+    passwordHash: string,
+  ): Promise<void> {
+    return this.updateUserPasswordAndRotateToken(id, passwordHash);
+  }
+}
+
+export default new AuthRepository();

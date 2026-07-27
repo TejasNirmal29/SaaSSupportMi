@@ -1,0 +1,450 @@
+/* Theme CSS variables are injected by ThemeProvider (config/theme/css.js).
+   All colors reference var(--*) — no hardcoded pink/plum tints. */
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.crmmi-page {
+  background: var(--page-bg);
+  min-height: 100%;
+  color: var(--text-primary);
+}
+
+.crmmi-stat-trend-up {
+  color: var(--color-success);
+}
+
+.crmmi-stat-trend-down {
+  color: var(--color-error);
+}
+
+.app-container {
+  background: var(--page-bg);
+}
+
+.app-container--home {
+  background: radial-gradient(
+    circle at 50% 0%,
+    var(--home-gradient-start) 0%,
+    var(--home-gradient-end) 100%
+  );
+}
+
+.app-container--home .home-search-input {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.app-container--home .home-search-input input,
+.app-container--home .home-search-input .ant-input {
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+.app-container--home .home-search-input input::placeholder,
+.app-container--home .home-search-input .ant-input::placeholder {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.app-container--home .home-search-input .ant-input-prefix,
+.app-container--home .home-search-input .ant-input-clear-icon {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.app-container--home .home-search-input:hover,
+.app-container--home .home-search-input:focus-within {
+  background: rgba(255, 255, 255, 0.38) !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.app-container--home .home-menu-card {
+  background: #ffffff !important;
+}
+
+.auth-page {
+  min-height: 100dvh;
+  background: radial-gradient(
+    circle at 50% 0%,
+    var(--auth-gradient-start) 0%,
+    var(--auth-gradient-end) 100%
+  );
+}
+
+/* Logo — /logo.png is dark-on-black artwork; always use a light tray */
+.app-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 10px;
+  padding: 8px 14px;
+  
+}
+
+.app-logo__img {
+  display: block;
+}
+
+[data-theme="dark"] .app-logo {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.auth-header .app-logo {
+  margin-bottom: 4px;
+}
+
+.auth-card {
+  background: var(--login-card-bg) !important;
+  border-radius: 20px;
+  box-shadow: var(--card-shadow-hover);
+  border: 1px solid var(--card-border) !important;
+}
+
+.auth-card .auth-title,
+.auth-card .auth-title.ant-typography,
+.auth-card h3.ant-typography {
+  color: var(--text-primary) !important;
+}
+
+.auth-card .auth-subtitle,
+.auth-card .auth-muted-text,
+.auth-card .auth-footer-text {
+  color: var(--text-muted);
+}
+
+.auth-card .auth-subtitle strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.auth-card .auth-brand {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.auth-card .ant-btn-link {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.auth-card .ant-btn-primary {
+  border-radius: 10px;
+  height: 48px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.auth-card .auth-clock-in-btn {
+  border-radius: 10px;
+  height: 48px;
+  font-weight: 600;
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.auth-input {
+  border-radius: 10px;
+  background-color: var(--input-bg) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary);
+}
+
+.auth-card .ant-input,
+.auth-card .ant-input-affix-wrapper,
+.auth-card .ant-input-password .ant-input-affix-wrapper {
+  background: var(--input-bg) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary);
+}
+
+.auth-card .ant-input-affix-wrapper .ant-input {
+  background: transparent !important;
+}
+
+.auth-card .ant-input::placeholder,
+.auth-card .ant-input-affix-wrapper input::placeholder {
+  color: var(--text-muted);
+}
+
+.auth-card .ant-input-prefix,
+.auth-card .ant-input-suffix {
+  color: var(--icon-muted);
+}
+
+.auth-card .ant-divider {
+  border-color: var(--border-color);
+}
+
+.auth-card .ant-form-item-label > label {
+  color: var(--text-secondary);
+}
+
+/* ─── Tables ─────────────────────────────────────────────────────────────── */
+.crmmi-data-table .ant-table {
+  background: var(--surface);
+  border-radius: 16px;
+}
+
+.crmmi-data-table .ant-table-thead > tr > th {
+  background: var(--table-header-bg) !important;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color) !important;
+  font-weight: 600;
+}
+
+.crmmi-data-table .ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.crmmi-data-table .ant-table-tbody > tr:hover > td {
+  background: var(--table-row-hover) !important;
+}
+
+.crmmi-filter-bar.ant-card {
+  background: var(--filter-bar-bg);
+  border-color: var(--card-border);
+}
+
+/* ─── Forms: inputs, search, selects (both themes) ─────────────────────── */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-select-selector,
+.ant-picker {
+  background: var(--input-bg) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary);
+}
+
+.ant-input-affix-wrapper .ant-input {
+  background: transparent !important;
+}
+
+.ant-input::placeholder,
+.ant-input-affix-wrapper input::placeholder {
+  color: var(--text-muted);
+}
+
+.ant-input-affix-wrapper:hover,
+.ant-input:hover,
+.ant-select:not(.ant-select-disabled):hover .ant-select-selector,
+.ant-picker:hover {
+  border-color: var(--accent-border) !important;
+}
+
+.ant-input-affix-wrapper-focused,
+.ant-input:focus,
+.ant-select-focused .ant-select-selector,
+.ant-picker-focused {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px var(--accent-focus-ring);
+}
+
+.ant-input-search .ant-input-search-button {
+  background: var(--surface-elevated);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+}
+
+.ant-input-search .ant-input-search-button:hover {
+  color: var(--primary);
+  border-color: var(--accent-border);
+}
+
+.ant-select-dropdown,
+.ant-picker-dropdown .ant-picker-panel-container {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-color);
+}
+
+.ant-select-item {
+  color: var(--text-primary);
+}
+
+.ant-select-item-option-active {
+  background: var(--primary-soft);
+}
+
+.ant-select-item-option-selected {
+  background: var(--accent-selected);
+}
+
+/* ─── Tables (global ant-table) ─────────────────────────────────────────── */
+.ant-table-wrapper .ant-table {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+  background: var(--table-header-bg) !important;
+  color: var(--text-secondary) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td {
+  background: var(--table-row-hover) !important;
+}
+
+.ant-table-wrapper .ant-table-cell-fix-left,
+.ant-table-wrapper .ant-table-cell-fix-right {
+  background: var(--surface);
+}
+
+.ant-table-wrapper .ant-table-thead .ant-table-cell-fix-left,
+.ant-table-wrapper .ant-table-thead .ant-table-cell-fix-right {
+  background: var(--table-header-bg) !important;
+}
+
+/* ─── Pagination ────────────────────────────────────────────────────────── */
+.ant-pagination .ant-pagination-item {
+  background: var(--surface-elevated);
+  border-color: var(--border-color);
+}
+
+.ant-pagination .ant-pagination-item a {
+  color: var(--text-secondary);
+}
+
+.ant-pagination .ant-pagination-item-active {
+  background: var(--accent-selected);
+  border-color: var(--accent-border);
+}
+
+.ant-pagination .ant-pagination-item-active a {
+  color: var(--primary);
+}
+
+.ant-empty-description {
+  color: var(--text-muted);
+}
+
+/* ─── Cards & settings ──────────────────────────────────────────────────── */
+.ant-card {
+  border-color: var(--card-border);
+  background: var(--card-bg);
+}
+
+.ant-descriptions-bordered .ant-descriptions-item-label,
+.ant-descriptions-bordered .ant-descriptions-item-content {
+  border-color: var(--border-color);
+}
+
+.settings-tip-card,
+.settings-hero-card,
+.settings-side-panel,
+.settings-setup-card {
+  background: var(--surface);
+  border-color: var(--card-border);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .settings-hero-card,
+[data-theme="dark"] .settings-side-panel,
+[data-theme="dark"] .settings-tip-card--soft,
+[data-theme="dark"] .settings-setup-card {
+  background: var(--surface);
+}
+
+.settings-tip-copy {
+  color: var(--text-secondary);
+}
+
+.audit-detail-cell {
+  background: var(--surface-muted);
+  border: 1px solid var(--card-border);
+}
+
+/* ─── Theme preview panel (settings) ───────────────────────────────────── */
+.theme-preview-surface {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+}
+
+.theme-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 10px;
+}
+
+.theme-swatch {
+  text-align: center;
+}
+
+.theme-swatch-color {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  margin-bottom: 4px;
+}
+
+.theme-swatch-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+/* ─── Accessibility & form polish ─────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--accent-focus-ring);
+  outline-offset: 2px;
+}
+
+.form-actions-sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin-top: 24px;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0));
+  background: linear-gradient(
+    to top,
+    var(--page-bg) 70%,
+    transparent
+  );
+}
+
+@media (max-width: 767px) {
+  .form-actions-sticky {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+
+  .crmmi-row-actions-button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-menu-card,
+  .glass-card {
+    transition: none !important;
+  }
+
+  .home-menu-card:hover {
+    transform: none !important;
+  }
+}

@@ -1,0 +1,198 @@
+// src/modules/ticket/routes.mts
+import { Router } from "express";
+import ticketController from "./controller.mts";
+import authMiddleware, {
+  requireRole,
+  requirePermission,
+  requireSystemAdmin,
+} from "@/middlewares/authMiddleware.mts";
+import { P } from "@/lib/permissions.mts";
+import { validate } from "@/lib/validator.mts";
+import asyncHandler from "@/lib/asyncHandler.mts";
+import {
+  CreateTicketDto,
+  UpdateTicketDto,
+  AssignTechnicianDto,
+  RemoveTechnicianDto,
+  UpdateStatusDto,
+  CloseTicketDto,
+  TicketListQueryDto,
+  IdParamDto,
+  CreateCommentDto,
+} from "./dto.mts";
+import {
+  ticketProofUploadMiddleware,
+  ticketAttachmentUploadMiddleware,
+  uploadRateLimiter,
+} from "@/middlewares/upload.mts";
+
+const router = Router();
+router.use(authMiddleware);
+
+// ─── ORG_ADMIN + EMPLOYEE (read) ─────────────────────────────────────────────
+
+router.get(
+  "/",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_READ),
+  validate(TicketListQueryDto, "query"),
+  asyncHandler(ticketController.getAllTickets),
+);
+
+// ─── Export routes (ORG_ADMIN + EMPLOYEE) ────────────────────────────────────
+
+router.get(
+  "/export/excel",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_READ),
+  validate(TicketListQueryDto, "query"),
+  asyncHandler(ticketController.exportTicketsExcel),
+);
+
+router.get(
+  "/export/csv",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_READ),
+  validate(TicketListQueryDto, "query"),
+  asyncHandler(ticketController.exportTicketsCsv),
+);
+
+router.get(
+  "/export/pdf",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_READ),
+  validate(TicketListQueryDto, "query"),
+  asyncHandler(ticketController.exportTicketsPdf),
+);
+
+router.get(
+  "/:id",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_READ),
+  validate(IdParamDto, "params"),
+  asyncHandler(ticketController.getTicketById),
+);
+
+router.get(
+  "/:id/history",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_HISTORY),
+  validate(IdParamDto, "params"),
+  asyncHandler(ticketController.getStatusHistory),
+);
+
+router.get(
+  "/:id/comments",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_READ),
+  validate(IdParamDto, "params"),
+  asyncHandler(ticketController.listComments),
+);
+
+router.post(
+  "/:id/comments",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_COMMENT),
+  validate(IdParamDto, "params"),
+  validate(CreateCommentDto),
+  asyncHandler(ticketController.createComment),
+);
+
+router.get(
+  "/:id/attachments",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_READ),
+  validate(IdParamDto, "params"),
+  asyncHandler(ticketController.listAttachments),
+);
+
+router.post(
+  "/:id/attachments",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_ATTACHMENT),
+  uploadRateLimiter,
+  ticketAttachmentUploadMiddleware(),
+  validate(IdParamDto, "params"),
+  asyncHandler(ticketController.createAttachment),
+);
+
+// ─── ORG_ADMIN + EMPLOYEE (write) ────────────────────────────────────────────
+
+router.patch(
+  "/:id/status",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_UPDATE),
+  uploadRateLimiter,
+  ticketProofUploadMiddleware(),
+  validate(IdParamDto, "params"),
+  validate(UpdateStatusDto),
+  asyncHandler(ticketController.updateStatus),
+);
+
+router.patch(
+  "/:id/close",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_CLOSE),
+  uploadRateLimiter,
+  ticketProofUploadMiddleware(),
+  validate(IdParamDto, "params"),
+  validate(CloseTicketDto),
+  asyncHandler(ticketController.closeTicket),
+);
+
+// ─── ORG_ADMIN only ──────────────────────────────────────────────────────────
+
+router.post(
+  "/",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_CREATE),
+  validate(CreateTicketDto),
+  asyncHandler(ticketController.createTicket),
+);
+
+router.patch(
+  "/:id",
+  requireRole("ORG_ADMIN"),
+  requirePermission(P.TICKETS_UPDATE),
+  validate(IdParamDto, "params"),
+  validate(UpdateTicketDto),
+  asyncHandler(ticketController.updateTicket),
+);
+
+router.patch(
+  "/:id/assign",
+  requireRole("ORG_ADMIN"),
+  requirePermission(P.TICKETS_ASSIGN),
+  validate(IdParamDto, "params"),
+  validate(AssignTechnicianDto),
+  asyncHandler(ticketController.assignTechnician),
+);
+
+router.patch(
+  "/:id/remove-technician",
+  requireRole("ORG_ADMIN"),
+  requirePermission(P.TICKETS_REASSIGN),
+  validate(IdParamDto, "params"),
+  validate(RemoveTechnicianDto),
+  asyncHandler(ticketController.removeTechnician),
+);
+
+router.delete(
+  "/:id",
+  requireRole("ORG_ADMIN"),
+  requirePermission(P.TICKETS_DELETE),
+  requireSystemAdmin,
+  validate(IdParamDto, "params"),
+  asyncHandler(ticketController.deleteTicket),
+);
+
+router.post(
+  "/:id/restore",
+  requireRole("ORG_ADMIN"),
+  requirePermission(P.TICKETS_DELETE),
+  requireSystemAdmin,
+  validate(IdParamDto, "params"),
+  asyncHandler(ticketController.restoreTicket),
+);
+
+export default router;

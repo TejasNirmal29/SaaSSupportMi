@@ -1,0 +1,43 @@
+# ==========================================
+# Support MI - Robot Configuration
+# Purpose: Customer Service & Helpdesk Portal
+# ==========================================
+
+User-agent: *
+
+# Public Sections
+Allow: /
+Allow: /help
+Allow: /kb
+
+# Block Sensitive Systems (Security & SEO Cleanup)
+Disallow: /admin/
+Disallow: /private/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /node_modules/
+Disallow: /dist/
+Disallow: /temp/
+
+# Prevent indexing of system files
+Disallow: /*.json$
+Disallow: /*.log$
+Disallow: /*.env$
+
+# Delay for aggressive scrapers to protect server performance
+Crawl-delay: 1
+
+# Updated Sitemap
+Sitemap: https://supportmi.yourdomain.com/sitemap.xml
+
+# ------------------------------------------
+# Optimized rules for major Search Engines
+# ------------------------------------------
+
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 0

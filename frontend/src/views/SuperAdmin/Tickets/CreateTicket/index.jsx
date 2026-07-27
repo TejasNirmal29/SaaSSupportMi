@@ -1,0 +1,467 @@
+// src/views/SuperAdmin/Tickets/CreateTicket.jsx
+import { useEffect, useMemo, useState } from "react";
+import { Form, Input, Select, Button, Row, Col, Segmented, Alert } from "antd";
+import { useNavigate } from "react-router-dom";
+import {
+  PhoneOutlined,
+  MailOutlined,
+  UserOutlined,
+  EnvironmentOutlined,
+  UserAddOutlined,
+} from "@ant-design/icons";
+import AppLayout from "@layouts/index";
+import PageShell from "@layouts/PageShell";
+import { useNotifier } from "@components/NotificationProvider";
+import CustomerSearchSelect from "@components/CustomerSearchSelect";
+import CustomerQuickCreateModal from "@components/CustomerQuickCreateModal";
+import TicketCategorySelect from "@components/TicketCategorySelect";
+import { useCreateTicketMutation } from "@redux/api/ticketApi";
+import { useGetAgentOptionsQuery } from "@redux/api/agentApi";
+import Services from "@services";
+import {
+  TICKET_CHANNEL_OPTIONS,
+  TICKET_SOURCE_OPTIONS,
+  PRIORITY_FILTER_OPTIONS,
+} from "@constants/tickets";
+import Helpers from "@helpers/common";
+
+const { TextArea } = Input;
+const BRAND = "#701a40";
+
+// ── Tiny components ───────────────────────────────────────────────────────────
+const SectionLabel = ({ children }) => (
+  <p
+    style={{
+      fontSize: 11,
+      fontWeight: 700,
+      letterSpacing: "0.05em",
+      textTransform: "uppercase",
+      color: "#9ca3af",
+      margin: "0 0 14px 0",
+    }}
+  >
+    {children}
+  </p>
+);
+
+const InfoChip = ({ icon, label, value }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      padding: "10px 14px",
+      background: "#f9fafb",
+      border: "1px solid #e5e7eb",
+      borderRadius: 12,
+    }}
+  >
+    <span style={{ color: "#9ca3af", fontSize: 14 }}>{icon}</span>
+    <div style={{ minWidth: 0 }}>
+      <div
+        style={{
+          fontSize: 10,
+          color: "#9ca3af",
+          fontWeight: 600,
+          lineHeight: 1,
+          marginBottom: 2,
+        }}
+      >
+        {label}
+      </div>
+      <div
+        style={{
+          fontSize: 13,
+          color: value ? "#111827" : "#d1d5db",
+          fontWeight: 500,
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {value || "—"}
+      </div>
+    </div>
+  </div>
+);
+
+const HR = () => (
+  <div style={{ height: 1, background: "#f3f4f6", margin: "24px 0" }} />
+);
+
+// ── Main component ────────────────────────────────────────────────────────────
+export default function AdminCreateTicket() {
+  const navigate = useNavigate();
+  const notify = useNotifier();
+  const [form] = Form.useForm();
+
+  const channel = Form.useWatch("channel", form) ?? "INTERNAL";
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [departmentOptions, setDepartmentOptions] = useState([]);
+  const [quickCreateOpen, setQuickCreateOpen] = useState(false);
+
+  // ── API ──────────────────────────────────────────────────────────────────────
+  const { data: techRes } = useGetAgentOptionsQuery();
+  const [createTicket, { isLoading: isSubmitting }] = useCreateTicketMutation();
+
+  useEffect(() => {
+    let active = true;
+    Services.listDepartments({ page: 1, limit: 100 })
+      .then((res) => {
+        if (!active) return;
+        setDepartmentOptions(
+          (res?.data?.data ?? []).map((d) => ({ label: d.name, value: d.id })),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const techOptions = useMemo(
+    () =>
+      (techRes?.data ?? []).map((t) => ({ label: t.fullName, value: t.id })),
+    [techRes],
+  );
+
+  // ── Handlers ─────────────────────────────────────────────────────────────────
+  const handleChannelChange = (val) => {
+    if (val === "INTERNAL") {
+      form.setFieldValue("customerId", undefined);
+      form.setFieldValue("source", "INTERNAL");
+      setSelectedCustomer(null);
+    } else {
+      form.setFieldValue("source", "WEB");
+    }
+  };
+
+  const onFinish = async (values) => {
+    try {
+      const created = await createTicket({
+        channel: values.channel,
+        subject: values.subject.trim(),
+        description: values.description.trim(),
+        categoryId: values.categoryId || undefined,
+        departmentId: values.departmentId || undefined,
+        priority: values.priority,
+        source: values.source || undefined,
+        ...(values.channel === "EXTERNAL" && values.customerId
+          ? { customerId: values.customerId }
+          : {}),
+        ...(values.technicianIds?.length
+          ? { technicianIds: values.technicianIds }
+          : {}),
+        serviceLocation: values.serviceLocation || undefined,
+        secondaryPhone: values.secondaryPhone || undefined,
+      }).unwrap();
+      notify("success", {
+        message: "Ticket created successfully",
+        description: "You will be notified when an agent is assigned.",
+      });
+      navigate(created?.id ? `/super-admin/tickets/${created.id}` : "/super-admin/tickets");
+    } catch (err) {
+      notify("error", {
+        message: "Failed to create ticket",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  // ── Render ────────────────────────────────────────────────────────────────────
+  return (
+    <AppLayout>
+      <PageShell
+        title="Create Ticket"
+        subtitle="Fill in the details to raise a new service ticket"
+        backPath="/super-admin/home"
+      >
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={onFinish}
+          initialValues={{
+            channel: "INTERNAL",
+            priority: "MEDIUM",
+            source: "INTERNAL",
+          }}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 16,
+              border: "1px solid #e5e7eb",
+              padding: 32,
+            }}
+          >
+            {/* 1 ── Channel ──────────────────────────────────────────────────── */}
+            <SectionLabel>Ticket Type</SectionLabel>
+            <Form.Item name="channel" rules={[{ required: true }]}>
+              <Segmented
+                options={TICKET_CHANNEL_OPTIONS}
+                onChange={handleChannelChange}
+                block
+              />
+            </Form.Item>
+
+            {channel === "INTERNAL" && (
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 16 }}
+                message="Internal request"
+                description="This ticket will be raised as an internal request. No customer is required."
+              />
+            )}
+
+            <HR />
+
+            {/* 2 ── Details ──────────────────────────────────────────────────── */}
+            <SectionLabel>Details</SectionLabel>
+            <Row gutter={16}>
+              <Col span={24}>
+                <Form.Item
+                  name="subject"
+                  label="Subject"
+                  rules={[
+                    { required: true, message: "Required" },
+                    { min: 3, message: "Min 3 characters" },
+                    { max: 200, message: "Max 200 characters" },
+                  ]}
+                >
+                  <Input
+                    size="large"
+                    placeholder="Brief summary of the request"
+                    maxLength={200}
+                    showCount
+                    style={{ borderRadius: 10 }}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item
+                  name="description"
+                  label="Description"
+                  rules={[
+                    { required: true, message: "Required" },
+                    { min: 10, message: "Min 10 characters" },
+                    { max: 5000, message: "Max 5000 characters" },
+                  ]}
+                >
+                  <TextArea
+                    rows={5}
+                    placeholder="Full details for the assignee…"
+                    maxLength={5000}
+                    showCount
+                    style={{ borderRadius: 10 }}
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+
+            {channel === "EXTERNAL" && (
+              <>
+                <SectionLabel>Customer</SectionLabel>
+                <Row gutter={8} align="top">
+                  <Col flex="auto">
+                    <Form.Item
+                      name="customerId"
+                      label="Search Customer"
+                      rules={[
+                        {
+                          required: true,
+                          message: "Customer is required for external tickets",
+                        },
+                      ]}
+                    >
+                      <CustomerSearchSelect
+                        onSelect={(id, customer) => {
+                          setSelectedCustomer(customer);
+                          form.setFieldValue(
+                            "serviceLocation",
+                            customer?.city || "",
+                          );
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col>
+                    <Form.Item label=" ">
+                      <Button
+                        icon={<UserAddOutlined />}
+                        onClick={() => setQuickCreateOpen(true)}
+                        style={{ borderRadius: 10 }}
+                      >
+                        New Customer
+                      </Button>
+                    </Form.Item>
+                  </Col>
+                </Row>
+
+                {selectedCustomer && (
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                      gap: 10,
+                      marginBottom: 8,
+                    }}
+                  >
+                    <InfoChip
+                      icon={<UserOutlined />}
+                      label="POC Name"
+                      value={selectedCustomer.pocName}
+                    />
+                    <InfoChip
+                      icon={<PhoneOutlined />}
+                      label="Phone"
+                      value={selectedCustomer.pocPhone}
+                    />
+                    <InfoChip
+                      icon={<MailOutlined />}
+                      label="Email"
+                      value={selectedCustomer.pocEmail}
+                    />
+                    <InfoChip
+                      icon={<EnvironmentOutlined />}
+                      label="City"
+                      value={selectedCustomer.city}
+                    />
+                    <InfoChip
+                      icon={<span style={{ fontWeight: 600 }}>🏷️</span>}
+                      label="Company Name"
+                      value={selectedCustomer.companyName}
+                    />
+                  </div>
+                )}
+
+                <HR />
+              </>
+            )}
+
+            {/* 3 ── Classification ───────────────────────────────────────────── */}
+            <SectionLabel>Classification</SectionLabel>
+            <Row gutter={16}>
+              <Col xs={24} md={12}>
+                <Form.Item name="categoryId" label="Category">
+                  <TicketCategorySelect
+                    size="large"
+                    placeholder="Select category"
+                  />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
+                <Form.Item name="departmentId" label="Department">
+                  <Select
+                    size="large"
+                    placeholder="Select department"
+                    options={departmentOptions}
+                    allowClear
+                  />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={8}>
+                <Form.Item name="priority" label="Priority">
+                  <Select size="large" options={PRIORITY_FILTER_OPTIONS} />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={8}>
+                <Form.Item name="source" label="Source">
+                  <Select size="large" options={TICKET_SOURCE_OPTIONS} />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={8}>
+                <Form.Item name="technicianIds" label="Assign User(s)">
+                  <Select
+                    size="large"
+                    showSearch
+                    allowClear
+                    mode="multiple"
+                    optionFilterProp="label"
+                    placeholder="Select one or more agents (optional)"
+                    options={techOptions}
+                  />
+                </Form.Item>
+              </Col>
+              {channel === "EXTERNAL" && (
+                <>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="serviceLocation" label="Service Location">
+                      <Input
+                        size="large"
+                        prefix={
+                          <EnvironmentOutlined style={{ color: "#9ca3af" }} />
+                        }
+                        placeholder="City / Address"
+                        style={{ borderRadius: 10 }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item
+                      name="secondaryPhone"
+                      label="Alternate Contact Number (On Site)"
+                      rules={[
+                        {
+                          pattern: /^[6-9]\d{9}$/,
+                          message: "Invalid 10-digit number",
+                        },
+                      ]}
+                    >
+                      <Input
+                        size="large"
+                        prefix={<PhoneOutlined style={{ color: "#9ca3af" }} />}
+                        placeholder="Alternate contact"
+                        maxLength={10}
+                        style={{ borderRadius: 10 }}
+                      />
+                    </Form.Item>
+                  </Col>
+                </>
+              )}
+            </Row>
+
+            {/* Actions */}
+            <div
+              style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}
+            >
+              <Button
+                size="large"
+                onClick={() => navigate(-1)}
+                style={{ borderRadius: 10, height: 46 }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="primary"
+                size="large"
+                htmlType="submit"
+                loading={isSubmitting}
+                style={{
+                  background: BRAND,
+                  borderColor: BRAND,
+                  borderRadius: 10,
+                  height: 46,
+                  padding: "0 36px",
+                  fontWeight: 600,
+                }}
+              >
+                Create Ticket
+              </Button>
+            </div>
+          </div>
+        </Form>
+
+        <CustomerQuickCreateModal
+          open={quickCreateOpen}
+          onClose={() => setQuickCreateOpen(false)}
+          onCreated={(id, customer) => {
+            form.setFieldValue("customerId", id);
+            setSelectedCustomer(customer);
+            form.setFieldValue("serviceLocation", customer?.city || "");
+          }}
+        />
+      </PageShell>
+    </AppLayout>
+  );
+}

@@ -1,0 +1,572 @@
+name: SaaSSupportMi — Build & Deploy to Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      first_deploy:
+        description: "First deploy (skip pre-deploy backup check)"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: saassupportmi
+  PUBLIC_ORIGIN: https://supportmi.raccainfotech.com
+  PUBLIC_API_URL: https://supportmi.raccainfotech.com/api/v1
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests, typecheck & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Backend — install, typecheck, test & build
+        working-directory: ./backend
+        run: |
+          npm ci
+          npx prisma generate
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Frontend — install, test & build
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+  build:
+    name: Build & Push Docker Images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: test
+    if: needs.test.result == 'success'
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      owner_lower: ${{ steps.owner.outputs.value }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Normalise owner to lowercase
+        id: owner
+        run: echo "value=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f7ce87c1d6bead3e36075b2ce75da1f6cc28aaca
+
+      - uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@369eb591f429131d6889c46b94e711f089e6ca96
+        with:
+          images: ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,prefix=,suffix=,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build & push — frontend
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-frontend:${{ steps.meta.outputs.version }}
+            ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-frontend:latest
+          cache-from: type=gha,scope=saassupportmi-frontend
+          cache-to: type=gha,mode=max,scope=saassupportmi-frontend
+          build-args: |
+            VITE_BASE_URL=${{ env.PUBLIC_API_URL }}
+
+      - name: Build & push — backend
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-backend:${{ steps.meta.outputs.version }}
+            ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-backend:latest
+          cache-from: type=gha,scope=saassupportmi-backend
+          cache-to: type=gha,mode=max,scope=saassupportmi-backend
+
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      # ── Fail fast: verify all required files exist in the repo ────────────
+      - name: Verify required repo files exist
+        run: |
+          FAIL=0
+          for f in \
+            infra/docker-compose.yml \
+            infra/docker-compose.blue-green.yml \
+            infra/storage/nginx.conf \
+            infra/storage/entrypoint.sh \
+            infra/nginx/upstreams.conf \
+            infra/scripts/saassupportmi-run-backup.sh \
+            infra/scripts/saassupportmi-backup-scheduler.sh \
+            infra/scripts/saassupportmi-restore-backup.sh \
+            infra/scripts/saassupportmi-deploy-slot.sh \
+            infra/scripts/saassupportmi-flip-traffic.sh \
+            infra/sudoers/saassupportmi-deploy; do
+            test -f "$f" && echo "  ✅ $f" || { echo "  ❌ $f MISSING"; FAIL=1; }
+          done
+          [ "$FAIL" -eq 0 ] || exit 1
+
+      # ── Write .env.production on the runner ───────────────────────────────
+      - name: Write .env.production
+        run: |
+          mkdir -p .deploy
+          cat > .deploy/.env.production << ENVEOF
+          NODE_ENV=production
+          PORT=8000
+          APP_VERSION="$APP_VERSION"
+
+          DB_NAME="$DB_NAME"
+          DB_USER="$DB_USER"
+          DB_PASSWORD="$DB_PASSWORD"
+          DATABASE_URL="postgresql://$DB_USER:$DB_PASSWORD@saassupportmi_database:5432/$DB_NAME"
+          DB_POOL_MIN=2
+          DB_POOL_MAX=20
+          DB_POOL_IDLE_TIMEOUT=30000
+          DB_POOL_CONNECTION_TIMEOUT=2000
+          DB_SSL=false
+
+          JWT_SECRET="$JWT_SECRET"
+          JWT_EXPIRATION=1d
+          PASSWORD_RESET_SECRET="$PASSWORD_RESET_SECRET"
+          PASSWORD_RESET_EXPIRATION=15m
+
+          CORS_ORIGIN=https://supportmi.raccainfotech.com
+          FRONTEND_BASE_URL=https://supportmi.raccainfotech.com
+          FRONTEND_RESET_PASSWORD_URL=https://supportmi.raccainfotech.com/reset-password
+          APP_PUBLIC_URL=https://supportmi.raccainfotech.com
+          VITE_BASE_URL=https://supportmi.raccainfotech.com/api/v1
+
+          DATA_ROOT=/mnt/racca-data/saassupportmi
+          UPLOAD_BASE_DIR=/app/data/uploads
+          STORAGE_INTERNAL_SECRET="$STORAGE_INTERNAL_SECRET"
+
+          SMTP_HOST="$SMTP_HOST"
+          SMTP_PORT="$SMTP_PORT"
+          SMTP_SECURE="$SMTP_SECURE"
+          SMTP_USER="$SMTP_USER"
+          SMTP_PASS="$SMTP_PASS"
+
+          RATE_LIMIT_MAX=500
+          AUTH_RATE_LIMIT_MAX=250
+
+          HELPDESK_EMAIL="$HELPDESK_EMAIL"
+
+          BACKUP_ENCRYPTION_KEY="$BACKUP_ENCRYPTION_KEY"
+          BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
+          BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
+          BACKUP_TZ="${BACKUP_TZ:-Asia/Kolkata}"
+
+          ALERT_WEBHOOK_URL="$ALERT_WEBHOOK_URL"
+
+          GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
+
+          SA_L1_EMAIL="$SA_L1_EMAIL"
+          SA_L2_EMAIL="$SA_L2_EMAIL"
+          SA_L1_PHONE="$SA_L1_PHONE"
+          SA_L2_PHONE="$SA_L2_PHONE"
+          SA_L1_PASSWORD="$SA_L1_PASSWORD"
+          SA_L2_PASSWORD="$SA_L2_PASSWORD"
+          ENVEOF
+          chmod 600 .deploy/.env.production
+        env:
+          APP_VERSION: ${{ needs.build.outputs.version }}
+          OWNER_LOWER: ${{ needs.build.outputs.owner_lower }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          PASSWORD_RESET_SECRET: ${{ secrets.PASSWORD_RESET_SECRET }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          HELPDESK_EMAIL: ${{ secrets.HELPDESK_EMAIL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          BACKUP_SCHEDULE: ${{ secrets.BACKUP_SCHEDULE }}
+          BACKUP_RETENTION_DAYS: ${{ secrets.BACKUP_RETENTION_DAYS }}
+          BACKUP_TZ: ${{ secrets.BACKUP_TZ }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          STORAGE_INTERNAL_SECRET: ${{ secrets.STORAGE_INTERNAL_SECRET }}
+          SA_L1_EMAIL: ${{ secrets.SA_L1_EMAIL }}
+          SA_L2_EMAIL: ${{ secrets.SA_L2_EMAIL }}
+          SA_L1_PHONE: ${{ secrets.SA_L1_PHONE }}
+          SA_L2_PHONE: ${{ secrets.SA_L2_PHONE }}
+          SA_L1_PASSWORD: ${{ secrets.SA_L1_PASSWORD }}
+          SA_L2_PASSWORD: ${{ secrets.SA_L2_PASSWORD }}
+
+      # ── Prepare /opt/saassupportmi (no sudo in CI) ────────────────────────────────
+      - name: Prepare /opt/saassupportmi on server
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            set -euo pipefail
+            ROOT=/opt/saassupportmi
+            DATA=/mnt/racca-data/saassupportmi
+
+            if mkdir -p "$ROOT"/{storage,scripts,backups,nginx} 2>/dev/null; then
+              echo "✅ $ROOT writable by $USER"
+            else
+              echo "❌ Cannot write $ROOT as $USER."
+              echo "One-time (interactive sudo as admin — do NOT grant deploy NOPASSWD: ALL):"
+              echo "  sudo mkdir -p $ROOT/{storage,scripts,backups,nginx}"
+              echo "  sudo mkdir -p $DATA/{database,uploads/tickets/proofs,backups/{database,uploads}}"
+              echo "  sudo chown -R $USER:$USER $ROOT"
+              echo "  sudo chown -R 70:70 $DATA/database"
+              echo "  sudo chown -R 1001:1001 $DATA/uploads"
+              echo "  sudo chown root:root $DATA/backups $DATA/backups/database $DATA/backups/uploads"
+              echo "  sudo chmod 750 $DATA/backups $DATA/backups/database $DATA/backups/uploads"
+              echo "  sudo install -m 440 $ROOT/sudoers/saassupportmi-deploy /etc/sudoers.d/saassupportmi-deploy"
+              echo "See infra/FIRST_DEPLOY.md and infra/PORTS.md"
+              exit 1
+            fi
+
+            if [ ! -d "$DATA" ]; then
+              echo "❌ Missing $DATA — create once per infra/FIRST_DEPLOY.md (on /mnt/racca-data)"
+              exit 1
+            fi
+            missing=0
+            for d in database uploads backups backups/database backups/uploads; do
+              if [ ! -d "$DATA/$d" ]; then
+                echo "❌ Missing $DATA/$d"
+                missing=1
+              fi
+            done
+            if [ "$missing" -ne 0 ]; then
+              echo "Create data dirs once as admin (infra/FIRST_DEPLOY.md) — CI will not sudo chown."
+              exit 1
+            fi
+
+            if [ -f "$ROOT/.env.production" ]; then
+              chmod 600 "$ROOT/.env.production" || true
+            fi
+
+            if [ ! -e /etc/nginx/sites-enabled/saassupportmi.conf ]; then
+              echo "ℹ️  Host nginx site for SaaSSupportMi not detected."
+              echo "    See infra/FIRST_DEPLOY.md — enable saassupportmi.conf + upstreams after first sync."
+            fi
+            if [ ! -f /etc/sudoers.d/saassupportmi-deploy ]; then
+              echo "ℹ️  Missing /etc/sudoers.d/saassupportmi-deploy — blue/green flip will fail until installed."
+            fi
+
+      # ── SCP: all assets under /opt/saassupportmi only ─────────────────────────────
+      - name: Copy .env.production to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: ".deploy/.env.production"
+          target: "/opt/saassupportmi"
+          strip_components: 1
+
+      - name: Copy docker-compose.yml to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/docker-compose.yml,infra/docker-compose.blue-green.yml"
+          target: "/opt/saassupportmi"
+          strip_components: 1
+
+      - name: Copy storage config to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/storage/nginx.conf,infra/storage/entrypoint.sh"
+          target: "/opt/saassupportmi"
+          strip_components: 1
+
+      - name: Copy nginx upstreams template to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/nginx/upstreams.conf"
+          target: "/opt/saassupportmi/nginx"
+          strip_components: 2
+
+      - name: Copy sudoers template to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/sudoers/saassupportmi-deploy"
+          target: "/opt/saassupportmi/sudoers"
+          strip_components: 2
+
+      - name: Copy scripts to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/scripts/saassupportmi-run-backup.sh,infra/scripts/saassupportmi-backup-scheduler.sh,infra/scripts/saassupportmi-restore-backup.sh,infra/scripts/saassupportmi-deploy-slot.sh,infra/scripts/saassupportmi-flip-traffic.sh"
+          target: "/opt/saassupportmi"
+          strip_components: 1
+
+      - name: Cleanup local deploy files
+        if: always()
+        run: rm -rf .deploy
+
+      # ── Verify all files landed correctly before deploying ────────────────
+      - name: Verify server file layout
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            echo "=== /opt/saassupportmi layout ==="
+            find /opt/saassupportmi -maxdepth 3 -not -path '*/backups/*' | sort
+            echo ""
+            FAIL=0
+            test -f /opt/saassupportmi/docker-compose.yml                && echo "  ✅ docker-compose.yml"               || { echo "  ❌ docker-compose.yml MISSING";               FAIL=1; }
+            test -f /opt/saassupportmi/docker-compose.blue-green.yml     && echo "  ✅ docker-compose.blue-green.yml"     || { echo "  ❌ docker-compose.blue-green.yml MISSING";     FAIL=1; }
+            test -f /opt/saassupportmi/storage/nginx.conf                && echo "  ✅ storage/nginx.conf"                || { echo "  ❌ storage/nginx.conf MISSING";                FAIL=1; }
+            test -f /opt/saassupportmi/storage/entrypoint.sh             && echo "  ✅ storage/entrypoint.sh"             || { echo "  ❌ storage/entrypoint.sh MISSING";             FAIL=1; }
+            test -f /opt/saassupportmi/nginx/upstreams.conf              && echo "  ✅ nginx/upstreams.conf"              || { echo "  ❌ nginx/upstreams.conf MISSING";              FAIL=1; }
+            test -f /opt/saassupportmi/scripts/saassupportmi-run-backup.sh       && echo "  ✅ scripts/saassupportmi-run-backup.sh"       || { echo "  ❌ scripts/saassupportmi-run-backup.sh MISSING";       FAIL=1; }
+            test -f /opt/saassupportmi/scripts/saassupportmi-backup-scheduler.sh && echo "  ✅ scripts/saassupportmi-backup-scheduler.sh" || { echo "  ❌ scripts/saassupportmi-backup-scheduler.sh MISSING"; FAIL=1; }
+            test -f /opt/saassupportmi/scripts/saassupportmi-restore-backup.sh   && echo "  ✅ scripts/saassupportmi-restore-backup.sh"   || { echo "  ❌ scripts/saassupportmi-restore-backup.sh MISSING";   FAIL=1; }
+            test -f /opt/saassupportmi/scripts/saassupportmi-deploy-slot.sh      && echo "  ✅ scripts/saassupportmi-deploy-slot.sh"      || { echo "  ❌ scripts/saassupportmi-deploy-slot.sh MISSING";      FAIL=1; }
+            test -f /opt/saassupportmi/scripts/saassupportmi-flip-traffic.sh     && echo "  ✅ scripts/saassupportmi-flip-traffic.sh"     || { echo "  ❌ scripts/saassupportmi-flip-traffic.sh MISSING";     FAIL=1; }
+            test -f /opt/saassupportmi/.env.production                   && echo "  ✅ .env.production"                   || { echo "  ❌ .env.production MISSING";                   FAIL=1; }
+            chmod 600 /opt/saassupportmi/.env.production 2>/dev/null || true
+            chmod +x /opt/saassupportmi/scripts/*.sh 2>/dev/null || true
+            [ "$FAIL" -eq 0 ] || exit 1
+
+      # ── Deploy ────────────────────────────────────────────────────────────
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        env:
+          GHCR_PAT: ${{ secrets.GHCR_PAT }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          OWNER: ${{ needs.build.outputs.owner_lower }}
+          VERSION: ${{ needs.build.outputs.version }}
+          FIRST_DEPLOY: ${{ github.event.inputs.first_deploy || 'false' }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          envs: GHCR_PAT,GHCR_USERNAME,OWNER,VERSION,FIRST_DEPLOY
+          script: |
+            set -euo pipefail
+            cd /opt/saassupportmi
+
+            chmod 600 .env.production 2>/dev/null || true
+            chmod +x scripts/*.sh 2>/dev/null || true
+
+            REGISTRY="ghcr.io"
+            BACKEND_IMG="${REGISTRY}/${OWNER}/saassupportmi-backend"
+            FRONTEND_IMG="${REGISTRY}/${OWNER}/saassupportmi-frontend"
+            COMPOSE="-f docker-compose.yml -f docker-compose.blue-green.yml"
+
+            echo "${GHCR_PAT}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
+
+            echo "📸 Snapshotting current images as :rollback ..."
+            docker tag "${BACKEND_IMG}:latest"  "${BACKEND_IMG}:rollback"  2>/dev/null || true
+            docker tag "${FRONTEND_IMG}:latest" "${FRONTEND_IMG}:rollback" 2>/dev/null || true
+
+            echo "⬇️  Pulling shared + slot images for version ${VERSION} ..."
+            docker compose ${COMPOSE} --env-file .env.production pull
+
+            test -f docker-compose.yml || { echo "❌ Missing docker-compose.yml"; exit 1; }
+            test -f docker-compose.blue-green.yml || { echo "❌ Missing docker-compose.blue-green.yml"; exit 1; }
+            test -f storage/nginx.conf || { echo "❌ Missing storage/nginx.conf"; exit 1; }
+
+            # Shared services stay up; do not docker compose down (would drop DB mid-flip).
+            echo "🚀 Starting shared services (db, storage, backup, uploads_init) ..."
+            docker compose ${COMPOSE} --env-file .env.production up -d --no-build \
+              saassupportmi_uploads_init saassupportmi_database saassupportmi_storage saassupportmi_backup
+
+            echo "⏳ Waiting for backup container ..."
+            BACKUP_READY=false
+            for i in $(seq 1 24); do
+              STATUS=$(docker inspect --format='{{.State.Health.Status}}' SaaSSupportMi_backup 2>/dev/null || echo "missing")
+              if [ "$STATUS" = "healthy" ]; then
+                echo "✅ Backup container ready"
+                BACKUP_READY=true
+                break
+              fi
+              echo "  backup: attempt ${i}/24 (status=${STATUS}) ..."
+              sleep 5
+            done
+            if [ "$BACKUP_READY" != "true" ]; then
+              echo "❌ Backup container never became healthy — aborting"
+              docker logs SaaSSupportMi_backup --tail 30 2>/dev/null || true
+              exit 1
+            fi
+
+            LATEST_BACKUP=$(ls -t ./backups/database/saassupportmi-db-*.sql.gz.enc 2>/dev/null | head -1 || true)
+            if [ "${FIRST_DEPLOY}" = "true" ] || [ -z "${LATEST_BACKUP}" ]; then
+              echo "ℹ️  No existing backup or first deploy — skipping pre-migration backup age check"
+            else
+              BACKUP_AGE=$(($(date +%s) - $(stat -c %Y "${LATEST_BACKUP}" 2>/dev/null || echo 0)))
+              if [ "${BACKUP_AGE}" -gt $((86400 * 2)) ]; then
+                echo "⚠️  Warning: Latest backup is older than 2 days"
+              fi
+              echo "✅ Latest backup verified: ${LATEST_BACKUP}"
+            fi
+
+            echo "💾 Creating pre-deployment backup snapshot ..."
+            docker compose ${COMPOSE} --env-file .env.production exec -T saassupportmi_backup sh /run-backup.sh
+            echo "✅ Backup snapshot created"
+
+            echo "🔄 Running database migrations ..."
+            docker compose ${COMPOSE} --env-file .env.production --profile migrate up saassupportmi_migrate --no-build
+
+            MIGRATE_ID=$(docker ps -a --filter "name=SaaSSupportMi_migrate" --filter "status=exited" -q | head -1 || true)
+            if [ -z "${MIGRATE_ID}" ]; then
+              echo "❌ Could not find migrate container after migrate run"
+              docker compose ${COMPOSE} --env-file .env.production logs saassupportmi_migrate || true
+              exit 1
+            fi
+            MIGRATE_EXIT=$(docker inspect -f '{{.State.ExitCode}}' "${MIGRATE_ID}" 2>/dev/null || echo "unknown")
+            if [ "${MIGRATE_EXIT}" != "0" ]; then
+              echo "❌ Migrations failed (exit: ${MIGRATE_EXIT})"
+              docker compose ${COMPOSE} --env-file .env.production logs saassupportmi_migrate
+              exit 1
+            fi
+            echo "✅ Migrations completed successfully"
+
+            # First deploy: force inactive=current so TARGET becomes slot A.
+            if [ "${FIRST_DEPLOY}" = "true" ] || ! docker ps -a --format '{{.Names}}' | grep -q 'SaaSSupportMi_backend_'; then
+              echo "b" > active-slot
+              echo "ℹ️  First boot — will bring up slot A"
+            elif [ ! -f active-slot ]; then
+              echo "a" > active-slot
+            fi
+
+            echo "🔀 Blue/green slot deploy + nginx flip ..."
+            if ! SAASSUPPORTMI_ROOT=/opt/saassupportmi ./scripts/saassupportmi-deploy-slot.sh; then
+              echo "❌ Slot deploy/flip failed"
+              ACTIVE_SLOT=$(tr -d '[:space:]' < active-slot 2>/dev/null || echo a)
+              echo "---- docker compose ps ----"
+              docker compose ${COMPOSE} --env-file .env.production ps || true
+              echo "---- backend logs ----"
+              docker compose ${COMPOSE} --env-file .env.production logs --tail 50 "saassupportmi_backend_${ACTIVE_SLOT}" 2>/dev/null || true
+              echo "---- frontend logs ----"
+              docker compose ${COMPOSE} --env-file .env.production logs --tail 50 "saassupportmi_frontend_${ACTIVE_SLOT}" 2>/dev/null || true
+              echo "---- ports ----"
+              ss -ltnp 2>/dev/null | grep -E ':(3008|3010|8008|8010)' || true
+
+              docker tag "${BACKEND_IMG}:rollback"  "${BACKEND_IMG}:latest"  2>/dev/null || true
+              docker tag "${FRONTEND_IMG}:rollback" "${FRONTEND_IMG}:latest" 2>/dev/null || true
+              SAASSUPPORTMI_ROOT=/opt/saassupportmi ./scripts/saassupportmi-deploy-slot.sh || true
+              exit 1
+            fi
+
+            ACTIVE_SLOT=$(tr -d '[:space:]' < active-slot)
+            if [ "${ACTIVE_SLOT}" = "a" ]; then
+              BE_PORT=8008
+              FE_PORT=3008
+            else
+              BE_PORT=8010
+              FE_PORT=3010
+            fi
+
+            poll_health() {
+              local label="$1" url="$2" max="$3" interval="$4"
+              local i=1
+              while [ "$i" -le "$max" ]; do
+                if wget -q --timeout=3 -O- "$url" >/dev/null 2>&1; then
+                  echo "✅ ${label} healthy after $((i * interval))s"
+                  return 0
+                fi
+                echo "  ${label}: attempt ${i}/${max} ..."
+                sleep "$interval"
+                i=$((i + 1))
+              done
+              return 1
+            }
+
+            if ! poll_health "Backend slot ${ACTIVE_SLOT}" "http://127.0.0.1:${BE_PORT}/api/v1/health" 12 5; then
+              echo "❌ Post-flip backend health failed"
+              exit 1
+            fi
+            if ! poll_health "Frontend slot ${ACTIVE_SLOT}" "http://127.0.0.1:${FE_PORT}/health" 12 5; then
+              echo "❌ Post-flip frontend health failed"
+              exit 1
+            fi
+
+            echo ""
+            echo "✅ SaaSSupportMi v${VERSION} deployed (active slot ${ACTIVE_SLOT})"
+            echo "✅ Backend:  http://127.0.0.1:${BE_PORT}"
+            echo "✅ Frontend: http://127.0.0.1:${FE_PORT}"
+            docker image prune -f
+
+      - name: Notify success
+        if: success()
+        run: echo "::notice title=Deploy OK::SaaSSupportMi v${{ needs.build.outputs.version }} is live"
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          echo "::error title=SaaSSupportMi Deploy FAILED::v${{ needs.build.outputs.version }} failed — rollback attempted"
+          if [ -n "${ALERT_WEBHOOK_URL:-}" ]; then
+            curl -s -X POST "${ALERT_WEBHOOK_URL}" \
+              -H "Content-Type: application/json" \
+              -d "{\"content\": \"🚨 SaaSSupportMi FAILED\\nVersion: v${{ needs.build.outputs.version }}\\nRepo: ${{ github.repository }}\\nLogs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" || true
+          fi
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}

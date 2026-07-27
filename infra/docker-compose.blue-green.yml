@@ -1,0 +1,203 @@
+# =============================================================================
+# SaaSSupportMi — Blue/Green deployment overlay
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.blue-green.yml up -d
+#
+# Slot A: backend 8008, frontend 3008
+# Slot B: backend 8010, frontend 3010
+# Flip: infra/scripts/saassupportmi-flip-traffic.sh
+# =============================================================================
+
+services:
+  saassupportmi_backend:
+    profiles: ["legacy"]
+
+  saassupportmi_frontend:
+    profiles: ["legacy"]
+
+  saassupportmi_backend_a:
+    container_name: SaaSSupportMi_backend_a
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/saassupportmi-backend:${APP_VERSION:-latest}"
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@saassupportmi_database:5432/${DB_NAME}"
+      UPLOAD_BASE_DIR: /app/data/uploads
+      STORAGE_INTERNAL_SECRET: "${STORAGE_INTERNAL_SECRET:?STORAGE_INTERNAL_SECRET is required}"
+      DEPLOY_SLOT: a
+    volumes:
+      - ${DATA_ROOT}/uploads:/app/data/uploads
+    networks:
+      - saassupportmi_backend_net
+    ports:
+      - "127.0.0.1:8008:8000"
+    depends_on:
+      saassupportmi_database:
+        condition: service_healthy
+      saassupportmi_uploads_init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:8000/api/v1/health >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    user: "1001:1001"
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    command: node dist/index.mjs
+
+  saassupportmi_backend_b:
+    container_name: SaaSSupportMi_backend_b
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/saassupportmi-backend:${APP_VERSION:-latest}"
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@saassupportmi_database:5432/${DB_NAME}"
+      UPLOAD_BASE_DIR: /app/data/uploads
+      STORAGE_INTERNAL_SECRET: "${STORAGE_INTERNAL_SECRET:?STORAGE_INTERNAL_SECRET is required}"
+      DEPLOY_SLOT: b
+    volumes:
+      - ${DATA_ROOT}/uploads:/app/data/uploads
+    networks:
+      - saassupportmi_backend_net
+    ports:
+      - "127.0.0.1:8010:8000"
+    depends_on:
+      saassupportmi_database:
+        condition: service_healthy
+      saassupportmi_uploads_init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:8000/api/v1/health >/dev/null 2>&1 || exit 1",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    user: "1001:1001"
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    command: node dist/index.mjs
+
+  saassupportmi_frontend_a:
+    container_name: SaaSSupportMi_frontend_a
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/saassupportmi-frontend:${APP_VERSION:-latest}"
+    restart: unless-stopped
+    user: "101:101"
+    networks:
+      - saassupportmi_frontend_net
+      - saassupportmi_backend_net
+    ports:
+      - "127.0.0.1:3008:80"
+    depends_on:
+      saassupportmi_backend_a:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1" ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+      - /var/run:rw,noexec,nosuid,nodev,mode=1777,size=16m
+      - /var/cache/nginx:rw,noexec,nosuid,nodev,mode=1777,size=64m
+      - /var/log/nginx:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    security_opt:
+      - no-new-privileges:true
+
+  saassupportmi_frontend_b:
+    container_name: SaaSSupportMi_frontend_b
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/saassupportmi-frontend:${APP_VERSION:-latest}"
+    restart: unless-stopped
+    user: "101:101"
+    networks:
+      - saassupportmi_frontend_net
+      - saassupportmi_backend_net
+    ports:
+      - "127.0.0.1:3010:80"
+    depends_on:
+      saassupportmi_backend_b:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1" ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+      - /var/run:rw,noexec,nosuid,nodev,mode=1777,size=16m
+      - /var/cache/nginx:rw,noexec,nosuid,nodev,mode=1777,size=64m
+      - /var/log/nginx:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    security_opt:
+      - no-new-privileges:true

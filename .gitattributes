@@ -1,0 +1,5 @@
+# Keep shell/sudoers as LF so Linux bash does not choke on CRLF (pipefail error)
+*.sh text eol=lf
+infra/sudoers/** text eol=lf
+infra/nginx/**/*.conf text eol=lf
+Makefile text eol=lf

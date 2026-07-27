@@ -1,0 +1,60 @@
+import { createApi } from "@reduxjs/toolkit/query/react";
+import https from "@services/https";
+import { toUserMessage } from "@helpers/apiErrors";
+
+const axiosBaseQuery =
+  ({ baseUrl } = { baseUrl: "" }) =>
+  async (args) => {
+    try {
+      const request = typeof args === "string" ? { url: args } : args;
+      const { url, method = "GET", data, body, params, headers } = request;
+
+      const result = await https({
+        url: baseUrl + url,
+        method,
+        data: data ?? body,
+        params,
+        headers,
+      });
+      return { data: result };
+    } catch (err) {
+      if (import.meta.env.DEV) {
+        console.warn("[api]", toUserMessage(err), err);
+      }
+
+      // Normalized shape for RTK Query + existing Helpers.errorHandler call sites
+      return {
+        error: {
+          status: err?.status || err?.statusCode || err?.response?.status,
+          messages: err?.messages ?? [toUserMessage(err)],
+          data: err,
+        },
+      };
+    }
+  };
+
+export const baseApi = createApi({
+  reducerPath: "api",
+  baseQuery: axiosBaseQuery(),
+  tagTypes: [
+    "User",
+    "Tickets",
+    "Services",
+    "Agents",
+    "Reminders",
+    "UnreadCount",
+    "AuditLogs",
+    "Organizations",
+    "Plans",
+    "OrgPlan",
+    "PlatformDashboard",
+    "PlatformOperators",
+    "PlatformAudit",
+    "Helpdesk",
+    "HelpdeskSettings",
+    "HelpdeskViews",
+    "CannedResponses",
+    "TicketCategories",
+  ],
+  endpoints: () => ({}),
+});

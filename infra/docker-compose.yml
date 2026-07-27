@@ -1,0 +1,263 @@
+# =============================================================================
+# SaaSSupportMi — production docker-compose
+# Isolated Support MI SaaS stack on the shared server.
+#
+# Host ports:  Frontend 3008 | Backend 8008 | Storage (internal only)
+# Service DNS: saassupportmi_* | Container names: SaaSSupportMi_*
+# =============================================================================
+
+networks:
+  saassupportmi_frontend_net:
+    driver: bridge
+  saassupportmi_backend_net:
+    driver: bridge
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-healthcheck-defaults: &hc-defaults
+  interval: 15s
+  timeout: 5s
+  retries: 5
+  start_period: 30s
+
+x-security-defaults: &security-defaults
+  security_opt:
+    - no-new-privileges:true
+
+services:
+
+  saassupportmi_uploads_init:
+    container_name: SaaSSupportMi_uploads_init
+    image: alpine:3.20
+    restart: "no"
+    command: sh -c "mkdir -p /uploads/tickets/proofs && chown -R 1001:1001 /uploads && chmod -R 750 /uploads"
+    volumes:
+      - ${DATA_ROOT}/uploads:/uploads
+    networks:
+      - saassupportmi_backend_net
+    logging: *default-logging
+
+  saassupportmi_database:
+    container_name: SaaSSupportMi_database
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      POSTGRES_DB: "${DB_NAME}"
+      POSTGRES_USER: "${DB_USER}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD}"
+    volumes:
+      - ${DATA_ROOT}/database:/var/lib/postgresql/data
+    networks:
+      - saassupportmi_backend_net
+    healthcheck:
+      <<: *hc-defaults
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}" ]
+      start_period: 30s
+    command: >
+      postgres
+        -c max_connections=100
+        -c shared_buffers=256MB
+        -c effective_cache_size=768MB
+        -c maintenance_work_mem=64MB
+        -c checkpoint_completion_target=0.9
+        -c wal_buffers=16MB
+        -c log_min_duration_statement=1000
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+    logging: *default-logging
+    tmpfs:
+      - /tmp
+      - /run/postgresql
+    <<: *security-defaults
+
+  saassupportmi_migrate:
+    container_name: SaaSSupportMi_migrate
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/saassupportmi-backend:${APP_VERSION:-latest}"
+    restart: "no"
+    profiles: [ "migrate" ]
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@saassupportmi_database:5432/${DB_NAME}"
+    networks:
+      - saassupportmi_backend_net
+    depends_on:
+      saassupportmi_database:
+        condition: service_healthy
+    entrypoint: npx prisma migrate deploy
+    user: node:node
+    tmpfs:
+      - /tmp
+    logging: *default-logging
+    cap_drop:
+      - ALL
+    <<: *security-defaults
+
+  # Internal-only file server. No host port — edge must not expose raw uploads.
+  # Access requires X-Storage-Secret matching STORAGE_INTERNAL_SECRET.
+  saassupportmi_storage:
+    container_name: SaaSSupportMi_storage
+    image: nginx:1.25-alpine
+    restart: unless-stopped
+    user: "101:101"
+    environment:
+      STORAGE_INTERNAL_SECRET: "${STORAGE_INTERNAL_SECRET:?STORAGE_INTERNAL_SECRET is required}"
+    volumes:
+      - ${DATA_ROOT}/uploads:/usr/share/nginx/html/uploads:ro
+      - ./storage/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./storage/entrypoint.sh:/entrypoint.sh:ro
+    networks:
+      - saassupportmi_backend_net
+    # No ports: — reachable only on Docker network (saassupportmi_storage:80)
+    healthcheck:
+      <<: *hc-defaults
+      test: [ "CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1" ]
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    logging: *default-logging
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+      - /var/run:rw,noexec,nosuid,nodev,mode=1777,size=16m
+      - /var/cache/nginx:rw,noexec,nosuid,nodev,mode=1777,size=64m
+      - /var/log/nginx:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    entrypoint: [ "/bin/sh", "/entrypoint.sh" ]
+    <<: *security-defaults
+
+  saassupportmi_backend:
+    container_name: SaaSSupportMi_backend
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/saassupportmi-backend:${APP_VERSION:-latest}"
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@saassupportmi_database:5432/${DB_NAME}"
+      UPLOAD_BASE_DIR: /app/data/uploads
+      STORAGE_INTERNAL_SECRET: "${STORAGE_INTERNAL_SECRET:?STORAGE_INTERNAL_SECRET is required}"
+    volumes:
+      - ${DATA_ROOT}/uploads:/app/data/uploads
+    networks:
+      - saassupportmi_backend_net
+    ports:
+      - "127.0.0.1:8008:8000"
+    depends_on:
+      saassupportmi_database:
+        condition: service_healthy
+      saassupportmi_uploads_init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:8000/api/v1/health >/dev/null 2>&1 || exit 1" ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+    logging: *default-logging
+    user: "1001:1001"
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    <<: *security-defaults
+    command: node dist/index.mjs
+
+  saassupportmi_frontend:
+    container_name: SaaSSupportMi_frontend
+    image: "ghcr.io/${GITHUB_REPOSITORY_OWNER:?GITHUB_REPOSITORY_OWNER is required}/saassupportmi-frontend:${APP_VERSION:-latest}"
+    restart: unless-stopped
+    user: "101:101"
+    networks:
+      - saassupportmi_frontend_net
+      - saassupportmi_backend_net
+    ports:
+      - "127.0.0.1:3008:80"
+    depends_on:
+      saassupportmi_backend:
+        condition: service_healthy
+    healthcheck:
+      <<: *hc-defaults
+      test: [ "CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1" ]
+      interval: 30s
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    logging: *default-logging
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=32m
+      - /var/run:rw,noexec,nosuid,nodev,mode=1777,size=16m
+      - /var/cache/nginx:rw,noexec,nosuid,nodev,mode=1777,size=64m
+      - /var/log/nginx:rw,noexec,nosuid,nodev,mode=1777,size=32m
+    <<: *security-defaults
+
+  saassupportmi_backup:
+    container_name: SaaSSupportMi_backup
+    image: postgres:16-alpine
+    restart: unless-stopped
+    user: root
+    env_file:
+      - .env.production
+    environment:
+      PGPASSWORD: "${DB_PASSWORD}"
+      DB_HOST: saassupportmi_database
+      DB_USER: "${DB_USER}"
+      DB_NAME: "${DB_NAME}"
+      BACKUP_DIR: /backups
+      BACKUP_ENCRYPTION_KEY: "${BACKUP_ENCRYPTION_KEY}"
+      BACKUP_PROTECT_MODE: "${BACKUP_PROTECT_MODE:-immutable}"
+      BACKUP_SCHEDULE: "${BACKUP_SCHEDULE:-0 3 * * *}"
+      BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-7}"
+      BACKUP_STATUS_DIR: /tmp
+      BACKUP_STATUS_FILE: /tmp/saassupportmi-backup-scheduler-status.txt
+      TZ: "${BACKUP_TZ:-Asia/Kolkata}"
+    volumes:
+      - ${DATA_ROOT}/backups:/backups
+      - ${DATA_ROOT}/uploads:/uploads:ro
+      - ./scripts/saassupportmi-run-backup.sh:/run-backup.sh:ro
+      - ./scripts/saassupportmi-backup-scheduler.sh:/backup-scheduler.sh:ro
+    networks:
+      - saassupportmi_backend_net
+    depends_on:
+      saassupportmi_database:
+        condition: service_healthy
+    command: sh -c "apk add --no-cache openssl tar gzip postgresql-client e2fsprogs >/dev/null && touch /tmp/deps-ready && tr -d '\\015' < /backup-scheduler.sh | sh"
+    healthcheck:
+      test: [ "CMD-SHELL", "test -f /tmp/deps-ready" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    logging: *default-logging
+    cap_drop:
+      - ALL
+    cap_add:
+      - LINUX_IMMUTABLE
+    tmpfs:
+      - /tmp
+    <<: *security-defaults

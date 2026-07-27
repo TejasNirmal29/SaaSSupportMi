@@ -1,0 +1,34 @@
+import { z } from "zod";
+import { parsePagination } from "@/lib/pagination.mts";
+
+export const IdParamDto = z.object({ id: z.string().min(1) });
+
+/** Shared list query for departments table. */
+export const OrgStructureListQueryDto = z
+  .object({
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+    search: z.string().trim().max(200).optional(),
+  })
+  .transform((raw) => {
+    const { page, limit } = parsePagination(raw);
+    return {
+      page,
+      limit,
+      search: raw.search || undefined,
+    };
+  });
+export type OrgStructureListQueryDtoType = z.infer<typeof OrgStructureListQueryDto>;
+
+export const CreateDepartmentDto = z.object({
+  name: z.string().min(1).max(128).trim(),
+  code: z.string().max(32).trim().optional(),
+  email: z.string().email().optional().or(z.literal("")),
+  managerId: z.string().min(1).optional().nullable(),
+});
+export type CreateDepartmentDtoType = z.infer<typeof CreateDepartmentDto>;
+
+export const UpdateDepartmentDto = CreateDepartmentDto.partial().extend({
+  isActive: z.boolean().optional(),
+});
+export type UpdateDepartmentDtoType = z.infer<typeof UpdateDepartmentDto>;

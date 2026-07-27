@@ -1,0 +1,46 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { refreshSession } from "@redux/features/auth/slice";
+import {
+  homePathForRole,
+  portalPathPrefixForRole,
+} from "@helpers/permissions";
+
+/** Keeps Redux user/plan/features in sync with the server on app load. */
+export default function SessionBootstrap({ children }) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const token = useSelector((state) => state.auth.token);
+  const user = useSelector((state) => state.auth.user);
+
+  useEffect(() => {
+    if (token) {
+      dispatch(refreshSession());
+    }
+  }, [dispatch, token]);
+
+  // If DB role was repaired, move off the wrong portal (e.g. agent → org admin)
+  useEffect(() => {
+    if (!token || !user?.role) return;
+    const expected = portalPathPrefixForRole(user.role);
+    if (!expected) return;
+    const onPortalPath =
+      location.pathname.startsWith("/platform") ||
+      location.pathname.startsWith("/super-admin") ||
+      location.pathname.startsWith("/agent") ||
+      location.pathname.startsWith("/technician");
+    if (!onPortalPath) return;
+    if (
+      location.pathname.startsWith(expected) ||
+      (user.role === "EMPLOYEE" &&
+        location.pathname.startsWith("/technician"))
+    ) {
+      return;
+    }
+    navigate(homePathForRole(user.role), { replace: true });
+  }, [token, user?.role, location.pathname, navigate]);
+
+  return children;
+}

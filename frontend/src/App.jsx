@@ -1,0 +1,46 @@
+import React, { Suspense as AppLoading } from "react";
+import { Provider } from "react-redux";
+import { store, persistor } from "@redux/store";
+import { PersistGate } from "redux-persist/integration/react";
+import { BrowserRouter as AppRouter } from "react-router-dom";
+import Fallback from "@components/Fallback";
+import { ConfigProvider as AppTheme } from "antd";
+import NotificationProvider from "@components/NotificationProvider";
+import SessionBootstrap from "@components/SessionBootstrap";
+import { ThemeProvider, useTheme } from "@contexts/ThemeContext";
+import { buildAntTheme } from "@config/theme";
+import "@styles/themes.css";
+import "./global.css";
+
+const Navigation = React.lazy(() => import("@navigation"));
+
+function ThemedApp() {
+  const { resolvedMode } = useTheme();
+  return (
+    <AppTheme theme={buildAntTheme(resolvedMode)}>
+      <NotificationProvider>
+        <SessionBootstrap>
+          <AppLoading fallback={<Fallback />}>
+            <Navigation />
+          </AppLoading>
+        </SessionBootstrap>
+      </NotificationProvider>
+    </AppTheme>
+  );
+}
+
+function App() {
+  return (
+    <Provider store={store}>
+      <PersistGate persistor={persistor} loading={<Fallback />}>
+        <AppRouter>
+          <ThemeProvider>
+            <ThemedApp />
+          </ThemeProvider>
+        </AppRouter>
+      </PersistGate>
+    </Provider>
+  );
+}
+
+export default App;

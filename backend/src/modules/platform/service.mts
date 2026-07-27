@@ -1,0 +1,721 @@
+import { prisma } from "@/lib/prisma.mts";
+import BcryptService from "@/lib/brcypt.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
+import AuditService from "@/utils/audit.service.mts";
+import { seedOrgCategories } from "@/lib/orgCategorySeed.mts";
+import { seedOrgRoles, seedOrgStructure } from "@/lib/orgRoleSeed.mts";
+import {
+  AuditAction,
+  ActorType,
+  Role,
+  OrganizationStatus,
+  type Prisma,
+} from "@prisma/client.ts";
+import type { JWTPayload } from "@/lib/jwt.mts";
+import type {
+  CreateOrganizationDtoType,
+  UpdateOrganizationDtoType,
+  CreatePlanDtoType,
+  UpdatePlanDtoType,
+  CreatePlatformOperatorDtoType,
+  UpdatePlatformOperatorDtoType,
+  PlatformAuditQueryDtoType,
+} from "./dto.mts";
+
+class PlatformService {
+  async listPlans() {
+    return prisma.plan.findMany({
+      orderBy: [{ sortOrder: "asc" }, { isActive: "desc" }, { code: "asc" }],
+    });
+  }
+
+  async createPlan(dto: CreatePlanDtoType, actor: JWTPayload, ip?: string) {
+    const code = dto.code.toUpperCase();
+    const exists = await prisma.plan.findUnique({ where: { code } });
+    if (exists) throw new AppError("Plan code already exists", 409);
+
+    const plan = await prisma.plan.create({
+      data: {
+        code,
+        name: dto.name,
+        description: dto.description ?? null,
+        supportTier: dto.supportTier ?? null,
+        sortOrder: dto.sortOrder ?? 0,
+        maxAgents: dto.maxAgents ?? null,
+        maxOrgAdmins: dto.maxOrgAdmins ?? null,
+        maxTicketsYear: dto.maxTicketsYear ?? null,
+        maxContacts: dto.maxContacts ?? null,
+        storageMb: dto.storageMb ?? null,
+        featureTicketing: dto.featureTicketing ?? true,
+        featureAssignAgents: dto.featureAssignAgents ?? true,
+        featureEmailNotifications: dto.featureEmailNotifications ?? true,
+        featureAuditLogs: dto.featureAuditLogs ?? true,
+        featureRbac: dto.featureRbac ?? true,
+        featureReports: dto.featureReports ?? false,
+        featureSla: dto.featureSla ?? false,
+        featureMfa: dto.featureMfa ?? false,
+        isActive: dto.isActive ?? true,
+      },
+    });
+
+    void AuditService.log({
+      action: AuditAction.PLAN_CREATED,
+      entityType: "Plan",
+      entityId: plan.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      organizationId: null,
+      detail: { code: plan.code, name: plan.name },
+      ipAddress: ip,
+    }).catch(console.error);
+
+    return plan;
+  }
+
+  async updatePlan(
+    code: string,
+    dto: UpdatePlanDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    const existing = await prisma.plan.findUnique({
+      where: { code: code.toUpperCase() },
+    });
+    if (!existing) throw new AppError("Plan not found", 404);
+    const plan = await prisma.plan.update({
+      where: { code: existing.code },
+      data: dto,
+    });
+
+    void AuditService.log({
+      action: AuditAction.PLAN_UPDATED,
+      entityType: "Plan",
+      entityId: plan.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      organizationId: null,
+      detail: { code: plan.code, changes: dto as Record<string, unknown> },
+      ipAddress: ip,
+    }).catch(console.error);
+
+    return plan;
+  }
+
+  async getDashboard() {
+    const [orgTotal, activeOrgs, suspendedOrgs, trialOrgs, userTotal, plans] =
+      await Promise.all([
+        prisma.organization.count(),
+        prisma.organization.count({
+          where: { status: OrganizationStatus.ACTIVE },
+        }),
+        prisma.organization.count({
+          where: { status: OrganizationStatus.SUSPENDED },
+        }),
+        prisma.organization.count({
+          where: { status: OrganizationStatus.TRIAL },
+        }),
+        prisma.user.count({
+          where: { organizationId: { not: null } },
+        }),
+        prisma.plan.findMany({ orderBy: { code: "asc" } }),
+      ]);
+
+    const recentOrgs = await prisma.organization.findMany({
+      take: 5,
+      orderBy: { createdAt: "desc" },
+      include: {
+        plan: true,
+        _count: { select: { users: true } },
+      },
+    });
+
+    return {
+      stats: {
+        organizations: orgTotal,
+        activeOrganizations: activeOrgs,
+        suspendedOrganizations: suspendedOrgs,
+        trialOrganizations: trialOrgs,
+        totalUsers: userTotal,
+        plans: plans.length,
+      },
+      recentOrganizations: recentOrgs.map((o) => ({
+        id: o.id,
+        name: o.name,
+        slug: o.slug,
+        status: o.status,
+        plan: o.plan,
+        users: o._count.users,
+        createdAt: o.createdAt,
+      })),
+    };
+  }
+
+  async listOrganizations() {
+    const orgs = await prisma.organization.findMany({
+      include: {
+        plan: true,
+        _count: {
+          select: {
+            customers: true,
+            tickets: true,
+            users: true,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const orgIds = orgs.map((o) => o.id);
+    const [agentCounts, orgAdminCounts] = await Promise.all([
+      prisma.user.groupBy({
+        by: ["organizationId"],
+        where: {
+          organizationId: { in: orgIds },
+          role: Role.EMPLOYEE,
+          isActive: true,
+        },
+        _count: { _all: true },
+      }),
+      prisma.user.groupBy({
+        by: ["organizationId"],
+        where: {
+          organizationId: { in: orgIds },
+          role: Role.ORG_ADMIN,
+          isActive: true,
+        },
+        _count: { _all: true },
+      }),
+    ]);
+    const agentsByOrg = new Map(
+      agentCounts.map((row) => [row.organizationId!, row._count._all]),
+    );
+    const orgAdminsByOrg = new Map(
+      orgAdminCounts.map((row) => [row.organizationId!, row._count._all]),
+    );
+
+    return orgs.map((o) => ({
+      id: o.id,
+      name: o.name,
+      slug: o.slug,
+      status: o.status,
+      yearKey: o.yearKey,
+      ticketCountYear: o.ticketCountYear,
+      storageUsedBytes: o.storageUsedBytes.toString(),
+      createdAt: o.createdAt,
+      updatedAt: o.updatedAt,
+      plan: {
+        id: o.plan.id,
+        code: o.plan.code,
+        name: o.plan.name,
+        description: o.plan.description,
+        supportTier: o.plan.supportTier,
+        maxAgents: o.plan.maxAgents,
+        maxOrgAdmins: o.plan.maxOrgAdmins,
+        maxTicketsYear: o.plan.maxTicketsYear,
+        maxContacts: o.plan.maxContacts,
+        storageMb: o.plan.storageMb,
+        featureTicketing: o.plan.featureTicketing,
+        featureAssignAgents: o.plan.featureAssignAgents,
+        featureEmailNotifications: o.plan.featureEmailNotifications,
+        featureAuditLogs: o.plan.featureAuditLogs,
+        featureRbac: o.plan.featureRbac,
+        featureReports: o.plan.featureReports,
+        featureSla: o.plan.featureSla,
+        featureMfa: o.plan.featureMfa,
+      },
+      usage: {
+        agents: agentsByOrg.get(o.id) ?? 0,
+        orgAdmins: orgAdminsByOrg.get(o.id) ?? 0,
+        contacts: o._count.customers,
+        tickets: o._count.tickets,
+        users: o._count.users,
+        ticketsThisYear: o.ticketCountYear,
+        storageUsedMb: Number(o.storageUsedBytes / (1024n * 1024n)),
+        storageUsedBytes: o.storageUsedBytes.toString(),
+      },
+    }));
+  }
+
+  async getOrganization(id: string) {
+    const org = await prisma.organization.findUnique({
+      where: { id },
+      include: {
+        plan: true,
+        users: {
+          where: { role: Role.ORG_ADMIN },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            isActive: true,
+            createdAt: true,
+          },
+        },
+        _count: {
+          select: {
+            customers: true,
+            tickets: true,
+            users: true,
+          },
+        },
+      },
+    });
+    if (!org) throw new AppError("Organization not found", 404);
+
+    const agentCount = await prisma.user.count({
+      where: { organizationId: id, role: Role.EMPLOYEE },
+    });
+
+    return {
+      ...org,
+      storageUsedBytes: org.storageUsedBytes.toString(),
+      usage: {
+        agents: agentCount,
+        contacts: org._count.customers,
+        tickets: org._count.tickets,
+        ticketsThisYear: org.ticketCountYear,
+      },
+    };
+  }
+
+  async createOrganization(
+    dto: CreateOrganizationDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    const plan = await prisma.plan.findUnique({ where: { code: dto.planCode } });
+    if (!plan) throw new AppError("Plan not found", 404);
+
+    const slugTaken = await prisma.organization.findUnique({
+      where: { slug: dto.slug },
+    });
+    if (slugTaken) throw new AppError("Organization slug already in use", 409);
+
+    const passwordHash = await BcryptService.hashPassword(dto.adminPassword);
+    const yearKey = new Date().getFullYear();
+
+    const org = await prisma.$transaction(async (tx) => {
+      const created = await tx.organization.create({
+        data: {
+          name: dto.name,
+          slug: dto.slug,
+          status: dto.status ?? OrganizationStatus.ACTIVE,
+          planId: plan.id,
+          yearKey,
+          ticketCountYear: 0,
+        },
+      });
+
+      await seedOrgCategories(tx, created.id);
+      const roleMap = await seedOrgRoles(tx, created.id);
+      await seedOrgStructure(tx, created.id);
+
+      await tx.user.create({
+        data: {
+          name: dto.adminName,
+          email: dto.adminEmail,
+          phone: dto.adminPhone,
+          passwordHash,
+          role: Role.ORG_ADMIN,
+          isSystemAdmin: true,
+          isActive: true,
+          organizationId: created.id,
+          orgRoleId: roleMap["org-owner"],
+        },
+      });
+
+      return created;
+    });
+
+    void AuditService.log({
+      action: AuditAction.ORG_CREATED,
+      entityType: "Organization",
+      entityId: org.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      organizationId: org.id,
+      detail: {
+        name: org.name,
+        slug: org.slug,
+        planCode: dto.planCode,
+        adminEmail: dto.adminEmail,
+      },
+      ipAddress: ip,
+    }).catch(console.error);
+
+    void AuditService.log({
+      action: AuditAction.PLAN_ASSIGNED,
+      entityType: "Organization",
+      entityId: org.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      organizationId: org.id,
+      detail: { planCode: dto.planCode },
+      ipAddress: ip,
+    }).catch(console.error);
+
+    return this.getOrganization(org.id);
+  }
+
+  async updateOrganization(
+    id: string,
+    dto: UpdateOrganizationDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    const existing = await prisma.organization.findUnique({
+      where: { id },
+      include: { plan: true },
+    });
+    if (!existing) throw new AppError("Organization not found", 404);
+
+    let planId = existing.planId;
+    if (dto.planCode) {
+      const plan = await prisma.plan.findUnique({
+        where: { code: dto.planCode },
+      });
+      if (!plan) throw new AppError("Plan not found", 404);
+      planId = plan.id;
+    }
+
+    const updated = await prisma.organization.update({
+      where: { id },
+      data: {
+        ...(dto.name !== undefined && { name: dto.name }),
+        ...(dto.status !== undefined && { status: dto.status }),
+        ...(dto.planCode !== undefined && { planId }),
+      },
+    });
+
+    if (dto.status === OrganizationStatus.SUSPENDED) {
+      void AuditService.log({
+        action: AuditAction.ORG_SUSPENDED,
+        entityType: "Organization",
+        entityId: id,
+        actorName: actor.name,
+        actorType: ActorType.USER,
+        performedByUserId: actor.id,
+        organizationId: id,
+        ipAddress: ip,
+      }).catch(console.error);
+    } else if (
+      dto.status === OrganizationStatus.ACTIVE &&
+      existing.status === OrganizationStatus.SUSPENDED
+    ) {
+      void AuditService.log({
+        action: AuditAction.ORG_ACTIVATED,
+        entityType: "Organization",
+        entityId: id,
+        actorName: actor.name,
+        actorType: ActorType.USER,
+        performedByUserId: actor.id,
+        organizationId: id,
+        ipAddress: ip,
+      }).catch(console.error);
+    } else {
+      void AuditService.log({
+        action: AuditAction.ORG_UPDATED,
+        entityType: "Organization",
+        entityId: id,
+        actorName: actor.name,
+        actorType: ActorType.USER,
+        performedByUserId: actor.id,
+        organizationId: id,
+        detail: dto as Record<string, unknown>,
+        ipAddress: ip,
+      }).catch(console.error);
+    }
+
+    if (dto.planCode && dto.planCode !== existing.plan.code) {
+      void AuditService.log({
+        action: AuditAction.PLAN_ASSIGNED,
+        entityType: "Organization",
+        entityId: id,
+        actorName: actor.name,
+        actorType: ActorType.USER,
+        performedByUserId: actor.id,
+        organizationId: id,
+        detail: {
+          from: existing.plan.code,
+          to: dto.planCode,
+        },
+        ipAddress: ip,
+      }).catch(console.error);
+    }
+
+    return this.getOrganization(updated.id);
+  }
+
+  async suspendOrganization(id: string, actor: JWTPayload, ip?: string) {
+    return this.updateOrganization(
+      id,
+      { status: OrganizationStatus.SUSPENDED },
+      actor,
+      ip,
+    );
+  }
+
+  async activateOrganization(id: string, actor: JWTPayload, ip?: string) {
+    return this.updateOrganization(
+      id,
+      { status: OrganizationStatus.ACTIVE },
+      actor,
+      ip,
+    );
+  }
+
+  async assignPlan(
+    id: string,
+    planCode: string,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    return this.updateOrganization(id, { planCode }, actor, ip);
+  }
+
+  async listOperators() {
+    return prisma.user.findMany({
+      where: {
+        role: Role.PLATFORM_SUPER_ADMIN,
+        organizationId: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        isActive: true,
+        isSystemAdmin: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      orderBy: { createdAt: "asc" },
+    });
+  }
+
+  async createOperator(dto: CreatePlatformOperatorDtoType) {
+    const exists = await prisma.user.findFirst({
+      where: {
+        OR: [{ email: dto.email }, { phone: dto.phone }],
+        organizationId: null,
+        role: Role.PLATFORM_SUPER_ADMIN,
+      },
+    });
+    if (exists) throw new AppError("Email or phone already in use", 409);
+
+    const passwordHash = await BcryptService.hashPassword(dto.password);
+    return prisma.user.create({
+      data: {
+        name: dto.name,
+        email: dto.email,
+        phone: dto.phone,
+        passwordHash,
+        role: Role.PLATFORM_SUPER_ADMIN,
+        isSystemAdmin: dto.isSystemAdmin ?? true,
+        isActive: true,
+        organizationId: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        isActive: true,
+        isSystemAdmin: true,
+        createdAt: true,
+      },
+    });
+  }
+
+  async updateOperator(
+    id: string,
+    dto: UpdatePlatformOperatorDtoType,
+    actor: JWTPayload,
+  ) {
+    const existing = await prisma.user.findFirst({
+      where: {
+        id,
+        role: Role.PLATFORM_SUPER_ADMIN,
+        organizationId: null,
+      },
+    });
+    if (!existing) throw new AppError("Platform admin not found", 404);
+
+    if (existing.id === actor.id && dto.isActive === false) {
+      throw new AppError("Cannot deactivate your own account", 400);
+    }
+
+    const passwordHash = dto.password
+      ? await BcryptService.hashPassword(dto.password)
+      : undefined;
+
+    return prisma.user.update({
+      where: { id },
+      data: {
+        ...(dto.name !== undefined && { name: dto.name }),
+        ...(dto.phone !== undefined && { phone: dto.phone }),
+        ...(dto.isSystemAdmin !== undefined && {
+          isSystemAdmin: dto.isSystemAdmin,
+        }),
+        ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+        ...(passwordHash && { passwordHash }),
+        ...(dto.isSystemAdmin !== undefined || dto.isActive === false
+          ? { tokenVersion: { increment: 1 } }
+          : {}),
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        isActive: true,
+        isSystemAdmin: true,
+        updatedAt: true,
+      },
+    });
+  }
+
+  async toggleOperator(id: string, actor: JWTPayload) {
+    const existing = await prisma.user.findFirst({
+      where: {
+        id,
+        role: Role.PLATFORM_SUPER_ADMIN,
+        organizationId: null,
+      },
+    });
+    if (!existing) throw new AppError("Platform admin not found", 404);
+    if (existing.id === actor.id) {
+      throw new AppError("Cannot deactivate your own account", 400);
+    }
+    return this.updateOperator(
+      id,
+      { isActive: !existing.isActive },
+      actor,
+    );
+  }
+
+  async listAuditLogs(query: PlatformAuditQueryDtoType) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const skip = (page - 1) * limit;
+    const search = query.search?.trim();
+    const upperSearch = search?.toUpperCase();
+    const enumSearchToken = upperSearch?.replace(/\s+/g, "_");
+
+    const matchingActions = enumSearchToken
+      ? Object.values(AuditAction).filter((value) =>
+          value.includes(enumSearchToken),
+        )
+      : [];
+
+    let actionFilter: AuditAction | undefined;
+    if (query.action) {
+      const token = String(query.action).trim().toUpperCase().replace(/\s+/g, "_");
+      if (Object.values(AuditAction).includes(token as AuditAction)) {
+        actionFilter = token as AuditAction;
+      } else {
+        const fuzzy = Object.values(AuditAction).filter((v) => v.includes(token));
+        if (fuzzy.length === 1) actionFilter = fuzzy[0] as AuditAction;
+      }
+    }
+
+    const where: Prisma.AuditLogWhereInput = {
+      AND: [
+        query.organizationId
+          ? { organizationId: query.organizationId }
+          : undefined,
+        search
+          ? {
+              OR: [
+                { actorName: { contains: search, mode: "insensitive" } },
+                { entityType: { contains: search, mode: "insensitive" } },
+                { entityId: { contains: search, mode: "insensitive" } },
+                { ipAddress: { contains: search, mode: "insensitive" } },
+                ...(upperSearch &&
+                Object.values(AuditAction).includes(upperSearch as AuditAction)
+                  ? [{ action: { equals: upperSearch as AuditAction } }]
+                  : []),
+                ...(matchingActions.length > 0
+                  ? [{ action: { in: matchingActions } }]
+                  : []),
+                {
+                  organization: {
+                    is: {
+                      OR: [
+                        { name: { contains: search, mode: "insensitive" } },
+                        { slug: { contains: search, mode: "insensitive" } },
+                      ],
+                    },
+                  },
+                },
+              ],
+            }
+          : undefined,
+        actionFilter ? { action: actionFilter } : undefined,
+        query.entityType
+          ? { entityType: { contains: query.entityType, mode: "insensitive" } }
+          : undefined,
+        query.actorType ? { actorType: query.actorType } : undefined,
+        query.fromDate
+          ? { createdAt: { gte: new Date(query.fromDate) } }
+          : undefined,
+        query.toDate
+          ? { createdAt: { lte: new Date(query.toDate) } }
+          : undefined,
+      ].filter(Boolean) as Prisma.AuditLogWhereInput[],
+    };
+
+    const [total, rows] = await Promise.all([
+      prisma.auditLog.count({ where }),
+      prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limit,
+        include: {
+          performedByUser: {
+            select: { id: true, name: true, email: true },
+          },
+          organization: {
+            select: { id: true, name: true, slug: true },
+          },
+          ticket: { select: { id: true, ticketNo: true } },
+        },
+      }),
+    ]);
+
+    return {
+      data: rows,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
+  }
+
+  async getAuditLog(id: string) {
+    const row = await prisma.auditLog.findUnique({
+      where: { id },
+      include: {
+        performedByUser: {
+          select: { id: true, name: true, email: true },
+        },
+        organization: {
+          select: { id: true, name: true, slug: true },
+        },
+        ticket: { select: { id: true, ticketNo: true } },
+      },
+    });
+    if (!row) throw new AppError("Audit log not found", 404);
+    return row;
+  }
+}
+
+export default new PlatformService();

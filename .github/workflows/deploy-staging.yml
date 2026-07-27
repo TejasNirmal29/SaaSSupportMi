@@ -1,0 +1,329 @@
+name: SaaSSupportMi — Build & Deploy to Staging
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: saassupportmi
+  PUBLIC_ORIGIN: https://staging.supportmi.raccainfotech.com
+  PUBLIC_API_URL: https://staging.supportmi.raccainfotech.com/api/v1
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests, typecheck & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Backend — install, typecheck, test & build
+        working-directory: ./backend
+        run: |
+          npm ci
+          npx prisma generate
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Frontend — install, test & build
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+  build:
+    name: Build & Push Staging Images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: test
+    if: needs.test.result == 'success'
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      owner_lower: ${{ steps.owner.outputs.value }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Normalise owner to lowercase
+        id: owner
+        run: echo "value=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f7ce87c1d6bead3e36075b2ce75da1f6cc28aaca
+
+      - uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build & push — frontend (staging)
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-frontend:staging
+          cache-from: type=gha,scope=saassupportmi-frontend-staging
+          cache-to: type=gha,mode=max,scope=saassupportmi-frontend-staging
+          build-args: |
+            VITE_BASE_URL=${{ env.PUBLIC_API_URL }}
+
+      - name: Build & push — backend (staging)
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}-backend:staging
+          cache-from: type=gha,scope=saassupportmi-backend-staging
+          cache-to: type=gha,mode=max,scope=saassupportmi-backend-staging
+
+  deploy:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: build
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Write .env.staging
+        run: |
+          mkdir -p .deploy
+          cat > .deploy/.env.staging << ENVEOF
+          NODE_ENV=staging
+          PORT=8000
+          APP_VERSION=staging
+
+          DATA_ROOT=/mnt/racca-data/saassupportmi-staging
+
+          DB_NAME="$DB_NAME"
+          DB_USER="$DB_USER"
+          DB_PASSWORD="$DB_PASSWORD"
+
+          JWT_SECRET="$JWT_SECRET"
+          JWT_EXPIRATION=1d
+          PASSWORD_RESET_SECRET="$PASSWORD_RESET_SECRET"
+          PASSWORD_RESET_EXPIRATION=15m
+
+          CORS_ORIGIN=https://staging.supportmi.raccainfotech.com
+          FRONTEND_BASE_URL=https://staging.supportmi.raccainfotech.com
+          FRONTEND_RESET_PASSWORD_URL=https://staging.supportmi.raccainfotech.com/reset-password
+          APP_PUBLIC_URL=https://staging.supportmi.raccainfotech.com
+          VITE_BASE_URL=https://staging.supportmi.raccainfotech.com/api/v1
+
+          UPLOAD_BASE_DIR=/app/data/uploads
+          STORAGE_INTERNAL_SECRET="$STORAGE_INTERNAL_SECRET"
+
+          SMTP_HOST="$SMTP_HOST"
+          SMTP_PORT="$SMTP_PORT"
+          SMTP_SECURE="$SMTP_SECURE"
+          SMTP_USER="$STAGING_SMTP_USER"
+          SMTP_PASS="$STAGING_SMTP_PASS"
+
+          RATE_LIMIT_MAX=500
+          AUTH_RATE_LIMIT_MAX=250
+
+          HELPDESK_EMAIL=tejasnirmal252@gmail.com
+
+          GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
+          ENVEOF
+          chmod 600 .deploy/.env.staging
+        env:
+          OWNER_LOWER: ${{ needs.build.outputs.owner_lower }}
+          DB_NAME: ${{ secrets.STAGING_DB_NAME }}
+          DB_USER: ${{ secrets.STAGING_DB_USER }}
+          DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+          JWT_SECRET: ${{ secrets.STAGING_JWT_SECRET }}
+          PASSWORD_RESET_SECRET: ${{ secrets.STAGING_PASSWORD_RESET_SECRET }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
+          STAGING_SMTP_USER: ${{ secrets.STAGING_SMTP_USER }}
+          STAGING_SMTP_PASS: ${{ secrets.STAGING_SMTP_PASS }}
+          STORAGE_INTERNAL_SECRET: ${{ secrets.STORAGE_INTERNAL_SECRET }}
+
+      - name: Prepare /opt/saassupportmi-staging on server
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            set -euo pipefail
+            # No sudo in CI. Bootstrap once as admin — see infra/FIRST_DEPLOY.md
+            ROOT=/opt/saassupportmi-staging
+            DATA=/mnt/racca-data/saassupportmi-staging
+
+            if mkdir -p "$ROOT"/storage 2>/dev/null; then
+              echo "✅ $ROOT writable by $USER"
+            else
+              echo "❌ Cannot write $ROOT as $USER."
+              echo "One-time (interactive sudo as admin — do NOT grant deploy NOPASSWD: ALL):"
+              echo "  sudo mkdir -p $ROOT/storage"
+              echo "  sudo mkdir -p $DATA/{database,uploads/customers/gst,uploads/tickets/proofs}"
+              echo "  sudo chown -R $USER:$USER $ROOT"
+              echo "  sudo chown -R 70:70 $DATA/database"
+              echo "  sudo chown -R 1001:1001 $DATA/uploads"
+              echo "See infra/FIRST_DEPLOY.md"
+              exit 1
+            fi
+
+            if [ ! -d "$DATA" ]; then
+              echo "❌ Missing $DATA — create once per infra/FIRST_DEPLOY.md"
+              exit 1
+            fi
+            missing=0
+            for d in database uploads; do
+              if [ ! -d "$DATA/$d" ]; then
+                echo "❌ Missing $DATA/$d"
+                missing=1
+              fi
+            done
+            if [ "$missing" -ne 0 ]; then
+              echo "Create data dirs once as admin (infra/FIRST_DEPLOY.md) — CI will not sudo chown."
+              exit 1
+            fi
+
+            if [ -f "$ROOT/.env.staging" ]; then
+              chmod 600 "$ROOT/.env.staging" || true
+            fi
+
+      - name: Copy .env.staging to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: ".deploy/.env.staging"
+          target: "/opt/saassupportmi-staging"
+          strip_components: 1
+
+      - name: Copy docker-compose.staging.yml to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/docker-compose.staging.yml"
+          target: "/opt/saassupportmi-staging"
+          strip_components: 1
+
+      - name: Copy staging storage config to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/storage/nginx.conf,infra/storage/entrypoint.sh"
+          target: "/opt/saassupportmi-staging"
+          strip_components: 1
+
+      - name: Cleanup local deploy files
+        if: always()
+        run: rm -rf .deploy
+
+      - name: Deploy staging via SSH
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
+        env:
+          GHCR_PAT: ${{ secrets.GHCR_PAT }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          envs: GHCR_PAT,GHCR_USERNAME
+          script: |
+            set -euo pipefail
+            cd /opt/saassupportmi-staging
+
+            chmod 600 .env.staging 2>/dev/null || true
+
+            echo "${GHCR_PAT}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
+
+            pull_with_retry() {
+              local attempt=1
+              local max_attempts=5
+              while [ "$attempt" -le "$max_attempts" ]; do
+                if docker compose -f docker-compose.staging.yml --env-file .env.staging pull; then
+                  return 0
+                fi
+                echo "⚠️  Image pull failed (attempt ${attempt}/${max_attempts}); retrying in 15s..."
+                attempt=$((attempt + 1))
+                sleep 15
+              done
+              return 1
+            }
+
+            pull_with_retry
+
+            # ── Database migrations ───────────────────────────────────────
+            echo "🔄 Running database migrations ..."
+            docker compose -f docker-compose.staging.yml --env-file .env.staging --profile migrate up saassupportmi_staging_migrate --no-build
+
+            MIGRATE_ID=$(docker ps -a --filter "name=SaaSSupportMi_staging_migrate" --filter "status=exited" -q | head -1 || true)
+            if [ -n "${MIGRATE_ID}" ]; then
+              MIGRATE_EXIT=$(docker inspect -f '{{.State.ExitCode}}' "${MIGRATE_ID}" 2>/dev/null || echo "unknown")
+              if [ "${MIGRATE_EXIT}" != "0" ]; then
+                echo "❌ Migrations failed (exit: ${MIGRATE_EXIT})"
+                docker compose -f docker-compose.staging.yml --env-file .env.staging logs saassupportmi_staging_migrate
+                exit 1
+              fi
+              echo "✅ Migrations completed successfully"
+            else
+              echo "❌ Could not find migrate container — failing deploy"
+              exit 1
+            fi
+
+            docker compose -f docker-compose.staging.yml --env-file .env.staging down || true
+            docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --no-build
+
+            BACKEND_OK=false
+            for i in $(seq 1 24); do
+              if wget -q --timeout=3 -O- http://127.0.0.1:8009/api/v1/health >/dev/null 2>&1; then
+                echo "✅ Staging backend healthy"
+                BACKEND_OK=true
+                break
+              fi
+              echo "  waiting... attempt ${i}/24"
+              sleep 5
+            done
+            [ "$BACKEND_OK" = "true" ] || { echo "❌ Staging backend health failed"; exit 1; }
+
+            FRONTEND_OK=false
+            for i in $(seq 1 12); do
+              if wget -q --timeout=3 -O- http://127.0.0.1:3009/health >/dev/null 2>&1; then
+                echo "✅ Staging frontend healthy"
+                FRONTEND_OK=true
+                break
+              fi
+              sleep 5
+            done
+            [ "$FRONTEND_OK" = "true" ] || { echo "❌ Staging frontend health failed"; exit 1; }
+
+            echo "✅ Staging deployed — https://staging.supportmi.raccainfotech.com (3009/8009)"
+            docker image prune -f

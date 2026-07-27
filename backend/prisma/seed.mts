@@ -1,0 +1,318 @@
+import {
+  PrismaClient,
+  Role,
+  OrganizationStatus,
+} from "./generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import Bcrypt from "../src/lib/brcypt.mts";
+import dotenv from "dotenv";
+import { seedOrgCategories } from "../src/lib/orgCategorySeed.mts";
+import { seedOrgRoles, seedOrgStructure } from "../src/lib/orgRoleSeed.mts";
+
+const envFile = `.env.${process.env.NODE_ENV || "development"}`;
+dotenv.config({ path: envFile });
+
+const getRequiredEnv = (key: string): string => {
+  const value = process.env[key]?.trim();
+  if (!value) throw new Error(`${key} is required`);
+  return value;
+};
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({
+    connectionString: getRequiredEnv("DATABASE_URL"),
+  }),
+});
+
+const PLANS = [
+  {
+    code: "BASIC",
+    name: "Basic",
+    description:
+      "Essential ticketing features to efficiently manage and resolve internal support requests.",
+    supportTier: "48h",
+    sortOrder: 1,
+    maxAgents: 50,
+    maxOrgAdmins: 2,
+    maxTicketsYear: 1000,
+    maxContacts: 200,
+    storageMb: 10240,
+    featureTicketing: true,
+    featureAssignAgents: true,
+    featureEmailNotifications: true,
+    featureAuditLogs: true,
+    featureRbac: true,
+    featureReports: false,
+    featureSla: false,
+    featureMfa: true,
+    isActive: true,
+  },
+  {
+    code: "BUSINESS",
+    name: "Business",
+    description:
+      "Enhanced automation, SLA management, and reporting for growing teams and multi-department support.",
+    supportTier: "24h",
+    sortOrder: 2,
+    maxAgents: 100,
+    maxOrgAdmins: 5,
+    maxTicketsYear: 5000,
+    maxContacts: 500,
+    storageMb: 25600,
+    featureTicketing: true,
+    featureAssignAgents: true,
+    featureEmailNotifications: true,
+    featureAuditLogs: true,
+    featureRbac: true,
+    featureReports: true,
+    featureSla: true,
+    featureMfa: true,
+    isActive: true,
+  },
+  {
+    code: "ENTERPRISE",
+    name: "Enterprise",
+    description:
+      "A complete enterprise helpdesk solution with advanced workflows, analytics, integrations, and customization for large organizations.",
+    supportTier: "8x5",
+    sortOrder: 3,
+    maxAgents: null,
+    maxOrgAdmins: null,
+    maxTicketsYear: null,
+    maxContacts: 1000,
+    storageMb: null,
+    featureTicketing: true,
+    featureAssignAgents: true,
+    featureEmailNotifications: true,
+    featureAuditLogs: true,
+    featureRbac: true,
+    featureReports: true,
+    featureSla: true,
+    featureMfa: true,
+    isActive: true,
+  },
+];
+
+/** Ensure demo org owner exists with ORG_ADMIN portal role (idempotent). */
+async function upsertDemoOrgAdmin(
+  organizationId: string,
+  orgOwnerRoleId: string,
+) {
+  const email = getRequiredEnv("SA_L2_EMAIL").toLowerCase();
+  const phone = getRequiredEnv("SA_L2_PHONE");
+  const passwordHash = await Bcrypt.hashPassword(
+    getRequiredEnv("SA_L2_PASSWORD"),
+  );
+
+  const existing = await prisma.user.findFirst({
+    where: { organizationId, email },
+  });
+
+  const adminData = {
+    name: "Demo Org Admin",
+    phone,
+    passwordHash,
+    role: Role.ORG_ADMIN,
+    isSystemAdmin: true,
+    superAdminLevel: "LEVEL_1" as const,
+    isActive: true,
+    orgRoleId: orgOwnerRoleId,
+    organizationId,
+  };
+
+  if (existing) {
+    await prisma.user.update({
+      where: { id: existing.id },
+      data: adminData,
+    });
+    return { created: false, email };
+  }
+
+  await prisma.user.create({
+    data: {
+      ...adminData,
+      email,
+    },
+  });
+  return { created: true, email };
+}
+
+async function main() {
+  console.log("Seeding SaaS Support MI...\n");
+
+  for (const plan of PLANS) {
+    await prisma.plan.upsert({
+      where: { code: plan.code },
+      update: { ...plan },
+      create: plan,
+    });
+  }
+  console.log("Plans seeded (Basic / Business / Enterprise)");
+
+  const platformEmail = (
+    process.env.PLATFORM_SA_EMAIL || getRequiredEnv("SA_L1_EMAIL")
+  )
+    .trim()
+    .toLowerCase();
+  const platformPhone =
+    process.env.PLATFORM_SA_PHONE || getRequiredEnv("SA_L1_PHONE");
+  const platformPassword =
+    process.env.PLATFORM_SA_PASSWORD || getRequiredEnv("SA_L1_PASSWORD");
+
+  const passwordHash = await Bcrypt.hashPassword(platformPassword);
+  const existingPlatformSa = await prisma.user.findFirst({
+    where: {
+      email: platformEmail,
+      organizationId: null,
+      role: Role.PLATFORM_SUPER_ADMIN,
+    },
+  });
+  if (existingPlatformSa) {
+    await prisma.user.update({
+      where: { id: existingPlatformSa.id },
+      data: {
+        phone: platformPhone,
+        passwordHash,
+        isSystemAdmin: true,
+        isActive: true,
+      },
+    });
+  } else {
+    await prisma.user.create({
+      data: {
+        name: "Platform Super Admin",
+        email: platformEmail,
+        phone: platformPhone,
+        passwordHash,
+        role: Role.PLATFORM_SUPER_ADMIN,
+        isSystemAdmin: true,
+        isActive: true,
+        organizationId: null,
+      },
+    });
+  }
+  console.log(`Platform SA seeded: ${platformEmail}`);
+
+  const business = await prisma.plan.findUniqueOrThrow({
+    where: { code: "BUSINESS" },
+  });
+
+  let demoOrg = await prisma.organization.findUnique({
+    where: { slug: "demo" },
+  });
+
+  if (!demoOrg) {
+    demoOrg = await prisma.$transaction(async (tx) => {
+      const org = await tx.organization.create({
+        data: {
+          name: "Demo Organization",
+          slug: "demo",
+          status: OrganizationStatus.ACTIVE,
+          planId: business.id,
+          yearKey: new Date().getFullYear(),
+          ticketCountYear: 0,
+        },
+      });
+      await seedOrgCategories(tx, org.id);
+      const roleMap = await seedOrgRoles(tx, org.id);
+      await seedOrgStructure(tx, org.id);
+
+      const orgAdminHash = await Bcrypt.hashPassword(
+        getRequiredEnv("SA_L2_PASSWORD"),
+      );
+      await tx.user.create({
+        data: {
+          name: "Demo Org Admin",
+          email: getRequiredEnv("SA_L2_EMAIL").toLowerCase(),
+          phone: getRequiredEnv("SA_L2_PHONE"),
+          passwordHash: orgAdminHash,
+          role: Role.ORG_ADMIN,
+          isSystemAdmin: true,
+          superAdminLevel: "LEVEL_1",
+          isActive: true,
+          organizationId: org.id,
+          orgRoleId: roleMap["org-owner"],
+        },
+      });
+      return org;
+    });
+    console.log(
+      `Demo org created (slug=demo). Org Admin: ${getRequiredEnv("SA_L2_EMAIL")}`,
+    );
+  } else {
+    // Keep demo org on Business + ACTIVE
+    await prisma.organization.update({
+      where: { id: demoOrg.id },
+      data: {
+        status: OrganizationStatus.ACTIVE,
+        planId: business.id,
+      },
+    });
+
+    const roleCount = await prisma.orgRole.count({
+      where: { organizationId: demoOrg.id },
+    });
+    let orgOwnerRoleId: string | null = null;
+
+    if (roleCount === 0) {
+      await prisma.$transaction(async (tx) => {
+        const roleMap = await seedOrgRoles(tx, demoOrg!.id);
+        orgOwnerRoleId = roleMap["org-owner"];
+      });
+      console.log("Demo org roles backfilled");
+    } else {
+      const owner = await prisma.orgRole.findUnique({
+        where: {
+          organizationId_slug: {
+            organizationId: demoOrg.id,
+            slug: "org-owner",
+          },
+        },
+        select: { id: true },
+      });
+      orgOwnerRoleId = owner?.id ?? null;
+    }
+
+    // Idempotent catalog backfill (upserts inside seedOrgCategories)
+    await prisma.$transaction(async (tx) => {
+      await seedOrgCategories(tx, demoOrg!.id);
+    });
+
+    const deptCount = await prisma.department.count({
+      where: { organizationId: demoOrg.id },
+    });
+    if (deptCount === 0) {
+      await prisma.$transaction(async (tx) => {
+        await seedOrgStructure(tx, demoOrg!.id);
+      });
+      console.log("Demo org department backfilled");
+    }
+
+    if (!orgOwnerRoleId) {
+      throw new Error(
+        'Demo org is missing built-in "org-owner" role — cannot seed Org Admin',
+      );
+    }
+
+    const { created, email } = await upsertDemoOrgAdmin(
+      demoOrg.id,
+      orgOwnerRoleId,
+    );
+    console.log(
+      created
+        ? `Demo Org Admin created: ${email}`
+        : `Demo Org Admin repaired (ORG_ADMIN + org-owner): ${email}`,
+    );
+  }
+
+  console.log("\nSeeding completed.\n");
+}
+
+main()
+  .catch((err) => {
+    console.error("Seed failed:", err);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

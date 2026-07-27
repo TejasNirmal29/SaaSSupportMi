@@ -1,0 +1,15 @@
+# SaaSSupportMi — limited sudo for deploy user (blue/green nginx flip only).
+# Install once on the server (never edit in place under /etc):
+#   sudo install -m 440 infra/sudoers/saassupportmi-deploy /etc/sudoers.d/saassupportmi-deploy
+#   sudo visudo -cf /etc/sudoers.d/saassupportmi-deploy
+#
+# NOT blanket NOPASSWD. deploy may only run the three commands below.
+
+Defaults:deploy !requiretty
+
+Cmnd_Alias SAASSUPPORTMI_NGINX_FLIP = \
+    /usr/bin/install -m 644 /opt/saassupportmi/nginx/saassupportmi-upstreams.generated.conf /etc/nginx/conf.d/saassupportmi-upstreams.conf, \
+    /usr/sbin/nginx -t, \
+    /usr/sbin/nginx -s reload
+
+deploy ALL=(root) NOPASSWD: SAASSUPPORTMI_NGINX_FLIP
