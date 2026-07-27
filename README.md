@@ -24,6 +24,7 @@ npm run dev
 - First-time host setup: [`infra/FIRST_DEPLOY.md`](infra/FIRST_DEPLOY.md)
 - Ports & data paths: [`infra/PORTS.md`](infra/PORTS.md)
 - Make targets: `make bootstrap-prod`, `make deploy-staging`, `make deploy-prod`
+- Branches: **`staging`** → staging host · **`production`** → prod host (no other branches deploy)
 
 Canonical data root on the server: **`/mnt/racca-data/saassupportmi`** (not `/mnt/saassupportmi-data`).
 

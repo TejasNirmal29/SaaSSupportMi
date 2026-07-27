@@ -65,11 +65,11 @@ bootstrap-staging:
 # ── CI deploy ────────────────────────────────────────────────────────────────
 
 deploy-prod-first:
-	gh workflow run deploy.yml --ref main -f first_deploy=true
+	gh workflow run deploy.yml --ref production -f first_deploy=true
 	@echo "Triggered production deploy (first_deploy=true). Watch: gh run watch"
 
 deploy-prod:
-	gh workflow run deploy.yml --ref main -f first_deploy=false
+	gh workflow run deploy.yml --ref production -f first_deploy=false
 	@echo "Triggered production deploy. Watch: gh run watch"
 
 deploy-staging:

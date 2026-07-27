@@ -10,7 +10,19 @@ fi
 
 ESCAPED=$(printf '%s' "$SECRET" | sed 's/[\\&|]/\\&/g')
 
-CONF=/etc/nginx/conf.d/default.conf
+TEMPLATE=/etc/nginx/conf.d/default.conf
+CONF=/tmp/storage-server.conf
+cp "$TEMPLATE" "$CONF"
 sed -i "s|__STORAGE_SECRET_PLACEHOLDER__|${ESCAPED}|g" "$CONF"
 
-exec nginx -g 'daemon off;'
+cat > /tmp/nginx.conf <<'NGX'
+events { worker_connections 1024; }
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+    sendfile      on;
+    include /tmp/storage-server.conf;
+}
+NGX
+
+exec nginx -g 'daemon off;' -c /tmp/nginx.conf

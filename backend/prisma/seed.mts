@@ -9,14 +9,34 @@ import dotenv from "dotenv";
 import { seedOrgCategories } from "../src/lib/orgCategorySeed.mts";
 import { seedOrgRoles, seedOrgStructure } from "../src/lib/orgRoleSeed.mts";
 
+/**
+ * Seeds plans + bootstrap users from env (`.env.${NODE_ENV}`):
+ *
+ * | Portal              | Login path           | Env                          |
+ * |---------------------|----------------------|------------------------------|
+ * | Platform Super Admin| /auth/platform       | SA_L1_* or PLATFORM_SA_*     |
+ * | Demo Org Admin      | /auth/org/demo       | SA_L2_* (org slug = "demo")  |
+ *
+ * Idempotent: re-running updates password/email/phone and repairs roles.
+ */
 const envFile = `.env.${process.env.NODE_ENV || "development"}`;
 dotenv.config({ path: envFile });
 
 const getRequiredEnv = (key: string): string => {
-  const value = process.env[key]?.trim();
+  const value = normalizeSeedEnv(key);
   if (!value) throw new Error(`${key} is required`);
   return value;
 };
+
+/** Trim whitespace, strip wrapping quotes, and remove stray CR/LF from CI secrets. */
+function normalizeSeedEnv(key: string): string {
+  const raw = process.env[key];
+  if (raw == null) return "";
+  return String(raw)
+    .replace(/\r/g, "")
+    .trim()
+    .replace(/^["']|["']$/g, "");
+}
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({
@@ -105,11 +125,15 @@ async function upsertDemoOrgAdmin(
   );
 
   const existing = await prisma.user.findFirst({
-    where: { organizationId, email },
+    where: {
+      organizationId,
+      OR: [{ email }, { phone }],
+    },
   });
 
   const adminData = {
     name: "Demo Org Admin",
+    email,
     phone,
     passwordHash,
     role: Role.ORG_ADMIN,
@@ -131,7 +155,6 @@ async function upsertDemoOrgAdmin(
   await prisma.user.create({
     data: {
       ...adminData,
-      email,
     },
   });
   return { created: true, email };
@@ -150,33 +173,54 @@ async function main() {
   console.log("Plans seeded (Basic / Business / Enterprise)");
 
   const platformEmail = (
-    process.env.PLATFORM_SA_EMAIL || getRequiredEnv("SA_L1_EMAIL")
-  )
-    .trim()
-    .toLowerCase();
+    normalizeSeedEnv("PLATFORM_SA_EMAIL") || getRequiredEnv("SA_L1_EMAIL")
+  ).toLowerCase();
   const platformPhone =
-    process.env.PLATFORM_SA_PHONE || getRequiredEnv("SA_L1_PHONE");
+    normalizeSeedEnv("PLATFORM_SA_PHONE") || getRequiredEnv("SA_L1_PHONE");
   const platformPassword =
-    process.env.PLATFORM_SA_PASSWORD || getRequiredEnv("SA_L1_PASSWORD");
+    normalizeSeedEnv("PLATFORM_SA_PASSWORD") || getRequiredEnv("SA_L1_PASSWORD");
 
   const passwordHash = await Bcrypt.hashPassword(platformPassword);
-  const existingPlatformSa = await prisma.user.findFirst({
+  // Match by email or phone with no org — repair wrong role (ORG_ADMIN drift) instead of inserting duplicates.
+  // Postgres UNIQUE (organizationId, email) allows multiple NULL organizationId rows.
+  const existingPlatformCandidates = await prisma.user.findMany({
     where: {
-      email: platformEmail,
       organizationId: null,
-      role: Role.PLATFORM_SUPER_ADMIN,
+      OR: [{ email: platformEmail }, { phone: platformPhone }],
     },
+    orderBy: { createdAt: "asc" },
   });
-  if (existingPlatformSa) {
+
+  const keep =
+    existingPlatformCandidates.find((u) => u.role === Role.PLATFORM_SUPER_ADMIN) ??
+    existingPlatformCandidates[0] ??
+    null;
+
+  if (keep) {
     await prisma.user.update({
-      where: { id: existingPlatformSa.id },
+      where: { id: keep.id },
       data: {
+        name: "Platform Super Admin",
+        email: platformEmail,
         phone: platformPhone,
         passwordHash,
+        role: Role.PLATFORM_SUPER_ADMIN,
         isSystemAdmin: true,
         isActive: true,
+        organizationId: null,
+        orgRoleId: null,
+        superAdminLevel: null,
       },
     });
+    const duplicates = existingPlatformCandidates.filter((u) => u.id !== keep.id);
+    if (duplicates.length) {
+      await prisma.user.deleteMany({
+        where: { id: { in: duplicates.map((u) => u.id) } },
+      });
+      console.log(
+        `Platform SA repaired + removed ${duplicates.length} duplicate null-org user(s)`,
+      );
+    }
   } else {
     await prisma.user.create({
       data: {

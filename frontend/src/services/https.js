@@ -3,6 +3,47 @@ import qs from "qs";
 import { store } from "@redux/store";
 import { logout } from "@redux/features/auth/slice";
 
+const AUTH_LOGIN_PATHS = [
+  "auth/org/login",
+  "auth/platform/login",
+  "auth/admin/login",
+  "auth/technician/login",
+  "auth/technician/clock-in",
+];
+
+function isAuthLoginRequest(config) {
+  const url = String(config?.url || "");
+  const full = `${config?.baseURL || ""}${url}`;
+  return AUTH_LOGIN_PATHS.some(
+    (path) => url.includes(path) || full.includes(path),
+  );
+}
+
+function getHeaderValue(headers, name) {
+  if (!headers) return null;
+  if (typeof headers.get === "function") {
+    return headers.get(name) || headers.get(name.toLowerCase()) || null;
+  }
+  return headers[name] || headers[name.toLowerCase()] || null;
+}
+
+function setAuthorization(config, token) {
+  const headers = axios.AxiosHeaders.from(config.headers ?? {});
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  } else {
+    headers.delete("Authorization");
+  }
+  config.headers = headers;
+}
+
+function bearerFromConfig(config) {
+  const raw = getHeaderValue(config?.headers, "Authorization");
+  if (typeof raw !== "string") return null;
+  const match = /^Bearer\s+(.+)$/i.exec(raw.trim());
+  return match?.[1] ?? null;
+}
+
 function parseError(messages, status) {
   let payload;
 
@@ -13,11 +54,20 @@ function parseError(messages, status) {
   } else if (Array.isArray(messages)) {
     payload = { messages };
   } else if (typeof messages === "object") {
+    const fromMessage =
+      typeof messages.message === "string" && messages.message.trim()
+        ? messages.message.trim()
+        : null;
+    const fromMessages =
+      Array.isArray(messages.messages) && messages.messages.length
+        ? messages.messages
+        : null;
+    const fromError =
+      typeof messages.error === "string"
+        ? messages.error
+        : messages.error?.message || null;
     const normalized =
-      messages.messages ||
-      messages.message ||
-      messages.error ||
-      "Request failed";
+      fromMessage || fromMessages || fromError || "Request failed";
     payload = {
       messages: Array.isArray(normalized) ? normalized : [normalized],
     };
@@ -51,13 +101,24 @@ const https = axios.create({
   paramsSerializer: (params) => qs.stringify(params, { indices: false }),
 });
 
+/**
+ * Token attach order:
+ * 1. Login / public auth → never send Authorization
+ * 2. All other requests → Bearer from Redux (sessionStorage via redux-persist)
+ * 3. On 401 → logout only if the failed request used the *current* token
+ */
 https.interceptors.request.use(
   (config) => {
+    if (isAuthLoginRequest(config)) {
+      setAuthorization(config, null);
+      return config;
+    }
+
     const token = store.getState().auth?.token;
-    config.headers = {
-      ...config.headers,
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    };
+    setAuthorization(
+      config,
+      typeof token === "string" && token.trim() ? token.trim() : null,
+    );
     return config;
   },
   (error) => Promise.reject(error),
@@ -68,7 +129,13 @@ https.interceptors.response.use(
   (error) => {
     const status = error?.response?.status;
     if (status === 401) {
-      store.dispatch(logout());
+      if (!isAuthLoginRequest(error?.config)) {
+        const failedToken = bearerFromConfig(error?.config);
+        const currentToken = store.getState().auth?.token;
+        if (currentToken && failedToken && failedToken === currentToken) {
+          store.dispatch(logout());
+        }
+      }
       return parseError(error?.response?.data || "Unauthorized", 401);
     }
     if (error?.response) {

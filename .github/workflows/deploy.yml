@@ -1,8 +1,9 @@
 name: SaaSSupportMi — Build & Deploy to Production
 
+# Deploys ONLY from the `production` branch (never main/develop/other).
 on:
   push:
-    branches: [main]
+    branches: [production]
   workflow_dispatch:
     inputs:
       first_deploy:
@@ -28,6 +29,7 @@ permissions:
 jobs:
   test:
     name: Unit tests, typecheck & build
+    if: github.ref == 'refs/heads/production'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -62,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: test
-    if: needs.test.result == 'success'
+    if: github.ref == 'refs/heads/production' && needs.test.result == 'success'
     permissions:
       contents: read
       packages: write
@@ -91,7 +93,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}
           tags: |
             type=sha,prefix=,suffix=,format=short
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/production' }}
 
       - name: Build & push — frontend
         uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25
@@ -124,6 +126,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: build
+    if: github.ref == 'refs/heads/production'
     environment: production
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -209,7 +212,8 @@ jobs:
           SA_L1_PASSWORD="$SA_L1_PASSWORD"
           SA_L2_PASSWORD="$SA_L2_PASSWORD"
           ENVEOF
-          chmod 600 .deploy/.env.production
+          # scp-action runs in Docker and cannot read mode 600 files owned by the runner user
+          chmod 644 .deploy/.env.production
         env:
           APP_VERSION: ${{ needs.build.outputs.version }}
           OWNER_LOWER: ${{ needs.build.outputs.owner_lower }}
@@ -340,6 +344,17 @@ jobs:
           target: "/opt/saassupportmi/nginx"
           strip_components: 2
 
+      - name: Copy nginx site configs to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/nginx/sites-available/saassupportmi.conf,infra/nginx/sites-available/saassupportmi-staging.conf"
+          target: "/opt/saassupportmi/nginx"
+          strip_components: 3
+
       - name: Copy sudoers template to server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -384,6 +399,7 @@ jobs:
             test -f /opt/saassupportmi/storage/nginx.conf                && echo "  ✅ storage/nginx.conf"                || { echo "  ❌ storage/nginx.conf MISSING";                FAIL=1; }
             test -f /opt/saassupportmi/storage/entrypoint.sh             && echo "  ✅ storage/entrypoint.sh"             || { echo "  ❌ storage/entrypoint.sh MISSING";             FAIL=1; }
             test -f /opt/saassupportmi/nginx/upstreams.conf              && echo "  ✅ nginx/upstreams.conf"              || { echo "  ❌ nginx/upstreams.conf MISSING";              FAIL=1; }
+            test -f /opt/saassupportmi/nginx/saassupportmi.conf        && echo "  ✅ nginx/saassupportmi.conf"        || { echo "  ❌ nginx/saassupportmi.conf MISSING";        FAIL=1; }
             test -f /opt/saassupportmi/scripts/saassupportmi-run-backup.sh       && echo "  ✅ scripts/saassupportmi-run-backup.sh"       || { echo "  ❌ scripts/saassupportmi-run-backup.sh MISSING";       FAIL=1; }
             test -f /opt/saassupportmi/scripts/saassupportmi-backup-scheduler.sh && echo "  ✅ scripts/saassupportmi-backup-scheduler.sh" || { echo "  ❌ scripts/saassupportmi-backup-scheduler.sh MISSING"; FAIL=1; }
             test -f /opt/saassupportmi/scripts/saassupportmi-restore-backup.sh   && echo "  ✅ scripts/saassupportmi-restore-backup.sh"   || { echo "  ❌ scripts/saassupportmi-restore-backup.sh MISSING";   FAIL=1; }
@@ -403,12 +419,13 @@ jobs:
           OWNER: ${{ needs.build.outputs.owner_lower }}
           VERSION: ${{ needs.build.outputs.version }}
           FIRST_DEPLOY: ${{ github.event.inputs.first_deploy || 'false' }}
+          PUBLIC_ORIGIN: ${{ env.PUBLIC_ORIGIN }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
-          envs: GHCR_PAT,GHCR_USERNAME,OWNER,VERSION,FIRST_DEPLOY
+          envs: GHCR_PAT,GHCR_USERNAME,OWNER,VERSION,FIRST_DEPLOY,PUBLIC_ORIGIN
           script: |
             set -euo pipefail
             cd /opt/saassupportmi
@@ -548,6 +565,18 @@ jobs:
               echo "❌ Post-flip frontend health failed"
               exit 1
             fi
+
+            echo "🌐 Verifying public URL ${PUBLIC_ORIGIN} ..."
+            if ! wget -q --timeout=15 -O- "${PUBLIC_ORIGIN}/health" 2>/dev/null | grep -Fq healthy; then
+              echo "❌ Public nginx health failed at ${PUBLIC_ORIGIN}/health"
+              echo "    Ensure /etc/nginx/sites-enabled/saassupportmi.conf is enabled and upstreams match active slot."
+              exit 1
+            fi
+            if ! wget -q --timeout=15 -O- "${PUBLIC_ORIGIN}/api/v1/health" 2>/dev/null | grep -Fq '"success":true'; then
+              echo "❌ Public API health failed at ${PUBLIC_ORIGIN}/api/v1/health"
+              exit 1
+            fi
+            echo "✅ Public URL verified: ${PUBLIC_ORIGIN}"
 
             echo ""
             echo "✅ SaaSSupportMi v${VERSION} deployed (active slot ${ACTIVE_SLOT})"

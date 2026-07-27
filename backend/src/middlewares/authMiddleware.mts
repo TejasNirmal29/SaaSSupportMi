@@ -132,42 +132,45 @@ const authMiddleware = async (
       return;
     }
 
-    // Self-heal portal role drift (OrgRole.baseRole / owner flags vs User.role)
-    const orgSlug = user.orgRole?.slug ?? "";
-    const orgBase = user.orgRole?.baseRole;
-    const shouldBeOrgAdmin =
-      orgBase === "ORG_ADMIN" ||
-      user.isSystemAdmin ||
-      orgSlug === "org-owner" ||
-      orgSlug === "administrator";
-    if (shouldBeOrgAdmin && user.role !== "ORG_ADMIN") {
-      const asOwner = user.isSystemAdmin || orgSlug === "org-owner";
-      user = await prisma.user.update({
-        where: { id: decoded.id },
-        data: {
-          role: "ORG_ADMIN",
-          isSystemAdmin: asOwner,
-          superAdminLevel: user.superAdminLevel ?? "LEVEL_1",
-        },
-        select: {
-          tokenVersion: true,
-          organizationId: true,
-          isSystemAdmin: true,
-          role: true,
-          superAdminLevel: true,
-          organization: { select: { status: true } },
-          orgRole: {
-            select: {
-              id: true,
-              name: true,
-              slug: true,
-              baseRole: true,
-              permissions: true,
-              ticketVisibility: true,
+    // Self-heal portal role drift (OrgRole.baseRole / owner flags vs User.role).
+    // Platform operators may carry isSystemAdmin for platform RBAC — never remap them.
+    if (user.role !== "PLATFORM_SUPER_ADMIN") {
+      const orgSlug = user.orgRole?.slug ?? "";
+      const orgBase = user.orgRole?.baseRole;
+      const shouldBeOrgAdmin =
+        orgBase === "ORG_ADMIN" ||
+        user.isSystemAdmin ||
+        orgSlug === "org-owner" ||
+        orgSlug === "administrator";
+      if (shouldBeOrgAdmin && user.role !== "ORG_ADMIN") {
+        const asOwner = user.isSystemAdmin || orgSlug === "org-owner";
+        user = await prisma.user.update({
+          where: { id: decoded.id },
+          data: {
+            role: "ORG_ADMIN",
+            isSystemAdmin: asOwner,
+            superAdminLevel: user.superAdminLevel ?? "LEVEL_1",
+          },
+          select: {
+            tokenVersion: true,
+            organizationId: true,
+            isSystemAdmin: true,
+            role: true,
+            superAdminLevel: true,
+            organization: { select: { status: true } },
+            orgRole: {
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                baseRole: true,
+                permissions: true,
+                ticketVisibility: true,
+              },
             },
           },
-        },
-      });
+        });
+      }
     }
 
     dbTokenVersion = user.tokenVersion ?? null;
@@ -187,13 +190,9 @@ const authMiddleware = async (
     dbTicketVisibility = rbac.ticketVisibility;
 
     if (user.role === "PLATFORM_SUPER_ADMIN") {
-      if (dbOrganizationId) {
-        res.status(403).json({
-          success: false,
-          message: "Forbidden: Invalid platform account",
-        });
-        return;
-      }
+      // Platform session ignores org context (see `authService.getSession`),
+      // so we allow drift where `organizationId` may be non-null.
+      // This prevents `/auth/me` from failing after role repairs/seed repairs.
     } else {
       if (!dbOrganizationId) {
         res.status(403).json({

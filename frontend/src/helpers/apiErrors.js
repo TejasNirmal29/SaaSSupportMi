@@ -5,11 +5,27 @@
 
 const FRIENDLY_BY_PATTERN = [
   {
+    test: /invalid\s+credentials|incorrect\s+password|login\s+failed/i,
+    message: "Login failed. Please check your email and password.",
+  },
+  {
+    test: /account\s+is\s+deactivated|account\s+is\s+inactive|user\s+account\s+is\s+inactive/i,
+    message: "This account is deactivated. Contact your administrator.",
+  },
+  {
+    test: /portal\s+access\s+is\s+disabled/i,
+    message: "Portal access is disabled for your role. Contact your administrator.",
+  },
+  {
+    test: /organization\s+(is\s+)?suspended|account\s+suspended/i,
+    message: "This organization is suspended. Contact support if you need access.",
+  },
+  {
     test: /forbidden|insufficient\s+role|insufficient\s+permission|not\s+allowed/i,
     message: "You don't have permission to do that.",
   },
   {
-    test: /unauthorized|invalid\s+token|jwt|token\s+expired|authentication\s+required/i,
+    test: /unauthorized|invalid\s+token|jwt|token\s+expired|authentication\s+required|session\s+expired/i,
     message: "Your session has expired. Please sign in again.",
   },
   {
@@ -21,16 +37,12 @@ const FRIENDLY_BY_PATTERN = [
     message: "The request timed out. Please try again.",
   },
   {
-    test: /too\s+many\s+requests|rate\s+limit/i,
+    test: /too\s+many\s+requests|rate\s+limit|too\s+many\s+login\s+attempts/i,
     message: "Too many attempts. Please wait a moment and try again.",
   },
   {
     test: /prisma|sql|database|internal\s+server/i,
     message: "Something went wrong on our side. Please try again.",
-  },
-  {
-    test: /organization\s+(is\s+)?suspended|account\s+suspended/i,
-    message: "This organization is suspended. Contact support if you need access.",
   },
   {
     test: /plan\s+limit|quota|storage\s+limit|upgrade\s+your\s+plan/i,
@@ -87,10 +99,26 @@ function extractStatus(err) {
  */
 export function toUserMessage(err) {
   const status = extractStatus(err);
+  const raw = extractRawMessage(err).trim();
+
+  // Pattern matches first so login/deactivated messages beat generic status mapping
+  for (const { test, message } of FRIENDLY_BY_PATTERN) {
+    if (test.test(raw)) return message;
+  }
+
   if (status === 401) {
+    if (/invalid\s+credentials/i.test(raw) || /incorrect\s+password/i.test(raw)) {
+      return "Login failed. Please check your email and password.";
+    }
     return "Your session has expired. Please sign in again.";
   }
   if (status === 403) {
+    if (/deactivated|inactive/i.test(raw)) {
+      return "This account is deactivated. Contact your administrator.";
+    }
+    if (/portal\s+access/i.test(raw)) {
+      return "Portal access is disabled for your role. Contact your administrator.";
+    }
     return "You don't have permission to do that.";
   }
   if (status === 404) {
@@ -102,14 +130,8 @@ export function toUserMessage(err) {
   if (status >= 500) {
     return "Something went wrong on our side. Please try again.";
   }
-
-  const raw = extractRawMessage(err).trim();
   if (!raw) {
     return "Something went wrong. Please try again.";
-  }
-
-  for (const { test, message } of FRIENDLY_BY_PATTERN) {
-    if (test.test(raw)) return message;
   }
 
   // Avoid dumping huge JSON / technical blobs

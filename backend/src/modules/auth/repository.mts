@@ -43,10 +43,65 @@ class AuthRepository {
     return prisma.user.findFirst({
       where: {
         ...(isEmail ? { email: identity } : { phone: identity }),
-        ...(organizationId ? { organizationId } : {}),
+        // Explicit null means platform user (no org). Undefined = no org filter.
+        ...(organizationId !== undefined ? { organizationId } : {}),
       },
       select: authUserSelect,
     }) as Promise<IAuthUserWithPassword | null>;
+  }
+
+  async findPlatformAdminByEmail(
+    email: string,
+  ): Promise<IAuthUserWithPassword | null> {
+    // Prefer organizationId null (canonical), but still find drifted platform SAs
+    const canonical = await prisma.user.findFirst({
+      where: {
+        email,
+        role: "PLATFORM_SUPER_ADMIN",
+        organizationId: null,
+        isActive: true,
+      },
+      select: authUserSelect,
+    });
+    if (canonical) return canonical as IAuthUserWithPassword;
+
+    return prisma.user.findFirst({
+      where: {
+        email,
+        role: "PLATFORM_SUPER_ADMIN",
+        isActive: true,
+      },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword | null>;
+  }
+
+  /** Org-role self-heal can corrupt platform operators to ORG_ADMIN without an org. */
+  async findDriftedPlatformOperatorByEmail(
+    email: string,
+  ): Promise<IAuthUserWithPassword | null> {
+    return prisma.user.findFirst({
+      where: {
+        email,
+        organizationId: null,
+        role: "ORG_ADMIN",
+        isActive: true,
+      },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword | null>;
+  }
+
+  async repairDriftedPlatformOperator(
+    userId: string,
+  ): Promise<IAuthUserWithPassword> {
+    return prisma.user.update({
+      where: { id: userId },
+      data: {
+        role: "PLATFORM_SUPER_ADMIN",
+        organizationId: null,
+        orgRoleId: null,
+      },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword>;
   }
 
   async findOrganizationIdBySlug(slug: string): Promise<string | null> {

@@ -15,11 +15,14 @@ export default function SessionBootstrap({ children }) {
   const token = useSelector((state) => state.auth.token);
   const user = useSelector((state) => state.auth.user);
 
+  const onAuthPage = location.pathname.startsWith("/auth");
+
   useEffect(() => {
-    if (token) {
+    // Skip /auth/me on login screens — avoids stale-token races wiping a fresh login
+    if (token && !onAuthPage) {
       dispatch(refreshSession());
     }
-  }, [dispatch, token]);
+  }, [dispatch, token, onAuthPage]);
 
   // If DB role was repaired, move off the wrong portal (e.g. agent → org admin)
   useEffect(() => {
