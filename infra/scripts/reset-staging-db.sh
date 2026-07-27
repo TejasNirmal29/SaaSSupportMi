@@ -9,19 +9,20 @@ cd "$ROOT"
 ENV_FILE=".env.staging"
 COMPOSE="docker compose -f docker-compose.staging.yml --env-file ${ENV_FILE}"
 
-strip_quotes() {
+normalize_env_value() {
   key="$1"
-  if grep -q "^${key}=\"" "$ENV_FILE" 2>/dev/null; then
-    val=$(grep "^${key}=" "$ENV_FILE" | sed "s/^${key}=//" | sed 's/^"//; s/"$//')
-    grep -v "^${key}=" "$ENV_FILE" > "${ENV_FILE}.tmp" || true
-    mv "${ENV_FILE}.tmp" "$ENV_FILE"
-    printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
+  if ! grep -q "^${key}=" "$ENV_FILE" 2>/dev/null; then
+    return 0
   fi
+  val=$(grep "^${key}=" "$ENV_FILE" | sed "s/^${key}=//" | tr -d '\r' | sed 's/^"//; s/"$//; s/^'"'"'//; s/'"'"'$//')
+  grep -v "^${key}=" "$ENV_FILE" > "${ENV_FILE}.tmp" || true
+  mv "${ENV_FILE}.tmp" "$ENV_FILE"
+  printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
 }
 
 echo "=== normalise SA_* env (no surrounding quotes) ==="
 for k in SA_L1_EMAIL SA_L2_EMAIL SA_L1_PHONE SA_L2_PHONE SA_L1_PASSWORD SA_L2_PASSWORD; do
-  strip_quotes "$k"
+  normalize_env_value "$k"
 done
 chmod 600 "$ENV_FILE"
 

@@ -316,6 +316,10 @@ jobs:
               exit 1
             fi
 
+            # ── Seed platform + demo org admins (idempotent) ───────────────
+            echo "🌱 Running database seed ..."
+            docker compose -f docker-compose.staging.yml --env-file .env.staging run --rm --no-deps -e NODE_ENV=staging saassupportmi_staging_backend node dist/seed.mjs
+
             docker compose -f docker-compose.staging.yml --env-file .env.staging down || true
             docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --no-build
 

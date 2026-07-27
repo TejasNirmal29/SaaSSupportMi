@@ -224,7 +224,7 @@ class AuthService {
     dto: LoginDtoType,
     ip?: string,
   ): Promise<LoginResult> {
-    const user = await authRepository.findUserByIdentity(dto.email);
+    const user = await authRepository.findPlatformAdminByEmail(dto.email);
     if (!user || user.role !== "PLATFORM_SUPER_ADMIN")
       throw new AppError("Invalid credentials", 401);
     if (!user.isActive) throw new AppError("Account is deactivated", 403);

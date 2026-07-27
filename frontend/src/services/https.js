@@ -3,6 +3,19 @@ import qs from "qs";
 import { store } from "@redux/store";
 import { logout } from "@redux/features/auth/slice";
 
+const AUTH_LOGIN_PATHS = [
+  "/auth/org/login",
+  "/auth/platform/login",
+  "/auth/admin/login",
+  "/auth/technician/login",
+  "/auth/technician/clock-in",
+];
+
+function isAuthLoginRequest(config) {
+  const url = String(config?.url || "");
+  return AUTH_LOGIN_PATHS.some((path) => url.includes(path));
+}
+
 function parseError(messages, status) {
   let payload;
 
@@ -68,7 +81,10 @@ https.interceptors.response.use(
   (error) => {
     const status = error?.response?.status;
     if (status === 401) {
-      store.dispatch(logout());
+      // Login failures must not clear an existing session or mask the API message.
+      if (!isAuthLoginRequest(error?.config)) {
+        store.dispatch(logout());
+      }
       return parseError(error?.response?.data || "Unauthorized", 401);
     }
     if (error?.response) {

@@ -13,10 +13,20 @@ const envFile = `.env.${process.env.NODE_ENV || "development"}`;
 dotenv.config({ path: envFile });
 
 const getRequiredEnv = (key: string): string => {
-  const value = process.env[key]?.trim();
+  const value = normalizeSeedEnv(key);
   if (!value) throw new Error(`${key} is required`);
   return value;
 };
+
+/** Trim whitespace, strip wrapping quotes, and remove stray CR/LF from CI secrets. */
+function normalizeSeedEnv(key: string): string {
+  const raw = process.env[key];
+  if (raw == null) return "";
+  return String(raw)
+    .replace(/\r/g, "")
+    .trim()
+    .replace(/^["']|["']$/g, "");
+}
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({
@@ -105,11 +115,15 @@ async function upsertDemoOrgAdmin(
   );
 
   const existing = await prisma.user.findFirst({
-    where: { organizationId, email },
+    where: {
+      organizationId,
+      OR: [{ email }, { phone }],
+    },
   });
 
   const adminData = {
     name: "Demo Org Admin",
+    email,
     phone,
     passwordHash,
     role: Role.ORG_ADMIN,
@@ -131,7 +145,6 @@ async function upsertDemoOrgAdmin(
   await prisma.user.create({
     data: {
       ...adminData,
-      email,
     },
   });
   return { created: true, email };
@@ -150,27 +163,26 @@ async function main() {
   console.log("Plans seeded (Basic / Business / Enterprise)");
 
   const platformEmail = (
-    process.env.PLATFORM_SA_EMAIL || getRequiredEnv("SA_L1_EMAIL")
-  )
-    .trim()
-    .toLowerCase();
+    normalizeSeedEnv("PLATFORM_SA_EMAIL") || getRequiredEnv("SA_L1_EMAIL")
+  ).toLowerCase();
   const platformPhone =
-    process.env.PLATFORM_SA_PHONE || getRequiredEnv("SA_L1_PHONE");
+    normalizeSeedEnv("PLATFORM_SA_PHONE") || getRequiredEnv("SA_L1_PHONE");
   const platformPassword =
-    process.env.PLATFORM_SA_PASSWORD || getRequiredEnv("SA_L1_PASSWORD");
+    normalizeSeedEnv("PLATFORM_SA_PASSWORD") || getRequiredEnv("SA_L1_PASSWORD");
 
   const passwordHash = await Bcrypt.hashPassword(platformPassword);
   const existingPlatformSa = await prisma.user.findFirst({
     where: {
-      email: platformEmail,
       organizationId: null,
       role: Role.PLATFORM_SUPER_ADMIN,
+      OR: [{ email: platformEmail }, { phone: platformPhone }],
     },
   });
   if (existingPlatformSa) {
     await prisma.user.update({
       where: { id: existingPlatformSa.id },
       data: {
+        email: platformEmail,
         phone: platformPhone,
         passwordHash,
         isSystemAdmin: true,

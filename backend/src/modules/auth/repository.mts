@@ -49,6 +49,20 @@ class AuthRepository {
     }) as Promise<IAuthUserWithPassword | null>;
   }
 
+  async findPlatformAdminByEmail(
+    email: string,
+  ): Promise<IAuthUserWithPassword | null> {
+    return prisma.user.findFirst({
+      where: {
+        email,
+        role: "PLATFORM_SUPER_ADMIN",
+        organizationId: null,
+        isActive: true,
+      },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword | null>;
+  }
+
   async findOrganizationIdBySlug(slug: string): Promise<string | null> {
     const org = await prisma.organization.findUnique({
       where: { slug: slug.toLowerCase() },
