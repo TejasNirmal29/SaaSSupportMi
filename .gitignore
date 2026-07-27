@@ -18,9 +18,12 @@ test-results/
 npm-debug.log*
 yarn-error.log*
 
-# Local uploads / runtime data (never ship)
+# Local uploads / runtime data (never ship).
+# `uploads/` would also match backend/src/modules/uploads/ — re-include that module.
 data/
 uploads/
+!backend/src/modules/uploads/
+!backend/src/modules/uploads/**
 
 # OS / IDE
 .DS_Store
