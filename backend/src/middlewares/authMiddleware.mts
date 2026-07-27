@@ -187,13 +187,9 @@ const authMiddleware = async (
     dbTicketVisibility = rbac.ticketVisibility;
 
     if (user.role === "PLATFORM_SUPER_ADMIN") {
-      if (dbOrganizationId) {
-        res.status(403).json({
-          success: false,
-          message: "Forbidden: Invalid platform account",
-        });
-        return;
-      }
+      // Platform session ignores org context (see `authService.getSession`),
+      // so we allow drift where `organizationId` may be non-null.
+      // This prevents `/auth/me` from failing after role repairs/seed repairs.
     } else {
       if (!dbOrganizationId) {
         res.status(403).json({

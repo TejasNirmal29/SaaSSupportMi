@@ -87,7 +87,14 @@ function extractStatus(err) {
  */
 export function toUserMessage(err) {
   const status = extractStatus(err);
+  const raw = extractRawMessage(err).trim();
+
   if (status === 401) {
+    // Login failures must not be shown as "session expired"
+    if (/invalid\s+credentials/i.test(raw) || /incorrect\s+password/i.test(raw)) {
+      return "Login failed. Please check your email and password.";
+    }
+
     return "Your session has expired. Please sign in again.";
   }
   if (status === 403) {
@@ -102,8 +109,6 @@ export function toUserMessage(err) {
   if (status >= 500) {
     return "Something went wrong on our side. Please try again.";
   }
-
-  const raw = extractRawMessage(err).trim();
   if (!raw) {
     return "Something went wrong. Please try again.";
   }

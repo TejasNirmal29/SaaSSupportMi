@@ -14,6 +14,12 @@ describe("toUserMessage", () => {
     );
   });
 
+  it("maps invalid credentials to login failed", () => {
+    expect(
+      toUserMessage({ status: 401, messages: ["Invalid credentials"] }),
+    ).toBe("Login failed. Please check your email and password.");
+  });
+
   it("maps network errors", () => {
     expect(toUserMessage({ messages: ["Network Error"] })).toMatch(/reach the server/i);
   });
