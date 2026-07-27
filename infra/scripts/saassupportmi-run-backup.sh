@@ -156,14 +156,34 @@ if [ ! -d "/uploads" ]; then
   exit 1
 fi
 
-if tar -C /uploads -czf "${UPLOADS_PLAIN}" .; then
+UPLOADS_TMP="/tmp/saassupportmi-uploads-${STAMP}.tar.gz"
+UPLOADS_OWNER_UID="${UPLOADS_OWNER_UID:-1001}"
+UPLOADS_OWNER_GID="${UPLOADS_OWNER_GID:-1001}"
+
+run_tar_as_uploads_owner() {
+  output="$1"
+  if command -v setpriv >/dev/null 2>&1; then
+    setpriv --reuid="${UPLOADS_OWNER_UID}" --regid="${UPLOADS_OWNER_GID}" --clear-groups \
+      tar -C /uploads -czf "${output}" .
+  else
+    echo "[backup] WARN: setpriv unavailable; tar may fail on mode-750 uploads"
+    tar -C /uploads -czf "${output}" .
+  fi
+}
+
+if run_tar_as_uploads_owner "${UPLOADS_TMP}"; then
+  if ! mv "${UPLOADS_TMP}" "${UPLOADS_PLAIN}"; then
+    rm -f "${UPLOADS_TMP}"
+    echo "[backup] ERROR: could not move uploads archive into backup dir"
+    exit 1
+  fi
   if ! encrypt_inplace "${UPLOADS_PLAIN}"; then
     echo "[backup] ERROR: uploads encryption failed"
     exit 1
   fi
   [ -s "${UPLOADS_FILE}" ] || { rm -f "${UPLOADS_FILE}"; echo "[backup] ERROR: empty uploads backup"; exit 1; }
 else
-  rm -f "${UPLOADS_PLAIN}"
+  rm -f "${UPLOADS_TMP}" "${UPLOADS_PLAIN}"
   echo "[backup] ERROR: uploads archive failed"
   exit 1
 fi
