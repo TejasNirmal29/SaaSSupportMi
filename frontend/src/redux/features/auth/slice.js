@@ -2,16 +2,8 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import Services from "@services";
 import CommonHelpers from "@helpers/common";
 
-export const refreshSession = createAsyncThunk(
-  "auth/refreshSession",
-  async (_, { rejectWithValue }) => {
-    try {
-      return await Services.getSession();
-    } catch (error) {
-      return rejectWithValue(error);
-    }
-  },
-);
+/** Shape persisted to sessionStorage (token + session user only). */
+export const AUTH_PERSIST_KEYS = ["token", "user", "clockLog", "clockedIn"];
 
 const initialState = {
   loading: false,
@@ -23,70 +15,30 @@ const initialState = {
   success: null,
 };
 
-const authSlice = createSlice({
-  name: "AUTH",
-  initialState,
-  reducers: {
-    logout: (state) => {
-      state.token = null;
-      state.user = {};
-      state.clockLog = null;
-      state.clockedIn = false;
-      state.error = null;
-      state.success = null;
-    },
-  },
-  extraReducers: (builder) => {
-    const handlePending = (state) => {
-      state.loading = true;
-      state.error = null;
-    };
-    const handleFulfilled = (state, action) => {
-      state.loading = false;
-      state.token = action.payload?.data?.token || null;
-      const user = action.payload?.data?.user || {};
-      state.user = user;
-      state.clockLog = action.payload?.data?.clockLog || null;
-      state.clockedIn = !!action.payload?.data?.clockedIn;
-      state.success = action.payload?.message || "Success";
-    };
-    const handleRejected = (state, action) => {
-      state.loading = false;
-      state.error =
-        CommonHelpers.errorHandler(action.payload || action.error) ||
-        "Operation failed";
-    };
+function clearSessionFields(state) {
+  state.token = null;
+  state.user = {};
+  state.clockLog = null;
+  state.clockedIn = false;
+  state.error = null;
+  state.success = null;
+}
 
-    builder
-      .addCase(loginAsOrgMember.pending, handlePending)
-      .addCase(loginAsOrgMember.fulfilled, handleFulfilled)
-      .addCase(loginAsOrgMember.rejected, handleRejected)
-      .addCase(loginAsPlatformAdmin.pending, handlePending)
-      .addCase(loginAsPlatformAdmin.fulfilled, handleFulfilled)
-      .addCase(loginAsPlatformAdmin.rejected, handleRejected)
-      .addCase(refreshSession.fulfilled, (state, action) => {
-        const freshUser = action.payload?.data?.user;
-        if (freshUser) {
-          state.user = {
-            ...state.user,
-            ...freshUser,
-            permissions: freshUser.permissions ?? state.user.permissions,
-            ticketVisibility:
-              freshUser.ticketVisibility ?? state.user.ticketVisibility,
-          };
-        }
-      })
-      .addCase(refreshSession.rejected, (state, action) => {
-        const status =
-          action.payload?.response?.status || action.payload?.status;
-        if (status === 401 || status === 403) {
-          state.token = null;
-          state.user = {};
-          state.clockedIn = false;
-        }
-      });
+export const refreshSession = createAsyncThunk(
+  "auth/refreshSession",
+  async (_, { rejectWithValue, dispatch }) => {
+    try {
+      return await Services.getSession();
+    } catch (error) {
+      const status = error?.status ?? error?.statusCode;
+      // Invalid / expired session → full logout (clears persist via rootReducer)
+      if (status === 401 || status === 403) {
+        dispatch({ type: "AUTH/logout" });
+      }
+      return rejectWithValue(error);
+    }
   },
-});
+);
 
 export const loginAsOrgMember = createAsyncThunk(
   "auth/loginOrgMember",
@@ -109,6 +61,70 @@ export const loginAsPlatformAdmin = createAsyncThunk(
     }
   },
 );
+
+const authSlice = createSlice({
+  name: "AUTH",
+  initialState,
+  reducers: {
+    logout: (state) => {
+      clearSessionFields(state);
+      state.loading = false;
+    },
+  },
+  extraReducers: (builder) => {
+    const handleLoginPending = (state) => {
+      state.loading = true;
+      state.error = null;
+      state.success = null;
+      // Drop previous JWT before a new login so interceptors never send a stale token
+      clearSessionFields(state);
+      state.loading = true;
+    };
+
+    const handleLoginFulfilled = (state, action) => {
+      const token = action.payload?.data?.token;
+      const user = action.payload?.data?.user || {};
+      state.loading = false;
+      state.token = typeof token === "string" && token.trim() ? token.trim() : null;
+      state.user = user;
+      state.clockLog = action.payload?.data?.clockLog || null;
+      state.clockedIn = !!action.payload?.data?.clockedIn;
+      state.success = action.payload?.message || "Success";
+      state.error = null;
+    };
+
+    const handleLoginRejected = (state, action) => {
+      state.loading = false;
+      state.token = null;
+      state.user = {};
+      state.clockLog = null;
+      state.clockedIn = false;
+      state.error =
+        CommonHelpers.errorHandler(action.payload || action.error) ||
+        "Operation failed";
+    };
+
+    builder
+      .addCase(loginAsOrgMember.pending, handleLoginPending)
+      .addCase(loginAsOrgMember.fulfilled, handleLoginFulfilled)
+      .addCase(loginAsOrgMember.rejected, handleLoginRejected)
+      .addCase(loginAsPlatformAdmin.pending, handleLoginPending)
+      .addCase(loginAsPlatformAdmin.fulfilled, handleLoginFulfilled)
+      .addCase(loginAsPlatformAdmin.rejected, handleLoginRejected)
+      .addCase(refreshSession.fulfilled, (state, action) => {
+        const freshUser = action.payload?.data?.user;
+        if (freshUser) {
+          state.user = {
+            ...state.user,
+            ...freshUser,
+            permissions: freshUser.permissions ?? state.user.permissions,
+            ticketVisibility:
+              freshUser.ticketVisibility ?? state.user.ticketVisibility,
+          };
+        }
+      });
+  },
+});
 
 export default authSlice;
 export const { logout } = authSlice.actions;

@@ -9,6 +9,16 @@ import dotenv from "dotenv";
 import { seedOrgCategories } from "../src/lib/orgCategorySeed.mts";
 import { seedOrgRoles, seedOrgStructure } from "../src/lib/orgRoleSeed.mts";
 
+/**
+ * Seeds plans + bootstrap users from env (`.env.${NODE_ENV}`):
+ *
+ * | Portal              | Login path           | Env                          |
+ * |---------------------|----------------------|------------------------------|
+ * | Platform Super Admin| /auth/platform       | SA_L1_* or PLATFORM_SA_*     |
+ * | Demo Org Admin      | /auth/org/demo       | SA_L2_* (org slug = "demo")  |
+ *
+ * Idempotent: re-running updates password/email/phone and repairs roles.
+ */
 const envFile = `.env.${process.env.NODE_ENV || "development"}`;
 dotenv.config({ path: envFile });
 

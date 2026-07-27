@@ -19,6 +19,7 @@ const appReducer = combineReducers(reducers);
 const rootReducer = (state, action) => {
   if (action.type === slices.auth.actions.logout.type) {
     clearAuthPersist();
+    // Full reset so RTK Query cache cannot keep data from a previous session
     return appReducer(undefined, action);
   }
   return appReducer(state, action);

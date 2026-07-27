@@ -159,7 +159,7 @@ class AuthService {
     const tech = await authRepository.findTechnicianByEmail(dto.email, orgId);
     if (!tech) throw new AppError("Invalid credentials", 401);
     if (!tech.isActive)
-      throw new AppError("User account is inactive", 403);
+      throw new AppError("Account is deactivated", 403);
     assertOrgRoleAllowsPortal(tech.orgRole ?? null);
 
     const valid = await BcryptService.comparePassword(
@@ -234,6 +234,15 @@ class AuthService {
       user.passwordHash,
     );
     if (!valid) throw new AppError("Invalid credentials", 401);
+
+    // Canonical platform SA has no org — repair drift so middleware stays consistent
+    if (user.organizationId) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { organizationId: null },
+      });
+      user.organizationId = null;
+    }
 
     const tokenVersion = await authRepository.incrementUserTokenVersion(
       user.id,
@@ -359,7 +368,7 @@ class AuthService {
       existingUser ??
       (orgId
         ? await authRepository.findUserByEmailInOrg(dto.email, orgId)
-        : await authRepository.findUserByIdentity(dto.email));
+        : null);
 
     if (!user || user.role !== "ORG_ADMIN")
       throw new AppError("Invalid credentials", 401);
@@ -449,7 +458,7 @@ class AuthService {
       (await authRepository.findTechnicianByEmail(dto.email, orgId));
     if (!tech) throw new AppError("Invalid credentials", 401);
     if (!tech.isActive)
-      throw new AppError("User account is inactive", 403);
+      throw new AppError("Account is deactivated", 403);
     assertOrgRoleAllowsPortal(tech.orgRole ?? null);
 
     const valid = await BcryptService.comparePassword(

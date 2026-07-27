@@ -34,7 +34,12 @@ export default function PlatformLogin() {
 
   const onFinish = async (values) => {
     try {
-      const res = await dispatch(loginAsPlatformAdmin(values)).unwrap();
+      const res = await dispatch(
+        loginAsPlatformAdmin({
+          email: values.email.trim().toLowerCase(),
+          password: values.password,
+        }),
+      ).unwrap();
       notify("success", {
         message: "Access Granted",
         description: res.data?.greeting || "Welcome to the Platform Portal",
@@ -92,16 +97,6 @@ export default function PlatformLogin() {
             }
           />
         </Form.Item>
-
-        <Flex justify="end" style={{ marginTop: -8, marginBottom: 12 }}>
-          <Button
-            type="link"
-            style={{ padding: 0 }}
-            onClick={() => navigate(Constant.AuthPaths.FORGOT_PASSWORD)}
-          >
-            Forgot password?
-          </Button>
-        </Flex>
 
         <Button type="primary" htmlType="submit" block loading={loading} style={{ marginTop: 8 }}>
           Sign in
