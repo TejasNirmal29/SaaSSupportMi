@@ -1,8 +1,9 @@
 name: SaaSSupportMi — Build & Deploy to Production
 
+# Deploys ONLY from the `production` branch (never main/develop/other).
 on:
   push:
-    branches: [main]
+    branches: [production]
   workflow_dispatch:
     inputs:
       first_deploy:
@@ -28,6 +29,7 @@ permissions:
 jobs:
   test:
     name: Unit tests, typecheck & build
+    if: github.ref == 'refs/heads/production'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -62,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: test
-    if: needs.test.result == 'success'
+    if: github.ref == 'refs/heads/production' && needs.test.result == 'success'
     permissions:
       contents: read
       packages: write
@@ -91,7 +93,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ steps.owner.outputs.value }}/${{ env.IMAGE_NAME }}
           tags: |
             type=sha,prefix=,suffix=,format=short
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/production' }}
 
       - name: Build & push — frontend
         uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25
@@ -124,6 +126,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: build
+    if: github.ref == 'refs/heads/production'
     environment: production
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

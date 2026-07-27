@@ -32,10 +32,17 @@ sudo make bootstrap-staging
 ## Deploy via Make + GitHub Actions
 
 ```bash
-make deploy-staging      # branch staging
-make deploy-prod-first   # first production deploy
-make deploy-prod
+make deploy-staging      # push/workflow on branch `staging` only
+make deploy-prod-first   # first production deploy (branch `production` only)
+make deploy-prod         # subsequent prod deploys (branch `production` only)
 ```
+
+Deploy workflows **never** run from `main` or any other branch — only:
+
+| Branch | Workflow | URL |
+|--------|----------|-----|
+| `staging` | `deploy-staging.yml` | https://staging.supportmi.raccainfotech.com |
+| `production` | `deploy.yml` | https://supportmi.raccainfotech.com |
 
 ## Nginx
 

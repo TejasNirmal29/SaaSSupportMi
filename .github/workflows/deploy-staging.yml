@@ -1,5 +1,6 @@
 name: SaaSSupportMi — Build & Deploy to Staging
 
+# Deploys ONLY from the `staging` branch (never main/production/other).
 on:
   push:
     branches: [staging]
@@ -21,6 +22,7 @@ permissions:
 jobs:
   test:
     name: Unit tests, typecheck & build
+    if: github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -55,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: test
-    if: needs.test.result == 'success'
+    if: github.ref == 'refs/heads/staging' && needs.test.result == 'success'
     permissions:
       contents: read
       packages: write
@@ -103,6 +105,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: build
+    if: github.ref == 'refs/heads/staging'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 

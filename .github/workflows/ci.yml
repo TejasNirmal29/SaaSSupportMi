@@ -2,8 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, master, develop, staging]
+    branches: [staging, production]
   pull_request:
+    branches: [staging, production]
 
 jobs:
   backend:
