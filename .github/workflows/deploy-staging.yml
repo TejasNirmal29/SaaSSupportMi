@@ -148,6 +148,13 @@ jobs:
 
           HELPDESK_EMAIL=tejasnirmal252@gmail.com
 
+          SA_L1_EMAIL="$SA_L1_EMAIL"
+          SA_L2_EMAIL="$SA_L2_EMAIL"
+          SA_L1_PHONE="$SA_L1_PHONE"
+          SA_L2_PHONE="$SA_L2_PHONE"
+          SA_L1_PASSWORD="$SA_L1_PASSWORD"
+          SA_L2_PASSWORD="$SA_L2_PASSWORD"
+
           GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
           ENVEOF
           # scp-action runs in Docker and cannot read mode 600 files owned by the runner user
@@ -165,6 +172,12 @@ jobs:
           STAGING_SMTP_USER: ${{ secrets.STAGING_SMTP_USER }}
           STAGING_SMTP_PASS: ${{ secrets.STAGING_SMTP_PASS }}
           STORAGE_INTERNAL_SECRET: ${{ secrets.STORAGE_INTERNAL_SECRET }}
+          SA_L1_EMAIL: ${{ secrets.SA_L1_EMAIL }}
+          SA_L2_EMAIL: ${{ secrets.SA_L2_EMAIL }}
+          SA_L1_PHONE: ${{ secrets.SA_L1_PHONE }}
+          SA_L2_PHONE: ${{ secrets.SA_L2_PHONE }}
+          SA_L1_PASSWORD: ${{ secrets.SA_L1_PASSWORD }}
+          SA_L2_PASSWORD: ${{ secrets.SA_L2_PASSWORD }}
 
       - name: Prepare /opt/saassupportmi-staging on server
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
