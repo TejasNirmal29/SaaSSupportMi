@@ -75,6 +75,35 @@ class AuthRepository {
     }) as Promise<IAuthUserWithPassword | null>;
   }
 
+  /** Org-role self-heal can corrupt platform operators to ORG_ADMIN without an org. */
+  async findDriftedPlatformOperatorByEmail(
+    email: string,
+  ): Promise<IAuthUserWithPassword | null> {
+    return prisma.user.findFirst({
+      where: {
+        email,
+        organizationId: null,
+        role: "ORG_ADMIN",
+        isActive: true,
+      },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword | null>;
+  }
+
+  async repairDriftedPlatformOperator(
+    userId: string,
+  ): Promise<IAuthUserWithPassword> {
+    return prisma.user.update({
+      where: { id: userId },
+      data: {
+        role: "PLATFORM_SUPER_ADMIN",
+        organizationId: null,
+        orgRoleId: null,
+      },
+      select: authUserSelect,
+    }) as Promise<IAuthUserWithPassword>;
+  }
+
   async findOrganizationIdBySlug(slug: string): Promise<string | null> {
     const org = await prisma.organization.findUnique({
       where: { slug: slug.toLowerCase() },

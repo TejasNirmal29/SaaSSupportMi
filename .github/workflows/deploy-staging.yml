@@ -112,51 +112,56 @@ jobs:
       - name: Write .env.staging
         run: |
           mkdir -p .deploy
-          cat > .deploy/.env.staging << ENVEOF
-          NODE_ENV=staging
-          PORT=8000
-          APP_VERSION=staging
+          python3 <<'PY'
+          import os
+          from pathlib import Path
 
-          DATA_ROOT=/mnt/racca-data/saassupportmi-staging
+          def esc(v: str) -> str:
+              v = v if v is not None else ""
+              # Quote only when needed for dotenv / compose env_file
+              if any(c in v for c in [' ', '#', '"', "'", '\\', '\n']) or v == "":
+                  return '"' + v.replace('\\', '\\\\').replace('"', '\\"') + '"'
+              return v
 
-          DB_NAME="$DB_NAME"
-          DB_USER="$DB_USER"
-          DB_PASSWORD="$DB_PASSWORD"
-
-          JWT_SECRET="$JWT_SECRET"
-          JWT_EXPIRATION=1d
-          PASSWORD_RESET_SECRET="$PASSWORD_RESET_SECRET"
-          PASSWORD_RESET_EXPIRATION=15m
-
-          CORS_ORIGIN=https://staging.supportmi.raccainfotech.com
-          FRONTEND_BASE_URL=https://staging.supportmi.raccainfotech.com
-          FRONTEND_RESET_PASSWORD_URL=https://staging.supportmi.raccainfotech.com/reset-password
-          APP_PUBLIC_URL=https://staging.supportmi.raccainfotech.com
-          VITE_BASE_URL=https://staging.supportmi.raccainfotech.com/api/v1
-
-          UPLOAD_BASE_DIR=/app/data/uploads
-          STORAGE_INTERNAL_SECRET="$STORAGE_INTERNAL_SECRET"
-
-          SMTP_HOST="$SMTP_HOST"
-          SMTP_PORT="$SMTP_PORT"
-          SMTP_SECURE="$SMTP_SECURE"
-          SMTP_USER="$STAGING_SMTP_USER"
-          SMTP_PASS="$STAGING_SMTP_PASS"
-
-          RATE_LIMIT_MAX=500
-          AUTH_RATE_LIMIT_MAX=250
-
-          HELPDESK_EMAIL=tejasnirmal252@gmail.com
-
-          SA_L1_EMAIL="$SA_L1_EMAIL"
-          SA_L2_EMAIL="$SA_L2_EMAIL"
-          SA_L1_PHONE="$SA_L1_PHONE"
-          SA_L2_PHONE="$SA_L2_PHONE"
-          SA_L1_PASSWORD="$SA_L1_PASSWORD"
-          SA_L2_PASSWORD="$SA_L2_PASSWORD"
-
-          GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
-          ENVEOF
+          vals = {
+              "NODE_ENV": "staging",
+              "PORT": "8000",
+              "APP_VERSION": "staging",
+              "DATA_ROOT": "/mnt/racca-data/saassupportmi-staging",
+              "DB_NAME": os.environ["DB_NAME"],
+              "DB_USER": os.environ["DB_USER"],
+              "DB_PASSWORD": os.environ["DB_PASSWORD"],
+              "JWT_SECRET": os.environ["JWT_SECRET"],
+              "JWT_EXPIRATION": "1d",
+              "PASSWORD_RESET_SECRET": os.environ["PASSWORD_RESET_SECRET"],
+              "PASSWORD_RESET_EXPIRATION": "15m",
+              "CORS_ORIGIN": "https://staging.supportmi.raccainfotech.com",
+              "FRONTEND_BASE_URL": "https://staging.supportmi.raccainfotech.com",
+              "FRONTEND_RESET_PASSWORD_URL": "https://staging.supportmi.raccainfotech.com/reset-password",
+              "APP_PUBLIC_URL": "https://staging.supportmi.raccainfotech.com",
+              "VITE_BASE_URL": "https://staging.supportmi.raccainfotech.com/api/v1",
+              "UPLOAD_BASE_DIR": "/app/data/uploads",
+              "STORAGE_INTERNAL_SECRET": os.environ["STORAGE_INTERNAL_SECRET"],
+              "SMTP_HOST": os.environ.get("SMTP_HOST", ""),
+              "SMTP_PORT": os.environ.get("SMTP_PORT", ""),
+              "SMTP_SECURE": os.environ.get("SMTP_SECURE", ""),
+              "SMTP_USER": os.environ.get("STAGING_SMTP_USER", ""),
+              "SMTP_PASS": os.environ.get("STAGING_SMTP_PASS", ""),
+              "RATE_LIMIT_MAX": "500",
+              "AUTH_RATE_LIMIT_MAX": "250",
+              "HELPDESK_EMAIL": "tejasnirmal252@gmail.com",
+              "SA_L1_EMAIL": os.environ["SA_L1_EMAIL"].strip().strip('"').strip("'"),
+              "SA_L2_EMAIL": os.environ["SA_L2_EMAIL"].strip().strip('"').strip("'"),
+              "SA_L1_PHONE": os.environ["SA_L1_PHONE"].strip().strip('"').strip("'"),
+              "SA_L2_PHONE": os.environ["SA_L2_PHONE"].strip().strip('"').strip("'"),
+              "SA_L1_PASSWORD": os.environ["SA_L1_PASSWORD"].strip().strip('"').strip("'"),
+              "SA_L2_PASSWORD": os.environ["SA_L2_PASSWORD"].strip().strip('"').strip("'"),
+              "GITHUB_REPOSITORY_OWNER": os.environ["OWNER_LOWER"],
+          }
+          path = Path(".deploy/.env.staging")
+          path.write_text("".join(f"{k}={esc(v)}\n" for k, v in vals.items()), encoding="utf-8")
+          print(f"Wrote {path} ({path.stat().st_size} bytes)")
+          PY
           # scp-action runs in Docker and cannot read mode 600 files owned by the runner user
           chmod 644 .deploy/.env.staging
         env:

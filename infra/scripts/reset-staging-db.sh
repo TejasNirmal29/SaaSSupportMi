@@ -20,8 +20,8 @@ normalize_env_value() {
   printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
 }
 
-echo "=== normalise SA_* env (no surrounding quotes) ==="
-for k in SA_L1_EMAIL SA_L2_EMAIL SA_L1_PHONE SA_L2_PHONE SA_L1_PASSWORD SA_L2_PASSWORD; do
+echo "=== normalise env (strip surrounding quotes) ==="
+for k in DB_USER DB_NAME DB_PASSWORD SA_L1_EMAIL SA_L2_EMAIL SA_L1_PHONE SA_L2_PHONE SA_L1_PASSWORD SA_L2_PASSWORD; do
   normalize_env_value "$k"
 done
 chmod 600 "$ENV_FILE"

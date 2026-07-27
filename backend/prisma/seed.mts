@@ -181,24 +181,46 @@ async function main() {
     normalizeSeedEnv("PLATFORM_SA_PASSWORD") || getRequiredEnv("SA_L1_PASSWORD");
 
   const passwordHash = await Bcrypt.hashPassword(platformPassword);
-  const existingPlatformSa = await prisma.user.findFirst({
+  // Match by email or phone with no org — repair wrong role (ORG_ADMIN drift) instead of inserting duplicates.
+  // Postgres UNIQUE (organizationId, email) allows multiple NULL organizationId rows.
+  const existingPlatformCandidates = await prisma.user.findMany({
     where: {
       organizationId: null,
-      role: Role.PLATFORM_SUPER_ADMIN,
       OR: [{ email: platformEmail }, { phone: platformPhone }],
     },
+    orderBy: { createdAt: "asc" },
   });
-  if (existingPlatformSa) {
+
+  const keep =
+    existingPlatformCandidates.find((u) => u.role === Role.PLATFORM_SUPER_ADMIN) ??
+    existingPlatformCandidates[0] ??
+    null;
+
+  if (keep) {
     await prisma.user.update({
-      where: { id: existingPlatformSa.id },
+      where: { id: keep.id },
       data: {
+        name: "Platform Super Admin",
         email: platformEmail,
         phone: platformPhone,
         passwordHash,
+        role: Role.PLATFORM_SUPER_ADMIN,
         isSystemAdmin: true,
         isActive: true,
+        organizationId: null,
+        orgRoleId: null,
+        superAdminLevel: null,
       },
     });
+    const duplicates = existingPlatformCandidates.filter((u) => u.id !== keep.id);
+    if (duplicates.length) {
+      await prisma.user.deleteMany({
+        where: { id: { in: duplicates.map((u) => u.id) } },
+      });
+      console.log(
+        `Platform SA repaired + removed ${duplicates.length} duplicate null-org user(s)`,
+      );
+    }
   } else {
     await prisma.user.create({
       data: {
