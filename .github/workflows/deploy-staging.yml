@@ -150,7 +150,8 @@ jobs:
 
           GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
           ENVEOF
-          chmod 600 .deploy/.env.staging
+          # scp-action runs in Docker and cannot read mode 600 files owned by the runner user
+          chmod 644 .deploy/.env.staging
         env:
           OWNER_LOWER: ${{ needs.build.outputs.owner_lower }}
           DB_NAME: ${{ secrets.STAGING_DB_NAME }}

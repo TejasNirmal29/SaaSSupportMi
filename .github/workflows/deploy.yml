@@ -212,7 +212,8 @@ jobs:
           SA_L1_PASSWORD="$SA_L1_PASSWORD"
           SA_L2_PASSWORD="$SA_L2_PASSWORD"
           ENVEOF
-          chmod 600 .deploy/.env.production
+          # scp-action runs in Docker and cannot read mode 600 files owned by the runner user
+          chmod 644 .deploy/.env.production
         env:
           APP_VERSION: ${{ needs.build.outputs.version }}
           OWNER_LOWER: ${{ needs.build.outputs.owner_lower }}
