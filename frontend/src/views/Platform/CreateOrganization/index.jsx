@@ -18,6 +18,12 @@ import {
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import {
+  normalizeSlug,
+  normalizeSlugInput,
+  SLUG_PATTERN,
+  SLUG_HINT,
+} from "@helpers/orgSlug";
 
 const { Text } = Typography;
 const PRIMARY = "#701a40";
@@ -38,7 +44,7 @@ export default function CreateOrganization() {
 
   const onFinish = async (values) => {
     try {
-      const slug = values.slug.trim().toLowerCase();
+      const slug = normalizeSlug(values.slug);
       await createOrganization({
         name: values.name.trim(),
         slug,
@@ -104,15 +110,22 @@ export default function CreateOrganization() {
                 <Form.Item
                   name="slug"
                   label="Slug"
+                  extra={SLUG_HINT}
                   rules={[
                     { required: true, message: "Slug is required" },
                     {
-                      pattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-                      message: "Lowercase kebab-case only",
+                      pattern: SLUG_PATTERN,
+                      message: SLUG_HINT,
                     },
                   ]}
+                  getValueFromEvent={(e) => normalizeSlugInput(e.target.value)}
                 >
-                  <Input placeholder="acme-support" />
+                  <Input
+                    placeholder="acme-support"
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                  />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>

@@ -16,6 +16,12 @@ const superAdminHomeRoutes = [
     protected: true,
     role: Constants.Role.ORG_ADMIN,
   },
+  {
+    path: Constants.Paths.ADMIN_HELP_GUIDES,
+    component: lazy(() => import("@views/SuperAdmin/HelpGuides")),
+    protected: true,
+    role: Constants.Role.ORG_ADMIN,
+  },
 ];
 
 export default superAdminHomeRoutes;

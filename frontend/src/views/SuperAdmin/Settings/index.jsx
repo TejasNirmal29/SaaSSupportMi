@@ -10,6 +10,7 @@ import {
   UserOutlined,
   LockOutlined,
   CloudOutlined,
+  QuestionCircleOutlined,
 } from "@ant-design/icons";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -78,6 +79,17 @@ const ACCOUNT_LINKS = [
     icon: <LockOutlined />,
     path: "/auth/change-password",
     color: "#b45309",
+  },
+];
+
+const HELP_LINKS = [
+  {
+    key: "help-guides",
+    label: "Help & guides",
+    description: "How to raise tickets, email, home, and setup — step by step",
+    icon: <QuestionCircleOutlined />,
+    path: Constants.Paths.ADMIN_HELP_GUIDES,
+    color: "#0f766e",
   },
 ];
 
@@ -203,6 +215,24 @@ export default function OrgAdminSettings() {
             }}
           >
             {ACCOUNT_LINKS.map((item) => (
+              <SettingsTile
+                key={item.key}
+                item={item}
+                onClick={() => navigate(item.path)}
+              />
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Help">
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: `repeat(${cols}, 1fr)`,
+              gap: 12,
+            }}
+          >
+            {HELP_LINKS.map((item) => (
               <SettingsTile
                 key={item.key}
                 item={item}

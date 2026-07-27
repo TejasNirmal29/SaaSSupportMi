@@ -21,7 +21,12 @@ import { loginAsOrgMember } from "@redux/features/auth/slice";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import { homePathForRole } from "@helpers/permissions";
-import { normalizeSlug } from "@helpers/orgSlug";
+import {
+  normalizeSlug,
+  normalizeSlugInput,
+  SLUG_PATTERN,
+  SLUG_HINT,
+} from "@helpers/orgSlug";
 
 const { Text } = Typography;
 
@@ -133,21 +138,25 @@ export default function OrgLogin() {
         {!slugLocked && (
           <Form.Item
             name="orgSlug"
+            extra={SLUG_HINT}
             rules={[
               { required: true, message: "Organization slug is required" },
               {
-                pattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-                message: "Use lowercase letters, numbers, and hyphens",
+                pattern: SLUG_PATTERN,
+                message: SLUG_HINT,
               },
             ]}
-            getValueFromEvent={(e) => normalizeSlug(e.target.value)}
+            getValueFromEvent={(e) => normalizeSlugInput(e.target.value)}
           >
             <Input
               {...authInputProps}
               prefix={<BankOutlined />}
-              placeholder="Organization slug"
+              placeholder="e.g. acme-support"
               autoComplete="organization"
               autoFocus
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
             />
           </Form.Item>
         )}

@@ -104,6 +104,7 @@ class Constants {
     PLATFORM_ORGS: "/platform/companies",
     ADMIN_HOME: "/super-admin/home",
     ADMIN_SETTINGS: "/super-admin/settings",
+    ADMIN_HELP_GUIDES: "/super-admin/help-guides",
     ADMIN_TICKETS: "/super-admin/tickets",
     ADMIN_TICKET_NEW: "/super-admin/tickets/new",
     ADMIN_AGENTS: "/super-admin/agents",

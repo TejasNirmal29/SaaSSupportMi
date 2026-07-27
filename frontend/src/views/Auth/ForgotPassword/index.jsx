@@ -12,7 +12,11 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import Services from "@services";
 import Helpers from "@helpers/common";
-import { normalizeSlug } from "@helpers/orgSlug";
+import {
+  normalizeSlug,
+  normalizeSlugInput,
+  SLUG_HINT,
+} from "@helpers/orgSlug";
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
@@ -51,15 +55,19 @@ export default function ForgotPassword() {
       <Form layout="vertical" onFinish={onFinish} requiredMark={false}>
         <Form.Item
           name="orgSlug"
-          label="Organization code"
-          rules={[{ required: true, message: "Organization code is required" }]}
-          normalize={normalizeSlug}
+          label="Organization slug"
+          extra={SLUG_HINT}
+          rules={[{ required: true, message: "Organization slug is required" }]}
+          getValueFromEvent={(e) => normalizeSlugInput(e.target.value)}
         >
           <Input
             {...authInputProps}
-            placeholder="e.g. demo"
+            placeholder="e.g. acme-support"
             prefix={<BankOutlined />}
             autoComplete="organization"
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
           />
         </Form.Item>
         <Form.Item
