@@ -2,6 +2,7 @@ import {
   TICKET_LIST_PRESETS,
   TICKET_PRIORITY,
   TICKET_STATUS,
+  TICKET_CHANNEL,
 } from "@constants/tickets";
 import { BRAND_PRIMARY as HELPDESK_BRAND } from "@config/theme/tokens";
 
@@ -36,6 +37,9 @@ export function formatSavedViewFilters(filters = {}) {
   if (filters.priority) {
     parts.push(TICKET_PRIORITY[filters.priority]?.label ?? filters.priority);
   }
+  if (filters.channel) {
+    parts.push(TICKET_CHANNEL[filters.channel]?.label ?? filters.channel);
+  }
   if (filters.overdue) {
     parts.push("SLA breached");
   }
@@ -58,6 +62,7 @@ export function buildTicketListFilters({
   presetFilter,
   statusFilter,
   priorityFilter,
+  channelFilter,
   categoryFilter,
   debouncedSearch,
   dateRange,
@@ -67,6 +72,7 @@ export function buildTicketListFilters({
     preset: presetFilter,
     status: statusFilter,
     priority: priorityFilter,
+    channel: channelFilter,
     categoryId: categoryFilter,
     search: debouncedSearch || undefined,
     fromDate: dateRange?.[0]

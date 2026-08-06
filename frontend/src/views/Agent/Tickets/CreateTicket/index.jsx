@@ -165,13 +165,23 @@ export default function EmployeeCreateTicket() {
               />
             </Form.Item>
 
+            {channel === "EXTERNAL" && (
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 16 }}
+                message="Customer ticket"
+                description="Link a customer account. Company details will show on the ticket."
+              />
+            )}
+
             {channel === "INTERNAL" && (
               <Alert
                 type="info"
                 showIcon
                 style={{ marginBottom: 16 }}
                 message="Internal request"
-                description="This ticket will be raised as an internal request. No customer is required."
+                description="Raised for staff — no customer is required. Requester will show on the ticket."
               />
             )}
 

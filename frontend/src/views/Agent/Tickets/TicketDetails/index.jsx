@@ -12,13 +12,11 @@ import {
   Result,
   Flex,
   Avatar,
-  Tooltip,
   Dropdown,
   Grid,
 } from "antd";
 import {
   CheckCircleOutlined,
-  UserOutlined,
   HistoryOutlined,
   EnvironmentOutlined,
   FileImageOutlined,
@@ -44,6 +42,8 @@ import PartialDoneModal from "@components/PartialDoneModal";
 import TicketCommentsPanel from "@features/tickets/components/TicketCommentsPanel";
 import TicketAttachmentsPanel from "@features/tickets/components/TicketAttachmentsPanel";
 import SlaBadge from "@features/tickets/components/SlaBadge";
+import TicketChannelTag from "@features/tickets/components/TicketChannelTag";
+import TicketPartyCard from "@features/tickets/components/TicketPartyCard";
 import {
   TicketKV as KV,
   TicketSectionCard as SCard,
@@ -152,13 +152,7 @@ export default function EmployeeTicketView() {
             >
               {ticket.ticketNo}
             </span>
-            {ticket.channel === "INTERNAL" && (
-              <Tooltip title="Internal request">
-                <Tag color="geekblue" style={{ borderRadius: 20, fontSize: 11 }}>
-                  Internal
-                </Tag>
-              </Tooltip>
-            )}
+            <TicketChannelTag channel={ticket.channel} />
           </Flex>
         }
         subtitle={
@@ -250,12 +244,7 @@ export default function EmployeeTicketView() {
                         {ticket.category.name}
                       </Tag>
                     )}
-                    <Tag
-                      color={ticket.channel === "EXTERNAL" ? "blue" : "geekblue"}
-                      style={{ borderRadius: 20, fontSize: 11 }}
-                    >
-                      {ticket.channel}
-                    </Tag>
+                    <TicketChannelTag channel={ticket.channel} />
                   </Flex>
                 }
               >
@@ -472,28 +461,7 @@ export default function EmployeeTicketView() {
           {/* ── RIGHT SIDEBAR ────────────────────────────────────────────────── */}
           <Col xs={24} lg={8}>
             <Space direction="vertical" size={14} style={{ width: "100%" }}>
-              {/* Customer */}
-              <SCard icon={<UserOutlined />} title="Customer">
-                <Flex align="center" gap={12} style={{ margin: "10px 0 14px" }}>
-                  <Avatar
-                    size={44}
-                    style={{
-                      background: BRAND,
-                      flexShrink: 0,
-                      fontWeight: 700,
-                      fontSize: 16,
-                    }}
-                  >
-                    {ticket.customer?.companyName?.[0]?.toUpperCase()}
-                  </Avatar>
-                  <div>
-                    <Text strong style={{ display: "block", fontSize: 14 }}>
-                      {ticket.customer?.companyName}
-                    </Text>
-                  </div>
-                </Flex>
-                {/* Employee view intentionally hides POC phone, email and map links */}
-              </SCard>
+              <TicketPartyCard ticket={ticket} SCard={SCard} />
 
               {/* Ticket Info */}
               <SCard icon={<TagOutlined />} title="Ticket Info">
@@ -518,14 +486,7 @@ export default function EmployeeTicketView() {
                   <KV label="Department" value={ticket.department?.name ?? "—"} />
                   <KV
                     label="Channel"
-                    value={
-                      <Tag
-                        color={ticket.channel === "EXTERNAL" ? "blue" : "geekblue"}
-                        style={{ borderRadius: 20, fontSize: 11, margin: 0 }}
-                      >
-                        {ticket.channel}
-                      </Tag>
-                    }
+                    value={<TicketChannelTag channel={ticket.channel} />}
                   />
                   <KV
                     label="Priority"

@@ -85,7 +85,8 @@ export const ticketListSelect = {
   },
   category: { select: { id: true, name: true } },
   department: { select: { id: true, name: true } },
-  createdByUser: { select: { name: true } },
+  createdByUser: { select: { id: true, name: true } },
+  requestedByUser: { select: { id: true, name: true } },
   assignee: { select: { id: true, employeeId: true, name: true } },
   ticketAssignments: {
     select: {

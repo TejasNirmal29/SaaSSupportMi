@@ -28,7 +28,12 @@ function requireEntity<T extends { organizationId: string }>(
 class OrgStructureService {
   async listDepartments(
     actor: JWTPayload,
-    query: OrgStructureListQueryDtoType = { page: 1, limit: 10, search: undefined },
+    query: OrgStructureListQueryDtoType = {
+      page: 1,
+      limit: 10,
+      search: undefined,
+      activeOnly: undefined,
+    },
   ) {
     const organizationId = requireOrganizationId(actor.organizationId);
     const { page, limit } = query;
@@ -218,6 +223,7 @@ class OrgStructureService {
       page: 1,
       limit: 10,
       search: undefined,
+      activeOnly: undefined,
     },
   ) {
     const organizationId = requireOrganizationId(actor.organizationId);

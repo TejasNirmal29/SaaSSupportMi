@@ -14,10 +14,29 @@ export const TICKET_PRIORITY = {
   URGENT: { color: "red", label: "Urgent" },
 };
 
+export const TICKET_CHANNEL = {
+  EXTERNAL: {
+    label: "Customer",
+    shortLabel: "Customer",
+    color: "blue",
+    hint: "External ticket for a customer",
+  },
+  INTERNAL: {
+    label: "Internal",
+    shortLabel: "Internal",
+    color: "geekblue",
+    hint: "Internal staff request",
+  },
+};
+
 export const TICKET_CHANNEL_OPTIONS = [
-  { label: "External (customer)", value: "EXTERNAL" },
+  { label: "Customer", value: "EXTERNAL" },
   { label: "Internal", value: "INTERNAL" },
 ];
+
+export const CHANNEL_FILTER_OPTIONS = Object.entries(TICKET_CHANNEL).map(
+  ([value, cfg]) => ({ label: cfg.label, value }),
+);
 
 export const TICKET_SOURCE_OPTIONS = [
   { label: "Web", value: "WEB" },
