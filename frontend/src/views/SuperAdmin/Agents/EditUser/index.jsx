@@ -25,6 +25,8 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import Services from "@services";
+import BranchAccessFields from "@components/BranchAccessFields";
+import { toBranchOptions, formatBranchLabel } from "@helpers/branches";
 import dayjs from "dayjs";
 
 const { Title } = Typography;
@@ -41,6 +43,8 @@ export default function EditUser() {
     useUpdateAgentMutation();
   const [roles, setRoles] = useState([]);
   const [rolesLoading, setRolesLoading] = useState(true);
+  const [departmentOptions, setDepartmentOptions] = useState([]);
+  const [branchOptions, setBranchOptions] = useState([]);
   const selectedRoleId = Form.useWatch("orgRoleId", form);
   const selectedRole = roles.find((r) => r.id === selectedRoleId);
   const portalLoginAllowed = selectedRole
@@ -51,16 +55,29 @@ export default function EditUser() {
     let mounted = true;
     (async () => {
       try {
-        const res = await Services.listOrgRoles();
-        const memberRoles = (res?.data ?? []).filter(
+        const [rolesRes, deptRes, branchRes] = await Promise.all([
+          Services.listOrgRoles(),
+          Services.listDepartments({ page: 1, limit: 100 }),
+          Services.listBranches({ page: 1, limit: 100, activeOnly: true }),
+        ]);
+        const memberRoles = (rolesRes?.data ?? []).filter(
           (r) =>
             (r.baseRole === "EMPLOYEE" || r.baseRole === "ORG_ADMIN") &&
             r.slug !== "org-owner",
         );
-        if (mounted) setRoles(memberRoles);
+        if (mounted) {
+          setRoles(memberRoles);
+          setDepartmentOptions(
+            (deptRes?.data?.data ?? []).map((d) => ({
+              value: d.id,
+              label: d.name,
+            })),
+          );
+          setBranchOptions(toBranchOptions(branchRes?.data?.data ?? []));
+        }
       } catch (err) {
         notify("error", {
-          message: "Failed to load roles",
+          message: "Failed to load form options",
           description: Helpers.errorHandler(err),
         });
       } finally {
@@ -82,9 +99,35 @@ export default function EditUser() {
         panNumber: user.panNumber,
         address: user.address,
         orgRoleId: user.orgRoleId ?? user.orgRole?.id,
+        departmentId: user.departmentId ?? user.department?.id,
+        branchIds:
+          user.branchIds ??
+          user.branches?.map((b) => b.id) ??
+          (user.branchId || user.branch?.id
+            ? [user.branchId ?? user.branch.id]
+            : []),
+        primaryBranchId:
+          user.primaryBranchId ?? user.branchId ?? user.branch?.id,
         joinDate: user.joinDate ? dayjs(user.joinDate) : undefined,
         dob: user.dob ? dayjs(user.dob) : undefined,
       });
+
+      // Keep currently assigned (possibly inactive) branches visible in the picker
+      if (user.branches?.length) {
+        setBranchOptions((prev) => {
+          const byId = new Map(prev.map((o) => [o.value, o]));
+          for (const b of user.branches) {
+            if (!byId.has(b.id)) {
+              byId.set(b.id, {
+                value: b.id,
+                label: `${formatBranchLabel(b)}${b.isActive === false ? " — inactive" : ""}`,
+                disabled: b.isActive === false,
+              });
+            }
+          }
+          return Array.from(byId.values());
+        });
+      }
     }
   }, [user, form]);
 
@@ -107,6 +150,9 @@ export default function EditUser() {
           values.orgRoleId !== (user?.orgRoleId ?? user?.orgRole?.id)
             ? values.orgRoleId
             : undefined,
+        departmentId: values.departmentId || null,
+        branchIds: values.branchIds ?? [],
+        primaryBranchId: values.primaryBranchId || null,
         // Coerce date for backend
         joinDate: values.joinDate ? dayjs(values.joinDate) : undefined,
         dob: values.dob ? dayjs(values.dob) : undefined,
@@ -238,6 +284,22 @@ export default function EditUser() {
 
               <Col span={12}>
                 <Form.Item
+                  name="departmentId"
+                  label="Department"
+                  extra="Used for department ticket visibility"
+                >
+                  <Select
+                    allowClear
+                    showSearch
+                    optionFilterProp="label"
+                    placeholder="Select department"
+                    options={departmentOptions}
+                  />
+                </Form.Item>
+              </Col>
+
+              <Col span={12}>
+                <Form.Item
                   name="panNumber"
                   label="PAN Number"
                   rules={[
@@ -278,6 +340,9 @@ export default function EditUser() {
                 </Form.Item>
               </Col>
             </Row>
+
+            <Divider />
+            <BranchAccessFields form={form} options={branchOptions} />
 
             <Space
               style={{

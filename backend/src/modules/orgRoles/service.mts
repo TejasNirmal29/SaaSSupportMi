@@ -35,10 +35,33 @@ class OrgRoleService {
       })),
       modules: PERMISSION_MODULES,
       ticketVisibilityOptions: [
-        { key: "OWN", label: "Only my tickets" },
-        { key: "ASSIGNED", label: "Assigned to me" },
-        { key: "DEPARTMENT", label: "My department tickets" },
-        { key: "ORGANIZATION", label: "All organization tickets" },
+        {
+          key: "OWN",
+          label: "Only my tickets",
+          description: "Tickets I created or that are assigned to me",
+        },
+        {
+          key: "ASSIGNED",
+          label: "Assigned to me",
+          description: "Same as own — queue focused on my assignments",
+        },
+        {
+          key: "DEPARTMENT",
+          label: "My department tickets",
+          description:
+            "Own/assigned plus tickets tagged with my department (set on the user)",
+        },
+        {
+          key: "BRANCH",
+          label: "My branch tickets",
+          description:
+            "Own/assigned plus tickets tagged with any of my assigned branches",
+        },
+        {
+          key: "ORGANIZATION",
+          label: "All organization tickets",
+          description: "See every ticket in this organization",
+        },
       ],
     };
   }

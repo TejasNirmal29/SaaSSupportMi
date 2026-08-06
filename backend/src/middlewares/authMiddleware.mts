@@ -346,8 +346,12 @@ export const requirePermission =
       return;
     }
 
-    // Org Admin portal accounts have full org API access
-    if (user.role === "ORG_ADMIN") {
+    // Org Owner / system admin: full org API access.
+    // Other ORG_ADMIN accounts must hold the permission (grant/block via Roles).
+    if (
+      user.role === "ORG_ADMIN" &&
+      (user.isSystemAdmin || user.orgRoleSlug === "org-owner")
+    ) {
       next();
       return;
     }

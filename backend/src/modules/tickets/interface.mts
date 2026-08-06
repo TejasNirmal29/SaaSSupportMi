@@ -39,6 +39,9 @@ export interface ITicket {
   departmentId: string | null;
   department: { id: string; name: string } | null;
 
+  branchId: string | null;
+  branch: { id: string; name: string; code: string | null } | null;
+
   subject: string;
   description: string;
   serviceLocation: string | null;
@@ -135,6 +138,7 @@ export interface CreateTicketData {
   requestedByUserId?: string | null;
   categoryId?: string | null;
   departmentId?: string | null;
+  branchId?: string | null;
   secondaryPhone?: string | null;
   priority: TicketPriority;
   dueAt?: Date | null;
@@ -153,6 +157,7 @@ export interface UpdateTicketData {
   description?: string;
   categoryId?: string | null;
   departmentId?: string | null;
+  branchId?: string | null;
   dueAt?: Date | null;
   serviceLocation?: string | null;
   secondaryPhone?: string | null;
@@ -198,6 +203,7 @@ export interface TicketFilters {
   technicianId?: string;
   categoryId?: string;
   departmentId?: string;
+  branchId?: string;
   customerId?: string;
   search?: string;
   fromDate?: Date;

@@ -35,6 +35,8 @@ export const P = {
   // Org structure
   DEPARTMENTS_READ: "departments:read",
   DEPARTMENTS_WRITE: "departments:write",
+  BRANCHES_READ: "branches:read",
+  BRANCHES_WRITE: "branches:write",
 
   // Catalog / helpdesk
   CATALOG_READ: "catalog:read",
@@ -104,7 +106,12 @@ export const PERMISSION_MODULES: {
     label: "Organization structure",
     permissions: [
       { key: P.DEPARTMENTS_READ, label: "View departments" },
-      { key: P.DEPARTMENTS_WRITE, label: "Manage departments" },
+      { key: P.DEPARTMENTS_WRITE, label: "Manage departments (add/edit/delete)" },
+      { key: P.BRANCHES_READ, label: "View branches" },
+      {
+        key: P.BRANCHES_WRITE,
+        label: "Manage branches (add/edit/delete offices)",
+      },
     ],
   },
   {
@@ -176,6 +183,8 @@ const ORG_ADMIN_PERMS: Permission[] = [
   P.AGENTS_WRITE,
   P.DEPARTMENTS_READ,
   P.DEPARTMENTS_WRITE,
+  P.BRANCHES_READ,
+  P.BRANCHES_WRITE,
   P.CATALOG_READ,
   P.CATALOG_WRITE,
   P.SLA_READ,
@@ -231,6 +240,7 @@ export const DEFAULT_ORG_ROLE_TEMPLATES: OrgRoleTemplate[] = [
       P.AGENTS_READ,
       P.USERS_READ,
       P.DEPARTMENTS_READ,
+      P.BRANCHES_READ,
       P.REPORTS_READ,
       P.DASHBOARD_READ,
       P.SLA_READ,
@@ -252,6 +262,8 @@ export const DEFAULT_ORG_ROLE_TEMPLATES: OrgRoleTemplate[] = [
       P.TICKETS_ATTACHMENT,
       P.TICKETS_HISTORY,
       P.CONTACTS_READ,
+      P.DEPARTMENTS_READ,
+      P.BRANCHES_READ,
       P.DASHBOARD_READ,
     ],
   },
@@ -268,6 +280,8 @@ export const DEFAULT_ORG_ROLE_TEMPLATES: OrgRoleTemplate[] = [
       P.TICKETS_COMMENT,
       P.TICKETS_ATTACHMENT,
       P.TICKETS_HISTORY,
+      P.DEPARTMENTS_READ,
+      P.BRANCHES_READ,
       P.DASHBOARD_READ,
     ],
   },

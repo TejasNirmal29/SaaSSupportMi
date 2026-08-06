@@ -7,7 +7,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import Bcrypt from "../src/lib/brcypt.mts";
 import dotenv from "dotenv";
 import { seedOrgCategories } from "../src/lib/orgCategorySeed.mts";
-import { seedOrgRoles, seedOrgStructure } from "../src/lib/orgRoleSeed.mts";
+import { seedOrgRoles, seedOrgStructure, syncBuiltInRolePermissions } from "../src/lib/orgRoleSeed.mts";
 
 /**
  * Seeds plans + bootstrap users from env (`.env.${NODE_ENV}`):
@@ -117,6 +117,7 @@ const PLANS = [
 async function upsertDemoOrgAdmin(
   organizationId: string,
   orgOwnerRoleId: string,
+  mainBranchId?: string | null,
 ) {
   const email = getRequiredEnv("SA_L2_EMAIL").toLowerCase();
   const phone = getRequiredEnv("SA_L2_PHONE");
@@ -142,22 +143,39 @@ async function upsertDemoOrgAdmin(
     isActive: true,
     orgRoleId: orgOwnerRoleId,
     organizationId,
+    ...(mainBranchId ? { branchId: mainBranchId } : {}),
   };
 
+  let userId: string;
+  let created: boolean;
   if (existing) {
     await prisma.user.update({
       where: { id: existing.id },
       data: adminData,
     });
-    return { created: false, email };
+    userId = existing.id;
+    created = false;
+  } else {
+    const user = await prisma.user.create({
+      data: {
+        ...adminData,
+      },
+    });
+    userId = user.id;
+    created = true;
   }
 
-  await prisma.user.create({
-    data: {
-      ...adminData,
-    },
-  });
-  return { created: true, email };
+  if (mainBranchId) {
+    await prisma.branchMembership.upsert({
+      where: {
+        userId_branchId: { userId, branchId: mainBranchId },
+      },
+      create: { userId, branchId: mainBranchId, isPrimary: true },
+      update: { isPrimary: true },
+    });
+  }
+
+  return { created, email };
 }
 
 async function main() {
@@ -237,6 +255,17 @@ async function main() {
   }
   console.log(`Platform SA seeded: ${platformEmail}`);
 
+  // Backfill new permission keys (e.g. branches:*) onto built-in roles for every org
+  const orgs = await prisma.organization.findMany({ select: { id: true, slug: true } });
+  for (const org of orgs) {
+    await prisma.$transaction(async (tx) => {
+      await syncBuiltInRolePermissions(tx, org.id);
+    });
+  }
+  if (orgs.length) {
+    console.log(`Built-in role permissions synced for ${orgs.length} org(s)`);
+  }
+
   const business = await prisma.plan.findUniqueOrThrow({
     where: { code: "BUSINESS" },
   });
@@ -259,12 +288,12 @@ async function main() {
       });
       await seedOrgCategories(tx, org.id);
       const roleMap = await seedOrgRoles(tx, org.id);
-      await seedOrgStructure(tx, org.id);
+      const structure = await seedOrgStructure(tx, org.id);
 
       const orgAdminHash = await Bcrypt.hashPassword(
         getRequiredEnv("SA_L2_PASSWORD"),
       );
-      await tx.user.create({
+      const admin = await tx.user.create({
         data: {
           name: "Demo Org Admin",
           email: getRequiredEnv("SA_L2_EMAIL").toLowerCase(),
@@ -276,12 +305,20 @@ async function main() {
           isActive: true,
           organizationId: org.id,
           orgRoleId: roleMap["org-owner"],
+          branchId: structure.branchId,
+        },
+      });
+      await tx.branchMembership.create({
+        data: {
+          userId: admin.id,
+          branchId: structure.branchId,
+          isPrimary: true,
         },
       });
       return org;
     });
     console.log(
-      `Demo org created (slug=demo). Org Admin: ${getRequiredEnv("SA_L2_EMAIL")}`,
+      `Demo org created (slug=demo, main branch=HQ). Org Admin: ${getRequiredEnv("SA_L2_EMAIL")}`,
     );
   } else {
     // Keep demo org on Business + ACTIVE
@@ -329,7 +366,22 @@ async function main() {
       await prisma.$transaction(async (tx) => {
         await seedOrgStructure(tx, demoOrg!.id);
       });
-      console.log("Demo org department backfilled");
+      console.log("Demo org department + branch backfilled");
+    } else {
+      const branchCount = await prisma.branch.count({
+        where: { organizationId: demoOrg.id },
+      });
+      if (branchCount === 0) {
+        await prisma.branch.create({
+          data: {
+            organizationId: demoOrg.id,
+            name: "Head Office",
+            code: "HQ",
+            isActive: true,
+          },
+        });
+        console.log("Demo org HQ branch backfilled");
+      }
     }
 
     if (!orgOwnerRoleId) {
@@ -338,9 +390,21 @@ async function main() {
       );
     }
 
+    const mainBranch =
+      (await prisma.branch.findFirst({
+        where: { organizationId: demoOrg.id, code: "HQ" },
+        select: { id: true },
+      })) ??
+      (await prisma.branch.findFirst({
+        where: { organizationId: demoOrg.id, isActive: true },
+        orderBy: { createdAt: "asc" },
+        select: { id: true },
+      }));
+
     const { created, email } = await upsertDemoOrgAdmin(
       demoOrg.id,
       orgOwnerRoleId,
+      mainBranch?.id ?? null,
     );
     console.log(
       created

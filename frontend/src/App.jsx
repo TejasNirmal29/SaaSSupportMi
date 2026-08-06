@@ -8,6 +8,7 @@ import { ConfigProvider as AppTheme } from "antd";
 import NotificationProvider from "@components/NotificationProvider";
 import SessionBootstrap from "@components/SessionBootstrap";
 import { ThemeProvider, useTheme } from "@contexts/ThemeContext";
+import { BranchProvider } from "@contexts/BranchContext";
 import { buildAntTheme } from "@config/theme";
 import "@styles/themes.css";
 import "./global.css";
@@ -20,9 +21,11 @@ function ThemedApp() {
     <AppTheme theme={buildAntTheme(resolvedMode)}>
       <NotificationProvider>
         <SessionBootstrap>
-          <AppLoading fallback={<Fallback />}>
-            <Navigation />
-          </AppLoading>
+          <BranchProvider>
+            <AppLoading fallback={<Fallback />}>
+              <Navigation />
+            </AppLoading>
+          </BranchProvider>
         </SessionBootstrap>
       </NotificationProvider>
     </AppTheme>

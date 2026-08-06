@@ -55,6 +55,7 @@ export type UserMinAggregateOutputType = {
   organizationId: string | null
   orgRoleId: string | null
   departmentId: string | null
+  branchId: string | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -78,6 +79,7 @@ export type UserMaxAggregateOutputType = {
   organizationId: string | null
   orgRoleId: string | null
   departmentId: string | null
+  branchId: string | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -101,6 +103,7 @@ export type UserCountAggregateOutputType = {
   organizationId: number
   orgRoleId: number
   departmentId: number
+  branchId: number
   _all: number
 }
 
@@ -134,6 +137,7 @@ export type UserMinAggregateInputType = {
   organizationId?: true
   orgRoleId?: true
   departmentId?: true
+  branchId?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -157,6 +161,7 @@ export type UserMaxAggregateInputType = {
   organizationId?: true
   orgRoleId?: true
   departmentId?: true
+  branchId?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -180,6 +185,7 @@ export type UserCountAggregateInputType = {
   organizationId?: true
   orgRoleId?: true
   departmentId?: true
+  branchId?: true
   _all?: true
 }
 
@@ -290,6 +296,7 @@ export type UserGroupByOutputType = {
   organizationId: string | null
   orgRoleId: string | null
   departmentId: string | null
+  branchId: string | null
   _count: UserCountAggregateOutputType | null
   _avg: UserAvgAggregateOutputType | null
   _sum: UserSumAggregateOutputType | null
@@ -336,9 +343,12 @@ export type UserWhereInput = {
   organizationId?: Prisma.StringNullableFilter<"User"> | string | null
   orgRoleId?: Prisma.StringNullableFilter<"User"> | string | null
   departmentId?: Prisma.StringNullableFilter<"User"> | string | null
+  branchId?: Prisma.StringNullableFilter<"User"> | string | null
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   orgRole?: Prisma.XOR<Prisma.OrgRoleNullableScalarRelationFilter, Prisma.OrgRoleWhereInput> | null
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
+  branchMemberships?: Prisma.BranchMembershipListRelationFilter
   createdTickets?: Prisma.TicketListRelationFilter
   assignedTickets?: Prisma.TicketListRelationFilter
   requestedTickets?: Prisma.TicketListRelationFilter
@@ -355,6 +365,7 @@ export type UserWhereInput = {
   restoredCustomers?: Prisma.CustomerListRelationFilter
   savedViews?: Prisma.TicketSavedViewListRelationFilter
   managedDepartments?: Prisma.DepartmentListRelationFilter
+  managedBranches?: Prisma.BranchListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -378,9 +389,12 @@ export type UserOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   orgRoleId?: Prisma.SortOrderInput | Prisma.SortOrder
   departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  branchId?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   orgRole?: Prisma.OrgRoleOrderByWithRelationInput
   department?: Prisma.DepartmentOrderByWithRelationInput
+  branch?: Prisma.BranchOrderByWithRelationInput
+  branchMemberships?: Prisma.BranchMembershipOrderByRelationAggregateInput
   createdTickets?: Prisma.TicketOrderByRelationAggregateInput
   assignedTickets?: Prisma.TicketOrderByRelationAggregateInput
   requestedTickets?: Prisma.TicketOrderByRelationAggregateInput
@@ -397,6 +411,7 @@ export type UserOrderByWithRelationInput = {
   restoredCustomers?: Prisma.CustomerOrderByRelationAggregateInput
   savedViews?: Prisma.TicketSavedViewOrderByRelationAggregateInput
   managedDepartments?: Prisma.DepartmentOrderByRelationAggregateInput
+  managedBranches?: Prisma.BranchOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -426,9 +441,12 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.StringNullableFilter<"User"> | string | null
   orgRoleId?: Prisma.StringNullableFilter<"User"> | string | null
   departmentId?: Prisma.StringNullableFilter<"User"> | string | null
+  branchId?: Prisma.StringNullableFilter<"User"> | string | null
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   orgRole?: Prisma.XOR<Prisma.OrgRoleNullableScalarRelationFilter, Prisma.OrgRoleWhereInput> | null
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
+  branchMemberships?: Prisma.BranchMembershipListRelationFilter
   createdTickets?: Prisma.TicketListRelationFilter
   assignedTickets?: Prisma.TicketListRelationFilter
   requestedTickets?: Prisma.TicketListRelationFilter
@@ -445,6 +463,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   restoredCustomers?: Prisma.CustomerListRelationFilter
   savedViews?: Prisma.TicketSavedViewListRelationFilter
   managedDepartments?: Prisma.DepartmentListRelationFilter
+  managedBranches?: Prisma.BranchListRelationFilter
 }, "id" | "organizationId_email" | "organizationId_phone" | "organizationId_employeeId">
 
 export type UserOrderByWithAggregationInput = {
@@ -468,6 +487,7 @@ export type UserOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   orgRoleId?: Prisma.SortOrderInput | Prisma.SortOrder
   departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  branchId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
@@ -499,6 +519,7 @@ export type UserScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   orgRoleId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   departmentId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  branchId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
 }
 
 export type UserCreateInput = {
@@ -522,6 +543,8 @@ export type UserCreateInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -538,6 +561,7 @@ export type UserCreateInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -561,6 +585,8 @@ export type UserUncheckedCreateInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -577,6 +603,7 @@ export type UserUncheckedCreateInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserUpdateInput = {
@@ -600,6 +627,8 @@ export type UserUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -616,6 +645,7 @@ export type UserUpdateInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -639,6 +669,8 @@ export type UserUncheckedUpdateInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -655,6 +687,7 @@ export type UserUncheckedUpdateInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -678,6 +711,7 @@ export type UserCreateManyInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -721,6 +755,7 @@ export type UserUncheckedUpdateManyInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserListRelationFilter = {
@@ -736,6 +771,11 @@ export type UserOrderByRelationAggregateInput = {
 export type UserNullableScalarRelationFilter = {
   is?: Prisma.UserWhereInput | null
   isNot?: Prisma.UserWhereInput | null
+}
+
+export type UserScalarRelationFilter = {
+  is?: Prisma.UserWhereInput
+  isNot?: Prisma.UserWhereInput
 }
 
 export type UserOrganizationIdEmailCompoundUniqueInput = {
@@ -774,6 +814,7 @@ export type UserCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   orgRoleId?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type UserAvgOrderByAggregateInput = {
@@ -801,6 +842,7 @@ export type UserMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   orgRoleId?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -824,15 +866,11 @@ export type UserMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   orgRoleId?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type UserSumOrderByAggregateInput = {
   tokenVersion?: Prisma.SortOrder
-}
-
-export type UserScalarRelationFilter = {
-  is?: Prisma.UserWhereInput
-  isNot?: Prisma.UserWhereInput
 }
 
 export type UserCreateNestedManyWithoutOrganizationInput = {
@@ -975,6 +1013,78 @@ export type UserUncheckedUpdateManyWithoutDepartmentNestedInput = {
   update?: Prisma.UserUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.UserUpdateWithWhereUniqueWithoutDepartmentInput[]
   updateMany?: Prisma.UserUpdateManyWithWhereWithoutDepartmentInput | Prisma.UserUpdateManyWithWhereWithoutDepartmentInput[]
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedOneWithoutManagedBranchesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutManagedBranchesInput, Prisma.UserUncheckedCreateWithoutManagedBranchesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManagedBranchesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBranchInput, Prisma.UserUncheckedCreateWithoutBranchInput> | Prisma.UserCreateWithoutBranchInput[] | Prisma.UserUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBranchInput | Prisma.UserCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.UserCreateManyBranchInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBranchInput, Prisma.UserUncheckedCreateWithoutBranchInput> | Prisma.UserCreateWithoutBranchInput[] | Prisma.UserUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBranchInput | Prisma.UserCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.UserCreateManyBranchInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateOneWithoutManagedBranchesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutManagedBranchesInput, Prisma.UserUncheckedCreateWithoutManagedBranchesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManagedBranchesInput
+  upsert?: Prisma.UserUpsertWithoutManagedBranchesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutManagedBranchesInput, Prisma.UserUpdateWithoutManagedBranchesInput>, Prisma.UserUncheckedUpdateWithoutManagedBranchesInput>
+}
+
+export type UserUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBranchInput, Prisma.UserUncheckedCreateWithoutBranchInput> | Prisma.UserCreateWithoutBranchInput[] | Prisma.UserUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBranchInput | Prisma.UserCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutBranchInput | Prisma.UserUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.UserCreateManyBranchInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutBranchInput | Prisma.UserUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutBranchInput | Prisma.UserUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBranchInput, Prisma.UserUncheckedCreateWithoutBranchInput> | Prisma.UserCreateWithoutBranchInput[] | Prisma.UserUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBranchInput | Prisma.UserCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutBranchInput | Prisma.UserUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.UserCreateManyBranchInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutBranchInput | Prisma.UserUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutBranchInput | Prisma.UserUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedOneWithoutBranchMembershipsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBranchMembershipsInput, Prisma.UserUncheckedCreateWithoutBranchMembershipsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBranchMembershipsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBranchMembershipsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBranchMembershipsInput, Prisma.UserUncheckedCreateWithoutBranchMembershipsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBranchMembershipsInput
+  upsert?: Prisma.UserUpsertWithoutBranchMembershipsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBranchMembershipsInput, Prisma.UserUpdateWithoutBranchMembershipsInput>, Prisma.UserUncheckedUpdateWithoutBranchMembershipsInput>
 }
 
 export type NullableEnumSuperAdminLevelFieldUpdateOperationsInput = {
@@ -1237,6 +1347,8 @@ export type UserCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -1253,6 +1365,7 @@ export type UserCreateWithoutOrganizationInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -1275,6 +1388,8 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -1291,6 +1406,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -1343,6 +1459,7 @@ export type UserScalarWhereInput = {
   organizationId?: Prisma.StringNullableFilter<"User"> | string | null
   orgRoleId?: Prisma.StringNullableFilter<"User"> | string | null
   departmentId?: Prisma.StringNullableFilter<"User"> | string | null
+  branchId?: Prisma.StringNullableFilter<"User"> | string | null
 }
 
 export type UserCreateWithoutOrgRoleInput = {
@@ -1365,6 +1482,8 @@ export type UserCreateWithoutOrgRoleInput = {
   updatedAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -1381,6 +1500,7 @@ export type UserCreateWithoutOrgRoleInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutOrgRoleInput = {
@@ -1403,6 +1523,8 @@ export type UserUncheckedCreateWithoutOrgRoleInput = {
   updatedAt?: Date | string
   organizationId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -1419,6 +1541,7 @@ export type UserUncheckedCreateWithoutOrgRoleInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutOrgRoleInput = {
@@ -1468,6 +1591,8 @@ export type UserCreateWithoutManagedDepartmentsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -1483,6 +1608,7 @@ export type UserCreateWithoutManagedDepartmentsInput = {
   deletedCustomers?: Prisma.CustomerCreateNestedManyWithoutDeletedByUserInput
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutManagedDepartmentsInput = {
@@ -1506,6 +1632,8 @@ export type UserUncheckedCreateWithoutManagedDepartmentsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -1521,6 +1649,7 @@ export type UserUncheckedCreateWithoutManagedDepartmentsInput = {
   deletedCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutDeletedByUserInput
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutManagedDepartmentsInput = {
@@ -1548,6 +1677,8 @@ export type UserCreateWithoutDepartmentInput = {
   updatedAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -1564,6 +1695,7 @@ export type UserCreateWithoutDepartmentInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutDepartmentInput = {
@@ -1586,6 +1718,8 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   updatedAt?: Date | string
   organizationId?: string | null
   orgRoleId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -1602,6 +1736,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutDepartmentInput = {
@@ -1646,6 +1781,8 @@ export type UserUpdateWithoutManagedDepartmentsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -1661,6 +1798,7 @@ export type UserUpdateWithoutManagedDepartmentsInput = {
   deletedCustomers?: Prisma.CustomerUpdateManyWithoutDeletedByUserNestedInput
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedDepartmentsInput = {
@@ -1684,6 +1822,8 @@ export type UserUncheckedUpdateWithoutManagedDepartmentsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -1699,6 +1839,7 @@ export type UserUncheckedUpdateWithoutManagedDepartmentsInput = {
   deletedCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutDeletedByUserNestedInput
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutDepartmentInput = {
@@ -1715,6 +1856,474 @@ export type UserUpdateWithWhereUniqueWithoutDepartmentInput = {
 export type UserUpdateManyWithWhereWithoutDepartmentInput = {
   where: Prisma.UserScalarWhereInput
   data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutDepartmentInput>
+}
+
+export type UserCreateWithoutManagedBranchesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
+  requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
+  ticketsAssignedByMe?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssigneeInput
+  assignmentsMade?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  ticketComments?: Prisma.TicketCommentCreateNestedManyWithoutAuthorInput
+  ticketAttachments?: Prisma.TicketAttachmentCreateNestedManyWithoutUploadedByInput
+  deletedTickets?: Prisma.TicketCreateNestedManyWithoutDeletedByUserInput
+  restoredTickets?: Prisma.TicketCreateNestedManyWithoutRestoredByUserInput
+  deletedCustomers?: Prisma.CustomerCreateNestedManyWithoutDeletedByUserInput
+  restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
+  managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+}
+
+export type UserUncheckedCreateWithoutManagedBranchesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  orgRoleId?: string | null
+  departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
+  requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
+  ticketsAssignedByMe?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  assignmentsMade?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  ticketComments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutAuthorInput
+  ticketAttachments?: Prisma.TicketAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  deletedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutDeletedByUserInput
+  restoredTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRestoredByUserInput
+  deletedCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutDeletedByUserInput
+  restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
+  managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+}
+
+export type UserCreateOrConnectWithoutManagedBranchesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutManagedBranchesInput, Prisma.UserUncheckedCreateWithoutManagedBranchesInput>
+}
+
+export type UserCreateWithoutBranchInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
+  requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
+  ticketsAssignedByMe?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssigneeInput
+  assignmentsMade?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  ticketComments?: Prisma.TicketCommentCreateNestedManyWithoutAuthorInput
+  ticketAttachments?: Prisma.TicketAttachmentCreateNestedManyWithoutUploadedByInput
+  deletedTickets?: Prisma.TicketCreateNestedManyWithoutDeletedByUserInput
+  restoredTickets?: Prisma.TicketCreateNestedManyWithoutRestoredByUserInput
+  deletedCustomers?: Prisma.CustomerCreateNestedManyWithoutDeletedByUserInput
+  restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
+  managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
+}
+
+export type UserUncheckedCreateWithoutBranchInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  orgRoleId?: string | null
+  departmentId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
+  requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
+  ticketsAssignedByMe?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  assignmentsMade?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  ticketComments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutAuthorInput
+  ticketAttachments?: Prisma.TicketAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  deletedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutDeletedByUserInput
+  restoredTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRestoredByUserInput
+  deletedCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutDeletedByUserInput
+  restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
+  managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
+}
+
+export type UserCreateOrConnectWithoutBranchInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBranchInput, Prisma.UserUncheckedCreateWithoutBranchInput>
+}
+
+export type UserCreateManyBranchInputEnvelope = {
+  data: Prisma.UserCreateManyBranchInput | Prisma.UserCreateManyBranchInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithoutManagedBranchesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutManagedBranchesInput, Prisma.UserUncheckedUpdateWithoutManagedBranchesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutManagedBranchesInput, Prisma.UserUncheckedCreateWithoutManagedBranchesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutManagedBranchesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutManagedBranchesInput, Prisma.UserUncheckedUpdateWithoutManagedBranchesInput>
+}
+
+export type UserUpdateWithoutManagedBranchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
+  requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
+  ticketsAssignedByMe?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssigneeNestedInput
+  assignmentsMade?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  ticketComments?: Prisma.TicketCommentUpdateManyWithoutAuthorNestedInput
+  ticketAttachments?: Prisma.TicketAttachmentUpdateManyWithoutUploadedByNestedInput
+  deletedTickets?: Prisma.TicketUpdateManyWithoutDeletedByUserNestedInput
+  restoredTickets?: Prisma.TicketUpdateManyWithoutRestoredByUserNestedInput
+  deletedCustomers?: Prisma.CustomerUpdateManyWithoutDeletedByUserNestedInput
+  restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
+  managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutManagedBranchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  ticketsAssignedByMe?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignmentsMade?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  ticketComments?: Prisma.TicketCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  ticketAttachments?: Prisma.TicketAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  deletedTickets?: Prisma.TicketUncheckedUpdateManyWithoutDeletedByUserNestedInput
+  restoredTickets?: Prisma.TicketUncheckedUpdateManyWithoutRestoredByUserNestedInput
+  deletedCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutDeletedByUserNestedInput
+  restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
+  managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+}
+
+export type UserUpsertWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBranchInput, Prisma.UserUncheckedUpdateWithoutBranchInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBranchInput, Prisma.UserUncheckedCreateWithoutBranchInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBranchInput, Prisma.UserUncheckedUpdateWithoutBranchInput>
+}
+
+export type UserUpdateManyWithWhereWithoutBranchInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutBranchInput>
+}
+
+export type UserCreateWithoutBranchMembershipsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
+  requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
+  ticketsAssignedByMe?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssigneeInput
+  assignmentsMade?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  ticketComments?: Prisma.TicketCommentCreateNestedManyWithoutAuthorInput
+  ticketAttachments?: Prisma.TicketAttachmentCreateNestedManyWithoutUploadedByInput
+  deletedTickets?: Prisma.TicketCreateNestedManyWithoutDeletedByUserInput
+  restoredTickets?: Prisma.TicketCreateNestedManyWithoutRestoredByUserInput
+  deletedCustomers?: Prisma.CustomerCreateNestedManyWithoutDeletedByUserInput
+  restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
+  managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
+}
+
+export type UserUncheckedCreateWithoutBranchMembershipsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  orgRoleId?: string | null
+  departmentId?: string | null
+  branchId?: string | null
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
+  requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
+  ticketsAssignedByMe?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  assignmentsMade?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  ticketComments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutAuthorInput
+  ticketAttachments?: Prisma.TicketAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  deletedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutDeletedByUserInput
+  restoredTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRestoredByUserInput
+  deletedCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutDeletedByUserInput
+  restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
+  managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
+}
+
+export type UserCreateOrConnectWithoutBranchMembershipsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBranchMembershipsInput, Prisma.UserUncheckedCreateWithoutBranchMembershipsInput>
+}
+
+export type UserUpsertWithoutBranchMembershipsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBranchMembershipsInput, Prisma.UserUncheckedUpdateWithoutBranchMembershipsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBranchMembershipsInput, Prisma.UserUncheckedCreateWithoutBranchMembershipsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBranchMembershipsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBranchMembershipsInput, Prisma.UserUncheckedUpdateWithoutBranchMembershipsInput>
+}
+
+export type UserUpdateWithoutBranchMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
+  requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
+  ticketsAssignedByMe?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssigneeNestedInput
+  assignmentsMade?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  ticketComments?: Prisma.TicketCommentUpdateManyWithoutAuthorNestedInput
+  ticketAttachments?: Prisma.TicketAttachmentUpdateManyWithoutUploadedByNestedInput
+  deletedTickets?: Prisma.TicketUpdateManyWithoutDeletedByUserNestedInput
+  restoredTickets?: Prisma.TicketUpdateManyWithoutRestoredByUserNestedInput
+  deletedCustomers?: Prisma.CustomerUpdateManyWithoutDeletedByUserNestedInput
+  restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
+  managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBranchMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  ticketsAssignedByMe?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignmentsMade?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  ticketComments?: Prisma.TicketCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  ticketAttachments?: Prisma.TicketAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  deletedTickets?: Prisma.TicketUncheckedUpdateManyWithoutDeletedByUserNestedInput
+  restoredTickets?: Prisma.TicketUncheckedUpdateManyWithoutRestoredByUserNestedInput
+  deletedCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutDeletedByUserNestedInput
+  restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
+  managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserCreateWithoutDeletedCustomersInput = {
@@ -1738,6 +2347,8 @@ export type UserCreateWithoutDeletedCustomersInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -1753,6 +2364,7 @@ export type UserCreateWithoutDeletedCustomersInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutDeletedCustomersInput = {
@@ -1776,6 +2388,8 @@ export type UserUncheckedCreateWithoutDeletedCustomersInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -1791,6 +2405,7 @@ export type UserUncheckedCreateWithoutDeletedCustomersInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutDeletedCustomersInput = {
@@ -1819,6 +2434,8 @@ export type UserCreateWithoutRestoredCustomersInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -1834,6 +2451,7 @@ export type UserCreateWithoutRestoredCustomersInput = {
   deletedCustomers?: Prisma.CustomerCreateNestedManyWithoutDeletedByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutRestoredCustomersInput = {
@@ -1857,6 +2475,8 @@ export type UserUncheckedCreateWithoutRestoredCustomersInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -1872,6 +2492,7 @@ export type UserUncheckedCreateWithoutRestoredCustomersInput = {
   deletedCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutDeletedByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutRestoredCustomersInput = {
@@ -1911,6 +2532,8 @@ export type UserUpdateWithoutDeletedCustomersInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -1926,6 +2549,7 @@ export type UserUpdateWithoutDeletedCustomersInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeletedCustomersInput = {
@@ -1949,6 +2573,8 @@ export type UserUncheckedUpdateWithoutDeletedCustomersInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -1964,6 +2590,7 @@ export type UserUncheckedUpdateWithoutDeletedCustomersInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUpsertWithoutRestoredCustomersInput = {
@@ -1998,6 +2625,8 @@ export type UserUpdateWithoutRestoredCustomersInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -2013,6 +2642,7 @@ export type UserUpdateWithoutRestoredCustomersInput = {
   deletedCustomers?: Prisma.CustomerUpdateManyWithoutDeletedByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestoredCustomersInput = {
@@ -2036,6 +2666,8 @@ export type UserUncheckedUpdateWithoutRestoredCustomersInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -2051,6 +2683,7 @@ export type UserUncheckedUpdateWithoutRestoredCustomersInput = {
   deletedCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutDeletedByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserCreateWithoutAssignedTicketsInput = {
@@ -2074,6 +2707,8 @@ export type UserCreateWithoutAssignedTicketsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
   ticketsAssignedByMe?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
@@ -2089,6 +2724,7 @@ export type UserCreateWithoutAssignedTicketsInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTicketsInput = {
@@ -2112,6 +2748,8 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
   ticketsAssignedByMe?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
@@ -2127,6 +2765,7 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTicketsInput = {
@@ -2155,6 +2794,8 @@ export type UserCreateWithoutRequestedTicketsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   ticketsAssignedByMe?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
@@ -2170,6 +2811,7 @@ export type UserCreateWithoutRequestedTicketsInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutRequestedTicketsInput = {
@@ -2193,6 +2835,8 @@ export type UserUncheckedCreateWithoutRequestedTicketsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   ticketsAssignedByMe?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
@@ -2208,6 +2852,7 @@ export type UserUncheckedCreateWithoutRequestedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutRequestedTicketsInput = {
@@ -2236,6 +2881,8 @@ export type UserCreateWithoutTicketsAssignedByMeInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -2251,6 +2898,7 @@ export type UserCreateWithoutTicketsAssignedByMeInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutTicketsAssignedByMeInput = {
@@ -2274,6 +2922,8 @@ export type UserUncheckedCreateWithoutTicketsAssignedByMeInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -2289,6 +2939,7 @@ export type UserUncheckedCreateWithoutTicketsAssignedByMeInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutTicketsAssignedByMeInput = {
@@ -2317,6 +2968,8 @@ export type UserCreateWithoutCreatedTicketsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
   ticketsAssignedByMe?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
@@ -2332,6 +2985,7 @@ export type UserCreateWithoutCreatedTicketsInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTicketsInput = {
@@ -2355,6 +3009,8 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
   ticketsAssignedByMe?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
@@ -2370,6 +3026,7 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTicketsInput = {
@@ -2398,6 +3055,8 @@ export type UserCreateWithoutDeletedTicketsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -2413,6 +3072,7 @@ export type UserCreateWithoutDeletedTicketsInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutDeletedTicketsInput = {
@@ -2436,6 +3096,8 @@ export type UserUncheckedCreateWithoutDeletedTicketsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -2451,6 +3113,7 @@ export type UserUncheckedCreateWithoutDeletedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutDeletedTicketsInput = {
@@ -2479,6 +3142,8 @@ export type UserCreateWithoutRestoredTicketsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -2494,6 +3159,7 @@ export type UserCreateWithoutRestoredTicketsInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutRestoredTicketsInput = {
@@ -2517,6 +3183,8 @@ export type UserUncheckedCreateWithoutRestoredTicketsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -2532,6 +3200,7 @@ export type UserUncheckedCreateWithoutRestoredTicketsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutRestoredTicketsInput = {
@@ -2571,6 +3240,8 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
   ticketsAssignedByMe?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
@@ -2586,6 +3257,7 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
@@ -2609,6 +3281,8 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
   ticketsAssignedByMe?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
@@ -2624,6 +3298,7 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUpsertWithoutRequestedTicketsInput = {
@@ -2658,6 +3333,8 @@ export type UserUpdateWithoutRequestedTicketsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   ticketsAssignedByMe?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
@@ -2673,6 +3350,7 @@ export type UserUpdateWithoutRequestedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequestedTicketsInput = {
@@ -2696,6 +3374,8 @@ export type UserUncheckedUpdateWithoutRequestedTicketsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   ticketsAssignedByMe?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
@@ -2711,6 +3391,7 @@ export type UserUncheckedUpdateWithoutRequestedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUpsertWithoutTicketsAssignedByMeInput = {
@@ -2745,6 +3426,8 @@ export type UserUpdateWithoutTicketsAssignedByMeInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -2760,6 +3443,7 @@ export type UserUpdateWithoutTicketsAssignedByMeInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTicketsAssignedByMeInput = {
@@ -2783,6 +3467,8 @@ export type UserUncheckedUpdateWithoutTicketsAssignedByMeInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -2798,6 +3484,7 @@ export type UserUncheckedUpdateWithoutTicketsAssignedByMeInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUpsertWithoutCreatedTicketsInput = {
@@ -2832,6 +3519,8 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
   ticketsAssignedByMe?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
@@ -2847,6 +3536,7 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
@@ -2870,6 +3560,8 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
   ticketsAssignedByMe?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
@@ -2885,6 +3577,7 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUpsertWithoutDeletedTicketsInput = {
@@ -2919,6 +3612,8 @@ export type UserUpdateWithoutDeletedTicketsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -2934,6 +3629,7 @@ export type UserUpdateWithoutDeletedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeletedTicketsInput = {
@@ -2957,6 +3653,8 @@ export type UserUncheckedUpdateWithoutDeletedTicketsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -2972,6 +3670,7 @@ export type UserUncheckedUpdateWithoutDeletedTicketsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUpsertWithoutRestoredTicketsInput = {
@@ -3006,6 +3705,8 @@ export type UserUpdateWithoutRestoredTicketsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -3021,6 +3722,7 @@ export type UserUpdateWithoutRestoredTicketsInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestoredTicketsInput = {
@@ -3044,6 +3746,8 @@ export type UserUncheckedUpdateWithoutRestoredTicketsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -3059,6 +3763,7 @@ export type UserUncheckedUpdateWithoutRestoredTicketsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserCreateWithoutTicketCommentsInput = {
@@ -3082,6 +3787,8 @@ export type UserCreateWithoutTicketCommentsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -3097,6 +3804,7 @@ export type UserCreateWithoutTicketCommentsInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutTicketCommentsInput = {
@@ -3120,6 +3828,8 @@ export type UserUncheckedCreateWithoutTicketCommentsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -3135,6 +3845,7 @@ export type UserUncheckedCreateWithoutTicketCommentsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutTicketCommentsInput = {
@@ -3174,6 +3885,8 @@ export type UserUpdateWithoutTicketCommentsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -3189,6 +3902,7 @@ export type UserUpdateWithoutTicketCommentsInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTicketCommentsInput = {
@@ -3212,6 +3926,8 @@ export type UserUncheckedUpdateWithoutTicketCommentsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -3227,6 +3943,7 @@ export type UserUncheckedUpdateWithoutTicketCommentsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserCreateWithoutTicketAttachmentsInput = {
@@ -3250,6 +3967,8 @@ export type UserCreateWithoutTicketAttachmentsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -3265,6 +3984,7 @@ export type UserCreateWithoutTicketAttachmentsInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutTicketAttachmentsInput = {
@@ -3288,6 +4008,8 @@ export type UserUncheckedCreateWithoutTicketAttachmentsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -3303,6 +4025,7 @@ export type UserUncheckedCreateWithoutTicketAttachmentsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutTicketAttachmentsInput = {
@@ -3342,6 +4065,8 @@ export type UserUpdateWithoutTicketAttachmentsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -3357,6 +4082,7 @@ export type UserUpdateWithoutTicketAttachmentsInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTicketAttachmentsInput = {
@@ -3380,6 +4106,8 @@ export type UserUncheckedUpdateWithoutTicketAttachmentsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -3395,6 +4123,7 @@ export type UserUncheckedUpdateWithoutTicketAttachmentsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserCreateWithoutSavedViewsInput = {
@@ -3418,6 +4147,8 @@ export type UserCreateWithoutSavedViewsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -3433,6 +4164,7 @@ export type UserCreateWithoutSavedViewsInput = {
   deletedCustomers?: Prisma.CustomerCreateNestedManyWithoutDeletedByUserInput
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutSavedViewsInput = {
@@ -3456,6 +4188,8 @@ export type UserUncheckedCreateWithoutSavedViewsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -3471,6 +4205,7 @@ export type UserUncheckedCreateWithoutSavedViewsInput = {
   deletedCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutDeletedByUserInput
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutSavedViewsInput = {
@@ -3510,6 +4245,8 @@ export type UserUpdateWithoutSavedViewsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -3525,6 +4262,7 @@ export type UserUpdateWithoutSavedViewsInput = {
   deletedCustomers?: Prisma.CustomerUpdateManyWithoutDeletedByUserNestedInput
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavedViewsInput = {
@@ -3548,6 +4286,8 @@ export type UserUncheckedUpdateWithoutSavedViewsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -3563,6 +4303,7 @@ export type UserUncheckedUpdateWithoutSavedViewsInput = {
   deletedCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutDeletedByUserNestedInput
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserCreateWithoutTicketAssignmentsInput = {
@@ -3586,6 +4327,8 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -3601,6 +4344,7 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
@@ -3624,6 +4368,8 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -3639,6 +4385,7 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutTicketAssignmentsInput = {
@@ -3667,6 +4414,8 @@ export type UserCreateWithoutAssignmentsMadeInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -3682,6 +4431,7 @@ export type UserCreateWithoutAssignmentsMadeInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
@@ -3705,6 +4455,8 @@ export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -3720,6 +4472,7 @@ export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutAssignmentsMadeInput = {
@@ -3759,6 +4512,8 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -3774,6 +4529,7 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
@@ -3797,6 +4553,8 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -3812,6 +4570,7 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUpsertWithoutAssignmentsMadeInput = {
@@ -3846,6 +4605,8 @@ export type UserUpdateWithoutAssignmentsMadeInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -3861,6 +4622,7 @@ export type UserUpdateWithoutAssignmentsMadeInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
@@ -3884,6 +4646,8 @@ export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -3899,6 +4663,7 @@ export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -3922,6 +4687,8 @@ export type UserCreateWithoutAuditLogsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -3937,6 +4704,7 @@ export type UserCreateWithoutAuditLogsInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -3960,6 +4728,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -3975,6 +4745,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -4014,6 +4785,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -4029,6 +4802,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -4052,6 +4826,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -4067,6 +4843,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -4090,6 +4867,8 @@ export type UserCreateWithoutNotificationsInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
@@ -4105,6 +4884,7 @@ export type UserCreateWithoutNotificationsInput = {
   restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -4128,6 +4908,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   organizationId?: string | null
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
   requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
@@ -4143,6 +4925,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
   managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -4182,6 +4965,8 @@ export type UserUpdateWithoutNotificationsInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -4197,6 +4982,7 @@ export type UserUpdateWithoutNotificationsInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -4220,6 +5006,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -4235,6 +5023,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -4257,6 +5046,7 @@ export type UserCreateManyOrganizationInput = {
   updatedAt?: Date | string
   orgRoleId?: string | null
   departmentId?: string | null
+  branchId?: string | null
 }
 
 export type UserUpdateWithoutOrganizationInput = {
@@ -4279,6 +5069,8 @@ export type UserUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -4295,6 +5087,7 @@ export type UserUpdateWithoutOrganizationInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -4317,6 +5110,8 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -4333,6 +5128,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -4355,6 +5151,7 @@ export type UserUncheckedUpdateManyWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserCreateManyOrgRoleInput = {
@@ -4377,6 +5174,7 @@ export type UserCreateManyOrgRoleInput = {
   updatedAt?: Date | string
   organizationId?: string | null
   departmentId?: string | null
+  branchId?: string | null
 }
 
 export type UserUpdateWithoutOrgRoleInput = {
@@ -4399,6 +5197,8 @@ export type UserUpdateWithoutOrgRoleInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -4415,6 +5215,7 @@ export type UserUpdateWithoutOrgRoleInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrgRoleInput = {
@@ -4437,6 +5238,8 @@ export type UserUncheckedUpdateWithoutOrgRoleInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -4453,6 +5256,7 @@ export type UserUncheckedUpdateWithoutOrgRoleInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrgRoleInput = {
@@ -4475,6 +5279,7 @@ export type UserUncheckedUpdateManyWithoutOrgRoleInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserCreateManyDepartmentInput = {
@@ -4497,6 +5302,7 @@ export type UserCreateManyDepartmentInput = {
   updatedAt?: Date | string
   organizationId?: string | null
   orgRoleId?: string | null
+  branchId?: string | null
 }
 
 export type UserUpdateWithoutDepartmentInput = {
@@ -4519,6 +5325,8 @@ export type UserUpdateWithoutDepartmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
@@ -4535,6 +5343,7 @@ export type UserUpdateWithoutDepartmentInput = {
   restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDepartmentInput = {
@@ -4557,6 +5366,8 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -4573,6 +5384,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
   managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutDepartmentInput = {
@@ -4595,6 +5407,135 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type UserCreateManyBranchInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  orgRoleId?: string | null
+  departmentId?: string | null
+}
+
+export type UserUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
+  requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
+  ticketsAssignedByMe?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssigneeNestedInput
+  assignmentsMade?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  ticketComments?: Prisma.TicketCommentUpdateManyWithoutAuthorNestedInput
+  ticketAttachments?: Prisma.TicketAttachmentUpdateManyWithoutUploadedByNestedInput
+  deletedTickets?: Prisma.TicketUpdateManyWithoutDeletedByUserNestedInput
+  restoredTickets?: Prisma.TicketUpdateManyWithoutRestoredByUserNestedInput
+  deletedCustomers?: Prisma.CustomerUpdateManyWithoutDeletedByUserNestedInput
+  restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
+  managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  ticketsAssignedByMe?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignmentsMade?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  ticketComments?: Prisma.TicketCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  ticketAttachments?: Prisma.TicketAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  deletedTickets?: Prisma.TicketUncheckedUpdateManyWithoutDeletedByUserNestedInput
+  restoredTickets?: Prisma.TicketUncheckedUpdateManyWithoutRestoredByUserNestedInput
+  deletedCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutDeletedByUserNestedInput
+  restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
+  managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -4603,6 +5544,7 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
  */
 
 export type UserCountOutputType = {
+  branchMemberships: number
   createdTickets: number
   assignedTickets: number
   requestedTickets: number
@@ -4619,9 +5561,11 @@ export type UserCountOutputType = {
   restoredCustomers: number
   savedViews: number
   managedDepartments: number
+  managedBranches: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  branchMemberships?: boolean | UserCountOutputTypeCountBranchMembershipsArgs
   createdTickets?: boolean | UserCountOutputTypeCountCreatedTicketsArgs
   assignedTickets?: boolean | UserCountOutputTypeCountAssignedTicketsArgs
   requestedTickets?: boolean | UserCountOutputTypeCountRequestedTicketsArgs
@@ -4638,6 +5582,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   restoredCustomers?: boolean | UserCountOutputTypeCountRestoredCustomersArgs
   savedViews?: boolean | UserCountOutputTypeCountSavedViewsArgs
   managedDepartments?: boolean | UserCountOutputTypeCountManagedDepartmentsArgs
+  managedBranches?: boolean | UserCountOutputTypeCountManagedBranchesArgs
 }
 
 /**
@@ -4648,6 +5593,13 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the UserCountOutputType
    */
   select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBranchMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BranchMembershipWhereInput
 }
 
 /**
@@ -4762,6 +5714,13 @@ export type UserCountOutputTypeCountManagedDepartmentsArgs<ExtArgs extends runti
   where?: Prisma.DepartmentWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountManagedBranchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BranchWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4784,9 +5743,12 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   organizationId?: boolean
   orgRoleId?: boolean
   departmentId?: boolean
+  branchId?: boolean
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
   orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  branch?: boolean | Prisma.User$branchArgs<ExtArgs>
+  branchMemberships?: boolean | Prisma.User$branchMembershipsArgs<ExtArgs>
   createdTickets?: boolean | Prisma.User$createdTicketsArgs<ExtArgs>
   assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   requestedTickets?: boolean | Prisma.User$requestedTicketsArgs<ExtArgs>
@@ -4803,6 +5765,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   restoredCustomers?: boolean | Prisma.User$restoredCustomersArgs<ExtArgs>
   savedViews?: boolean | Prisma.User$savedViewsArgs<ExtArgs>
   managedDepartments?: boolean | Prisma.User$managedDepartmentsArgs<ExtArgs>
+  managedBranches?: boolean | Prisma.User$managedBranchesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -4827,9 +5790,11 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   organizationId?: boolean
   orgRoleId?: boolean
   departmentId?: boolean
+  branchId?: boolean
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
   orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  branch?: boolean | Prisma.User$branchArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -4853,9 +5818,11 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   organizationId?: boolean
   orgRoleId?: boolean
   departmentId?: boolean
+  branchId?: boolean
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
   orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  branch?: boolean | Prisma.User$branchArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -4879,13 +5846,16 @@ export type UserSelectScalar = {
   organizationId?: boolean
   orgRoleId?: boolean
   departmentId?: boolean
+  branchId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "employeeId" | "city" | "address" | "joinDate" | "dob" | "isActive" | "tokenVersion" | "createdAt" | "updatedAt" | "organizationId" | "orgRoleId" | "departmentId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "employeeId" | "city" | "address" | "joinDate" | "dob" | "isActive" | "tokenVersion" | "createdAt" | "updatedAt" | "organizationId" | "orgRoleId" | "departmentId" | "branchId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
   orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  branch?: boolean | Prisma.User$branchArgs<ExtArgs>
+  branchMemberships?: boolean | Prisma.User$branchMembershipsArgs<ExtArgs>
   createdTickets?: boolean | Prisma.User$createdTicketsArgs<ExtArgs>
   assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   requestedTickets?: boolean | Prisma.User$requestedTicketsArgs<ExtArgs>
@@ -4902,17 +5872,20 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   restoredCustomers?: boolean | Prisma.User$restoredCustomersArgs<ExtArgs>
   savedViews?: boolean | Prisma.User$savedViewsArgs<ExtArgs>
   managedDepartments?: boolean | Prisma.User$managedDepartmentsArgs<ExtArgs>
+  managedBranches?: boolean | Prisma.User$managedBranchesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
   orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  branch?: boolean | Prisma.User$branchArgs<ExtArgs>
 }
 export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
   orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  branch?: boolean | Prisma.User$branchArgs<ExtArgs>
 }
 
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4921,6 +5894,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     organization: Prisma.$OrganizationPayload<ExtArgs> | null
     orgRole: Prisma.$OrgRolePayload<ExtArgs> | null
     department: Prisma.$DepartmentPayload<ExtArgs> | null
+    branch: Prisma.$BranchPayload<ExtArgs> | null
+    branchMemberships: Prisma.$BranchMembershipPayload<ExtArgs>[]
     createdTickets: Prisma.$TicketPayload<ExtArgs>[]
     assignedTickets: Prisma.$TicketPayload<ExtArgs>[]
     requestedTickets: Prisma.$TicketPayload<ExtArgs>[]
@@ -4937,6 +5912,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     restoredCustomers: Prisma.$CustomerPayload<ExtArgs>[]
     savedViews: Prisma.$TicketSavedViewPayload<ExtArgs>[]
     managedDepartments: Prisma.$DepartmentPayload<ExtArgs>[]
+    managedBranches: Prisma.$BranchPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4962,6 +5938,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     organizationId: string | null
     orgRoleId: string | null
     departmentId: string | null
+    /**
+     * Primary branch (must also appear in branchMemberships when set)
+     */
+    branchId: string | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -5359,6 +6339,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   organization<T extends Prisma.User$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   orgRole<T extends Prisma.User$orgRoleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$orgRoleArgs<ExtArgs>>): Prisma.Prisma__OrgRoleClient<runtime.Types.Result.GetResult<Prisma.$OrgRolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   department<T extends Prisma.User$departmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$departmentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.User$branchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$branchArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  branchMemberships<T extends Prisma.User$branchMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$branchMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BranchMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdTickets<T extends Prisma.User$createdTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedTickets<T extends Prisma.User$assignedTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   requestedTickets<T extends Prisma.User$requestedTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$requestedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5375,6 +6357,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   restoredCustomers<T extends Prisma.User$restoredCustomersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$restoredCustomersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   savedViews<T extends Prisma.User$savedViewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$savedViewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketSavedViewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   managedDepartments<T extends Prisma.User$managedDepartmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$managedDepartmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  managedBranches<T extends Prisma.User$managedBranchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$managedBranchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5424,6 +6407,7 @@ export interface UserFieldRefs {
   readonly organizationId: Prisma.FieldRef<"User", 'String'>
   readonly orgRoleId: Prisma.FieldRef<"User", 'String'>
   readonly departmentId: Prisma.FieldRef<"User", 'String'>
+  readonly branchId: Prisma.FieldRef<"User", 'String'>
 }
     
 
@@ -5882,6 +6866,49 @@ export type User$departmentArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
+ * User.branch
+ */
+export type User$branchArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Branch
+   */
+  select?: Prisma.BranchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Branch
+   */
+  omit?: Prisma.BranchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BranchInclude<ExtArgs> | null
+  where?: Prisma.BranchWhereInput
+}
+
+/**
+ * User.branchMemberships
+ */
+export type User$branchMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BranchMembership
+   */
+  select?: Prisma.BranchMembershipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BranchMembership
+   */
+  omit?: Prisma.BranchMembershipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BranchMembershipInclude<ExtArgs> | null
+  where?: Prisma.BranchMembershipWhereInput
+  orderBy?: Prisma.BranchMembershipOrderByWithRelationInput | Prisma.BranchMembershipOrderByWithRelationInput[]
+  cursor?: Prisma.BranchMembershipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BranchMembershipScalarFieldEnum | Prisma.BranchMembershipScalarFieldEnum[]
+}
+
+/**
  * User.createdTickets
  */
 export type User$createdTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6263,6 +7290,30 @@ export type User$managedDepartmentsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.DepartmentScalarFieldEnum | Prisma.DepartmentScalarFieldEnum[]
+}
+
+/**
+ * User.managedBranches
+ */
+export type User$managedBranchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Branch
+   */
+  select?: Prisma.BranchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Branch
+   */
+  omit?: Prisma.BranchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BranchInclude<ExtArgs> | null
+  where?: Prisma.BranchWhereInput
+  orderBy?: Prisma.BranchOrderByWithRelationInput | Prisma.BranchOrderByWithRelationInput[]
+  cursor?: Prisma.BranchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BranchScalarFieldEnum | Prisma.BranchScalarFieldEnum[]
 }
 
 /**

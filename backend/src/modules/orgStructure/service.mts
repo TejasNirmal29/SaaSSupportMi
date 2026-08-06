@@ -3,13 +3,16 @@ import { AppError } from "@/middlewares/error.middleware.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { requireOrganizationId } from "@/lib/planLimits.mts";
 import { assertOrgOwnership } from "@/lib/orgGuard.mts";
+import { resolveTicketVisibility } from "@/lib/ticketAccess.mts";
 import AuditService from "@/utils/audit.service.mts";
 import { ActorType, AuditAction } from "@prisma/client.ts";
 import { buildPaginatedResult } from "@/lib/pagination.mts";
 import type {
   CreateDepartmentDtoType,
+  CreateBranchDtoType,
   OrgStructureListQueryDtoType,
   UpdateDepartmentDtoType,
+  UpdateBranchDtoType,
 } from "./dto.mts";
 
 function requireEntity<T extends { organizationId: string }>(
@@ -127,6 +130,199 @@ class OrgStructureService {
     void AuditService.log({
       action: AuditAction.DEPARTMENT_DELETED,
       entityType: "Department",
+      entityId: id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      organizationId,
+      ipAddress: ip,
+    }).catch(console.error);
+    return { deleted: true };
+  }
+
+  /**
+   * Branches available to the current user for the header switcher.
+   * canViewAll → all active org branches; otherwise assigned memberships.
+   */
+  async getMyBranches(actor: JWTPayload) {
+    const organizationId = requireOrganizationId(actor.organizationId);
+    const canViewAll = resolveTicketVisibility(actor) === "ORGANIZATION";
+
+    const memberships = await prisma.branchMembership.findMany({
+      where: { userId: actor.id, branch: { organizationId } },
+      select: {
+        branchId: true,
+        isPrimary: true,
+        branch: {
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            isActive: true,
+          },
+        },
+      },
+      orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+    });
+
+    const primaryBranchId =
+      memberships.find((m) => m.isPrimary)?.branchId ??
+      (
+        await prisma.user.findFirst({
+          where: { id: actor.id },
+          select: { branchId: true },
+        })
+      )?.branchId ??
+      null;
+
+    let branches: {
+      id: string;
+      name: string;
+      code: string | null;
+      isActive: boolean;
+    }[];
+
+    if (canViewAll) {
+      branches = await prisma.branch.findMany({
+        where: { organizationId, isActive: true },
+        select: { id: true, name: true, code: true, isActive: true },
+        orderBy: { name: "asc" },
+      });
+    } else {
+      const seen = new Set<string>();
+      branches = [];
+      for (const m of memberships) {
+        if (!m.branch || seen.has(m.branch.id)) continue;
+        if (m.branch.isActive === false) continue;
+        seen.add(m.branch.id);
+        branches.push(m.branch);
+      }
+    }
+
+    return {
+      branches,
+      primaryBranchId:
+        primaryBranchId && branches.some((b) => b.id === primaryBranchId)
+          ? primaryBranchId
+          : (branches[0]?.id ?? null),
+      /** Main / HQ branch for the org (code HQ, else oldest active). */
+      defaultBranchId:
+        branches.find((b) => b.code === "HQ")?.id ?? branches[0]?.id ?? null,
+      canViewAll,
+    };
+  }
+
+  async listBranches(
+    actor: JWTPayload,
+    query: OrgStructureListQueryDtoType = {
+      page: 1,
+      limit: 10,
+      search: undefined,
+    },
+  ) {
+    const organizationId = requireOrganizationId(actor.organizationId);
+    const { page, limit } = query;
+    const skip = (page - 1) * limit;
+    const where = {
+      organizationId,
+      ...(query.activeOnly ? { isActive: true } : {}),
+      ...(query.search
+        ? {
+            OR: [
+              { name: { contains: query.search, mode: "insensitive" as const } },
+              { code: { contains: query.search, mode: "insensitive" as const } },
+              {
+                address: {
+                  contains: query.search,
+                  mode: "insensitive" as const,
+                },
+              },
+            ],
+          }
+        : {}),
+    };
+    const [data, total] = await prisma.$transaction([
+      prisma.branch.findMany({
+        where,
+        include: {
+          manager: { select: { id: true, name: true, email: true } },
+          _count: { select: { users: true, tickets: true, memberships: true } },
+        },
+        orderBy: [{ isActive: "desc" }, { name: "asc" }],
+        skip,
+        take: limit,
+      }),
+      prisma.branch.count({ where }),
+    ]);
+    return buildPaginatedResult(data, { page, limit, total });
+  }
+
+  async createBranch(dto: CreateBranchDtoType, actor: JWTPayload, ip?: string) {
+    const organizationId = requireOrganizationId(actor.organizationId);
+    const branch = await prisma.branch.create({
+      data: {
+        organizationId,
+        name: dto.name,
+        code: dto.code || null,
+        address: dto.address || null,
+        managerId: dto.managerId || null,
+      },
+    });
+    void AuditService.log({
+      action: AuditAction.BRANCH_CREATED,
+      entityType: "Branch",
+      entityId: branch.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      organizationId,
+      detail: { name: branch.name },
+      ipAddress: ip,
+    }).catch(console.error);
+    return branch;
+  }
+
+  async updateBranch(
+    id: string,
+    dto: UpdateBranchDtoType,
+    actor: JWTPayload,
+    ip?: string,
+  ) {
+    const organizationId = requireOrganizationId(actor.organizationId);
+    const existing = await prisma.branch.findFirst({ where: { id } });
+    requireEntity(existing, actor, "Branch");
+    const branch = await prisma.branch.update({
+      where: { id },
+      data: {
+        ...(dto.name !== undefined && { name: dto.name }),
+        ...(dto.code !== undefined && { code: dto.code || null }),
+        ...(dto.address !== undefined && { address: dto.address || null }),
+        ...(dto.managerId !== undefined && { managerId: dto.managerId }),
+        ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+      },
+    });
+    void AuditService.log({
+      action: AuditAction.BRANCH_UPDATED,
+      entityType: "Branch",
+      entityId: branch.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      organizationId,
+      detail: dto,
+      ipAddress: ip,
+    }).catch(console.error);
+    return branch;
+  }
+
+  async deleteBranch(id: string, actor: JWTPayload, ip?: string) {
+    const organizationId = requireOrganizationId(actor.organizationId);
+    const existing = await prisma.branch.findFirst({ where: { id } });
+    requireEntity(existing, actor, "Branch");
+    await prisma.branch.delete({ where: { id } });
+    void AuditService.log({
+      action: AuditAction.BRANCH_DELETED,
+      entityType: "Branch",
       entityId: id,
       actorName: actor.name,
       actorType: ActorType.USER,

@@ -389,6 +389,8 @@ export const ModelName = {
   IdCounter: 'IdCounter',
   OrgRole: 'OrgRole',
   Department: 'Department',
+  Branch: 'Branch',
+  BranchMembership: 'BranchMembership',
   User: 'User',
   CustomerType: 'CustomerType',
   CustomerCategory: 'CustomerCategory',
@@ -423,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "organization" | "idCounter" | "orgRole" | "department" | "user" | "customerType" | "customerCategory" | "customer" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification"
+    modelProps: "plan" | "organization" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "customerType" | "customerCategory" | "customer" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -794,6 +796,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DepartmentCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DepartmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    Branch: {
+      payload: Prisma.$BranchPayload<ExtArgs>
+      fields: Prisma.BranchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BranchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BranchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload>
+        }
+        findFirst: {
+          args: Prisma.BranchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BranchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload>
+        }
+        findMany: {
+          args: Prisma.BranchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload>[]
+        }
+        create: {
+          args: Prisma.BranchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload>
+        }
+        createMany: {
+          args: Prisma.BranchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BranchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload>[]
+        }
+        delete: {
+          args: Prisma.BranchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload>
+        }
+        update: {
+          args: Prisma.BranchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload>
+        }
+        deleteMany: {
+          args: Prisma.BranchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BranchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BranchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload>[]
+        }
+        upsert: {
+          args: Prisma.BranchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchPayload>
+        }
+        aggregate: {
+          args: Prisma.BranchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBranch>
+        }
+        groupBy: {
+          args: Prisma.BranchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BranchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BranchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BranchCountAggregateOutputType> | number
+        }
+      }
+    }
+    BranchMembership: {
+      payload: Prisma.$BranchMembershipPayload<ExtArgs>
+      fields: Prisma.BranchMembershipFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BranchMembershipFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BranchMembershipFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload>
+        }
+        findFirst: {
+          args: Prisma.BranchMembershipFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BranchMembershipFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload>
+        }
+        findMany: {
+          args: Prisma.BranchMembershipFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload>[]
+        }
+        create: {
+          args: Prisma.BranchMembershipCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload>
+        }
+        createMany: {
+          args: Prisma.BranchMembershipCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BranchMembershipCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload>[]
+        }
+        delete: {
+          args: Prisma.BranchMembershipDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload>
+        }
+        update: {
+          args: Prisma.BranchMembershipUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload>
+        }
+        deleteMany: {
+          args: Prisma.BranchMembershipDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BranchMembershipUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BranchMembershipUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload>[]
+        }
+        upsert: {
+          args: Prisma.BranchMembershipUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BranchMembershipPayload>
+        }
+        aggregate: {
+          args: Prisma.BranchMembershipAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBranchMembership>
+        }
+        groupBy: {
+          args: Prisma.BranchMembershipGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BranchMembershipGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BranchMembershipCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BranchMembershipCountAggregateOutputType> | number
         }
       }
     }
@@ -2329,6 +2479,32 @@ export const DepartmentScalarFieldEnum = {
 export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof typeof DepartmentScalarFieldEnum]
 
 
+export const BranchScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  code: 'code',
+  address: 'address',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  managerId: 'managerId'
+} as const
+
+export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
+
+
+export const BranchMembershipScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  branchId: 'branchId',
+  isPrimary: 'isPrimary',
+  createdAt: 'createdAt'
+} as const
+
+export type BranchMembershipScalarFieldEnum = (typeof BranchMembershipScalarFieldEnum)[keyof typeof BranchMembershipScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -2349,7 +2525,8 @@ export const UserScalarFieldEnum = {
   updatedAt: 'updatedAt',
   organizationId: 'organizationId',
   orgRoleId: 'orgRoleId',
-  departmentId: 'departmentId'
+  departmentId: 'departmentId',
+  branchId: 'branchId'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -2483,6 +2660,7 @@ export const TicketScalarFieldEnum = {
   requestedByUserId: 'requestedByUserId',
   assignedById: 'assignedById',
   departmentId: 'departmentId',
+  branchId: 'branchId',
   resolution: 'resolution',
   proofPhotoUrls: 'proofPhotoUrls',
   dueAt: 'dueAt',
@@ -3028,6 +3206,8 @@ export type GlobalOmitConfig = {
   idCounter?: Prisma.IdCounterOmit
   orgRole?: Prisma.OrgRoleOmit
   department?: Prisma.DepartmentOmit
+  branch?: Prisma.BranchOmit
+  branchMembership?: Prisma.BranchMembershipOmit
   user?: Prisma.UserOmit
   customerType?: Prisma.CustomerTypeOmit
   customerCategory?: Prisma.CustomerCategoryOmit

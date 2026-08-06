@@ -61,6 +61,9 @@ export function buildTicketWhere(filters: TicketFilters): Prisma.TicketWhereInpu
   if (filters.departmentId) {
     whereParts.push({ departmentId: filters.departmentId });
   }
+  if (filters.branchId) {
+    whereParts.push({ branchId: filters.branchId });
+  }
   if (filters.fromDate || filters.toDate) {
     whereParts.push({
       createdAt: {

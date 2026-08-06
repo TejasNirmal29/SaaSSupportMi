@@ -111,6 +111,32 @@ export async function createTicket(
     if (!dept) throw new AppError("Department not found", 404);
   }
 
+  if (dto.branchId) {
+    const branch = await prisma.branch.findFirst({
+      where: { id: dto.branchId, organizationId },
+      select: { id: true },
+    });
+    if (!branch) throw new AppError("Branch not found", 404);
+  }
+
+  // Default new tickets to the creator's primary branch when none selected
+  let resolvedBranchId = dto.branchId ?? null;
+  if (!resolvedBranchId) {
+    const creator = await prisma.user.findFirst({
+      where: { id: actor.id },
+      select: {
+        branchId: true,
+        branchMemberships: {
+          where: { isPrimary: true },
+          select: { branchId: true },
+          take: 1,
+        },
+      },
+    });
+    resolvedBranchId =
+      creator?.branchMemberships?.[0]?.branchId ?? creator?.branchId ?? null;
+  }
+
   const isTech = actor.role === Role.EMPLOYEE;
   const explicitAssigneeIds = collectAssigneeIdsFromCreateDto(dto);
   const techsToAssign = new Set<string>(explicitAssigneeIds);
@@ -168,6 +194,7 @@ export async function createTicket(
           secondaryPhone: dto.secondaryPhone ?? null,
           categoryId: category?.id ?? null,
           departmentId: dto.departmentId ?? null,
+          branchId: resolvedBranchId,
           requestedByUserId,
           priority: dto.priority,
           subject: dto.subject,

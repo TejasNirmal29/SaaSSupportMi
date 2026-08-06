@@ -48,6 +48,7 @@ class ReportsService {
       from,
       to,
       organizationId,
+      query.branchId && query.branchId !== "all" ? query.branchId : null,
     );
     return { type: "overview", data };
   }
@@ -59,6 +60,8 @@ class ReportsService {
   ): Promise<TechReportResponse> {
     const { from, to } = resolvePeriod(query);
     const organizationId = requireOrganizationId(actor.organizationId);
+    const branchId =
+      query.branchId && query.branchId !== "all" ? query.branchId : null;
 
     if (query.technicianId) {
       const data = await reportsRepository.getTechnicianDetail(
@@ -66,6 +69,7 @@ class ReportsService {
         from,
         to,
         organizationId,
+        branchId,
       );
       if (!data) throw new AppError("User not found", 404);
       return { type: "detail", data };
@@ -77,11 +81,13 @@ class ReportsService {
         search: query.search,
         page: query.page,
         limit: query.limit,
+        branchId,
       }),
       reportsRepository.getSiteOverview(from, to, organizationId, {
         city: query.city,
+        branchId,
       }),
-      reportsRepository.getLeaderboard(from, to, organizationId, query.city),
+      reportsRepository.getLeaderboard(from, to, organizationId, query.city, branchId),
     ]);
 
     return {
@@ -108,6 +114,8 @@ class ReportsService {
   ): Promise<CustomerReportResponse> {
     const { from, to } = resolvePeriod(query);
     const organizationId = requireOrganizationId(actor.organizationId);
+    const branchId =
+      query.branchId && query.branchId !== "all" ? query.branchId : null;
 
     if (query.customerId) {
       const data = await reportsRepository.getCustomerDetail(
@@ -115,6 +123,7 @@ class ReportsService {
         from,
         to,
         organizationId,
+        branchId,
       );
       if (!data) throw new AppError("Customer not found", 404);
       return { type: "detail", data };
@@ -129,6 +138,7 @@ class ReportsService {
         search: query.search,
         page: query.page,
         limit: query.limit,
+        branchId,
       },
     );
 

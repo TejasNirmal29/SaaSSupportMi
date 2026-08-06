@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client.ts";
-import { DEFAULT_ORG_ROLE_TEMPLATES } from "@/lib/permissions.mts";
+import { DEFAULT_ORG_ROLE_TEMPLATES, ALL_PERMISSIONS } from "@/lib/permissions.mts";
 
 export type OrgRoleSlugMap = Record<string, string>;
 
@@ -30,12 +30,13 @@ export async function seedOrgRoles(
   return map;
 }
 
-/** Seed default IT department */
+/** Seed default IT department + main branch (Head Office / HQ). */
 export async function seedOrgStructure(
   tx: Prisma.TransactionClient,
   organizationId: string,
 ): Promise<{
   departmentId: string;
+  branchId: string;
 }> {
   const department = await tx.department.create({
     data: {
@@ -46,8 +47,18 @@ export async function seedOrgStructure(
     },
   });
 
+  const branch = await tx.branch.create({
+    data: {
+      organizationId,
+      name: "Head Office",
+      code: "HQ",
+      isActive: true,
+    },
+  });
+
   return {
     departmentId: department.id,
+    branchId: branch.id,
   };
 }
 
@@ -66,4 +77,39 @@ export async function getDefaultOrgRoleId(
     select: { id: true },
   });
   return role?.id ?? null;
+}
+
+/**
+ * Ensure built-in roles pick up new permission keys (e.g. branches:*)
+ * without wiping extra grants already on the role.
+ */
+export async function syncBuiltInRolePermissions(
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+): Promise<void> {
+  for (const template of DEFAULT_ORG_ROLE_TEMPLATES) {
+    const existing = await tx.orgRole.findUnique({
+      where: {
+        organizationId_slug: { organizationId, slug: template.slug },
+      },
+      select: { id: true, permissions: true },
+    });
+    if (!existing) continue;
+
+    const desired =
+      template.slug === "org-owner"
+        ? [...ALL_PERMISSIONS]
+        : [...template.permissions];
+    const merged = [...new Set([...existing.permissions, ...desired])];
+    const sameLength = merged.length === existing.permissions.length;
+    const sameSet =
+      sameLength &&
+      merged.every((p) => existing.permissions.includes(p));
+    if (sameSet) continue;
+
+    await tx.orgRole.update({
+      where: { id: existing.id },
+      data: { permissions: merged },
+    });
+  }
 }

@@ -67,6 +67,16 @@ export type OrgRole = Prisma.OrgRoleModel
  */
 export type Department = Prisma.DepartmentModel
 /**
+ * Model Branch
+ * Office / location branch for multi-site orgs and BRANCH ticket visibility
+ */
+export type Branch = Prisma.BranchModel
+/**
+ * Model BranchMembership
+ * Many-to-many: a user can access multiple branches; one is primary
+ */
+export type BranchMembership = Prisma.BranchMembershipModel
+/**
  * Model User
  * 
  */

@@ -63,6 +63,7 @@ import {
 import { useGetTicketCategoryOptionsQuery } from "@redux/api/serviceApi";
 import Helpers from "@helpers/common";
 import { hasPlanFeature } from "@helpers/permissions";
+import { useBranch } from "@contexts/BranchContext";
 
 const AssignUserModal = React.lazy(
   () => import("@components/AssignUserModal"),
@@ -150,6 +151,7 @@ export default function TicketListPage({ variant = "admin" }) {
   const [createSavedView, { isLoading: savingView }] =
     useCreateSavedViewMutation();
   const [deleteSavedView] = useDeleteSavedViewMutation();
+  const { branchQueryParam, membershipError, hydrated } = useBranch();
 
   const categoryOptions = useMemo(
     () =>
@@ -171,6 +173,10 @@ export default function TicketListPage({ variant = "admin" }) {
       priority: priorityFilter,
       categoryId: categoryFilter,
       preset: presetFilter,
+      branchId:
+        branchQueryParam && branchQueryParam !== "all"
+          ? branchQueryParam
+          : undefined,
       fromDate: dateRange?.[0]
         ? dayjs(dateRange[0]).format("YYYY-MM-DD")
         : undefined,
@@ -187,6 +193,7 @@ export default function TicketListPage({ variant = "admin" }) {
       categoryFilter,
       presetFilter,
       dateRange,
+      branchQueryParam,
     ],
   );
 
@@ -197,7 +204,9 @@ export default function TicketListPage({ variant = "admin" }) {
     isError,
     error,
     refetch,
-  } = useListTicketsQuery(params);
+  } = useListTicketsQuery(params, {
+    skip: !hydrated || membershipError || branchQueryParam === undefined,
+  });
 
   const applySavedView = useCallback(
     (view) => {
@@ -598,11 +607,24 @@ export default function TicketListPage({ variant = "admin" }) {
       subtitle={subtitle}
       backPath={homePath}
       wrapTable={false}
-      isLoading={isTicketsLoading || isSavedViewsLoading}
-      isError={isError}
-      error={error}
+      isLoading={
+        !hydrated ||
+        isTicketsLoading ||
+        isSavedViewsLoading ||
+        branchQueryParam === undefined
+      }
+      isError={membershipError || isError}
+      error={
+        membershipError
+          ? { message: "No branch assigned. Ask an admin to set Branch Access." }
+          : error
+      }
       onRetry={refetch}
-      errorTitle="Failed to load tickets"
+      errorTitle={
+        membershipError
+          ? "No branch access"
+          : "Failed to load tickets"
+      }
       extra={
         <Space>
           {isAdmin ? (

@@ -39,6 +39,11 @@ export const CreateUserDto = z.object({
       message: "Password must be at least 8 characters",
     }),
   orgRoleId: z.string().min(1, "Role & permissions assignment is required"),
+  departmentId: z.string().cuid().optional().nullable(),
+  /** @deprecated Prefer primaryBranchId + branchIds */
+  branchId: z.string().cuid().optional().nullable(),
+  primaryBranchId: z.string().cuid().optional().nullable(),
+  branchIds: z.array(z.string().cuid()).optional(),
 
   panNumber: panField
     .optional()
@@ -64,6 +69,11 @@ export const UpdateUserDto = z
     city: nameField.optional(),
     password: z.string().min(8).max(72).optional(),
     orgRoleId: z.string().min(1).optional(),
+    departmentId: z.string().cuid().optional().nullable(),
+    /** @deprecated Prefer primaryBranchId + branchIds */
+    branchId: z.string().cuid().optional().nullable(),
+    primaryBranchId: z.string().cuid().optional().nullable(),
+    branchIds: z.array(z.string().cuid()).optional(),
 
     panNumber: panField.optional().nullable(),
     address: optionalString,

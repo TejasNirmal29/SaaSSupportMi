@@ -21,6 +21,7 @@ export const CreateTicketDto = z
       .trim(),
     categoryId: cuidField("categoryId").optional(),
     departmentId: cuidField("departmentId").optional(),
+    branchId: cuidField("branchId").optional(),
     customerId: cuidField("customerId").optional(),
     requestedByUserId: cuidField("requestedByUserId").optional(),
     secondaryPhone: z
@@ -56,6 +57,7 @@ export const UpdateTicketDto = z
     description: z.string().min(10).max(5000).trim().optional(),
     categoryId: cuidField("categoryId").nullable().optional(),
     departmentId: cuidField("departmentId").nullable().optional(),
+    branchId: cuidField("branchId").nullable().optional(),
     dueAt: z.coerce.date().nullable().optional(),
     serviceLocation: z.string().max(200).trim().optional(),
     secondaryPhone: z
@@ -147,6 +149,10 @@ export const TicketListQueryDto = z
     search: z.string().trim().optional(),
     categoryId: z.string().optional(),
     departmentId: z.string().optional(),
+    branchId: z
+      .string()
+      .optional()
+      .transform((v) => (v && v !== "all" ? v : undefined)),
     technicianId: z.string().optional(),
     assigneeId: z.string().optional(),
     fromDate: z

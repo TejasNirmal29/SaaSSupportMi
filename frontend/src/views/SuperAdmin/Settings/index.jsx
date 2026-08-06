@@ -6,6 +6,7 @@ import {
   SafetyCertificateOutlined,
   AppstoreOutlined,
   ApartmentOutlined,
+  BankOutlined,
   AuditOutlined,
   UserOutlined,
   LockOutlined,
@@ -50,6 +51,15 @@ const ORG_LINKS = [
     path: "/super-admin/departments",
     color: "#4f46e5",
     permissionKey: P.DEPARTMENTS_READ,
+  },
+  {
+    key: "branches",
+    label: "Branches",
+    description: "Offices, members, and branch ticket scope",
+    icon: <BankOutlined />,
+    path: Constants.Paths.ADMIN_BRANCHES,
+    color: "#0f766e",
+    permissionKey: P.BRANCHES_READ,
   },
   {
     key: "audit-trail",

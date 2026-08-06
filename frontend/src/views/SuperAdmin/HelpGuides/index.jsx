@@ -481,8 +481,13 @@ function buildGuides(navigate) {
               Employee), permissions, and ticket visibility.
             </>,
             <>
-              <Term>Departments</Term> — if you route work by team (used with department
-              ticket visibility).
+              Create <Term>Departments</Term> — if you route work by team (used with
+              department ticket visibility).
+            </>,
+            <>
+              Create <Term>Branches</Term> for each office — on each user set{" "}
+              <Term>Branch Access</Term> (assigned + primary). Roles with{" "}
+              <Term>My branch tickets</Term> see work in any assigned office.
             </>,
             <>
               <Term>Categories</Term> (Settings) — this opens the{" "}
@@ -491,18 +496,21 @@ function buildGuides(navigate) {
               form is a separate list (IT, HR, Facilities, and so on).
             </>,
             <>
-              Add <Term>Users</Term>, then <Term>Customers</Term> as needed.
+              Add <Term>Users</Term> (department + Branch Access), then{" "}
+              <Term>Customers</Term> as needed.
             </>,
             <>
               If your plan includes SLA: configure <Term>Helpdesk → SLA settings</Term>.
             </>,
             <>
-              Raise one test ticket, assign it, comment, and close it end-to-end.
+              Raise one test ticket with a branch selected, assign it, comment, and close
+              it end-to-end.
             </>,
           ]}
           links={[
             { to: "/super-admin/roles", label: "Roles" },
             { to: "/super-admin/departments", label: "Departments" },
+            { to: "/super-admin/branches", label: "Branches" },
             { to: "/super-admin/categories", label: "Service Catalog" },
             { to: Constants.Paths.ADMIN_SETTINGS, label: "Settings hub" },
           ]}

@@ -7,6 +7,7 @@ const ticketVisibilityEnum = z.enum([
   "OWN",
   "ASSIGNED",
   "DEPARTMENT",
+  "BRANCH",
   "ORGANIZATION",
 ]);
 

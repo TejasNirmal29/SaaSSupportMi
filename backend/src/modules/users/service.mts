@@ -25,6 +25,64 @@ import { getDefaultOrgRoleId } from "@/lib/orgRoleSeed.mts";
 import { assertOrgOwnership } from "@/lib/orgGuard.mts";
 import crypto from "crypto";
 
+type BranchAccessInput = {
+  branchId?: string | null;
+  primaryBranchId?: string | null;
+  branchIds?: string[];
+};
+
+/** Normalize assigned branches + primary; primary must be in assigned list. */
+function resolveBranchAccess(input: BranchAccessInput): {
+  branchIds: string[];
+  primaryBranchId: string | null;
+} {
+  const assigned = [...new Set((input.branchIds ?? []).filter(Boolean))];
+  let primary =
+    input.primaryBranchId ?? input.branchId ?? assigned[0] ?? null;
+
+  if (primary && assigned.length === 0) {
+    assigned.push(primary);
+  }
+  if (primary && !assigned.includes(primary)) {
+    throw new AppError("Primary branch must be one of the assigned branches", 422);
+  }
+  if (!primary && assigned.length) {
+    primary = assigned[0];
+  }
+  return { branchIds: assigned, primaryBranchId: primary };
+}
+
+async function assertBranchesInOrg(
+  branchIds: string[],
+  organizationId: string,
+): Promise<void> {
+  if (!branchIds.length) return;
+  const found = await prisma.branch.findMany({
+    where: { organizationId, id: { in: branchIds } },
+    select: { id: true },
+  });
+  if (found.length !== branchIds.length) {
+    throw new AppError("One or more branches were not found", 404);
+  }
+}
+
+async function syncBranchMemberships(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  branchIds: string[],
+  primaryBranchId: string | null,
+): Promise<void> {
+  await tx.branchMembership.deleteMany({ where: { userId } });
+  if (!branchIds.length) return;
+  await tx.branchMembership.createMany({
+    data: branchIds.map((branchId) => ({
+      userId,
+      branchId,
+      isPrimary: branchId === primaryBranchId,
+    })),
+  });
+}
+
 /** Allow EMPLOYEE or ORG_ADMIN org roles (not platform / not org-owner). */
 async function assertAssignableMemberRole(
   orgRoleId: string,
@@ -108,6 +166,21 @@ class UserService {
     const passwordHash = await BcryptService.hashPassword(plainPassword);
     const idPrefix = role.baseRole === Role.ORG_ADMIN ? "ADM" : "EMP";
 
+    if (dto.departmentId) {
+      const dept = await prisma.department.findFirst({
+        where: { id: dto.departmentId, organizationId },
+        select: { id: true },
+      });
+      if (!dept) throw new AppError("Department not found", 404);
+    }
+
+    const branchAccess = resolveBranchAccess({
+      branchId: dto.branchId,
+      primaryBranchId: dto.primaryBranchId,
+      branchIds: dto.branchIds,
+    });
+    await assertBranchesInOrg(branchAccess.branchIds, organizationId);
+
     const created = await prisma.$transaction(async (tx) => {
       const counter = await tx.idCounter.upsert({
         where: {
@@ -119,7 +192,7 @@ class UserService {
       });
       const employeeId = `${idPrefix}-${String(counter.lastValue).padStart(4, "0")}`;
 
-      return tx.user.create({
+      const user = await tx.user.create({
         data: {
           employeeId,
           name: dto.fullName,
@@ -132,6 +205,8 @@ class UserService {
           dob: dto.dob,
           organizationId,
           orgRoleId: agentRoleId ?? undefined,
+          departmentId: dto.departmentId ?? null,
+          branchId: branchAccess.primaryBranchId,
           role: role.baseRole,
           ...(role.baseRole === Role.ORG_ADMIN
             ? { superAdminLevel: "LEVEL_1", isSystemAdmin: false }
@@ -143,6 +218,15 @@ class UserService {
           email: true,
         },
       });
+
+      await syncBranchMemberships(
+        tx,
+        user.id,
+        branchAccess.branchIds,
+        branchAccess.primaryBranchId,
+      );
+
+      return user;
     });
 
     void AuditService.log({
@@ -202,6 +286,45 @@ class UserService {
       }
     }
 
+    if (dto.departmentId) {
+      const dept = await prisma.department.findFirst({
+        where: {
+          id: dto.departmentId,
+          organizationId: requireOrganizationId(actor.organizationId),
+        },
+        select: { id: true },
+      });
+      if (!dept) throw new AppError("Department not found", 404);
+    }
+
+    const touchBranches =
+      dto.branchIds !== undefined ||
+      dto.primaryBranchId !== undefined ||
+      dto.branchId !== undefined;
+
+    let branchAccess: ReturnType<typeof resolveBranchAccess> | null = null;
+    if (touchBranches) {
+      const current = await userRepository.findById(id);
+      const existingIds =
+        current?.branchIds ??
+        (current?.branchId ? [current.branchId] : []);
+      branchAccess = resolveBranchAccess({
+        branchIds:
+          dto.branchIds !== undefined ? dto.branchIds : existingIds,
+        primaryBranchId:
+          dto.primaryBranchId !== undefined
+            ? dto.primaryBranchId
+            : dto.branchId !== undefined
+              ? dto.branchId
+              : (current?.primaryBranchId ?? current?.branchId ?? null),
+        branchId: dto.branchId,
+      });
+      await assertBranchesInOrg(
+        branchAccess.branchIds,
+        requireOrganizationId(actor.organizationId),
+      );
+    }
+
     const updateData: Prisma.UserUpdateInput = {
       ...(dto.fullName !== undefined && { name: dto.fullName }),
       ...(dto.phone !== undefined && { phone: dto.phone }),
@@ -210,6 +333,16 @@ class UserService {
       ...(dto.address !== undefined && { address: dto.address ?? null }),
       ...(dto.joinDate !== undefined && { joinDate: dto.joinDate }),
       ...(dto.dob !== undefined && { dob: dto.dob ?? null }),
+      ...(dto.departmentId !== undefined && {
+        department: dto.departmentId
+          ? { connect: { id: dto.departmentId } }
+          : { disconnect: true },
+      }),
+      ...(branchAccess && {
+        branch: branchAccess.primaryBranchId
+          ? { connect: { id: branchAccess.primaryBranchId } }
+          : { disconnect: true },
+      }),
       ...(nextRole && {
         orgRole: { connect: { id: nextRole.id } },
         role: nextRole.baseRole,
@@ -225,7 +358,21 @@ class UserService {
       updateData.tokenVersion = { increment: 1 };
     }
 
-    const updated = await userRepository.update(id, updateData);
+    const updated = await prisma.$transaction(async (tx) => {
+      const row = await tx.user.update({
+        where: { id },
+        data: updateData,
+      });
+      if (branchAccess) {
+        await syncBranchMemberships(
+          tx,
+          id,
+          branchAccess.branchIds,
+          branchAccess.primaryBranchId,
+        );
+      }
+      return row;
+    });
 
     void AuditService.log({
       action: AuditAction.USER_UPDATED,
@@ -238,7 +385,7 @@ class UserService {
       ipAddress: ip,
     }).catch(console.error);
 
-    return updated;
+    return userRepository.findById(updated.id);
   }
 
   async updateProfile(

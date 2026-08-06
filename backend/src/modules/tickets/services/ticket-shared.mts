@@ -10,6 +10,7 @@ import { AppError } from "@/middlewares/error.middleware.mts";
 import { prisma } from "@/lib/prisma.mts";
 import { requireOrganizationId } from "@/lib/planLimits.mts";
 import { ticketMatchesVisibility } from "@/lib/ticketAccess.mts";
+import type { TicketAccessExtras } from "@/lib/ticketAccess.mts";
 import ticketRepository from "../repository.mts";
 import type { ITicket, PaginatedTickets } from "../interface.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
@@ -40,15 +41,16 @@ export function assertValidTransition(from: TicketStatus, to: TicketStatus): voi
 }
 
 export function assertTicketAccess(
-  ticket: ITicket & { organizationId?: string },
+  ticket: ITicket & { organizationId?: string; branchId?: string | null },
   actor: JWTPayload,
+  extras?: TicketAccessExtras,
 ): void {
   const orgId = requireOrganizationId(actor.organizationId);
   if (ticket.organizationId && ticket.organizationId !== orgId) {
     throw new AppError("You do not have access to this ticket", 403);
   }
 
-  if (!ticketMatchesVisibility(ticket, actor)) {
+  if (!ticketMatchesVisibility(ticket, actor, extras)) {
     throw new AppError("You do not have access to this ticket", 403);
   }
 }
@@ -163,6 +165,31 @@ export async function fetchAndAuthorizeTicket(
 ): Promise<ITicket> {
   const ticket = await ticketRepository.findById(id);
   if (!ticket) throw new AppError("Ticket not found", 404);
-  assertTicketAccess(ticket, actor);
+  const user = await prisma.user.findFirst({
+    where: { id: actor.id },
+    select: {
+      departmentId: true,
+      branchId: true,
+      branchMemberships: { select: { branchId: true, isPrimary: true } },
+    },
+  });
+  const membershipIds = (user?.branchMemberships ?? []).map((m) => m.branchId);
+  const branchIds = [
+    ...new Set(
+      [...membershipIds, ...(user?.branchId ? [user.branchId] : [])].filter(
+        Boolean,
+      ),
+    ),
+  ];
+  const primary =
+    user?.branchMemberships?.find((m) => m.isPrimary)?.branchId ??
+    user?.branchId ??
+    branchIds[0] ??
+    null;
+  assertTicketAccess(ticket, actor, {
+    departmentId: user?.departmentId ?? null,
+    branchId: primary,
+    branchIds,
+  });
   return ticket;
 }

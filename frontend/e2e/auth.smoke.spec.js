@@ -9,7 +9,8 @@ test.describe("auth smoke", () => {
 
   test("organization login form has slug field", async ({ page }) => {
     await page.goto("/auth/org");
-    await expect(page.getByPlaceholder(/Organization slug/i)).toBeVisible();
+    await expect(page.getByPlaceholder(/acme-support/i)).toBeVisible();
+    await expect(page.getByText(/lowercase letters, numbers, and hyphens/i)).toBeVisible();
     await expect(page.getByPlaceholder(/Work Email/i)).toBeVisible();
   });
 });

@@ -33,6 +33,8 @@ export const P = {
   // Org structure
   DEPARTMENTS_READ: "departments:read",
   DEPARTMENTS_WRITE: "departments:write",
+  BRANCHES_READ: "branches:read",
+  BRANCHES_WRITE: "branches:write",
 
   // Catalog / helpdesk
   CATALOG_READ: "catalog:read",
@@ -57,8 +59,13 @@ export function hasPermission(user, permission) {
   if (!user) return false;
   // Platform operators never hold org permissions
   if (user.role === "PLATFORM_SUPER_ADMIN") return false;
-  // Org Admin portal users get full org UI access
-  if (user.role === "ORG_ADMIN") return true;
+
+  // Org Owner / system admin keep full access; all other roles use granted keys
+  // so admins can grant or block pages (branches, reports, audit, …) per role.
+  const isFullAccess =
+    user.isSystemAdmin === true || user.orgRoleSlug === "org-owner";
+  if (user.role === "ORG_ADMIN" && isFullAccess) return true;
+
   const perms = user.permissions ?? [];
   if (Array.isArray(permission)) {
     return permission.some((p) => perms.includes(p));

@@ -39,6 +39,7 @@ export const ticketInclude = {
   },
   category: { select: { id: true, name: true } },
   department: { select: { id: true, name: true } },
+  branch: { select: { id: true, name: true, code: true } },
   requestedByUser: { select: { id: true, name: true } },
   assignee: { select: assigneeSelect },
   ticketAssignments: {
@@ -69,6 +70,7 @@ export const ticketListSelect = {
   assigneeId: true,
   organizationId: true,
   departmentId: true,
+  branchId: true,
   dueAt: true,
   slaDueAt: true,
   firstRespondedAt: true,

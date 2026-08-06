@@ -38,6 +38,7 @@ const TICKET_VISIBILITY_LABELS = {
   OWN: "Only my tickets",
   ASSIGNED: "Assigned to me",
   DEPARTMENT: "My department tickets",
+  BRANCH: "My branch tickets",
   ORGANIZATION: "All organization tickets",
 };
 

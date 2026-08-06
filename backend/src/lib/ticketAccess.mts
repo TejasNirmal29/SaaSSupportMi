@@ -7,22 +7,46 @@ import {
   isPlatformSuperAdmin,
 } from "@/lib/permissions.mts";
 
+export type TicketAccessExtras = {
+  departmentId?: string | null;
+  /** Primary branch (default for new tickets) */
+  branchId?: string | null;
+  /** All assigned branch ids for BRANCH visibility */
+  branchIds?: string[];
+};
+
 export type TicketAccessContext = {
   organizationId: string;
   userId: string;
   visibility: TicketVisibility;
   departmentId: string | null;
+  branchId: string | null;
+  branchIds: string[];
 };
 
 export function resolveTicketVisibility(actor: JWTPayload): TicketVisibility {
   if (isPlatformSuperAdmin(actor.role)) return "ORGANIZATION";
-  if (actor.isSystemAdmin || isOrgAdmin(actor.role)) {
-    return actor.ticketVisibility ?? "ORGANIZATION";
+  if (actor.ticketVisibility) return actor.ticketVisibility;
+  if (actor.isSystemAdmin || actor.orgRoleSlug === "org-owner") {
+    return "ORGANIZATION";
   }
-  return (
-    actor.ticketVisibility ??
-    defaultTicketVisibilityForRole(actor.role, actor.isSystemAdmin)
-  );
+  if (isOrgAdmin(actor.role)) return "ORGANIZATION";
+  return defaultTicketVisibilityForRole(actor.role, actor.isSystemAdmin);
+}
+
+function selfOrAssignedWhere(actorId: string): Prisma.TicketWhereInput[] {
+  return [
+    { createdByUserId: actorId },
+    { assigneeId: actorId },
+    { ticketAssignments: { some: { assigneeId: actorId } } },
+  ];
+}
+
+function resolveBranchIds(extras?: TicketAccessExtras): string[] {
+  const fromList = (extras?.branchIds ?? []).filter(Boolean);
+  if (fromList.length) return [...new Set(fromList)];
+  if (extras?.branchId) return [extras.branchId];
+  return [];
 }
 
 /**
@@ -31,56 +55,38 @@ export function resolveTicketVisibility(actor: JWTPayload): TicketVisibility {
  */
 export function buildTicketAccessWhere(
   actor: JWTPayload,
-  extras?: {
-    departmentId?: string | null;
-  },
+  extras?: TicketAccessExtras,
 ): Prisma.TicketWhereInput {
   const organizationId = requireOrganizationId(actor.organizationId);
   const visibility = resolveTicketVisibility(actor);
   const base: Prisma.TicketWhereInput = { organizationId };
+  const mine = selfOrAssignedWhere(actor.id);
 
   switch (visibility) {
     case "ORGANIZATION":
       return base;
     case "OWN":
-      return {
-        ...base,
-        OR: [
-          { createdByUserId: actor.id },
-          { assigneeId: actor.id },
-          { ticketAssignments: { some: { assigneeId: actor.id } } },
-        ],
-      };
     case "ASSIGNED":
-      return {
-        ...base,
-        OR: [
-          { createdByUserId: actor.id },
-          { assigneeId: actor.id },
-          { ticketAssignments: { some: { assigneeId: actor.id } } },
-        ],
-      };
+      return { ...base, OR: mine };
     case "DEPARTMENT": {
       const departmentId = extras?.departmentId ?? null;
       return {
         ...base,
+        OR: [...mine, ...(departmentId ? [{ departmentId }] : [])],
+      };
+    }
+    case "BRANCH": {
+      const branchIds = resolveBranchIds(extras);
+      return {
+        ...base,
         OR: [
-          { createdByUserId: actor.id },
-          { assigneeId: actor.id },
-          { ticketAssignments: { some: { assigneeId: actor.id } } },
-          ...(departmentId ? [{ departmentId }] : []),
+          ...mine,
+          ...(branchIds.length ? [{ branchId: { in: branchIds } }] : []),
         ],
       };
     }
     default:
-      return {
-        ...base,
-        OR: [
-          { createdByUserId: actor.id },
-          { assigneeId: actor.id },
-          { ticketAssignments: { some: { assigneeId: actor.id } } },
-        ],
-      };
+      return { ...base, OR: mine };
   }
 }
 
@@ -90,12 +96,11 @@ export function ticketMatchesVisibility(
     createdByUserId?: string | null;
     assigneeId?: string | null;
     departmentId?: string | null;
+    branchId?: string | null;
     ticketAssignments?: { assigneeId?: string; technicianId?: string }[];
   },
   actor: JWTPayload,
-  extras?: {
-    departmentId?: string | null;
-  },
+  extras?: TicketAccessExtras,
 ): boolean {
   const orgId = requireOrganizationId(actor.organizationId);
   if (ticket.organizationId && ticket.organizationId !== orgId) return false;
@@ -119,5 +124,11 @@ export function ticketMatchesVisibility(
       extras?.departmentId && ticket.departmentId === extras.departmentId,
     );
   }
+
+  if (visibility === "BRANCH") {
+    const branchIds = resolveBranchIds(extras);
+    return Boolean(ticket.branchId && branchIds.includes(ticket.branchId));
+  }
+
   return false;
 }
