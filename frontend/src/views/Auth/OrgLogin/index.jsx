@@ -150,6 +150,8 @@ export default function OrgLogin() {
           >
             <Input
               {...authInputProps}
+              id="orgSlug"
+              aria-label="Organization slug"
               prefix={<BankOutlined />}
               placeholder="e.g. acme-support"
               autoComplete="organization"
