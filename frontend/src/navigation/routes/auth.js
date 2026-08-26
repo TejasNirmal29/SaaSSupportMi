@@ -73,7 +73,9 @@ const authRoutes = [
   {
     path: "/auth/logout",
     component: lazy(() => import("@views/Auth/Logout")),
-    protected: true,
+    // Public: clearing session must work without auth, and the page must
+    // stay mounted after token wipe so the goodbye UI is visible.
+    protected: false,
   },
 ];
 

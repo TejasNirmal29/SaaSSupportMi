@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import authSlice from "@redux/features/auth/slice";
 import Loading from "@components/Loading";
 import { Flex } from "antd";
@@ -7,12 +8,17 @@ import Wrapper from "@components/Wrapper";
 
 function Logout() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const AuthActions = authSlice.actions;
 
   useEffect(() => {
     // Clear JWT immediately — do not leave the session valid during UI delay.
     dispatch(AuthActions.logout());
-  }, [dispatch, AuthActions]);
+    const timeout = setTimeout(() => {
+      navigate("/auth/login", { replace: true });
+    }, 1500);
+    return () => clearTimeout(timeout);
+  }, [dispatch, AuthActions, navigate]);
 
   return (
     <Flex

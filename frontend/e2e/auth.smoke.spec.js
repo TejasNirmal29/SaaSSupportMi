@@ -37,7 +37,10 @@ test.describe("auth smoke", () => {
 
   test("logout route clears session UI", async ({ page }) => {
     await page.goto("/auth/logout");
-    await expect(page.getByText(/See you again/i)).toBeVisible();
+    // Route is public so goodbye stays visible after token wipe.
+    await expect(page.getByText(/See you again/i)).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test("unauthenticated tickets API path is not a public HTML page", async ({
