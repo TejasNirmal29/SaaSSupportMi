@@ -99,6 +99,8 @@ const authMiddleware = async (
   let dbOrgRoleSlug = decoded.orgRoleSlug ?? null;
   let dbTicketVisibility: TicketVisibility | null =
     decoded.ticketVisibility ?? null;
+  let dbSuperAdminLevel: import("@prisma/client.ts").SuperAdminLevel | null =
+    decoded.superAdminLevel ?? null;
 
   try {
     // Always load by id — do not trust JWT role for authorization
@@ -177,6 +179,7 @@ const authMiddleware = async (
     dbOrganizationId = user.organizationId ?? null;
     dbIsSystemAdmin = user.isSystemAdmin ?? false;
     dbRole = user.role;
+    dbSuperAdminLevel = user.superAdminLevel ?? null;
 
     const rbac = resolvePermissionsFromOrgRole(
       user.orgRole,
@@ -260,6 +263,10 @@ const authMiddleware = async (
     orgRoleSlug: dbRole === "PLATFORM_SUPER_ADMIN" ? null : dbOrgRoleSlug,
     ticketVisibility:
       dbRole === "PLATFORM_SUPER_ADMIN" ? null : dbTicketVisibility,
+    superAdminLevel:
+      dbRole === "PLATFORM_SUPER_ADMIN"
+        ? (dbSuperAdminLevel ?? "LEVEL_1")
+        : null,
   };
   next();
 };
@@ -309,6 +316,35 @@ export const requireSystemAdmin = (
 
   next();
 };
+
+const PLATFORM_LEVEL_RANK: Record<string, number> = {
+  LEVEL_1: 1,
+  LEVEL_2: 2,
+  LEVEL_3: 3,
+};
+
+/** Require PLATFORM_SUPER_ADMIN with at least the given SuperAdminLevel (LEVEL_1 strongest). */
+export const requireMinPlatformLevel =
+  (minLevel: "LEVEL_1" | "LEVEL_2" | "LEVEL_3") =>
+  (req: Request, res: Response, next: NextFunction): void => {
+    const user = (req as AuthRequest).user;
+    if (!user || user.role !== "PLATFORM_SUPER_ADMIN") {
+      res
+        .status(403)
+        .json({ success: false, message: "Forbidden: Platform admin only" });
+      return;
+    }
+    const userRank = PLATFORM_LEVEL_RANK[user.superAdminLevel ?? "LEVEL_3"] ?? 99;
+    const minRank = PLATFORM_LEVEL_RANK[minLevel] ?? 1;
+    if (userRank > minRank) {
+      res.status(403).json({
+        success: false,
+        message: `Forbidden: requires platform ${minLevel} or higher`,
+      });
+      return;
+    }
+    next();
+  };
 
 export const requireOrgAdmin = (
   req: Request,

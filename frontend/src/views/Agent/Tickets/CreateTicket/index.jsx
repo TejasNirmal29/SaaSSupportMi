@@ -61,15 +61,16 @@ export default function EmployeeCreateTicket() {
     let active = true;
     Promise.all([
       Services.listDepartments({ page: 1, limit: 100 }),
-      Services.listBranches({ page: 1, limit: 100, activeOnly: true }),
+      Services.getMyBranches(),
     ])
-      .then(([deptRes, branchRes]) => {
+      .then(([deptRes, myBranchesRes]) => {
         if (!active) return;
         setDepartmentOptions(
           (deptRes?.data?.data ?? []).map((d) => ({ label: d.name, value: d.id })),
         );
+        const mine = myBranchesRes?.data?.branches ?? myBranchesRes?.branches ?? [];
         setBranchOptions(
-          (branchRes?.data?.data ?? []).map((b) => ({
+          mine.map((b) => ({
             label: b.code ? `${b.name} (${b.code})` : b.name,
             value: b.id,
           })),

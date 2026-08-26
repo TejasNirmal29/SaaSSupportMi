@@ -20,6 +20,8 @@ import {
 import { useListCannedResponsesQuery } from "@redux/api/helpdeskApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { useSelector } from "react-redux";
+import { hasPermission, P } from "@helpers/permissions";
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -27,6 +29,8 @@ const BRAND = "#701a40";
 
 export default function TicketCommentsPanel({ ticketId, categoryId }) {
   const notify = useNotifier();
+  const user = useSelector((state) => state.auth?.user);
+  const canComment = hasPermission(user, P.TICKETS_COMMENT);
   const [body, setBody] = useState("");
   const [isInternal, setIsInternal] = useState(false);
 
@@ -140,58 +144,72 @@ export default function TicketCommentsPanel({ ticketId, categoryId }) {
         />
       )}
 
-      <TextArea
-        rows={3}
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        placeholder="Add a comment…"
-        maxLength={2000}
-        showCount
-      />
-      {cannedOptions.length > 0 && (
-        <Flex gap={8} wrap="wrap" align="center" style={{ marginTop: 8 }}>
-          <Select
-            allowClear
-            placeholder="Insert canned response"
-            style={{ minWidth: 220 }}
-            options={cannedOptions}
-            onChange={(_, option) => {
-              if (!option?.body) return;
-              setBody((prev) =>
-                prev ? `${prev}\n\n${option.body}` : option.body,
-              );
-            }}
+      {canComment ? (
+        <>
+          <TextArea
+            rows={3}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            placeholder="Add a comment…"
+            maxLength={2000}
+            showCount
           />
-          {cannedOptions.slice(0, 4).map((c) => (
+          {cannedOptions.length > 0 && (
+            <Flex gap={8} wrap="wrap" align="center" style={{ marginTop: 8 }}>
+              <Select
+                allowClear
+                placeholder="Insert canned response"
+                style={{ minWidth: 220 }}
+                options={cannedOptions}
+                onChange={(_, option) => {
+                  if (!option?.body) return;
+                  setBody((prev) =>
+                    prev ? `${prev}\n\n${option.body}` : option.body,
+                  );
+                }}
+              />
+              {cannedOptions.slice(0, 4).map((c) => (
+                <Button
+                  key={c.value}
+                  size="small"
+                  onClick={() =>
+                    setBody((prev) =>
+                      prev ? `${prev}\n\n${c.body}` : c.body,
+                    )
+                  }
+                >
+                  {c.label}
+                </Button>
+              ))}
+            </Flex>
+          )}
+          <Flex justify="space-between" align="center" style={{ marginTop: 12 }}>
+            <Flex align="center" gap={8}>
+              <Switch
+                size="small"
+                checked={isInternal}
+                onChange={setIsInternal}
+              />
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                Internal note
+              </Text>
+            </Flex>
             <Button
-              key={c.value}
-              size="small"
-              onClick={() =>
-                setBody((prev) => (prev ? `${prev}\n\n${c.body}` : c.body))
-              }
+              type="primary"
+              loading={isSubmitting}
+              disabled={!body.trim()}
+              onClick={handleSubmit}
+              style={{ background: BRAND, borderColor: BRAND }}
             >
-              {c.label}
+              Post comment
             </Button>
-          ))}
-        </Flex>
+          </Flex>
+        </>
+      ) : (
+        <Text type="secondary" style={{ fontSize: 12 }}>
+          You do not have permission to comment on tickets.
+        </Text>
       )}
-      <Flex justify="space-between" align="center" style={{ marginTop: 12 }}>
-        <Flex align="center" gap={8}>
-          <Switch size="small" checked={isInternal} onChange={setIsInternal} />
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            Internal note
-          </Text>
-        </Flex>
-        <Button
-          type="primary"
-          loading={isSubmitting}
-          disabled={!body.trim()}
-          onClick={handleSubmit}
-          style={{ background: BRAND, borderColor: BRAND }}
-        >
-          Post comment
-        </Button>
-      </Flex>
     </Card>
   );
 }

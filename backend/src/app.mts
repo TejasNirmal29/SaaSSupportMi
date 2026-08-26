@@ -98,14 +98,21 @@ app.get(
     const db = await getDbStatus();
 
     if (db.status === "unhealthy") {
+      // Keep failure details out of public responses; log server-side only.
+      console.error("[health] DB unhealthy:", db.error);
       return res.status(503).json({
         success: false,
         message: "Service unhealthy",
-        db,
+        data: { db: { status: "unhealthy" } },
       });
     }
 
-    return HttpResponse.ok(res, { db }, "API & Database healthy");
+    // Do not expose pool internals publicly (useful to attackers).
+    return HttpResponse.ok(
+      res,
+      { db: { status: "healthy" } },
+      "API & Database healthy",
+    );
   },
 );
 

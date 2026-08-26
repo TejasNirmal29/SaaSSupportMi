@@ -7,6 +7,7 @@ import {
 } from "@ant-design/icons";
 import { BRAND_PRIMARY as BRAND } from "@config/theme/tokens";
 import TicketChannelTag from "./TicketChannelTag";
+import { safeExternalUrl } from "@helpers/safeUrl";
 
 const { Text } = Typography;
 
@@ -28,6 +29,7 @@ export default function TicketPartyCard({
     ticket?.createdByUser?.name ||
     "Internal staff";
   const customer = ticket?.customer;
+  const mapUrl = safeExternalUrl(customer?.gmapLink);
 
   if (isInternal) {
     return (
@@ -114,11 +116,11 @@ export default function TicketPartyCard({
               <Text style={{ fontSize: 13 }}>{customer.pocEmail}</Text>
             </Flex>
           )}
-          {customer?.gmapLink && (
+          {mapUrl && (
             <Flex align="center" gap={8}>
               <EnvironmentOutlined style={{ color: BRAND, fontSize: 12 }} />
               <a
-                href={customer.gmapLink}
+                href={mapUrl}
                 target="_blank"
                 rel="noreferrer"
                 style={{ fontSize: 13, color: BRAND }}

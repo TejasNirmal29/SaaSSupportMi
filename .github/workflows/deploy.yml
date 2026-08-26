@@ -15,7 +15,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel mid migrate/flip — aborting leaves traffic on a half-cut slot.
+  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io
@@ -200,8 +201,11 @@ jobs:
           BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
           BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
           BACKUP_TZ="${BACKUP_TZ:-Asia/Kolkata}"
+          BACKUP_ALERT_WEBHOOK_URL="$ALERT_WEBHOOK_URL"
 
           ALERT_WEBHOOK_URL="$ALERT_WEBHOOK_URL"
+          UPLOAD_AV_SCAN_ENABLED="${UPLOAD_AV_SCAN_ENABLED:-false}"
+          UPLOAD_AV_FAIL_OPEN=false
 
           GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
 
@@ -474,13 +478,15 @@ jobs:
               exit 1
             fi
 
-            LATEST_BACKUP=$(ls -t ./backups/database/saassupportmi-db-*.sql.gz.enc 2>/dev/null | head -1 || true)
+            # Backups land on the data volume, not under /opt compose cwd.
+            DATA_ROOT="${DATA_ROOT:-/mnt/racca-data/saassupportmi}"
+            LATEST_BACKUP=$(ls -t "${DATA_ROOT}/backups/database/saassupportmi-db-"*.sql.gz.enc 2>/dev/null | head -1 || true)
             if [ "${FIRST_DEPLOY}" = "true" ] || [ -z "${LATEST_BACKUP}" ]; then
               echo "ℹ️  No existing backup or first deploy — skipping pre-migration backup age check"
             else
               BACKUP_AGE=$(($(date +%s) - $(stat -c %Y "${LATEST_BACKUP}" 2>/dev/null || echo 0)))
               if [ "${BACKUP_AGE}" -gt $((86400 * 2)) ]; then
-                echo "⚠️  Warning: Latest backup is older than 2 days"
+                echo "⚠️  Warning: Latest backup is older than 2 days (${LATEST_BACKUP})"
               fi
               echo "✅ Latest backup verified: ${LATEST_BACKUP}"
             fi

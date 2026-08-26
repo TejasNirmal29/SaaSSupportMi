@@ -40,7 +40,7 @@ const superAdminTicketsRoutes = [
     component: TicketEdit,
     protected: true,
     role,
-    permissionKey: P.TICKETS_READ,
+    permissionKey: P.TICKETS_UPDATE,
   },
   {
     path: "/super-admin/tickets/:id",
@@ -50,8 +50,8 @@ const superAdminTicketsRoutes = [
     permissionKey: P.TICKETS_READ,
   },
   // Legacy aliases → redirects (CRMMI-style)
-  { path: "/super-admin/all-calls/add-call", component: AllCallsRedirect, protected: true, role, permissionKey: P.TICKETS_READ },
-  { path: "/super-admin/all-calls/:id/edit", component: AllCallsRedirect, protected: true, role, permissionKey: P.TICKETS_READ },
+  { path: "/super-admin/all-calls/add-call", component: AllCallsRedirect, protected: true, role, permissionKey: P.TICKETS_CREATE },
+  { path: "/super-admin/all-calls/:id/edit", component: AllCallsRedirect, protected: true, role, permissionKey: P.TICKETS_UPDATE },
   { path: "/super-admin/all-calls/:id", component: AllCallsRedirect, protected: true, role, permissionKey: P.TICKETS_READ },
   { path: "/super-admin/all-calls", component: AllCallsRedirect, protected: true, role, permissionKey: P.TICKETS_READ },
 ];

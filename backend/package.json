@@ -32,7 +32,8 @@
     "migrate:production": "dotenv -e .env.production -- prisma migrate deploy",
     "generate:production": "dotenv -e .env.production -- prisma generate",
     "db:setup:production": "dotenv -e .env.production -- prisma migrate deploy && dotenv -e .env.production -- prisma generate && dotenv -e .env.production -- prisma db seed",
-    "start:docker": "prisma migrate deploy && node dist/index.mjs",
+    "start:docker": "node dist/index.mjs",
+    "migrate:deploy": "prisma migrate deploy",
     "seed": "node dist/seed.mjs"
   },
   "author": "",

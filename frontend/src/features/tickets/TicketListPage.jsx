@@ -68,6 +68,7 @@ import { useBranch } from "@contexts/BranchContext";
 import TicketChannelTag, {
   formatTicketParty,
 } from "@features/tickets/components/TicketChannelTag";
+import { safeExternalUrl } from "@helpers/safeUrl";
 
 const AssignUserModal = React.lazy(
   () => import("@components/AssignUserModal"),
@@ -564,13 +565,14 @@ export default function TicketListPage({ variant = "admin" }) {
                   },
                 ]
               : []),
-            ...(!isAdmin && row.customer?.gmapLink
+            ...(!isAdmin &&
+            safeExternalUrl(row.customer?.gmapLink)
               ? [
                   {
                     key: "navigate",
                     label: (
                       <a
-                        href={row.customer.gmapLink}
+                        href={safeExternalUrl(row.customer.gmapLink)}
                         target="_blank"
                         rel="noreferrer"
                       >

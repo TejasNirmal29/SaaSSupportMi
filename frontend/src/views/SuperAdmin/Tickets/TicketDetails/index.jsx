@@ -54,6 +54,10 @@ import SlaBadge from "@features/tickets/components/SlaBadge";
 import TicketChannelTag from "@features/tickets/components/TicketChannelTag";
 import TicketPartyCard from "@features/tickets/components/TicketPartyCard";
 import {
+  ticketMapUrl,
+  ticketActionPermissions,
+} from "@features/tickets/ticketDetailShared";
+import {
   TicketKV as KV,
   TicketSectionCard as SCard,
   getTicketCreatorInfo as getCreatorInfo,
@@ -105,7 +109,6 @@ export default function AdminTicketView() {
 
   const ticket = res;
   const history = histRes ?? [];
-  const isSystemAdmin = user?.isSystemAdmin ?? false;
 
   const handleDelete = async () => {
     try {
@@ -143,13 +146,18 @@ export default function AdminTicketView() {
       </AppLayout>
     );
   }
+  const mapUrl = ticketMapUrl(ticket);
+  const { canUpdate, canAssign, canClose, canDelete } = ticketActionPermissions(
+    user,
+  );
+
   const actionItems = [
-    ticket.customer?.gmapLink && {
+    mapUrl && {
       key: "navigate",
       label: (
         <a
           href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-            ticket.customer.gmapLink,
+            mapUrl,
           )}`}
           target="_blank"
           rel="noreferrer"
@@ -159,31 +167,31 @@ export default function AdminTicketView() {
       ),
       icon: <EnvironmentOutlined />,
     },
-    {
+    canUpdate && {
       key: "edit",
       label: "Edit",
       icon: <EditOutlined />,
       onClick: () => navigate(`/super-admin/tickets/${id}/edit`),
     },
-    {
+    canAssign && {
       key: "assign",
       label: "Assign",
       icon: <UserAddOutlined />,
       onClick: () => setAssignModal(true),
     },
-    {
+    canUpdate && {
       key: "partial",
       label: "Partial",
       icon: <SyncOutlined />,
       onClick: () => setPartialModal(true),
     },
-    {
+    canClose && {
       key: "close",
       label: "Close",
       icon: <CheckCircleOutlined />,
       onClick: () => setCloseModal(true),
     },
-    isSystemAdmin && {
+    canDelete && {
       key: "delete",
       label: "Delete",
       icon: <DeleteOutlined />,
@@ -256,52 +264,61 @@ export default function AdminTicketView() {
             </Dropdown>
           ) : (
             <Flex gap={8} wrap="wrap" justify="flex-end">
-              {ticket.customer?.gmapLink && (
+              {mapUrl && (
                 <Button
                   icon={<EnvironmentOutlined />}
-                  href={ticket.customer.gmapLink}
+                  href={mapUrl}
                   target="_blank"
+                  rel="noreferrer"
                   style={{ borderRadius: 8 }}
                 >
                   Navigate
                 </Button>
               )}
 
-              <Button
-                icon={<EditOutlined />}
-                onClick={() => navigate(`/super-admin/tickets/${id}/edit`)}
-                style={{ borderRadius: 8 }}
-              >
-                Edit
-              </Button>
+              {canUpdate && (
+                <Button
+                  icon={<EditOutlined />}
+                  onClick={() => navigate(`/super-admin/tickets/${id}/edit`)}
+                  style={{ borderRadius: 8 }}
+                >
+                  Edit
+                </Button>
+              )}
 
-              <Button
-                icon={<UserAddOutlined />}
-                onClick={() => setAssignModal(true)}
-                style={{ borderRadius: 8 }}
-              >
-                Assign
-              </Button>
+              {canAssign && (
+                <Button
+                  icon={<UserAddOutlined />}
+                  onClick={() => setAssignModal(true)}
+                  style={{ borderRadius: 8 }}
+                >
+                  Assign
+                </Button>
+              )}
 
-              <Button
-                icon={<SyncOutlined />}
-                onClick={() => setPartialModal(true)}
-                style={{ borderRadius: 8, borderColor: CYAN, color: CYAN }}
-              >
-                Partial
-              </Button>
+              {canUpdate && (
+                <Button
+                  icon={<SyncOutlined />}
+                  onClick={() => setPartialModal(true)}
+                  style={{ borderRadius: 8, borderColor: CYAN, color: CYAN }}
+                >
+                  Partial
+                </Button>
+              )}
 
-              <Button
-                danger
-                type="primary"
-                icon={<CheckCircleOutlined />}
-                onClick={() => setCloseModal(true)}
-                style={{ borderRadius: 8 }}
-              >
-                Close
-              </Button>
+              {canClose && (
+                <Button
+                  danger
+                  type="primary"
+                  icon={<CheckCircleOutlined />}
+                  onClick={() => setCloseModal(true)}
+                  style={{ borderRadius: 8 }}
+                >
+                  Close
+                </Button>
+              )}
 
-              {isSystemAdmin && (
+              {canDelete && (
                 <Button
                   danger
                   icon={<DeleteOutlined />}

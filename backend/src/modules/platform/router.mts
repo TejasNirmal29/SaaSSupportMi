@@ -1,6 +1,9 @@
 import { Router } from "express";
 import platformController from "./controller.mts";
-import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
+import authMiddleware, {
+  requireRole,
+  requireMinPlatformLevel,
+} from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import {
@@ -78,11 +81,13 @@ router.post(
 router.get("/operators", asyncHandler(platformController.listOperators));
 router.post(
   "/operators",
+  requireMinPlatformLevel("LEVEL_1"),
   validate(CreatePlatformOperatorDto),
   asyncHandler(platformController.createOperator),
 );
 router.patch(
   "/operators/:id",
+  requireMinPlatformLevel("LEVEL_1"),
   validate(IdParamDto, "params"),
   validate(UpdatePlatformOperatorDto),
   asyncHandler(platformController.updateOperator),

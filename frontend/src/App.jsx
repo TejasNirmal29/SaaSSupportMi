@@ -4,6 +4,7 @@ import { store, persistor } from "@redux/store";
 import { PersistGate } from "redux-persist/integration/react";
 import { BrowserRouter as AppRouter } from "react-router-dom";
 import Fallback from "@components/Fallback";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { ConfigProvider as AppTheme } from "antd";
 import NotificationProvider from "@components/NotificationProvider";
 import SessionBootstrap from "@components/SessionBootstrap";
@@ -34,15 +35,17 @@ function ThemedApp() {
 
 function App() {
   return (
-    <Provider store={store}>
-      <PersistGate persistor={persistor} loading={<Fallback />}>
-        <AppRouter>
-          <ThemeProvider>
-            <ThemedApp />
-          </ThemeProvider>
-        </AppRouter>
-      </PersistGate>
-    </Provider>
+    <ErrorBoundary>
+      <Provider store={store}>
+        <PersistGate persistor={persistor} loading={<Fallback />}>
+          <AppRouter>
+            <ThemeProvider>
+              <ThemedApp />
+            </ThemeProvider>
+          </AppRouter>
+        </PersistGate>
+      </Provider>
+    </ErrorBoundary>
   );
 }
 

@@ -93,4 +93,5 @@ HEALTHCHECK \
 
 # ── Entrypoint ───────────────────────────────────────────────────────────────
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["npm", "run", "start:docker"]
+# Migrations run via compose migrate profile / CI — never on every container boot.
+CMD ["node", "dist/index.mjs"]

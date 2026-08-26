@@ -124,6 +124,16 @@ while true; do
           echo "last_run_at=${NOW_STR}"
           echo "lock_file=${BACKUP_LOCK}"
         } >> "${BACKUP_STATUS_FILE}" 2>/dev/null || true
+        if [ -n "${BACKUP_ALERT_WEBHOOK_URL:-}" ]; then
+          payload="{\"content\":\"SaaSSupportMi backup FAILED at ${NOW_STR}\"}"
+          wget -qO- --header='Content-Type: application/json' \
+            --post-data="${payload}" \
+            "${BACKUP_ALERT_WEBHOOK_URL}" >/dev/null 2>&1 || \
+          curl -fsS -H 'Content-Type: application/json' \
+            -d "${payload}" \
+            "${BACKUP_ALERT_WEBHOOK_URL}" >/dev/null 2>&1 || \
+          echo "[scheduler] ⚠️  Failed to post BACKUP_ALERT_WEBHOOK_URL"
+        fi
       fi
     else
       echo "[scheduler] ℹ️  Backup already ran for current schedule window (${BACKUP_LOCK})"

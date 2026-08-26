@@ -40,12 +40,38 @@ const isRuntimeSecureEnv = env === "staging" || env === "production";
 
 const { Pool } = pg;
 
+function resolvePoolSsl(): false | { rejectUnauthorized: boolean; ca?: string } {
+  if (process.env.DB_SSL !== "true") return false;
+
+  // Prefer explicit CA when provided (managed Postgres / RDS / Cloud SQL).
+  const ca = process.env.DB_SSL_CA?.trim();
+  const allowInsecure =
+    process.env.DB_SSL_REJECT_UNAUTHORIZED === "false" && !isRuntimeSecureEnv;
+
+  if (isRuntimeSecureEnv && allowInsecure) {
+    throw new Error(
+      "[prisma] DB_SSL_REJECT_UNAUTHORIZED=false is not allowed in staging/production.",
+    );
+  }
+
+  if (allowInsecure) {
+    console.warn(
+      "[prisma] DB TLS certificate verification is disabled (dev only).",
+    );
+    return { rejectUnauthorized: false };
+  }
+
+  return ca
+    ? { rejectUnauthorized: true, ca }
+    : { rejectUnauthorized: true };
+}
+
 export const pool = new Pool({
   connectionString: databaseUrl,
   max: parseInt(process.env.DB_POOL_MAX ?? "10", 10),
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 5_000,
-  ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : false,
+  ssl: resolvePoolSsl(),
 });
 
 // Surface idle-client errors instead of swallowing them silently.

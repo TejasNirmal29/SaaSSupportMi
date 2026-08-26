@@ -10,11 +10,10 @@ function Logout() {
   const AuthActions = authSlice.actions;
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      dispatch(AuthActions.logout());
-    }, 3000);
-    return () => clearTimeout(timeout);
-  }, []);
+    // Clear JWT immediately — do not leave the session valid during UI delay.
+    dispatch(AuthActions.logout());
+  }, [dispatch, AuthActions]);
+
   return (
     <Flex
       align="center"

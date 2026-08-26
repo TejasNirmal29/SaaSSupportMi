@@ -235,6 +235,7 @@ services:
       BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-7}"
       BACKUP_STATUS_DIR: /tmp
       BACKUP_STATUS_FILE: /tmp/saassupportmi-backup-scheduler-status.txt
+      BACKUP_ALERT_WEBHOOK_URL: "${BACKUP_ALERT_WEBHOOK_URL:-}"
       TZ: "${BACKUP_TZ:-Asia/Kolkata}"
     volumes:
       - ${DATA_ROOT}/backups:/backups

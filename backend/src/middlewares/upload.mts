@@ -51,6 +51,7 @@ import {
   decrementStorageUsed,
   requireOrganizationId,
 } from "@/lib/planLimits.mts";
+import { orgTicketUploadRel } from "@/lib/uploadPaths.mts";
 
 declare global {
   namespace Express {
@@ -152,10 +153,22 @@ const AV_SCAN_ARGS = (process.env.UPLOAD_AV_SCAN_ARGS ?? "--no-summary")
   .filter(Boolean);
 
 // In development: fail-open by default so missing ClamAV doesn't block dev work.
-// In production: fail-closed (upload rejected if AV scanner is unavailable).
+// In staging/production: fail-closed (upload rejected if AV scanner is unavailable).
+const isSecureRuntime =
+  (process.env.NODE_ENV ?? "development") === "production" ||
+  process.env.NODE_ENV === "staging";
 const AV_FAIL_OPEN =
-  process.env.UPLOAD_AV_FAIL_OPEN === "true" ||
-  (process.env.NODE_ENV ?? "development") === "development";
+  process.env.UPLOAD_AV_FAIL_OPEN === "true"
+    ? true
+    : process.env.UPLOAD_AV_FAIL_OPEN === "false"
+      ? false
+      : !isSecureRuntime;
+
+if (isSecureRuntime && !AV_SCAN_ENABLED) {
+  console.warn(
+    "[upload] UPLOAD_AV_SCAN_ENABLED is not true — malware scanning is OFF in this environment. Set UPLOAD_AV_SCAN_ENABLED=true and provide UPLOAD_AV_SCAN_CMD.",
+  );
+}
 
 // ─── Rate limiter ─────────────────────────────────────────────────────────────
 
@@ -349,7 +362,14 @@ const uploadReceiptsToTemp = multer({
 
 const uploadTicketAttachment = multer({
   storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, UPLOAD_DIRS.ticketAttachment),
+    destination: (req, _file, cb) => {
+      try {
+        const orgId = (req as AuthRequest).user?.organizationId;
+        cb(null, _ticketUploadDir(orgId, "attachments"));
+      } catch (e) {
+        cb(e as Error, UPLOAD_DIRS.ticketAttachment);
+      }
+    },
     filename: (_req, file, cb) => {
       const ext = path.extname(file.originalname).toLowerCase();
       cb(
@@ -410,8 +430,33 @@ async function _compressAndSaveImage(
   return path.relative(BASE_DIR, outPath).split(path.sep).join("/");
 }
 
-async function _compressProof(file: Express.Multer.File): Promise<string> {
-  return _compressAndSaveImage(file, UPLOAD_DIRS.ticketProof, "ticket-proof");
+function _ensureDir(dir: string): void {
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+}
+
+function _ticketUploadDir(
+  organizationId: string | null | undefined,
+  kind: "proofs" | "attachments",
+): string {
+  if (organizationId) {
+    const dir = path.join(BASE_DIR, orgTicketUploadRel(organizationId, kind));
+    _ensureDir(dir);
+    return dir;
+  }
+  return kind === "proofs"
+    ? UPLOAD_DIRS.ticketProof
+    : UPLOAD_DIRS.ticketAttachment;
+}
+
+async function _compressProof(
+  file: Express.Multer.File,
+  organizationId?: string | null,
+): Promise<string> {
+  return _compressAndSaveImage(
+    file,
+    _ticketUploadDir(organizationId, "proofs"),
+    "ticket-proof",
+  );
 }
 
 async function _compressReceipt(file: Express.Multer.File): Promise<string> {
@@ -569,7 +614,7 @@ export function ticketProofUploadMiddleware() {
         let storedBytes = 0;
         for (const file of files) {
           // Sequential — avoids overwhelming Sharp with concurrent large images
-          const relative = await _compressProof(file);
+          const relative = await _compressProof(file, orgId);
           urls.push(relative);
           const abs = path.join(BASE_DIR, relative);
           try {
@@ -642,7 +687,7 @@ export function ticketAttachmentUploadMiddleware() {
           allowPdf: true,
         });
 
-        // Images: compress into attachments dir; PDFs stay as uploaded
+        // Images: compress into org-scoped attachments dir; PDFs stay as uploaded
         const ext = path.extname(req.file!.originalname).toLowerCase();
         let relative: string;
         if (ext === ".pdf") {
@@ -653,7 +698,7 @@ export function ticketAttachmentUploadMiddleware() {
         } else {
           relative = await _compressAndSaveImage(
             req.file!,
-            UPLOAD_DIRS.ticketAttachment,
+            _ticketUploadDir(orgId, "attachments"),
             "ticket-attachment",
           );
         }
