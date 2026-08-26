@@ -15,6 +15,7 @@ import type {
   IdParamDtoType,
   CreateCommentDtoType,
 } from "./dto.mts";
+import { sanitizeAttachmentUrl } from "@/lib/uploadPaths.mts";
 
 function getParsedParams<T>(req: Request): T {
   return ((req as AuthRequest).parsedParams ??
@@ -217,11 +218,14 @@ class TicketController {
 
   // POST /tickets/:id/attachments
   createAttachment = async (req: Request, res: Response): Promise<void> => {
-    const fileUrl = (req.body as { attachmentUrl?: string }).attachmentUrl;
+    const actor = (req as AuthRequest).user;
+    const rawUrl = (req.body as { attachmentUrl?: string }).attachmentUrl;
     const fileName = (req.body as { attachmentFileName?: string })
       .attachmentFileName;
     const mimeType = (req.body as { attachmentMimeType?: string | null })
       .attachmentMimeType;
+
+    const fileUrl = sanitizeAttachmentUrl(rawUrl, actor.organizationId);
 
     if (!fileUrl || !fileName) {
       res.status(400).json({
@@ -233,7 +237,7 @@ class TicketController {
 
     const attachment = await ticketService.createAttachment(
       getParsedParams<IdParamDtoType>(req).id,
-      (req as AuthRequest).user,
+      actor,
       { fileName, fileUrl, mimeType },
     );
     HttpResponse.created(res, attachment, "Attachment uploaded successfully");

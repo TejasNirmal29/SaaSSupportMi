@@ -30,3 +30,32 @@ export function orgTicketUploadRel(
   if (!safeOrg) throw new Error("Invalid organizationId for upload path");
   return `orgs/${safeOrg}/tickets/${kind}`;
 }
+
+/** Only allow relative attachment paths written by our upload middleware. */
+export function sanitizeAttachmentUrl(
+  url: string | undefined | null,
+  organizationId?: string | null,
+): string | null {
+  if (typeof url !== "string" || !url.trim()) return null;
+  const normalized = url.replace(/\\/g, "/").trim();
+  if (normalized.includes("..") || normalized.startsWith("/")) return null;
+  if (!/^[a-zA-Z0-9/_.\-]+$/.test(normalized)) return null;
+
+  const isLegacy = normalized.startsWith("tickets/attachments/");
+  const isOrgSharded = /^orgs\/[a-zA-Z0-9_-]+\/tickets\/attachments\//.test(
+    normalized,
+  );
+  if (!isLegacy && !isOrgSharded) return null;
+
+  if (organizationId) {
+    const safeOrg = String(organizationId).replace(/[^a-zA-Z0-9_-]/g, "");
+    if (
+      isOrgSharded &&
+      !normalized.startsWith(`orgs/${safeOrg}/tickets/attachments/`)
+    ) {
+      return null;
+    }
+  }
+
+  return normalized;
+}

@@ -94,6 +94,7 @@ router.patch(
 );
 router.patch(
   "/operators/:id/toggle",
+  requireMinPlatformLevel("LEVEL_1"),
   validate(IdParamDto, "params"),
   asyncHandler(platformController.toggleOperator),
 );

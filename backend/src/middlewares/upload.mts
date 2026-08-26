@@ -673,7 +673,9 @@ export function ticketAttachmentUploadMiddleware() {
         return next(new AppError(err.message, 400));
       }
 
-      if (!req.file) return next();
+      if (!req.file) {
+        return next(new AppError("Attachment file is required", 400));
+      }
 
       const orgId = (req as AuthRequest).user?.organizationId;
       const fileSize = req.file.size ?? 0;

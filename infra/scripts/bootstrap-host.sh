@@ -40,9 +40,9 @@ chown -R 70:70 "${DATA}/database"
 chown -R 1001:1001 "${DATA}/uploads"
 chown root:root "${DATA}/backups" "${DATA}/backups/database" "${DATA}/backups/uploads"
 chmod 700 "${DATA}/database"
-# backups: o+x so deploy CI can verify subdirs exist; subdirs 711 = traverse-only for preflight
+# backups: 751 parent + 751 children — others can traverse (CI age-check via docker preferred)
 chmod 751 "${DATA}/backups"
-chmod 711 "${DATA}/backups/database" "${DATA}/backups/uploads"
+chmod 751 "${DATA}/backups/database" "${DATA}/backups/uploads"
 
 if [[ "${WANT_SUDOERS}" -eq 1 ]]; then
   if [[ -n "${REPO_SUDOERS}" && -f "${REPO_SUDOERS}" ]]; then

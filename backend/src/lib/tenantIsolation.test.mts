@@ -47,4 +47,18 @@ describe("org-sharded upload paths", () => {
       "tickets/proofs/legacy.jpg",
     ]);
   });
+
+  it("sanitizes attachment urls for org", async () => {
+    const { sanitizeAttachmentUrl } = await import("./uploadPaths.mts");
+    expect(
+      sanitizeAttachmentUrl(
+        "orgs/org_a/tickets/attachments/2026/01/01/12/a.pdf",
+        "org_a",
+      ),
+    ).toBe("orgs/org_a/tickets/attachments/2026/01/01/12/a.pdf");
+    expect(
+      sanitizeAttachmentUrl("orgs/org_b/tickets/attachments/x.pdf", "org_a"),
+    ).toBeNull();
+    expect(sanitizeAttachmentUrl("../etc/passwd", "org_a")).toBeNull();
+  });
 });
