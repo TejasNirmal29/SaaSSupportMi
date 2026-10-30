@@ -981,10 +981,6 @@ export type NullableEnumSuperAdminLevelFieldUpdateOperationsInput = {
   set?: $Enums.SuperAdminLevel | null
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type UserCreateNestedOneWithoutDeletedCustomersInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutDeletedCustomersInput, Prisma.UserUncheckedCreateWithoutDeletedCustomersInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutDeletedCustomersInput

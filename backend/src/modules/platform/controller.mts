@@ -7,6 +7,7 @@ import type {
   UpdateOrganizationDtoType,
   CreatePlanDtoType,
   UpdatePlanDtoType,
+  EnterpriseQuoteStatusDto,
   CreatePlatformOperatorDtoType,
   UpdatePlatformOperatorDtoType,
   PlatformAuditQueryDtoType,
@@ -21,6 +22,15 @@ class PlatformController {
   listPlans = async (_req: Request, res: Response) => {
     const plans = await platformService.listPlans();
     HttpResponse.ok(res, plans, "Plans retrieved");
+  };
+
+  listEnterpriseQuotes = async (_req: Request, res: Response) => {
+    HttpResponse.ok(res, await platformService.listEnterpriseQuotes(), "Enterprise quote requests");
+  };
+
+  updateEnterpriseQuoteStatus = async (req: Request, res: Response) => {
+    const body = req.body as { status: string };
+    HttpResponse.ok(res, await platformService.updateEnterpriseQuoteStatus(String(req.params.id), body.status), "Quote request updated");
   };
 
   createPlan = async (req: Request, res: Response) => {

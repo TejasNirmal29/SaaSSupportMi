@@ -19,6 +19,7 @@ import type {
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { AuditAction, ActorType } from "@prisma/client.ts";
+import type { Prisma } from "@prisma/client.ts";
 import {
   assertCanAddContact,
   requireOrganizationId,
@@ -63,8 +64,11 @@ class CustomerService {
     return customer;
   }
 
-  private async generateCustomerId(organizationId: string): Promise<string> {
-    const counter = await prisma.idCounter.upsert({
+  private async generateCustomerId(
+    organizationId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<string> {
+    const counter = await tx.idCounter.upsert({
       where: {
         organizationId_prefix: { organizationId, prefix: "CUS" },
       },
@@ -108,20 +112,24 @@ class CustomerService {
     ip?: string,
   ): Promise<ICustomer> {
     const organizationId = requireOrganizationId(actor.organizationId);
-    await assertCanAddContact(organizationId);
-    const customerId = await this.generateCustomerId(organizationId);
-
-    const customer = await customerRepository.create({
-      customerId,
-      organizationId,
-      companyName: dto.companyName,
-      pocName: dto.pocName,
-      pocPhone: dto.pocPhone,
-      pocEmail: dto.pocEmail,
-      city: dto.city,
-      address: dto.address,
-      gmapLink: dto.gmapLink,
-      portalEnabled: dto.portalEnabled,
+    const customer = await prisma.$transaction(async (tx) => {
+      await assertCanAddContact(organizationId, tx);
+      const customerId = await this.generateCustomerId(organizationId, tx);
+      return customerRepository.create(
+        {
+          customerId,
+          organizationId,
+          companyName: dto.companyName,
+          pocName: dto.pocName,
+          pocPhone: dto.pocPhone,
+          pocEmail: dto.pocEmail,
+          city: dto.city,
+          address: dto.address,
+          gmapLink: dto.gmapLink,
+          portalEnabled: dto.portalEnabled,
+        },
+        tx,
+      );
     });
 
     void AuditService.log({

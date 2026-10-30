@@ -28,6 +28,51 @@ export type Plan = Prisma.PlanModel
  */
 export type Organization = Prisma.OrganizationModel
 /**
+ * Model OrganizationSubscription
+ * 
+ */
+export type OrganizationSubscription = Prisma.OrganizationSubscriptionModel
+/**
+ * Model OrganizationBillingOperation
+ * 
+ */
+export type OrganizationBillingOperation = Prisma.OrganizationBillingOperationModel
+/**
+ * Model SubscriptionEmailOutbox
+ * 
+ */
+export type SubscriptionEmailOutbox = Prisma.SubscriptionEmailOutboxModel
+/**
+ * Model PlanPrice
+ * 
+ */
+export type PlanPrice = Prisma.PlanPriceModel
+/**
+ * Model RazorpayTaxPlanMapping
+ * 
+ */
+export type RazorpayTaxPlanMapping = Prisma.RazorpayTaxPlanMappingModel
+/**
+ * Model OrganizationSubscriptionCharge
+ * 
+ */
+export type OrganizationSubscriptionCharge = Prisma.OrganizationSubscriptionChargeModel
+/**
+ * Model RazorpayWebhookEvent
+ * 
+ */
+export type RazorpayWebhookEvent = Prisma.RazorpayWebhookEventModel
+/**
+ * Model PendingOrganizationSignup
+ * 
+ */
+export type PendingOrganizationSignup = Prisma.PendingOrganizationSignupModel
+/**
+ * Model EnterpriseQuoteRequest
+ * 
+ */
+export type EnterpriseQuoteRequest = Prisma.EnterpriseQuoteRequestModel
+/**
  * Model IdCounter
  * 
  */

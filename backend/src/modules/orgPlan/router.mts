@@ -7,6 +7,21 @@ import {
   getPlanUsage,
   requireOrganizationId,
 } from "@/lib/planLimits.mts";
+import { validate } from "@/lib/validator.mts";
+import { StartBillingCheckoutDto, StartPlanChangeDto, VerifyBillingCheckoutDto, VerifyBillingOperationDto, VerifyBillingPaymentDto } from "./dto.mts";
+import {
+  cancelOrganizationSubscription,
+  getOrganizationBilling,
+  listBillablePlans,
+  startOrganizationCheckout,
+  startOrganizationPlanChange,
+  startOrganizationRenewal,
+  cancelScheduledOrganizationPlanChange,
+  verifyBillingOperation,
+  verifyImmediatePlanUpgrade,
+  verifyPaymentMethodUpdate,
+  verifyOrganizationCheckout,
+} from "./billing.mts";
 
 const router = Router();
 
@@ -20,5 +35,77 @@ router.get(
     HttpResponse.ok(res, usage, "Organization plan usage");
   }),
 );
+
+router.get("/billing/plans", asyncHandler(async (_req, res) => {
+  HttpResponse.ok(res, await listBillablePlans(), "Available subscription plans");
+}));
+
+router.get("/billing", asyncHandler(async (req, res) => {
+  const orgId = requireOrganizationId((req as AuthRequest).user.organizationId);
+  HttpResponse.ok(res, await getOrganizationBilling(orgId), "Organization billing");
+}));
+
+router.post("/billing/checkout", requireRole("ORG_ADMIN"), validate(StartBillingCheckoutDto), asyncHandler(async (req, res) => {
+  const user = (req as AuthRequest).user;
+  const orgId = requireOrganizationId(user.organizationId);
+  const { planCode, currency, billingInterval } = req.body as { planCode: string; currency: string; billingInterval: string };
+  HttpResponse.created(res, await startOrganizationCheckout(orgId, user.id, planCode, currency, billingInterval), "Razorpay checkout started");
+}));
+
+router.post("/billing/renew", requireRole("ORG_ADMIN"), asyncHandler(async (req, res) => {
+  const user = (req as AuthRequest).user;
+  const orgId = requireOrganizationId(user.organizationId);
+  HttpResponse.created(res, await startOrganizationRenewal(orgId, user.id), "Renewal checkout started");
+}));
+
+router.post("/billing/plan-change", requireRole("ORG_ADMIN"), validate(StartPlanChangeDto), asyncHandler(async (req, res) => {
+  const user = (req as AuthRequest).user;
+  const orgId = requireOrganizationId(user.organizationId);
+  const { planCode, currency, billingInterval, mode } = req.body as { planCode: string; currency: string; billingInterval: string; mode: "now" | "renewal" };
+  HttpResponse.created(res, await startOrganizationPlanChange(orgId, user.id, planCode, currency, billingInterval, mode), "Plan change checkout started");
+}));
+
+router.post("/billing/operation/verify", requireRole("ORG_ADMIN"), validate(VerifyBillingOperationDto), asyncHandler(async (req, res) => {
+  const user = (req as AuthRequest).user;
+  const orgId = requireOrganizationId(user.organizationId);
+  const body = req.body as { operationId: string; razorpayPaymentId: string; razorpaySubscriptionId: string; razorpaySignature: string };
+  HttpResponse.ok(res, await verifyBillingOperation({ organizationId: orgId, operationId: body.operationId, paymentId: body.razorpayPaymentId, subscriptionId: body.razorpaySubscriptionId, signature: body.razorpaySignature }), "Billing operation authorized");
+}));
+
+router.post("/billing/plan-change/payment/verify", requireRole("ORG_ADMIN"), validate(VerifyBillingPaymentDto), asyncHandler(async (req, res) => {
+  const user = (req as AuthRequest).user;
+  const orgId = requireOrganizationId(user.organizationId);
+  const body = req.body as { operationId: string; razorpayPaymentId: string; razorpayOrderId: string; razorpaySignature: string };
+  HttpResponse.ok(res, await verifyImmediatePlanUpgrade({ organizationId: orgId, operationId: body.operationId, paymentId: body.razorpayPaymentId, orderId: body.razorpayOrderId, signature: body.razorpaySignature }), "Plan upgraded");
+}));
+
+router.post("/billing/plan-change/cancel", requireRole("ORG_ADMIN"), asyncHandler(async (req, res) => {
+  const orgId = requireOrganizationId((req as AuthRequest).user.organizationId);
+  HttpResponse.ok(res, await cancelScheduledOrganizationPlanChange(orgId), "Scheduled plan change cancelled");
+}));
+
+router.post("/billing/verify", requireRole("ORG_ADMIN"), validate(VerifyBillingCheckoutDto), asyncHandler(async (req, res) => {
+  const user = (req as AuthRequest).user;
+  const orgId = requireOrganizationId(user.organizationId);
+  const body = req.body as { razorpayPaymentId: string; razorpaySubscriptionId: string; razorpaySignature: string };
+  HttpResponse.ok(res, await verifyOrganizationCheckout({
+    organizationId: orgId,
+    paymentId: body.razorpayPaymentId,
+    subscriptionId: body.razorpaySubscriptionId,
+    signature: body.razorpaySignature,
+  }), "Subscription activated");
+}));
+
+router.post("/billing/payment-method/verify", requireRole("ORG_ADMIN"), validate(VerifyBillingCheckoutDto), asyncHandler(async (req, res) => {
+  const user = (req as AuthRequest).user;
+  const orgId = requireOrganizationId(user.organizationId);
+  const body = req.body as { razorpayPaymentId: string; razorpaySubscriptionId: string; razorpaySignature: string };
+  HttpResponse.ok(res, await verifyPaymentMethodUpdate({ organizationId: orgId, paymentId: body.razorpayPaymentId, subscriptionId: body.razorpaySubscriptionId, signature: body.razorpaySignature }), "Payment method updated");
+}));
+
+router.post("/billing/cancel", requireRole("ORG_ADMIN"), asyncHandler(async (req, res) => {
+  const orgId = requireOrganizationId((req as AuthRequest).user.organizationId);
+  HttpResponse.ok(res, await cancelOrganizationSubscription(orgId), "Cancellation scheduled");
+}));
 
 export default router;

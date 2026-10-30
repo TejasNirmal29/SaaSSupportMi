@@ -52,19 +52,23 @@ const PLANS = [
       "Essential ticketing features to efficiently manage and resolve internal support requests.",
     supportTier: "48h",
     sortOrder: 1,
-    maxAgents: 50,
+    maxAgents: 10,
     maxOrgAdmins: 2,
-    maxTicketsYear: 1000,
+    maxTicketsMonth: 250,
     maxContacts: 200,
     storageMb: 10240,
+    monthlyPriceInr: 999,
+    trialDays: 30,
     featureTicketing: true,
     featureAssignAgents: true,
     featureEmailNotifications: true,
-    featureAuditLogs: true,
+    featureAuditLogs: false,
     featureRbac: true,
-    featureReports: false,
+    featureReports: true,
     featureSla: false,
     featureMfa: true,
+    featureMultiBranch: true,
+    featureLiveChat: false,
     isActive: true,
   },
   {
@@ -74,11 +78,13 @@ const PLANS = [
       "Enhanced automation, SLA management, and reporting for growing teams and multi-department support.",
     supportTier: "24h",
     sortOrder: 2,
-    maxAgents: 100,
+    maxAgents: 50,
     maxOrgAdmins: 5,
-    maxTicketsYear: 5000,
+    maxTicketsMonth: 1000,
     maxContacts: 500,
     storageMb: 25600,
+    monthlyPriceInr: 2499,
+    trialDays: 0,
     featureTicketing: true,
     featureAssignAgents: true,
     featureEmailNotifications: true,
@@ -87,6 +93,8 @@ const PLANS = [
     featureReports: true,
     featureSla: true,
     featureMfa: true,
+    featureMultiBranch: true,
+    featureLiveChat: true,
     isActive: true,
   },
   {
@@ -98,9 +106,11 @@ const PLANS = [
     sortOrder: 3,
     maxAgents: null,
     maxOrgAdmins: null,
-    maxTicketsYear: null,
+    maxTicketsMonth: null,
     maxContacts: 1000,
     storageMb: null,
+    monthlyPriceInr: 4999,
+    trialDays: 0,
     featureTicketing: true,
     featureAssignAgents: true,
     featureEmailNotifications: true,
@@ -109,6 +119,8 @@ const PLANS = [
     featureReports: true,
     featureSla: true,
     featureMfa: true,
+    featureMultiBranch: true,
+    featureLiveChat: true,
     isActive: true,
   },
 ];
@@ -246,6 +258,7 @@ async function main() {
   });
 
   if (!demoOrg) {
+    const now = new Date();
     demoOrg = await prisma.$transaction(async (tx) => {
       const org = await tx.organization.create({
         data: {
@@ -253,8 +266,8 @@ async function main() {
           slug: "demo",
           status: OrganizationStatus.ACTIVE,
           planId: business.id,
-          yearKey: new Date().getFullYear(),
-          ticketCountYear: 0,
+          monthKey: now.getUTCFullYear() * 100 + now.getUTCMonth() + 1,
+          ticketCountMonth: 0,
         },
       });
       await seedOrgCategories(tx, org.id);

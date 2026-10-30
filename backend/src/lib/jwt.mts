@@ -28,6 +28,8 @@ export interface PlanFeatures {
   reports: boolean;
   sla: boolean;
   mfa: boolean;
+  multiBranch: boolean;
+  liveChat: boolean;
 }
 
 // ─── Payload ──────────────────────────────────────────────────────────────────

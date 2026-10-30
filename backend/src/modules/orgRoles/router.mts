@@ -1,6 +1,7 @@
 import { Router } from "express";
 import authMiddleware, {
   requirePermission,
+  requirePlanFeature,
   requireRole,
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
@@ -14,7 +15,11 @@ import {
 } from "./dto.mts";
 
 const router = Router();
-router.use(authMiddleware, requireRole("ORG_ADMIN"));
+router.use(
+  authMiddleware,
+  requireRole("ORG_ADMIN"),
+  requirePlanFeature("rbac"),
+);
 
 router.get(
   "/permissions",

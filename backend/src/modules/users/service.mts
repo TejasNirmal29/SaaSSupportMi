@@ -86,12 +86,6 @@ class UserService {
     }
     const role = await assertAssignableMemberRole(agentRoleId, organizationId);
 
-    if (role.baseRole === Role.ORG_ADMIN) {
-      await assertCanAddOrgAdmin(organizationId);
-    } else {
-      await assertCanAddAgent(organizationId, 1);
-    }
-
     let plainPassword = dto.password?.trim();
     if (role.portalAccess) {
       if (!plainPassword || plainPassword.length < 8) {
@@ -109,6 +103,11 @@ class UserService {
     const idPrefix = role.baseRole === Role.ORG_ADMIN ? "ADM" : "EMP";
 
     const created = await prisma.$transaction(async (tx) => {
+      if (role.baseRole === Role.ORG_ADMIN) {
+        await assertCanAddOrgAdmin(organizationId, tx);
+      } else {
+        await assertCanAddAgent(organizationId, 1, tx);
+      }
       const counter = await tx.idCounter.upsert({
         where: {
           organizationId_prefix: { organizationId, prefix: idPrefix },
@@ -190,16 +189,6 @@ class UserService {
         dto.orgRoleId,
         requireOrganizationId(actor.organizationId),
       );
-      const current = await userRepository.findById(id);
-      if (
-        current &&
-        nextRole.baseRole === Role.ORG_ADMIN &&
-        current.orgRole?.baseRole !== Role.ORG_ADMIN
-      ) {
-        await assertCanAddOrgAdmin(
-          requireOrganizationId(actor.organizationId),
-        );
-      }
     }
 
     const updateData: Prisma.UserUpdateInput = {
@@ -225,7 +214,25 @@ class UserService {
       updateData.tokenVersion = { increment: 1 };
     }
 
-    const updated = await userRepository.update(id, updateData);
+    await prisma.$transaction(async (tx) => {
+      if (nextRole) {
+        const current = await tx.user.findUnique({
+          where: { id },
+          select: { role: true },
+        });
+        if (!current) throw new AppError("User not found", 404);
+        if (current.role !== nextRole.baseRole) {
+          const organizationId = requireOrganizationId(actor.organizationId);
+          if (nextRole.baseRole === Role.ORG_ADMIN) {
+            await assertCanAddOrgAdmin(organizationId, tx);
+          } else {
+            await assertCanAddAgent(organizationId, 1, tx);
+          }
+        }
+      }
+      await tx.user.update({ where: { id }, data: updateData });
+    });
+    const updated = await userRepository.findById(id);
 
     void AuditService.log({
       action: AuditAction.USER_UPDATED,
@@ -337,8 +344,6 @@ class UserService {
       );
     }
 
-    await assertCanAddAgent(organizationId, dto.technicians.length);
-
     const conflicts = await userRepository.findAllByEmailsOrPhones(
       emails,
       phones,
@@ -359,7 +364,8 @@ class UserService {
 
     const agentRoleId = await getDefaultOrgRoleId(organizationId, "agent");
 
-    const records = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
+      await assertCanAddAgent(organizationId, dto.technicians.length, tx);
       const counter = await tx.idCounter.upsert({
         where: {
           organizationId_prefix: { organizationId, prefix: "EMP" },
@@ -376,7 +382,7 @@ class UserService {
       const lastValue = counter.lastValue;
       const firstValue = lastValue - dto.technicians.length + 1;
 
-      return Promise.all(
+      const records = await Promise.all(
         dto.technicians.map(async (t, i) => {
           const plain =
             t.password?.trim() || crypto.randomBytes(32).toString("hex");
@@ -397,9 +403,8 @@ class UserService {
           };
         }),
       );
+      return tx.user.createMany({ data: records });
     });
-
-    const result = await userRepository.bulkCreate(records);
 
     void AuditService.log({
       action: AuditAction.USER_CREATED,

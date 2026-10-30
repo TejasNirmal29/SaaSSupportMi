@@ -30,18 +30,22 @@ export type PlanAvgAggregateOutputType = {
   sortOrder: number | null
   maxAgents: number | null
   maxOrgAdmins: number | null
-  maxTicketsYear: number | null
+  maxTicketsMonth: number | null
   maxContacts: number | null
   storageMb: number | null
+  monthlyPriceInr: number | null
+  trialDays: number | null
 }
 
 export type PlanSumAggregateOutputType = {
   sortOrder: number | null
   maxAgents: number | null
   maxOrgAdmins: number | null
-  maxTicketsYear: number | null
+  maxTicketsMonth: number | null
   maxContacts: number | null
   storageMb: number | null
+  monthlyPriceInr: number | null
+  trialDays: number | null
 }
 
 export type PlanMinAggregateOutputType = {
@@ -53,9 +57,12 @@ export type PlanMinAggregateOutputType = {
   sortOrder: number | null
   maxAgents: number | null
   maxOrgAdmins: number | null
-  maxTicketsYear: number | null
+  maxTicketsMonth: number | null
   maxContacts: number | null
   storageMb: number | null
+  monthlyPriceInr: number | null
+  trialDays: number | null
+  razorpayPlanId: string | null
   featureTicketing: boolean | null
   featureAssignAgents: boolean | null
   featureEmailNotifications: boolean | null
@@ -64,6 +71,8 @@ export type PlanMinAggregateOutputType = {
   featureReports: boolean | null
   featureSla: boolean | null
   featureMfa: boolean | null
+  featureMultiBranch: boolean | null
+  featureLiveChat: boolean | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -78,9 +87,12 @@ export type PlanMaxAggregateOutputType = {
   sortOrder: number | null
   maxAgents: number | null
   maxOrgAdmins: number | null
-  maxTicketsYear: number | null
+  maxTicketsMonth: number | null
   maxContacts: number | null
   storageMb: number | null
+  monthlyPriceInr: number | null
+  trialDays: number | null
+  razorpayPlanId: string | null
   featureTicketing: boolean | null
   featureAssignAgents: boolean | null
   featureEmailNotifications: boolean | null
@@ -89,6 +101,8 @@ export type PlanMaxAggregateOutputType = {
   featureReports: boolean | null
   featureSla: boolean | null
   featureMfa: boolean | null
+  featureMultiBranch: boolean | null
+  featureLiveChat: boolean | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -103,9 +117,12 @@ export type PlanCountAggregateOutputType = {
   sortOrder: number
   maxAgents: number
   maxOrgAdmins: number
-  maxTicketsYear: number
+  maxTicketsMonth: number
   maxContacts: number
   storageMb: number
+  monthlyPriceInr: number
+  trialDays: number
+  razorpayPlanId: number
   featureTicketing: number
   featureAssignAgents: number
   featureEmailNotifications: number
@@ -114,6 +131,8 @@ export type PlanCountAggregateOutputType = {
   featureReports: number
   featureSla: number
   featureMfa: number
+  featureMultiBranch: number
+  featureLiveChat: number
   isActive: number
   createdAt: number
   updatedAt: number
@@ -125,18 +144,22 @@ export type PlanAvgAggregateInputType = {
   sortOrder?: true
   maxAgents?: true
   maxOrgAdmins?: true
-  maxTicketsYear?: true
+  maxTicketsMonth?: true
   maxContacts?: true
   storageMb?: true
+  monthlyPriceInr?: true
+  trialDays?: true
 }
 
 export type PlanSumAggregateInputType = {
   sortOrder?: true
   maxAgents?: true
   maxOrgAdmins?: true
-  maxTicketsYear?: true
+  maxTicketsMonth?: true
   maxContacts?: true
   storageMb?: true
+  monthlyPriceInr?: true
+  trialDays?: true
 }
 
 export type PlanMinAggregateInputType = {
@@ -148,9 +171,12 @@ export type PlanMinAggregateInputType = {
   sortOrder?: true
   maxAgents?: true
   maxOrgAdmins?: true
-  maxTicketsYear?: true
+  maxTicketsMonth?: true
   maxContacts?: true
   storageMb?: true
+  monthlyPriceInr?: true
+  trialDays?: true
+  razorpayPlanId?: true
   featureTicketing?: true
   featureAssignAgents?: true
   featureEmailNotifications?: true
@@ -159,6 +185,8 @@ export type PlanMinAggregateInputType = {
   featureReports?: true
   featureSla?: true
   featureMfa?: true
+  featureMultiBranch?: true
+  featureLiveChat?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -173,9 +201,12 @@ export type PlanMaxAggregateInputType = {
   sortOrder?: true
   maxAgents?: true
   maxOrgAdmins?: true
-  maxTicketsYear?: true
+  maxTicketsMonth?: true
   maxContacts?: true
   storageMb?: true
+  monthlyPriceInr?: true
+  trialDays?: true
+  razorpayPlanId?: true
   featureTicketing?: true
   featureAssignAgents?: true
   featureEmailNotifications?: true
@@ -184,6 +215,8 @@ export type PlanMaxAggregateInputType = {
   featureReports?: true
   featureSla?: true
   featureMfa?: true
+  featureMultiBranch?: true
+  featureLiveChat?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -198,9 +231,12 @@ export type PlanCountAggregateInputType = {
   sortOrder?: true
   maxAgents?: true
   maxOrgAdmins?: true
-  maxTicketsYear?: true
+  maxTicketsMonth?: true
   maxContacts?: true
   storageMb?: true
+  monthlyPriceInr?: true
+  trialDays?: true
+  razorpayPlanId?: true
   featureTicketing?: true
   featureAssignAgents?: true
   featureEmailNotifications?: true
@@ -209,6 +245,8 @@ export type PlanCountAggregateInputType = {
   featureReports?: true
   featureSla?: true
   featureMfa?: true
+  featureMultiBranch?: true
+  featureLiveChat?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -310,9 +348,12 @@ export type PlanGroupByOutputType = {
   sortOrder: number
   maxAgents: number | null
   maxOrgAdmins: number | null
-  maxTicketsYear: number | null
+  maxTicketsMonth: number | null
   maxContacts: number | null
   storageMb: number | null
+  monthlyPriceInr: number
+  trialDays: number
+  razorpayPlanId: string | null
   featureTicketing: boolean
   featureAssignAgents: boolean
   featureEmailNotifications: boolean
@@ -321,6 +362,8 @@ export type PlanGroupByOutputType = {
   featureReports: boolean
   featureSla: boolean
   featureMfa: boolean
+  featureMultiBranch: boolean
+  featureLiveChat: boolean
   isActive: boolean
   createdAt: Date
   updatedAt: Date
@@ -358,9 +401,12 @@ export type PlanWhereInput = {
   sortOrder?: Prisma.IntFilter<"Plan"> | number
   maxAgents?: Prisma.IntNullableFilter<"Plan"> | number | null
   maxOrgAdmins?: Prisma.IntNullableFilter<"Plan"> | number | null
-  maxTicketsYear?: Prisma.IntNullableFilter<"Plan"> | number | null
+  maxTicketsMonth?: Prisma.IntNullableFilter<"Plan"> | number | null
   maxContacts?: Prisma.IntNullableFilter<"Plan"> | number | null
   storageMb?: Prisma.IntNullableFilter<"Plan"> | number | null
+  monthlyPriceInr?: Prisma.IntFilter<"Plan"> | number
+  trialDays?: Prisma.IntFilter<"Plan"> | number
+  razorpayPlanId?: Prisma.StringNullableFilter<"Plan"> | string | null
   featureTicketing?: Prisma.BoolFilter<"Plan"> | boolean
   featureAssignAgents?: Prisma.BoolFilter<"Plan"> | boolean
   featureEmailNotifications?: Prisma.BoolFilter<"Plan"> | boolean
@@ -369,10 +415,17 @@ export type PlanWhereInput = {
   featureReports?: Prisma.BoolFilter<"Plan"> | boolean
   featureSla?: Prisma.BoolFilter<"Plan"> | boolean
   featureMfa?: Prisma.BoolFilter<"Plan"> | boolean
+  featureMultiBranch?: Prisma.BoolFilter<"Plan"> | boolean
+  featureLiveChat?: Prisma.BoolFilter<"Plan"> | boolean
   isActive?: Prisma.BoolFilter<"Plan"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   organizations?: Prisma.OrganizationListRelationFilter
+  subscriptions?: Prisma.OrganizationSubscriptionListRelationFilter
+  pendingSignups?: Prisma.PendingOrganizationSignupListRelationFilter
+  prices?: Prisma.PlanPriceListRelationFilter
+  billingOperations?: Prisma.OrganizationBillingOperationListRelationFilter
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingListRelationFilter
 }
 
 export type PlanOrderByWithRelationInput = {
@@ -384,9 +437,12 @@ export type PlanOrderByWithRelationInput = {
   sortOrder?: Prisma.SortOrder
   maxAgents?: Prisma.SortOrderInput | Prisma.SortOrder
   maxOrgAdmins?: Prisma.SortOrderInput | Prisma.SortOrder
-  maxTicketsYear?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxTicketsMonth?: Prisma.SortOrderInput | Prisma.SortOrder
   maxContacts?: Prisma.SortOrderInput | Prisma.SortOrder
   storageMb?: Prisma.SortOrderInput | Prisma.SortOrder
+  monthlyPriceInr?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
+  razorpayPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
   featureTicketing?: Prisma.SortOrder
   featureAssignAgents?: Prisma.SortOrder
   featureEmailNotifications?: Prisma.SortOrder
@@ -395,15 +451,23 @@ export type PlanOrderByWithRelationInput = {
   featureReports?: Prisma.SortOrder
   featureSla?: Prisma.SortOrder
   featureMfa?: Prisma.SortOrder
+  featureMultiBranch?: Prisma.SortOrder
+  featureLiveChat?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organizations?: Prisma.OrganizationOrderByRelationAggregateInput
+  subscriptions?: Prisma.OrganizationSubscriptionOrderByRelationAggregateInput
+  pendingSignups?: Prisma.PendingOrganizationSignupOrderByRelationAggregateInput
+  prices?: Prisma.PlanPriceOrderByRelationAggregateInput
+  billingOperations?: Prisma.OrganizationBillingOperationOrderByRelationAggregateInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingOrderByRelationAggregateInput
 }
 
 export type PlanWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   code?: string
+  razorpayPlanId?: string
   AND?: Prisma.PlanWhereInput | Prisma.PlanWhereInput[]
   OR?: Prisma.PlanWhereInput[]
   NOT?: Prisma.PlanWhereInput | Prisma.PlanWhereInput[]
@@ -413,9 +477,11 @@ export type PlanWhereUniqueInput = Prisma.AtLeast<{
   sortOrder?: Prisma.IntFilter<"Plan"> | number
   maxAgents?: Prisma.IntNullableFilter<"Plan"> | number | null
   maxOrgAdmins?: Prisma.IntNullableFilter<"Plan"> | number | null
-  maxTicketsYear?: Prisma.IntNullableFilter<"Plan"> | number | null
+  maxTicketsMonth?: Prisma.IntNullableFilter<"Plan"> | number | null
   maxContacts?: Prisma.IntNullableFilter<"Plan"> | number | null
   storageMb?: Prisma.IntNullableFilter<"Plan"> | number | null
+  monthlyPriceInr?: Prisma.IntFilter<"Plan"> | number
+  trialDays?: Prisma.IntFilter<"Plan"> | number
   featureTicketing?: Prisma.BoolFilter<"Plan"> | boolean
   featureAssignAgents?: Prisma.BoolFilter<"Plan"> | boolean
   featureEmailNotifications?: Prisma.BoolFilter<"Plan"> | boolean
@@ -424,11 +490,18 @@ export type PlanWhereUniqueInput = Prisma.AtLeast<{
   featureReports?: Prisma.BoolFilter<"Plan"> | boolean
   featureSla?: Prisma.BoolFilter<"Plan"> | boolean
   featureMfa?: Prisma.BoolFilter<"Plan"> | boolean
+  featureMultiBranch?: Prisma.BoolFilter<"Plan"> | boolean
+  featureLiveChat?: Prisma.BoolFilter<"Plan"> | boolean
   isActive?: Prisma.BoolFilter<"Plan"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   organizations?: Prisma.OrganizationListRelationFilter
-}, "id" | "code">
+  subscriptions?: Prisma.OrganizationSubscriptionListRelationFilter
+  pendingSignups?: Prisma.PendingOrganizationSignupListRelationFilter
+  prices?: Prisma.PlanPriceListRelationFilter
+  billingOperations?: Prisma.OrganizationBillingOperationListRelationFilter
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingListRelationFilter
+}, "id" | "code" | "razorpayPlanId">
 
 export type PlanOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -439,9 +512,12 @@ export type PlanOrderByWithAggregationInput = {
   sortOrder?: Prisma.SortOrder
   maxAgents?: Prisma.SortOrderInput | Prisma.SortOrder
   maxOrgAdmins?: Prisma.SortOrderInput | Prisma.SortOrder
-  maxTicketsYear?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxTicketsMonth?: Prisma.SortOrderInput | Prisma.SortOrder
   maxContacts?: Prisma.SortOrderInput | Prisma.SortOrder
   storageMb?: Prisma.SortOrderInput | Prisma.SortOrder
+  monthlyPriceInr?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
+  razorpayPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
   featureTicketing?: Prisma.SortOrder
   featureAssignAgents?: Prisma.SortOrder
   featureEmailNotifications?: Prisma.SortOrder
@@ -450,6 +526,8 @@ export type PlanOrderByWithAggregationInput = {
   featureReports?: Prisma.SortOrder
   featureSla?: Prisma.SortOrder
   featureMfa?: Prisma.SortOrder
+  featureMultiBranch?: Prisma.SortOrder
+  featureLiveChat?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -472,9 +550,12 @@ export type PlanScalarWhereWithAggregatesInput = {
   sortOrder?: Prisma.IntWithAggregatesFilter<"Plan"> | number
   maxAgents?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
   maxOrgAdmins?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
-  maxTicketsYear?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
+  maxTicketsMonth?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
   maxContacts?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
   storageMb?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
+  monthlyPriceInr?: Prisma.IntWithAggregatesFilter<"Plan"> | number
+  trialDays?: Prisma.IntWithAggregatesFilter<"Plan"> | number
+  razorpayPlanId?: Prisma.StringNullableWithAggregatesFilter<"Plan"> | string | null
   featureTicketing?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
   featureAssignAgents?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
   featureEmailNotifications?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
@@ -483,6 +564,8 @@ export type PlanScalarWhereWithAggregatesInput = {
   featureReports?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
   featureSla?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
   featureMfa?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
+  featureMultiBranch?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
+  featureLiveChat?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Plan"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Plan"> | Date | string
@@ -497,9 +580,12 @@ export type PlanCreateInput = {
   sortOrder?: number
   maxAgents?: number | null
   maxOrgAdmins?: number | null
-  maxTicketsYear?: number | null
+  maxTicketsMonth?: number | null
   maxContacts?: number | null
   storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
   featureTicketing?: boolean
   featureAssignAgents?: boolean
   featureEmailNotifications?: boolean
@@ -508,10 +594,17 @@ export type PlanCreateInput = {
   featureReports?: boolean
   featureSla?: boolean
   featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   organizations?: Prisma.OrganizationCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutTargetPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUncheckedCreateInput = {
@@ -523,9 +616,12 @@ export type PlanUncheckedCreateInput = {
   sortOrder?: number
   maxAgents?: number | null
   maxOrgAdmins?: number | null
-  maxTicketsYear?: number | null
+  maxTicketsMonth?: number | null
   maxContacts?: number | null
   storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
   featureTicketing?: boolean
   featureAssignAgents?: boolean
   featureEmailNotifications?: boolean
@@ -534,10 +630,17 @@ export type PlanUncheckedCreateInput = {
   featureReports?: boolean
   featureSla?: boolean
   featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceUncheckedCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutTargetPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUpdateInput = {
@@ -549,9 +652,12 @@ export type PlanUpdateInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTicketsYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -560,10 +666,17 @@ export type PlanUpdateInput = {
   featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizations?: Prisma.OrganizationUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutTargetPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanUncheckedUpdateInput = {
@@ -575,9 +688,12 @@ export type PlanUncheckedUpdateInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTicketsYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -586,10 +702,17 @@ export type PlanUncheckedUpdateInput = {
   featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUncheckedUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutTargetPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanCreateManyInput = {
@@ -601,9 +724,12 @@ export type PlanCreateManyInput = {
   sortOrder?: number
   maxAgents?: number | null
   maxOrgAdmins?: number | null
-  maxTicketsYear?: number | null
+  maxTicketsMonth?: number | null
   maxContacts?: number | null
   storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
   featureTicketing?: boolean
   featureAssignAgents?: boolean
   featureEmailNotifications?: boolean
@@ -612,6 +738,8 @@ export type PlanCreateManyInput = {
   featureReports?: boolean
   featureSla?: boolean
   featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -626,9 +754,12 @@ export type PlanUpdateManyMutationInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTicketsYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -637,6 +768,8 @@ export type PlanUpdateManyMutationInput = {
   featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -651,9 +784,12 @@ export type PlanUncheckedUpdateManyInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTicketsYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -662,6 +798,8 @@ export type PlanUncheckedUpdateManyInput = {
   featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -676,9 +814,12 @@ export type PlanCountOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   maxAgents?: Prisma.SortOrder
   maxOrgAdmins?: Prisma.SortOrder
-  maxTicketsYear?: Prisma.SortOrder
+  maxTicketsMonth?: Prisma.SortOrder
   maxContacts?: Prisma.SortOrder
   storageMb?: Prisma.SortOrder
+  monthlyPriceInr?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
+  razorpayPlanId?: Prisma.SortOrder
   featureTicketing?: Prisma.SortOrder
   featureAssignAgents?: Prisma.SortOrder
   featureEmailNotifications?: Prisma.SortOrder
@@ -687,6 +828,8 @@ export type PlanCountOrderByAggregateInput = {
   featureReports?: Prisma.SortOrder
   featureSla?: Prisma.SortOrder
   featureMfa?: Prisma.SortOrder
+  featureMultiBranch?: Prisma.SortOrder
+  featureLiveChat?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -696,9 +839,11 @@ export type PlanAvgOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   maxAgents?: Prisma.SortOrder
   maxOrgAdmins?: Prisma.SortOrder
-  maxTicketsYear?: Prisma.SortOrder
+  maxTicketsMonth?: Prisma.SortOrder
   maxContacts?: Prisma.SortOrder
   storageMb?: Prisma.SortOrder
+  monthlyPriceInr?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
 }
 
 export type PlanMaxOrderByAggregateInput = {
@@ -710,9 +855,12 @@ export type PlanMaxOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   maxAgents?: Prisma.SortOrder
   maxOrgAdmins?: Prisma.SortOrder
-  maxTicketsYear?: Prisma.SortOrder
+  maxTicketsMonth?: Prisma.SortOrder
   maxContacts?: Prisma.SortOrder
   storageMb?: Prisma.SortOrder
+  monthlyPriceInr?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
+  razorpayPlanId?: Prisma.SortOrder
   featureTicketing?: Prisma.SortOrder
   featureAssignAgents?: Prisma.SortOrder
   featureEmailNotifications?: Prisma.SortOrder
@@ -721,6 +869,8 @@ export type PlanMaxOrderByAggregateInput = {
   featureReports?: Prisma.SortOrder
   featureSla?: Prisma.SortOrder
   featureMfa?: Prisma.SortOrder
+  featureMultiBranch?: Prisma.SortOrder
+  featureLiveChat?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -735,9 +885,12 @@ export type PlanMinOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   maxAgents?: Prisma.SortOrder
   maxOrgAdmins?: Prisma.SortOrder
-  maxTicketsYear?: Prisma.SortOrder
+  maxTicketsMonth?: Prisma.SortOrder
   maxContacts?: Prisma.SortOrder
   storageMb?: Prisma.SortOrder
+  monthlyPriceInr?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
+  razorpayPlanId?: Prisma.SortOrder
   featureTicketing?: Prisma.SortOrder
   featureAssignAgents?: Prisma.SortOrder
   featureEmailNotifications?: Prisma.SortOrder
@@ -746,6 +899,8 @@ export type PlanMinOrderByAggregateInput = {
   featureReports?: Prisma.SortOrder
   featureSla?: Prisma.SortOrder
   featureMfa?: Prisma.SortOrder
+  featureMultiBranch?: Prisma.SortOrder
+  featureLiveChat?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -755,14 +910,21 @@ export type PlanSumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
   maxAgents?: Prisma.SortOrder
   maxOrgAdmins?: Prisma.SortOrder
-  maxTicketsYear?: Prisma.SortOrder
+  maxTicketsMonth?: Prisma.SortOrder
   maxContacts?: Prisma.SortOrder
   storageMb?: Prisma.SortOrder
+  monthlyPriceInr?: Prisma.SortOrder
+  trialDays?: Prisma.SortOrder
 }
 
 export type PlanScalarRelationFilter = {
   is?: Prisma.PlanWhereInput
   isNot?: Prisma.PlanWhereInput
+}
+
+export type PlanNullableScalarRelationFilter = {
+  is?: Prisma.PlanWhereInput | null
+  isNot?: Prisma.PlanWhereInput | null
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -811,6 +973,78 @@ export type PlanUpdateOneRequiredWithoutOrganizationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutOrganizationsInput, Prisma.PlanUpdateWithoutOrganizationsInput>, Prisma.PlanUncheckedUpdateWithoutOrganizationsInput>
 }
 
+export type PlanCreateNestedOneWithoutSubscriptionsInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutSubscriptionsInput, Prisma.PlanUncheckedCreateWithoutSubscriptionsInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutSubscriptionsInput
+  connect?: Prisma.PlanWhereUniqueInput
+}
+
+export type PlanUpdateOneRequiredWithoutSubscriptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutSubscriptionsInput, Prisma.PlanUncheckedCreateWithoutSubscriptionsInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutSubscriptionsInput
+  upsert?: Prisma.PlanUpsertWithoutSubscriptionsInput
+  connect?: Prisma.PlanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutSubscriptionsInput, Prisma.PlanUpdateWithoutSubscriptionsInput>, Prisma.PlanUncheckedUpdateWithoutSubscriptionsInput>
+}
+
+export type PlanCreateNestedOneWithoutBillingOperationsInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutBillingOperationsInput, Prisma.PlanUncheckedCreateWithoutBillingOperationsInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutBillingOperationsInput
+  connect?: Prisma.PlanWhereUniqueInput
+}
+
+export type PlanUpdateOneWithoutBillingOperationsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutBillingOperationsInput, Prisma.PlanUncheckedCreateWithoutBillingOperationsInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutBillingOperationsInput
+  upsert?: Prisma.PlanUpsertWithoutBillingOperationsInput
+  disconnect?: Prisma.PlanWhereInput | boolean
+  delete?: Prisma.PlanWhereInput | boolean
+  connect?: Prisma.PlanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutBillingOperationsInput, Prisma.PlanUpdateWithoutBillingOperationsInput>, Prisma.PlanUncheckedUpdateWithoutBillingOperationsInput>
+}
+
+export type PlanCreateNestedOneWithoutPricesInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutPricesInput, Prisma.PlanUncheckedCreateWithoutPricesInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutPricesInput
+  connect?: Prisma.PlanWhereUniqueInput
+}
+
+export type PlanUpdateOneRequiredWithoutPricesNestedInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutPricesInput, Prisma.PlanUncheckedCreateWithoutPricesInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutPricesInput
+  upsert?: Prisma.PlanUpsertWithoutPricesInput
+  connect?: Prisma.PlanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutPricesInput, Prisma.PlanUpdateWithoutPricesInput>, Prisma.PlanUncheckedUpdateWithoutPricesInput>
+}
+
+export type PlanCreateNestedOneWithoutTaxPlanMappingsInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutTaxPlanMappingsInput, Prisma.PlanUncheckedCreateWithoutTaxPlanMappingsInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutTaxPlanMappingsInput
+  connect?: Prisma.PlanWhereUniqueInput
+}
+
+export type PlanUpdateOneRequiredWithoutTaxPlanMappingsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutTaxPlanMappingsInput, Prisma.PlanUncheckedCreateWithoutTaxPlanMappingsInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutTaxPlanMappingsInput
+  upsert?: Prisma.PlanUpsertWithoutTaxPlanMappingsInput
+  connect?: Prisma.PlanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutTaxPlanMappingsInput, Prisma.PlanUpdateWithoutTaxPlanMappingsInput>, Prisma.PlanUncheckedUpdateWithoutTaxPlanMappingsInput>
+}
+
+export type PlanCreateNestedOneWithoutPendingSignupsInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutPendingSignupsInput, Prisma.PlanUncheckedCreateWithoutPendingSignupsInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutPendingSignupsInput
+  connect?: Prisma.PlanWhereUniqueInput
+}
+
+export type PlanUpdateOneRequiredWithoutPendingSignupsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlanCreateWithoutPendingSignupsInput, Prisma.PlanUncheckedCreateWithoutPendingSignupsInput>
+  connectOrCreate?: Prisma.PlanCreateOrConnectWithoutPendingSignupsInput
+  upsert?: Prisma.PlanUpsertWithoutPendingSignupsInput
+  connect?: Prisma.PlanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlanUpdateToOneWithWhereWithoutPendingSignupsInput, Prisma.PlanUpdateWithoutPendingSignupsInput>, Prisma.PlanUncheckedUpdateWithoutPendingSignupsInput>
+}
+
 export type PlanCreateWithoutOrganizationsInput = {
   id?: string
   code: string
@@ -820,9 +1054,12 @@ export type PlanCreateWithoutOrganizationsInput = {
   sortOrder?: number
   maxAgents?: number | null
   maxOrgAdmins?: number | null
-  maxTicketsYear?: number | null
+  maxTicketsMonth?: number | null
   maxContacts?: number | null
   storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
   featureTicketing?: boolean
   featureAssignAgents?: boolean
   featureEmailNotifications?: boolean
@@ -831,9 +1068,16 @@ export type PlanCreateWithoutOrganizationsInput = {
   featureReports?: boolean
   featureSla?: boolean
   featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutTargetPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingCreateNestedManyWithoutPlanInput
 }
 
 export type PlanUncheckedCreateWithoutOrganizationsInput = {
@@ -845,9 +1089,12 @@ export type PlanUncheckedCreateWithoutOrganizationsInput = {
   sortOrder?: number
   maxAgents?: number | null
   maxOrgAdmins?: number | null
-  maxTicketsYear?: number | null
+  maxTicketsMonth?: number | null
   maxContacts?: number | null
   storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
   featureTicketing?: boolean
   featureAssignAgents?: boolean
   featureEmailNotifications?: boolean
@@ -856,9 +1103,16 @@ export type PlanUncheckedCreateWithoutOrganizationsInput = {
   featureReports?: boolean
   featureSla?: boolean
   featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceUncheckedCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutTargetPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedCreateNestedManyWithoutPlanInput
 }
 
 export type PlanCreateOrConnectWithoutOrganizationsInput = {
@@ -886,9 +1140,12 @@ export type PlanUpdateWithoutOrganizationsInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTicketsYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -897,9 +1154,16 @@ export type PlanUpdateWithoutOrganizationsInput = {
   featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutTargetPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUpdateManyWithoutPlanNestedInput
 }
 
 export type PlanUncheckedUpdateWithoutOrganizationsInput = {
@@ -911,9 +1175,12 @@ export type PlanUncheckedUpdateWithoutOrganizationsInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTicketsYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -922,9 +1189,796 @@ export type PlanUncheckedUpdateWithoutOrganizationsInput = {
   featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
   featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUncheckedUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutTargetPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanCreateWithoutSubscriptionsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  supportTier?: string | null
+  sortOrder?: number
+  maxAgents?: number | null
+  maxOrgAdmins?: number | null
+  maxTicketsMonth?: number | null
+  maxContacts?: number | null
+  storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
+  featureTicketing?: boolean
+  featureAssignAgents?: boolean
+  featureEmailNotifications?: boolean
+  featureAuditLogs?: boolean
+  featureRbac?: boolean
+  featureReports?: boolean
+  featureSla?: boolean
+  featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutTargetPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingCreateNestedManyWithoutPlanInput
+}
+
+export type PlanUncheckedCreateWithoutSubscriptionsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  supportTier?: string | null
+  sortOrder?: number
+  maxAgents?: number | null
+  maxOrgAdmins?: number | null
+  maxTicketsMonth?: number | null
+  maxContacts?: number | null
+  storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
+  featureTicketing?: boolean
+  featureAssignAgents?: boolean
+  featureEmailNotifications?: boolean
+  featureAuditLogs?: boolean
+  featureRbac?: boolean
+  featureReports?: boolean
+  featureSla?: boolean
+  featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceUncheckedCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutTargetPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedCreateNestedManyWithoutPlanInput
+}
+
+export type PlanCreateOrConnectWithoutSubscriptionsInput = {
+  where: Prisma.PlanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlanCreateWithoutSubscriptionsInput, Prisma.PlanUncheckedCreateWithoutSubscriptionsInput>
+}
+
+export type PlanUpsertWithoutSubscriptionsInput = {
+  update: Prisma.XOR<Prisma.PlanUpdateWithoutSubscriptionsInput, Prisma.PlanUncheckedUpdateWithoutSubscriptionsInput>
+  create: Prisma.XOR<Prisma.PlanCreateWithoutSubscriptionsInput, Prisma.PlanUncheckedCreateWithoutSubscriptionsInput>
+  where?: Prisma.PlanWhereInput
+}
+
+export type PlanUpdateToOneWithWhereWithoutSubscriptionsInput = {
+  where?: Prisma.PlanWhereInput
+  data: Prisma.XOR<Prisma.PlanUpdateWithoutSubscriptionsInput, Prisma.PlanUncheckedUpdateWithoutSubscriptionsInput>
+}
+
+export type PlanUpdateWithoutSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAuditLogs?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureRbac?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutTargetPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanUncheckedUpdateWithoutSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAuditLogs?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureRbac?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUncheckedUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutTargetPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanCreateWithoutBillingOperationsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  supportTier?: string | null
+  sortOrder?: number
+  maxAgents?: number | null
+  maxOrgAdmins?: number | null
+  maxTicketsMonth?: number | null
+  maxContacts?: number | null
+  storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
+  featureTicketing?: boolean
+  featureAssignAgents?: boolean
+  featureEmailNotifications?: boolean
+  featureAuditLogs?: boolean
+  featureRbac?: boolean
+  featureReports?: boolean
+  featureSla?: boolean
+  featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceCreateNestedManyWithoutPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingCreateNestedManyWithoutPlanInput
+}
+
+export type PlanUncheckedCreateWithoutBillingOperationsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  supportTier?: string | null
+  sortOrder?: number
+  maxAgents?: number | null
+  maxOrgAdmins?: number | null
+  maxTicketsMonth?: number | null
+  maxContacts?: number | null
+  storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
+  featureTicketing?: boolean
+  featureAssignAgents?: boolean
+  featureEmailNotifications?: boolean
+  featureAuditLogs?: boolean
+  featureRbac?: boolean
+  featureReports?: boolean
+  featureSla?: boolean
+  featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceUncheckedCreateNestedManyWithoutPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedCreateNestedManyWithoutPlanInput
+}
+
+export type PlanCreateOrConnectWithoutBillingOperationsInput = {
+  where: Prisma.PlanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlanCreateWithoutBillingOperationsInput, Prisma.PlanUncheckedCreateWithoutBillingOperationsInput>
+}
+
+export type PlanUpsertWithoutBillingOperationsInput = {
+  update: Prisma.XOR<Prisma.PlanUpdateWithoutBillingOperationsInput, Prisma.PlanUncheckedUpdateWithoutBillingOperationsInput>
+  create: Prisma.XOR<Prisma.PlanCreateWithoutBillingOperationsInput, Prisma.PlanUncheckedCreateWithoutBillingOperationsInput>
+  where?: Prisma.PlanWhereInput
+}
+
+export type PlanUpdateToOneWithWhereWithoutBillingOperationsInput = {
+  where?: Prisma.PlanWhereInput
+  data: Prisma.XOR<Prisma.PlanUpdateWithoutBillingOperationsInput, Prisma.PlanUncheckedUpdateWithoutBillingOperationsInput>
+}
+
+export type PlanUpdateWithoutBillingOperationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAuditLogs?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureRbac?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUpdateManyWithoutPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanUncheckedUpdateWithoutBillingOperationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAuditLogs?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureRbac?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUncheckedUpdateManyWithoutPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanCreateWithoutPricesInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  supportTier?: string | null
+  sortOrder?: number
+  maxAgents?: number | null
+  maxOrgAdmins?: number | null
+  maxTicketsMonth?: number | null
+  maxContacts?: number | null
+  storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
+  featureTicketing?: boolean
+  featureAssignAgents?: boolean
+  featureEmailNotifications?: boolean
+  featureAuditLogs?: boolean
+  featureRbac?: boolean
+  featureReports?: boolean
+  featureSla?: boolean
+  featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutTargetPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingCreateNestedManyWithoutPlanInput
+}
+
+export type PlanUncheckedCreateWithoutPricesInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  supportTier?: string | null
+  sortOrder?: number
+  maxAgents?: number | null
+  maxOrgAdmins?: number | null
+  maxTicketsMonth?: number | null
+  maxContacts?: number | null
+  storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
+  featureTicketing?: boolean
+  featureAssignAgents?: boolean
+  featureEmailNotifications?: boolean
+  featureAuditLogs?: boolean
+  featureRbac?: boolean
+  featureReports?: boolean
+  featureSla?: boolean
+  featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutTargetPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedCreateNestedManyWithoutPlanInput
+}
+
+export type PlanCreateOrConnectWithoutPricesInput = {
+  where: Prisma.PlanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlanCreateWithoutPricesInput, Prisma.PlanUncheckedCreateWithoutPricesInput>
+}
+
+export type PlanUpsertWithoutPricesInput = {
+  update: Prisma.XOR<Prisma.PlanUpdateWithoutPricesInput, Prisma.PlanUncheckedUpdateWithoutPricesInput>
+  create: Prisma.XOR<Prisma.PlanCreateWithoutPricesInput, Prisma.PlanUncheckedCreateWithoutPricesInput>
+  where?: Prisma.PlanWhereInput
+}
+
+export type PlanUpdateToOneWithWhereWithoutPricesInput = {
+  where?: Prisma.PlanWhereInput
+  data: Prisma.XOR<Prisma.PlanUpdateWithoutPricesInput, Prisma.PlanUncheckedUpdateWithoutPricesInput>
+}
+
+export type PlanUpdateWithoutPricesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAuditLogs?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureRbac?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutTargetPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanUncheckedUpdateWithoutPricesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAuditLogs?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureRbac?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutTargetPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanCreateWithoutTaxPlanMappingsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  supportTier?: string | null
+  sortOrder?: number
+  maxAgents?: number | null
+  maxOrgAdmins?: number | null
+  maxTicketsMonth?: number | null
+  maxContacts?: number | null
+  storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
+  featureTicketing?: boolean
+  featureAssignAgents?: boolean
+  featureEmailNotifications?: boolean
+  featureAuditLogs?: boolean
+  featureRbac?: boolean
+  featureReports?: boolean
+  featureSla?: boolean
+  featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutTargetPlanInput
+}
+
+export type PlanUncheckedCreateWithoutTaxPlanMappingsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  supportTier?: string | null
+  sortOrder?: number
+  maxAgents?: number | null
+  maxOrgAdmins?: number | null
+  maxTicketsMonth?: number | null
+  maxContacts?: number | null
+  storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
+  featureTicketing?: boolean
+  featureAssignAgents?: boolean
+  featureEmailNotifications?: boolean
+  featureAuditLogs?: boolean
+  featureRbac?: boolean
+  featureReports?: boolean
+  featureSla?: boolean
+  featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutPlanInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceUncheckedCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutTargetPlanInput
+}
+
+export type PlanCreateOrConnectWithoutTaxPlanMappingsInput = {
+  where: Prisma.PlanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlanCreateWithoutTaxPlanMappingsInput, Prisma.PlanUncheckedCreateWithoutTaxPlanMappingsInput>
+}
+
+export type PlanUpsertWithoutTaxPlanMappingsInput = {
+  update: Prisma.XOR<Prisma.PlanUpdateWithoutTaxPlanMappingsInput, Prisma.PlanUncheckedUpdateWithoutTaxPlanMappingsInput>
+  create: Prisma.XOR<Prisma.PlanCreateWithoutTaxPlanMappingsInput, Prisma.PlanUncheckedCreateWithoutTaxPlanMappingsInput>
+  where?: Prisma.PlanWhereInput
+}
+
+export type PlanUpdateToOneWithWhereWithoutTaxPlanMappingsInput = {
+  where?: Prisma.PlanWhereInput
+  data: Prisma.XOR<Prisma.PlanUpdateWithoutTaxPlanMappingsInput, Prisma.PlanUncheckedUpdateWithoutTaxPlanMappingsInput>
+}
+
+export type PlanUpdateWithoutTaxPlanMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAuditLogs?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureRbac?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutTargetPlanNestedInput
+}
+
+export type PlanUncheckedUpdateWithoutTaxPlanMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAuditLogs?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureRbac?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutPlanNestedInput
+  pendingSignups?: Prisma.PendingOrganizationSignupUncheckedUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUncheckedUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutTargetPlanNestedInput
+}
+
+export type PlanCreateWithoutPendingSignupsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  supportTier?: string | null
+  sortOrder?: number
+  maxAgents?: number | null
+  maxOrgAdmins?: number | null
+  maxTicketsMonth?: number | null
+  maxContacts?: number | null
+  storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
+  featureTicketing?: boolean
+  featureAssignAgents?: boolean
+  featureEmailNotifications?: boolean
+  featureAuditLogs?: boolean
+  featureRbac?: boolean
+  featureReports?: boolean
+  featureSla?: boolean
+  featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutTargetPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingCreateNestedManyWithoutPlanInput
+}
+
+export type PlanUncheckedCreateWithoutPendingSignupsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  supportTier?: string | null
+  sortOrder?: number
+  maxAgents?: number | null
+  maxOrgAdmins?: number | null
+  maxTicketsMonth?: number | null
+  maxContacts?: number | null
+  storageMb?: number | null
+  monthlyPriceInr?: number
+  trialDays?: number
+  razorpayPlanId?: string | null
+  featureTicketing?: boolean
+  featureAssignAgents?: boolean
+  featureEmailNotifications?: boolean
+  featureAuditLogs?: boolean
+  featureRbac?: boolean
+  featureReports?: boolean
+  featureSla?: boolean
+  featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutPlanInput
+  prices?: Prisma.PlanPriceUncheckedCreateNestedManyWithoutPlanInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutTargetPlanInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedCreateNestedManyWithoutPlanInput
+}
+
+export type PlanCreateOrConnectWithoutPendingSignupsInput = {
+  where: Prisma.PlanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlanCreateWithoutPendingSignupsInput, Prisma.PlanUncheckedCreateWithoutPendingSignupsInput>
+}
+
+export type PlanUpsertWithoutPendingSignupsInput = {
+  update: Prisma.XOR<Prisma.PlanUpdateWithoutPendingSignupsInput, Prisma.PlanUncheckedUpdateWithoutPendingSignupsInput>
+  create: Prisma.XOR<Prisma.PlanCreateWithoutPendingSignupsInput, Prisma.PlanUncheckedCreateWithoutPendingSignupsInput>
+  where?: Prisma.PlanWhereInput
+}
+
+export type PlanUpdateToOneWithWhereWithoutPendingSignupsInput = {
+  where?: Prisma.PlanWhereInput
+  data: Prisma.XOR<Prisma.PlanUpdateWithoutPendingSignupsInput, Prisma.PlanUncheckedUpdateWithoutPendingSignupsInput>
+}
+
+export type PlanUpdateWithoutPendingSignupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAuditLogs?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureRbac?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutTargetPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUpdateManyWithoutPlanNestedInput
+}
+
+export type PlanUncheckedUpdateWithoutPendingSignupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportTier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  maxAgents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxOrgAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxTicketsMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxContacts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  monthlyPriceInr?: Prisma.IntFieldUpdateOperationsInput | number
+  trialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  razorpayPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featureTicketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAssignAgents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureEmailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureAuditLogs?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureRbac?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureReports?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureSla?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMfa?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureMultiBranch?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featureLiveChat?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutPlanNestedInput
+  prices?: Prisma.PlanPriceUncheckedUpdateManyWithoutPlanNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutTargetPlanNestedInput
+  taxPlanMappings?: Prisma.RazorpayTaxPlanMappingUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 
@@ -934,10 +1988,20 @@ export type PlanUncheckedUpdateWithoutOrganizationsInput = {
 
 export type PlanCountOutputType = {
   organizations: number
+  subscriptions: number
+  pendingSignups: number
+  prices: number
+  billingOperations: number
+  taxPlanMappings: number
 }
 
 export type PlanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organizations?: boolean | PlanCountOutputTypeCountOrganizationsArgs
+  subscriptions?: boolean | PlanCountOutputTypeCountSubscriptionsArgs
+  pendingSignups?: boolean | PlanCountOutputTypeCountPendingSignupsArgs
+  prices?: boolean | PlanCountOutputTypeCountPricesArgs
+  billingOperations?: boolean | PlanCountOutputTypeCountBillingOperationsArgs
+  taxPlanMappings?: boolean | PlanCountOutputTypeCountTaxPlanMappingsArgs
 }
 
 /**
@@ -957,6 +2021,41 @@ export type PlanCountOutputTypeCountOrganizationsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.OrganizationWhereInput
 }
 
+/**
+ * PlanCountOutputType without action
+ */
+export type PlanCountOutputTypeCountSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationSubscriptionWhereInput
+}
+
+/**
+ * PlanCountOutputType without action
+ */
+export type PlanCountOutputTypeCountPendingSignupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PendingOrganizationSignupWhereInput
+}
+
+/**
+ * PlanCountOutputType without action
+ */
+export type PlanCountOutputTypeCountPricesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlanPriceWhereInput
+}
+
+/**
+ * PlanCountOutputType without action
+ */
+export type PlanCountOutputTypeCountBillingOperationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationBillingOperationWhereInput
+}
+
+/**
+ * PlanCountOutputType without action
+ */
+export type PlanCountOutputTypeCountTaxPlanMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RazorpayTaxPlanMappingWhereInput
+}
+
 
 export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -967,9 +2066,12 @@ export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sortOrder?: boolean
   maxAgents?: boolean
   maxOrgAdmins?: boolean
-  maxTicketsYear?: boolean
+  maxTicketsMonth?: boolean
   maxContacts?: boolean
   storageMb?: boolean
+  monthlyPriceInr?: boolean
+  trialDays?: boolean
+  razorpayPlanId?: boolean
   featureTicketing?: boolean
   featureAssignAgents?: boolean
   featureEmailNotifications?: boolean
@@ -978,10 +2080,17 @@ export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   featureReports?: boolean
   featureSla?: boolean
   featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organizations?: boolean | Prisma.Plan$organizationsArgs<ExtArgs>
+  subscriptions?: boolean | Prisma.Plan$subscriptionsArgs<ExtArgs>
+  pendingSignups?: boolean | Prisma.Plan$pendingSignupsArgs<ExtArgs>
+  prices?: boolean | Prisma.Plan$pricesArgs<ExtArgs>
+  billingOperations?: boolean | Prisma.Plan$billingOperationsArgs<ExtArgs>
+  taxPlanMappings?: boolean | Prisma.Plan$taxPlanMappingsArgs<ExtArgs>
   _count?: boolean | Prisma.PlanCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["plan"]>
 
@@ -994,9 +2103,12 @@ export type PlanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   sortOrder?: boolean
   maxAgents?: boolean
   maxOrgAdmins?: boolean
-  maxTicketsYear?: boolean
+  maxTicketsMonth?: boolean
   maxContacts?: boolean
   storageMb?: boolean
+  monthlyPriceInr?: boolean
+  trialDays?: boolean
+  razorpayPlanId?: boolean
   featureTicketing?: boolean
   featureAssignAgents?: boolean
   featureEmailNotifications?: boolean
@@ -1005,6 +2117,8 @@ export type PlanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   featureReports?: boolean
   featureSla?: boolean
   featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1019,9 +2133,12 @@ export type PlanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   sortOrder?: boolean
   maxAgents?: boolean
   maxOrgAdmins?: boolean
-  maxTicketsYear?: boolean
+  maxTicketsMonth?: boolean
   maxContacts?: boolean
   storageMb?: boolean
+  monthlyPriceInr?: boolean
+  trialDays?: boolean
+  razorpayPlanId?: boolean
   featureTicketing?: boolean
   featureAssignAgents?: boolean
   featureEmailNotifications?: boolean
@@ -1030,6 +2147,8 @@ export type PlanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   featureReports?: boolean
   featureSla?: boolean
   featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1044,9 +2163,12 @@ export type PlanSelectScalar = {
   sortOrder?: boolean
   maxAgents?: boolean
   maxOrgAdmins?: boolean
-  maxTicketsYear?: boolean
+  maxTicketsMonth?: boolean
   maxContacts?: boolean
   storageMb?: boolean
+  monthlyPriceInr?: boolean
+  trialDays?: boolean
+  razorpayPlanId?: boolean
   featureTicketing?: boolean
   featureAssignAgents?: boolean
   featureEmailNotifications?: boolean
@@ -1055,14 +2177,21 @@ export type PlanSelectScalar = {
   featureReports?: boolean
   featureSla?: boolean
   featureMfa?: boolean
+  featureMultiBranch?: boolean
+  featureLiveChat?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "name" | "description" | "supportTier" | "sortOrder" | "maxAgents" | "maxOrgAdmins" | "maxTicketsYear" | "maxContacts" | "storageMb" | "featureTicketing" | "featureAssignAgents" | "featureEmailNotifications" | "featureAuditLogs" | "featureRbac" | "featureReports" | "featureSla" | "featureMfa" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["plan"]>
+export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "name" | "description" | "supportTier" | "sortOrder" | "maxAgents" | "maxOrgAdmins" | "maxTicketsMonth" | "maxContacts" | "storageMb" | "monthlyPriceInr" | "trialDays" | "razorpayPlanId" | "featureTicketing" | "featureAssignAgents" | "featureEmailNotifications" | "featureAuditLogs" | "featureRbac" | "featureReports" | "featureSla" | "featureMfa" | "featureMultiBranch" | "featureLiveChat" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["plan"]>
 export type PlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organizations?: boolean | Prisma.Plan$organizationsArgs<ExtArgs>
+  subscriptions?: boolean | Prisma.Plan$subscriptionsArgs<ExtArgs>
+  pendingSignups?: boolean | Prisma.Plan$pendingSignupsArgs<ExtArgs>
+  prices?: boolean | Prisma.Plan$pricesArgs<ExtArgs>
+  billingOperations?: boolean | Prisma.Plan$billingOperationsArgs<ExtArgs>
+  taxPlanMappings?: boolean | Prisma.Plan$taxPlanMappingsArgs<ExtArgs>
   _count?: boolean | Prisma.PlanCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlanIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1072,6 +2201,11 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Plan"
   objects: {
     organizations: Prisma.$OrganizationPayload<ExtArgs>[]
+    subscriptions: Prisma.$OrganizationSubscriptionPayload<ExtArgs>[]
+    pendingSignups: Prisma.$PendingOrganizationSignupPayload<ExtArgs>[]
+    prices: Prisma.$PlanPricePayload<ExtArgs>[]
+    billingOperations: Prisma.$OrganizationBillingOperationPayload<ExtArgs>[]
+    taxPlanMappings: Prisma.$RazorpayTaxPlanMappingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1088,7 +2222,7 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sortOrder: number
     maxAgents: number | null
     maxOrgAdmins: number | null
-    maxTicketsYear: number | null
+    maxTicketsMonth: number | null
     /**
      * Active contacts / customers quota
      */
@@ -1097,6 +2231,12 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * Secure storage quota in megabytes (null = unlimited / custom)
      */
     storageMb: number | null
+    /**
+     * Monthly subscription price in Indian rupees.
+     */
+    monthlyPriceInr: number
+    trialDays: number
+    razorpayPlanId: string | null
     /**
      * Included product capabilities (mirrors public pricing)
      */
@@ -1108,6 +2248,8 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     featureReports: boolean
     featureSla: boolean
     featureMfa: boolean
+    featureMultiBranch: boolean
+    featureLiveChat: boolean
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -1506,6 +2648,11 @@ readonly fields: PlanFieldRefs;
 export interface Prisma__PlanClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organizations<T extends Prisma.Plan$organizationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$organizationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  subscriptions<T extends Prisma.Plan$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pendingSignups<T extends Prisma.Plan$pendingSignupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$pendingSignupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PendingOrganizationSignupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  prices<T extends Prisma.Plan$pricesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$pricesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlanPricePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  billingOperations<T extends Prisma.Plan$billingOperationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$billingOperationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationBillingOperationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  taxPlanMappings<T extends Prisma.Plan$taxPlanMappingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Plan$taxPlanMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RazorpayTaxPlanMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1543,9 +2690,12 @@ export interface PlanFieldRefs {
   readonly sortOrder: Prisma.FieldRef<"Plan", 'Int'>
   readonly maxAgents: Prisma.FieldRef<"Plan", 'Int'>
   readonly maxOrgAdmins: Prisma.FieldRef<"Plan", 'Int'>
-  readonly maxTicketsYear: Prisma.FieldRef<"Plan", 'Int'>
+  readonly maxTicketsMonth: Prisma.FieldRef<"Plan", 'Int'>
   readonly maxContacts: Prisma.FieldRef<"Plan", 'Int'>
   readonly storageMb: Prisma.FieldRef<"Plan", 'Int'>
+  readonly monthlyPriceInr: Prisma.FieldRef<"Plan", 'Int'>
+  readonly trialDays: Prisma.FieldRef<"Plan", 'Int'>
+  readonly razorpayPlanId: Prisma.FieldRef<"Plan", 'String'>
   readonly featureTicketing: Prisma.FieldRef<"Plan", 'Boolean'>
   readonly featureAssignAgents: Prisma.FieldRef<"Plan", 'Boolean'>
   readonly featureEmailNotifications: Prisma.FieldRef<"Plan", 'Boolean'>
@@ -1554,6 +2704,8 @@ export interface PlanFieldRefs {
   readonly featureReports: Prisma.FieldRef<"Plan", 'Boolean'>
   readonly featureSla: Prisma.FieldRef<"Plan", 'Boolean'>
   readonly featureMfa: Prisma.FieldRef<"Plan", 'Boolean'>
+  readonly featureMultiBranch: Prisma.FieldRef<"Plan", 'Boolean'>
+  readonly featureLiveChat: Prisma.FieldRef<"Plan", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"Plan", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Plan", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Plan", 'DateTime'>
@@ -1971,6 +3123,126 @@ export type Plan$organizationsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.OrganizationScalarFieldEnum | Prisma.OrganizationScalarFieldEnum[]
+}
+
+/**
+ * Plan.subscriptions
+ */
+export type Plan$subscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationSubscription
+   */
+  select?: Prisma.OrganizationSubscriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationSubscription
+   */
+  omit?: Prisma.OrganizationSubscriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationSubscriptionInclude<ExtArgs> | null
+  where?: Prisma.OrganizationSubscriptionWhereInput
+  orderBy?: Prisma.OrganizationSubscriptionOrderByWithRelationInput | Prisma.OrganizationSubscriptionOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationSubscriptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationSubscriptionScalarFieldEnum | Prisma.OrganizationSubscriptionScalarFieldEnum[]
+}
+
+/**
+ * Plan.pendingSignups
+ */
+export type Plan$pendingSignupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PendingOrganizationSignup
+   */
+  select?: Prisma.PendingOrganizationSignupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PendingOrganizationSignup
+   */
+  omit?: Prisma.PendingOrganizationSignupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PendingOrganizationSignupInclude<ExtArgs> | null
+  where?: Prisma.PendingOrganizationSignupWhereInput
+  orderBy?: Prisma.PendingOrganizationSignupOrderByWithRelationInput | Prisma.PendingOrganizationSignupOrderByWithRelationInput[]
+  cursor?: Prisma.PendingOrganizationSignupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PendingOrganizationSignupScalarFieldEnum | Prisma.PendingOrganizationSignupScalarFieldEnum[]
+}
+
+/**
+ * Plan.prices
+ */
+export type Plan$pricesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlanPrice
+   */
+  select?: Prisma.PlanPriceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlanPrice
+   */
+  omit?: Prisma.PlanPriceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlanPriceInclude<ExtArgs> | null
+  where?: Prisma.PlanPriceWhereInput
+  orderBy?: Prisma.PlanPriceOrderByWithRelationInput | Prisma.PlanPriceOrderByWithRelationInput[]
+  cursor?: Prisma.PlanPriceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlanPriceScalarFieldEnum | Prisma.PlanPriceScalarFieldEnum[]
+}
+
+/**
+ * Plan.billingOperations
+ */
+export type Plan$billingOperationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationBillingOperation
+   */
+  select?: Prisma.OrganizationBillingOperationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationBillingOperation
+   */
+  omit?: Prisma.OrganizationBillingOperationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationBillingOperationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationBillingOperationWhereInput
+  orderBy?: Prisma.OrganizationBillingOperationOrderByWithRelationInput | Prisma.OrganizationBillingOperationOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationBillingOperationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationBillingOperationScalarFieldEnum | Prisma.OrganizationBillingOperationScalarFieldEnum[]
+}
+
+/**
+ * Plan.taxPlanMappings
+ */
+export type Plan$taxPlanMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RazorpayTaxPlanMapping
+   */
+  select?: Prisma.RazorpayTaxPlanMappingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RazorpayTaxPlanMapping
+   */
+  omit?: Prisma.RazorpayTaxPlanMappingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RazorpayTaxPlanMappingInclude<ExtArgs> | null
+  where?: Prisma.RazorpayTaxPlanMappingWhereInput
+  orderBy?: Prisma.RazorpayTaxPlanMappingOrderByWithRelationInput | Prisma.RazorpayTaxPlanMappingOrderByWithRelationInput[]
+  cursor?: Prisma.RazorpayTaxPlanMappingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RazorpayTaxPlanMappingScalarFieldEnum | Prisma.RazorpayTaxPlanMappingScalarFieldEnum[]
 }
 
 /**

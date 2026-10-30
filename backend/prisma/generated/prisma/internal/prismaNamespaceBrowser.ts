@@ -53,6 +53,15 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Plan: 'Plan',
   Organization: 'Organization',
+  OrganizationSubscription: 'OrganizationSubscription',
+  OrganizationBillingOperation: 'OrganizationBillingOperation',
+  SubscriptionEmailOutbox: 'SubscriptionEmailOutbox',
+  PlanPrice: 'PlanPrice',
+  RazorpayTaxPlanMapping: 'RazorpayTaxPlanMapping',
+  OrganizationSubscriptionCharge: 'OrganizationSubscriptionCharge',
+  RazorpayWebhookEvent: 'RazorpayWebhookEvent',
+  PendingOrganizationSignup: 'PendingOrganizationSignup',
+  EnterpriseQuoteRequest: 'EnterpriseQuoteRequest',
   IdCounter: 'IdCounter',
   OrgRole: 'OrgRole',
   Department: 'Department',
@@ -102,9 +111,12 @@ export const PlanScalarFieldEnum = {
   sortOrder: 'sortOrder',
   maxAgents: 'maxAgents',
   maxOrgAdmins: 'maxOrgAdmins',
-  maxTicketsYear: 'maxTicketsYear',
+  maxTicketsMonth: 'maxTicketsMonth',
   maxContacts: 'maxContacts',
   storageMb: 'storageMb',
+  monthlyPriceInr: 'monthlyPriceInr',
+  trialDays: 'trialDays',
+  razorpayPlanId: 'razorpayPlanId',
   featureTicketing: 'featureTicketing',
   featureAssignAgents: 'featureAssignAgents',
   featureEmailNotifications: 'featureEmailNotifications',
@@ -113,6 +125,8 @@ export const PlanScalarFieldEnum = {
   featureReports: 'featureReports',
   featureSla: 'featureSla',
   featureMfa: 'featureMfa',
+  featureMultiBranch: 'featureMultiBranch',
+  featureLiveChat: 'featureLiveChat',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -126,16 +140,215 @@ export const OrganizationScalarFieldEnum = {
   name: 'name',
   slug: 'slug',
   status: 'status',
+  billingCountry: 'billingCountry',
+  billingState: 'billingState',
+  gstin: 'gstin',
   planId: 'planId',
   storageUsedBytes: 'storageUsedBytes',
-  ticketCountYear: 'ticketCountYear',
-  yearKey: 'yearKey',
+  ticketCountMonth: 'ticketCountMonth',
+  monthKey: 'monthKey',
   settings: 'settings',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
+
+
+export const OrganizationSubscriptionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  planId: 'planId',
+  razorpaySubscriptionId: 'razorpaySubscriptionId',
+  razorpayPlanId: 'razorpayPlanId',
+  currency: 'currency',
+  billingInterval: 'billingInterval',
+  price: 'price',
+  taxableAmount: 'taxableAmount',
+  taxRateBps: 'taxRateBps',
+  taxAmount: 'taxAmount',
+  grossAmount: 'grossAmount',
+  taxJurisdiction: 'taxJurisdiction',
+  status: 'status',
+  trialEndsAt: 'trialEndsAt',
+  currentStart: 'currentStart',
+  currentEnd: 'currentEnd',
+  cancelAtCycleEnd: 'cancelAtCycleEnd',
+  lastPaymentId: 'lastPaymentId',
+  paymentMethod: 'paymentMethod',
+  cardLast4: 'cardLast4',
+  cardNetwork: 'cardNetwork',
+  lastWebhookAt: 'lastWebhookAt',
+  checkoutExpiresAt: 'checkoutExpiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationSubscriptionScalarFieldEnum = (typeof OrganizationSubscriptionScalarFieldEnum)[keyof typeof OrganizationSubscriptionScalarFieldEnum]
+
+
+export const OrganizationBillingOperationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  operation: 'operation',
+  status: 'status',
+  sourceSubscriptionId: 'sourceSubscriptionId',
+  targetPlanId: 'targetPlanId',
+  currency: 'currency',
+  billingInterval: 'billingInterval',
+  amount: 'amount',
+  taxableAmount: 'taxableAmount',
+  taxRateBps: 'taxRateBps',
+  taxAmount: 'taxAmount',
+  grossAmount: 'grossAmount',
+  taxJurisdiction: 'taxJurisdiction',
+  startAt: 'startAt',
+  expiresAt: 'expiresAt',
+  razorpaySubscriptionId: 'razorpaySubscriptionId',
+  razorpayPlanId: 'razorpayPlanId',
+  razorpayOrderId: 'razorpayOrderId',
+  paymentId: 'paymentId',
+  lastWebhookAt: 'lastWebhookAt',
+  metadata: 'metadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationBillingOperationScalarFieldEnum = (typeof OrganizationBillingOperationScalarFieldEnum)[keyof typeof OrganizationBillingOperationScalarFieldEnum]
+
+
+export const SubscriptionEmailOutboxScalarFieldEnum = {
+  id: 'id',
+  dedupeKey: 'dedupeKey',
+  organizationId: 'organizationId',
+  emailType: 'emailType',
+  payload: 'payload',
+  status: 'status',
+  attempts: 'attempts',
+  availableAt: 'availableAt',
+  sentAt: 'sentAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SubscriptionEmailOutboxScalarFieldEnum = (typeof SubscriptionEmailOutboxScalarFieldEnum)[keyof typeof SubscriptionEmailOutboxScalarFieldEnum]
+
+
+export const PlanPriceScalarFieldEnum = {
+  id: 'id',
+  planId: 'planId',
+  billingInterval: 'billingInterval',
+  currency: 'currency',
+  amount: 'amount',
+  razorpayPlanId: 'razorpayPlanId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlanPriceScalarFieldEnum = (typeof PlanPriceScalarFieldEnum)[keyof typeof PlanPriceScalarFieldEnum]
+
+
+export const RazorpayTaxPlanMappingScalarFieldEnum = {
+  id: 'id',
+  planId: 'planId',
+  billingInterval: 'billingInterval',
+  currency: 'currency',
+  taxJurisdiction: 'taxJurisdiction',
+  taxRateBps: 'taxRateBps',
+  taxableAmount: 'taxableAmount',
+  taxAmount: 'taxAmount',
+  grossAmount: 'grossAmount',
+  razorpayPlanId: 'razorpayPlanId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RazorpayTaxPlanMappingScalarFieldEnum = (typeof RazorpayTaxPlanMappingScalarFieldEnum)[keyof typeof RazorpayTaxPlanMappingScalarFieldEnum]
+
+
+export const OrganizationSubscriptionChargeScalarFieldEnum = {
+  id: 'id',
+  razorpayEventId: 'razorpayEventId',
+  razorpayPaymentId: 'razorpayPaymentId',
+  organizationSubscriptionId: 'organizationSubscriptionId',
+  organizationId: 'organizationId',
+  currency: 'currency',
+  taxJurisdiction: 'taxJurisdiction',
+  taxRateBps: 'taxRateBps',
+  taxableAmount: 'taxableAmount',
+  taxAmount: 'taxAmount',
+  grossAmount: 'grossAmount',
+  amountCharged: 'amountCharged',
+  taxCollected: 'taxCollected',
+  chargedAt: 'chargedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type OrganizationSubscriptionChargeScalarFieldEnum = (typeof OrganizationSubscriptionChargeScalarFieldEnum)[keyof typeof OrganizationSubscriptionChargeScalarFieldEnum]
+
+
+export const RazorpayWebhookEventScalarFieldEnum = {
+  id: 'id',
+  event: 'event',
+  receivedAt: 'receivedAt'
+} as const
+
+export type RazorpayWebhookEventScalarFieldEnum = (typeof RazorpayWebhookEventScalarFieldEnum)[keyof typeof RazorpayWebhookEventScalarFieldEnum]
+
+
+export const PendingOrganizationSignupScalarFieldEnum = {
+  id: 'id',
+  organizationName: 'organizationName',
+  organizationSlug: 'organizationSlug',
+  adminName: 'adminName',
+  adminEmail: 'adminEmail',
+  adminPhone: 'adminPhone',
+  passwordHash: 'passwordHash',
+  planId: 'planId',
+  billingInterval: 'billingInterval',
+  currency: 'currency',
+  price: 'price',
+  billingCountry: 'billingCountry',
+  billingState: 'billingState',
+  gstin: 'gstin',
+  taxableAmount: 'taxableAmount',
+  taxRateBps: 'taxRateBps',
+  taxAmount: 'taxAmount',
+  grossAmount: 'grossAmount',
+  taxJurisdiction: 'taxJurisdiction',
+  razorpayPlanId: 'razorpayPlanId',
+  razorpaySubscriptionId: 'razorpaySubscriptionId',
+  status: 'status',
+  expiresAt: 'expiresAt',
+  organizationId: 'organizationId',
+  trialEndsAt: 'trialEndsAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PendingOrganizationSignupScalarFieldEnum = (typeof PendingOrganizationSignupScalarFieldEnum)[keyof typeof PendingOrganizationSignupScalarFieldEnum]
+
+
+export const EnterpriseQuoteRequestScalarFieldEnum = {
+  id: 'id',
+  organizationName: 'organizationName',
+  contactName: 'contactName',
+  contactEmail: 'contactEmail',
+  phone: 'phone',
+  requestedUsers: 'requestedUsers',
+  requestedAdmins: 'requestedAdmins',
+  expectedTicketsPerMonth: 'expectedTicketsPerMonth',
+  requestedStorageGb: 'requestedStorageGb',
+  billingInterval: 'billingInterval',
+  currency: 'currency',
+  requirements: 'requirements',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EnterpriseQuoteRequestScalarFieldEnum = (typeof EnterpriseQuoteRequestScalarFieldEnum)[keyof typeof EnterpriseQuoteRequestScalarFieldEnum]
 
 
 export const IdCounterScalarFieldEnum = {

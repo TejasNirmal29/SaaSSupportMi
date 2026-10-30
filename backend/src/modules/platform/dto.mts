@@ -60,25 +60,36 @@ const planFeatureFields = {
   featureReports: z.boolean().optional(),
   featureSla: z.boolean().optional(),
   featureMfa: z.boolean().optional(),
+  featureMultiBranch: z.boolean().optional(),
+  featureLiveChat: z.boolean().optional(),
 };
 
 const planLimitFields = {
   maxAgents: z.number().int().positive().nullable().optional(),
   maxOrgAdmins: z.number().int().positive().nullable().optional(),
-  maxTicketsYear: z.number().int().positive().nullable().optional(),
+  maxTicketsMonth: z.number().int().positive().nullable().optional(),
   maxContacts: z.number().int().positive().nullable().optional(),
   storageMb: z.number().int().positive().nullable().optional(),
+  monthlyPriceInr: z.number().int().min(0).max(42949672).optional(),
+  trialDays: z.number().int().min(0).max(365).optional(),
   isActive: z.boolean().optional(),
   description: z.string().max(500).trim().optional().nullable(),
   supportTier: supportTierSchema,
   sortOrder: z.number().int().min(0).optional(),
 };
 
+const planPriceMappings = z.array(z.object({
+  billingInterval: z.enum(["monthly", "yearly"]),
+  currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY"]),
+  amount: z.number().positive().max(100000000).nullable(),
+})).max(10).optional();
+
 export const CreatePlanDto = z.object({
   code: planCodeSchema,
   name: z.string().min(2).max(80).trim(),
   ...planLimitFields,
   ...planFeatureFields,
+  priceMappings: planPriceMappings,
   featureTicketing: z.boolean().optional().default(true),
   featureAssignAgents: z.boolean().optional().default(true),
   featureEmailNotifications: z.boolean().optional().default(true),
@@ -87,6 +98,8 @@ export const CreatePlanDto = z.object({
   featureReports: z.boolean().optional().default(false),
   featureSla: z.boolean().optional().default(false),
   featureMfa: z.boolean().optional().default(false),
+  featureMultiBranch: z.boolean().optional().default(true),
+  featureLiveChat: z.boolean().optional().default(false),
   isActive: z.boolean().optional().default(true),
   sortOrder: z.number().int().min(0).optional().default(0),
 });
@@ -97,6 +110,7 @@ export const UpdatePlanDto = z
     name: z.string().min(2).max(80).trim().optional(),
     ...planLimitFields,
     ...planFeatureFields,
+    priceMappings: planPriceMappings,
   })
   .refine((d) => Object.keys(d).length > 0, {
     message: "At least one field required",
@@ -109,6 +123,10 @@ export const PlanCodeParamDto = z.object({
 
 export const AssignPlanDto = z.object({
   planCode: planCodeSchema,
+});
+
+export const EnterpriseQuoteStatusDto = z.object({
+  status: z.enum(["new", "contacted", "quoted", "closed"]),
 });
 
 export const CreatePlatformOperatorDto = z.object({

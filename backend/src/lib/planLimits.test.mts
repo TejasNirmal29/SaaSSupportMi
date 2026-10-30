@@ -45,7 +45,7 @@ function makePlan(overrides: Record<string, unknown> = {}) {
     sortOrder: 1,
     maxAgents: 50,
     maxOrgAdmins: 2,
-    maxTicketsYear: 1000,
+    maxTicketsMonth: 250,
     maxContacts: 200,
     storageMb: 10240,
     featureTicketing: true,
@@ -56,6 +56,8 @@ function makePlan(overrides: Record<string, unknown> = {}) {
     featureReports: false,
     featureSla: false,
     featureMfa: true,
+    featureMultiBranch: true,
+    featureLiveChat: false,
     isActive: true,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -70,8 +72,8 @@ function makeOrg(planOverrides: Record<string, unknown> = {}) {
     slug: "acme",
     status: "ACTIVE",
     planId: "plan1",
-    yearKey: new Date().getFullYear(),
-    ticketCountYear: 10,
+    monthKey: new Date().getUTCFullYear() * 100 + new Date().getUTCMonth() + 1,
+    ticketCountMonth: 10,
     storageUsedBytes: 0n,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -150,10 +152,10 @@ describe("getPlanUsage", () => {
       maxAgents: 50,
       maxOrgAdmins: 2,
       maxContacts: 200,
-      maxTicketsYear: 1000,
+      maxTicketsMonth: 250,
       storageMb: 10240,
     });
-    org.ticketCountYear = 100;
+    org.ticketCountMonth = 100;
     org.storageUsedBytes = 512n * 1024n * 1024n;
     findUniqueMock.mockResolvedValue(org);
     userCountMock
@@ -165,7 +167,7 @@ describe("getPlanUsage", () => {
     expect(snap.remaining.agents).toBe(40);
     expect(snap.remaining.orgAdmins).toBe(1);
     expect(snap.remaining.contacts).toBe(180);
-    expect(snap.remaining.ticketsThisYear).toBe(900);
+    expect(snap.remaining.ticketsThisMonth).toBe(150);
     expect(snap.usage.storageUsedMb).toBe(512);
     expect(snap.remaining.storageMb).toBe(10240 - 512);
   });
@@ -174,7 +176,7 @@ describe("getPlanUsage", () => {
     const org = makeOrg({
       maxAgents: null,
       maxOrgAdmins: null,
-      maxTicketsYear: null,
+      maxTicketsMonth: null,
       maxContacts: 1000,
       storageMb: null,
     });
@@ -185,7 +187,7 @@ describe("getPlanUsage", () => {
     const snap = await getPlanUsage("org1");
     expect(snap.remaining.agents).toBeNull();
     expect(snap.remaining.orgAdmins).toBeNull();
-    expect(snap.remaining.ticketsThisYear).toBeNull();
+    expect(snap.remaining.ticketsThisMonth).toBeNull();
     expect(snap.remaining.storageMb).toBeNull();
     expect(snap.remaining.contacts).toBe(1000);
   });

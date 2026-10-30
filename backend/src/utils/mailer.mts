@@ -544,6 +544,11 @@ class MailService {
   ): Promise<void> {
     return this.sendUserReminder(recipients, payload);
   }
+
+  async sendSubscriptionNotification(recipients: string[], subject: string, heading: string, detail: string): Promise<void> {
+    const body = `<p style="font-size:15px;line-height:1.75;color:${BRAND.textMuted};">${escape(detail)}</p>${ctaButton("Open SupportMi", appPublicUrl("/auth/login"))}`;
+    await sendMail(recipients, `${subject} | ${APP_NAME}`, layout(heading, body));
+  }
 }
 
 export default new MailService();
