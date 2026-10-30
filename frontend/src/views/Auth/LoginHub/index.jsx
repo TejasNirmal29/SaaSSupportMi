@@ -4,6 +4,7 @@ import {
   BankOutlined,
   CloudServerOutlined,
   SearchOutlined,
+  UserAddOutlined,
 } from "@ant-design/icons";
 import Constants from "@constants";
 import {
@@ -22,6 +23,17 @@ export default function LoginHub() {
       <AuthHeader title="Sign in" subtitle="Choose your login type" />
 
       <Flex vertical gap={12}>
+        <Button
+          type="primary"
+          size="large"
+          icon={<UserAddOutlined />}
+          block
+          style={{ height: 48, background: "#701a40", borderColor: "#701a40" }}
+          onClick={() => navigate("/auth/signup")}
+        >
+          Create an account
+        </Button>
+
         <Button
           type="primary"
           size="large"

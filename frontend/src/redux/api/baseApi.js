@@ -47,6 +47,8 @@ export const baseApi = createApi({
     "Organizations",
     "Plans",
     "OrgPlan",
+    "OrgBilling",
+    "EnterpriseQuotes",
     "PlatformDashboard",
     "PlatformOperators",
     "PlatformAudit",

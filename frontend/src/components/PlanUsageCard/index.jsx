@@ -79,9 +79,9 @@ export default function PlanUsageCard() {
         </Col>
         <Col xs={24} md={12}>
           <UsageRow
-            label="Tickets this year"
-            used={usage?.ticketsThisYear}
-            limit={limits.maxTicketsYear}
+            label="Tickets this month"
+            used={usage?.ticketsThisMonth}
+            limit={limits.maxTicketsMonth}
           />
           <UsageRow
             label="Storage"

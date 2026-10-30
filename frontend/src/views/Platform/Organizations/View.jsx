@@ -291,8 +291,8 @@ export default function OrganizationView() {
                 <Col xs={12} md={8} lg={4}>
                   <UsageStat
                     label="Tickets"
-                    used={usage.ticketsThisYear ?? usage.tickets}
-                    limit={plan.maxTicketsYear}
+                    used={usage.ticketsThisMonth ?? usage.tickets}
+                    limit={plan.maxTicketsMonth}
                   />
                 </Col>
                 <Col xs={12} md={8} lg={4}>

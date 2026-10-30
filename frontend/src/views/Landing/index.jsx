@@ -3,6 +3,7 @@ import { Button, Card, Flex, Typography } from "antd";
 import {
   LoginOutlined,
   SearchOutlined,
+  UserAddOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -47,6 +48,16 @@ function Welcome() {
           </Text>
         </div>
         <Flex vertical gap={12}>
+          <Button
+            type="primary"
+            size="large"
+            icon={<UserAddOutlined />}
+            block
+            style={{ height: 48, background: BRAND, borderColor: BRAND }}
+            onClick={() => navigate("/auth/signup")}
+          >
+            Choose a plan &amp; create account
+          </Button>
           <Button
             type="primary"
             size="large"

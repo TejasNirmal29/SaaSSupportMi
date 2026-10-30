@@ -8,7 +8,23 @@ export const publicApi = baseApi.injectEndpoints({
         params: { orgSlug, ticketNo },
       }),
     }),
+    getPublicPlans: builder.query({ query: () => ({ url: "/public/plans" }) }),
+    startPublicSignup: builder.mutation({
+      query: (body) => ({ url: "/public/signup/checkout", method: "POST", body }),
+    }),
+    submitEnterpriseQuote: builder.mutation({
+      query: (body) => ({ url: "/public/signup/enterprise-quote", method: "POST", body }),
+    }),
+    verifyPublicSignup: builder.mutation({
+      query: (body) => ({ url: "/public/signup/verify", method: "POST", body }),
+    }),
   }),
 });
 
-export const { useLazyTrackTicketQuery } = publicApi;
+export const {
+  useLazyTrackTicketQuery,
+  useGetPublicPlansQuery,
+  useStartPublicSignupMutation,
+  useVerifyPublicSignupMutation,
+  useSubmitEnterpriseQuoteMutation,
+} = publicApi;

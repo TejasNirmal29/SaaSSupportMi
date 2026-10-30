@@ -36,6 +36,8 @@ import {
   useListPlansQuery,
   useCreatePlanMutation,
   useUpdatePlanMutation,
+  useListEnterpriseQuotesQuery,
+  useUpdateEnterpriseQuoteMutation,
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -51,16 +53,22 @@ import {
 
 const { Text, Paragraph, Title } = Typography;
 const PRIMARY = "#701a40";
+const PRICE_CURRENCIES = ["INR", "USD", "EUR", "GBP", "JPY"];
+const PRICE_INTERVALS = ["monthly", "yearly"];
+
+function priceField(currency, interval) { return ["planPrices", currency, interval]; }
 
 const emptyForm = {
   code: "",
   name: "",
   description: "",
+  monthlyPriceInr: 0,
+  trialDays: 0,
   supportTier: "48h",
   sortOrder: 0,
   maxAgents: undefined,
   maxOrgAdmins: undefined,
-  maxTicketsYear: undefined,
+  maxTicketsMonth: undefined,
   maxContacts: undefined,
   storageGb: undefined,
   featureTicketing: true,
@@ -71,6 +79,8 @@ const emptyForm = {
   featureReports: false,
   featureSla: false,
   featureMfa: true,
+  featureMultiBranch: true,
+  featureLiveChat: false,
   isActive: true,
 };
 
@@ -161,6 +171,14 @@ function PlanViewDrawer({ plan, open, onClose, onEdit }) {
           </Paragraph>
 
           <Divider orientation="left" style={{ marginTop: 8 }}>
+            Billing
+          </Divider>
+          <Descriptions size="small" column={1} bordered labelStyle={{ width: 160, background: "#fafafa" }}>
+            <Descriptions.Item label="Price / month">₹{Number(plan.monthlyPriceInr ?? 0).toLocaleString("en-IN")}</Descriptions.Item>
+            <Descriptions.Item label="Free trial">{plan.trialDays ? `${plan.trialDays} days` : "None"}</Descriptions.Item>
+          </Descriptions>
+
+          <Divider orientation="left" style={{ marginTop: 8 }}>
             Limits
           </Divider>
           <Descriptions
@@ -175,8 +193,8 @@ function PlanViewDrawer({ plan, open, onClose, onEdit }) {
             <Descriptions.Item label="Org admins">
               {formatLimit(plan.maxOrgAdmins, { unlimitedLabel: "Customized" })}
             </Descriptions.Item>
-            <Descriptions.Item label="Tickets / year">
-              {formatLimit(plan.maxTicketsYear)}
+            <Descriptions.Item label="Tickets / month">
+              {formatLimit(plan.maxTicketsMonth)}
             </Descriptions.Item>
             <Descriptions.Item label="Customers">
               {formatLimit(plan.maxContacts, { unlimitedLabel: "1000+" })}
@@ -232,12 +250,15 @@ export default function PlatformPlans() {
     useListPlansQuery();
   const [createPlan, { isLoading: creating }] = useCreatePlanMutation();
   const [updatePlan, { isLoading: saving }] = useUpdatePlanMutation();
+  const { data: quoteResponse } = useListEnterpriseQuotesQuery();
+  const [updateQuote] = useUpdateEnterpriseQuoteMutation();
   const [mode, setMode] = useState(null);
   const [editing, setEditing] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [form] = Form.useForm();
 
   const plans = useMemo(() => data?.data ?? [], [data]);
+  const quotes = quoteResponse?.data ?? [];
 
   const openCreate = () => {
     setMode("create");
@@ -251,12 +272,19 @@ export default function PlatformPlans() {
       setEditing(plan);
       form.setFieldsValue({
         name: plan.name,
+        monthlyPriceInr: plan.monthlyPriceInr ?? 0,
+        trialDays: plan.trialDays ?? 0,
+        planPrices: Object.fromEntries(PRICE_CURRENCIES.map((currency) => [currency, Object.fromEntries(PRICE_INTERVALS.map((interval) => {
+          const price = plan.prices?.find((item) => item.currency === currency && item.billingInterval === interval);
+          const fallback = currency === "INR" && interval === "monthly" ? plan.monthlyPriceInr : currency === "INR" && interval === "yearly" ? plan.monthlyPriceInr * 12 : undefined;
+          return [interval, price ? Number(price.amount) : fallback];
+        }))])),
         description: plan.description ?? "",
         supportTier: plan.supportTier ?? undefined,
         sortOrder: plan.sortOrder ?? 0,
         maxAgents: plan.maxAgents,
         maxOrgAdmins: plan.maxOrgAdmins,
-        maxTicketsYear: plan.maxTicketsYear,
+        maxTicketsMonth: plan.maxTicketsMonth,
         maxContacts: plan.maxContacts,
         storageGb: mbToGbInput(plan.storageMb),
         featureTicketing: plan.featureTicketing !== false,
@@ -267,6 +295,8 @@ export default function PlatformPlans() {
         featureReports: !!plan.featureReports,
         featureSla: !!plan.featureSla,
         featureMfa: plan.featureMfa !== false,
+        featureMultiBranch: plan.featureMultiBranch !== false,
+        featureLiveChat: !!plan.featureLiveChat,
         isActive: plan.isActive !== false,
       });
     },
@@ -282,9 +312,17 @@ export default function PlatformPlans() {
   const onSave = async () => {
     try {
       const values = await form.validateFields();
-      const { storageGb, ...rest } = values;
+      const { storageGb, planPrices, ...rest } = values;
+      const inrMonthly = Number(planPrices?.INR?.monthly ?? values.monthlyPriceInr ?? 0);
+      const inrYearly = Number(planPrices?.INR?.yearly ?? inrMonthly * 12);
       const payload = {
         ...rest,
+        monthlyPriceInr: inrMonthly,
+        priceMappings: PRICE_CURRENCIES.flatMap((currency) => PRICE_INTERVALS.map((billingInterval) => ({
+          currency,
+          billingInterval,
+          amount: currency === "INR" && billingInterval === "monthly" ? inrMonthly || null : currency === "INR" && billingInterval === "yearly" ? inrYearly || null : planPrices?.[currency]?.[billingInterval] ? Number(planPrices[currency][billingInterval]) : null,
+        }))),
         description: values.description?.trim() || null,
         supportTier: values.supportTier || null,
         storageMb: gbInputToMb(storageGb),
@@ -337,6 +375,13 @@ export default function PlatformPlans() {
         ),
       },
       {
+        title: "Price / month",
+        key: "price",
+        width: 140,
+        align: "right",
+        render: (_, row) => <Text>₹{Number(row.monthlyPriceInr ?? 0).toLocaleString("en-IN")}</Text>,
+      },
+      {
         title: "Support",
         key: "support",
         width: 160,
@@ -363,11 +408,11 @@ export default function PlatformPlans() {
         ),
       },
       {
-        title: "Tickets/yr",
+        title: "Tickets/mo",
         key: "tickets",
         width: 110,
         align: "right",
-        render: (_, row) => <LimitCell value={row.maxTicketsYear} />,
+        render: (_, row) => <LimitCell value={row.maxTicketsMonth} />,
       },
       {
         title: "Customers",
@@ -472,6 +517,24 @@ export default function PlatformPlans() {
             />
           </QueryStateBoundary>
         </Card>
+
+        <Card title="Enterprise quote requests" style={{ marginTop: 18 }}>
+          {quotes.length ? <Space direction="vertical" style={{ width: "100%" }} size={10}>
+            {quotes.map((quote) => (
+              <Card key={quote.id} size="small">
+                <Flex justify="space-between" align="flex-start" gap={12} wrap="wrap">
+                  <Flex vertical gap={4}>
+                    <Text strong>{quote.organizationName} · {quote.contactName}</Text>
+                    <Text type="secondary">{quote.contactEmail} · {quote.phone}</Text>
+                    <Text>{quote.requestedUsers} users · {quote.requestedAdmins} admins · {quote.expectedTicketsPerMonth} tickets/mo · {quote.requestedStorageGb} GB · {quote.currency} / {quote.billingInterval}</Text>
+                    {quote.requirements && <Text type="secondary">{quote.requirements}</Text>}
+                  </Flex>
+                  <Select value={quote.status} style={{ width: 130 }} onChange={(status) => updateQuote({ id: quote.id, status })} options={["new", "contacted", "quoted", "closed"].map((status) => ({ value: status, label: status }))} />
+                </Flex>
+              </Card>
+            ))}
+          </Space> : <Text type="secondary">No Enterprise quote requests yet.</Text>}
+        </Card>
       </PageShell>
 
       <PlanViewDrawer
@@ -523,6 +586,37 @@ export default function PlatformPlans() {
           </Form.Item>
           <Row gutter={16}>
             <Col span={12}>
+              <Form.Item name="monthlyPriceInr" label="Monthly base price (INR, before GST)" rules={[{ required: true, message: "Enter 0 for a free plan" }]}>
+                <InputNumber min={0} max={42949672} precision={0} style={{ width: "100%" }} addonBefore="₹" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="trialDays" label="Free trial (days)" rules={[{ required: true }]}>
+                <InputNumber min={0} max={365} precision={0} style={{ width: "100%" }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Divider orientation="left">Recurring base prices by currency (before GST)</Divider>
+          <Text type="secondary">Yearly price defaults to 12× monthly. Edit any currency or billing period before enabling it for checkout.</Text>
+          <Row gutter={12} style={{ marginTop: 12 }}>
+            {PRICE_CURRENCIES.map((currency) => (
+              <Col xs={24} md={12} key={currency}>
+                <Card size="small" title={currency} style={{ marginBottom: 10 }}>
+                  <Row gutter={8}>
+                    {PRICE_INTERVALS.map((interval) => (
+                      <Col span={12} key={interval}>
+                        <Form.Item name={priceField(currency, interval)} label={interval === "yearly" ? "Yearly" : "Monthly"}>
+                          <InputNumber min={0} precision={currency === "JPY" ? 0 : 2} style={{ width: "100%" }} placeholder="Not configured" />
+                        </Form.Item>
+                      </Col>
+                    ))}
+                  </Row>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
               <Form.Item name="supportTier" label="Support">
                 <Select
                   allowClear
@@ -559,7 +653,7 @@ export default function PlatformPlans() {
               </Form.Item>
             </Col>
             <Col xs={24} sm={12}>
-              <Form.Item name="maxTicketsYear" label="Tickets / year">
+              <Form.Item name="maxTicketsMonth" label="Tickets / month">
                 <InputNumber
                   min={1}
                   style={{ width: "100%" }}
