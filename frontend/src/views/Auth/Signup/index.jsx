@@ -9,6 +9,7 @@ import {
   useVerifyPublicSignupMutation,
 } from "@redux/api/publicApi";
 import { normalizeSlug, normalizeSlugInput, SLUG_PATTERN } from "@helpers/orgSlug";
+import { COUNTRY_OPTIONS } from "@helpers/countries";
 import { AuthFooter, AuthHeader } from "@components/AuthLoginLayout";
 import Helpers from "@helpers/common";
 
@@ -16,14 +17,6 @@ const { Text, Title, Paragraph } = Typography;
 
 function money(value, currency) {
   return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: currency === "JPY" ? 0 : 2 }).format(value ?? 0);
-}
-
-function subscriptionTax(base, currency, country) {
-  const scale = currency === "JPY" ? 1 : 100;
-  const baseMinor = Math.round(Number(base || 0) * scale);
-  const rateBps = String(country || "").trim().toUpperCase() === "IN" ? 1800 : 0;
-  const taxMinor = Math.round(baseMinor * rateBps / 10000);
-  return { base: baseMinor / scale, rateBps, tax: taxMinor / scale, total: (baseMinor + taxMinor) / scale };
 }
 
 async function loadCheckout() {
@@ -40,7 +33,8 @@ async function loadCheckout() {
 export default function SignupPage() {
   const [form] = Form.useForm();
   const watchedPlanCode = Form.useWatch("planCode", form);
-  const watchedBillingCountry = Form.useWatch("billingCountry", form);
+  const [checkoutPlanCode, setCheckoutPlanCode] = useState("");
+  const selectedPlanCode = watchedPlanCode ?? checkoutPlanCode ?? form.getFieldValue("planCode");
   const navigate = useNavigate();
   const { data: plansResponse, isLoading: loadingPlans, isError } = useGetPublicPlansQuery();
   const [startSignup, { isLoading: starting }] = useStartPublicSignupMutation();
@@ -54,7 +48,7 @@ export default function SignupPage() {
   const [quoteForm] = Form.useForm();
   const [complete, setComplete] = useState(null);
   const plans = useMemo(() => plansResponse?.data ?? [], [plansResponse]);
-  const standardPlans = plans.filter((plan) => plan.code !== "ENTERPRISE");
+  const standardPlans = plans;
   const enterprisePlan = plans.find((plan) => plan.code === "ENTERPRISE");
   const availableCurrencies = [...new Set(standardPlans.flatMap((plan) => (plan.prices ?? []).filter((p) => p.billingInterval === billingInterval).map((p) => p.currency)))];
   const activePlans = standardPlans;
@@ -62,6 +56,7 @@ export default function SignupPage() {
   useEffect(() => {
     if (!form.getFieldValue("planCode") && activePlans.length) {
       form.setFieldValue("planCode", activePlans[0].code);
+      setCheckoutPlanCode(activePlans[0].code);
     }
   }, [form, activePlans]);
 
@@ -70,7 +65,12 @@ export default function SignupPage() {
   }, [availableCurrencies.join(","), currency]);
 
   const onFinish = async (values) => {
-    setSelectedPlan(values.planCode);
+    const planCode = values.planCode ?? checkoutPlanCode;
+    if (!planCode) {
+      message.error("Choose a plan before starting checkout.");
+      return;
+    }
+    setSelectedPlan(planCode);
     try {
       await loadCheckout();
       const response = await startSignup({
@@ -80,7 +80,7 @@ export default function SignupPage() {
         adminEmail: values.adminEmail.trim().toLowerCase(),
         adminPhone: values.adminPhone.trim(),
         password: values.password,
-        planCode: values.planCode,
+        planCode,
         billingCountry: values.billingCountry.trim().toUpperCase(),
         billingState: values.billingState?.trim(),
         gstin: values.gstin?.trim(),
@@ -88,12 +88,17 @@ export default function SignupPage() {
         billingInterval,
       }).unwrap();
       const checkout = response?.data;
+      if (checkout?.completed && checkout?.organization?.slug) {
+        setComplete(checkout);
+        setSelectedPlan("");
+        return;
+      }
       if (!checkout?.subscriptionId || !checkout?.keyId) throw new Error("Checkout details were incomplete.");
       const modal = new window.Razorpay({
         key: checkout.keyId,
         subscription_id: checkout.subscriptionId,
         name: "SupportMi",
-        description: `${checkout.plan.name}: ${money(checkout.plan.grossAmount, currency)} ${billingInterval}${checkout.plan.taxRateBps ? ` incl. GST (${checkout.plan.taxRateBps / 100}%)` : ""}${checkout.trialDays ? ` • ${checkout.trialDays}-day trial` : ""}`,
+        description: `${checkout.plan.name}: ${money(checkout.plan.price, currency)} base${checkout.plan.taxRateBps ? ` + GST ${money(checkout.plan.taxAmount, currency)}` : ""} = ${money(checkout.plan.grossAmount, currency)} recurring / ${billingInterval === "yearly" ? "year" : "month"}${checkout.trialDays ? ` • ${checkout.trialDays}-day trial` : ""}. Razorpay may show a separate mandate verification amount.`,
         prefill: checkout.prefill,
         theme: { color: "#701a40" },
         handler: async (payment) => {
@@ -108,6 +113,7 @@ export default function SignupPage() {
             setSelectedPlan("");
           } catch (error) {
             message.error(Helpers.errorHandler(error));
+            setSelectedPlan("");
           }
         },
         modal: { ondismiss: () => setSelectedPlan("") },
@@ -132,11 +138,17 @@ export default function SignupPage() {
   const onContinueToDetails = async () => {
     try {
       const values = await form.validateFields(["planCode"]);
-      const plan = standardPlans.find((item) => item.code === values.planCode);
+      const plan = standardPlans.find((item) => item.code === (values.planCode ?? checkoutPlanCode));
+      if (plan?.code === "ENTERPRISE") {
+        setCheckoutPlanCode(plan.code);
+        setQuoteOpen(true);
+        return;
+      }
       if (!plan?.prices?.some((item) => item.currency === currency && item.billingInterval === billingInterval)) {
         message.error(`A ${currency} ${billingInterval} price is not configured for this plan yet.`);
         return;
       }
+      setCheckoutPlanCode(plan.code);
       setSignupStep("details");
     } catch { /* Keep the customer on the plan step until a plan is selected. */ }
   };
@@ -163,7 +175,7 @@ export default function SignupPage() {
         <Card style={{ marginTop: 12, borderRadius: 16 }}>
           <AuthHeader title="Create your SupportMi workspace" subtitle="Choose a plan, create your organization, and authorize recurring billing securely with Razorpay." />
           {loadingPlans ? <div style={{ textAlign: "center", padding: 32 }}><Spin /></div> : isError ? <Alert type="error" showIcon message="Could not load plans" description="Refresh the page and try again." /> : (
-            <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ planCode: standardPlans[0]?.code, billingCountry: "IN" }}>
+            <Form form={form} layout="vertical" autoComplete="off" onFinish={onFinish} initialValues={{ planCode: standardPlans[0]?.code, billingCountry: "IN" }}>
               {signupStep === "plan" ? <>
               <Title level={4}>Step 1 · Choose a plan</Title>
               <Space wrap style={{ marginBottom: 16 }}>
@@ -171,7 +183,7 @@ export default function SignupPage() {
                 <Select aria-label="Billing currency" value={currency} onChange={setCurrency} options={["INR", "USD", "EUR", "GBP", "JPY"].map((code) => ({ value: code, label: code }))} />
               </Space>
               <Form.Item name="planCode" rules={[{ required: true, message: "Choose a plan" }]}>
-                <Radio.Group style={{ width: "100%" }}>
+                <Radio.Group style={{ width: "100%" }} onChange={(event) => setCheckoutPlanCode(event.target.value)}>
                   <Row gutter={[12, 12]}>
                     {activePlans.map((plan) => {
                       const price = plan.prices?.find((item) => item.currency === currency && item.billingInterval === billingInterval);
@@ -195,9 +207,9 @@ export default function SignupPage() {
                         <Radio value={plan.code} style={{ width: "100%" }}>
                           <Card size="small" style={{ borderRadius: 12, minHeight: 400 }}>
                             <Title level={5} style={{ marginTop: 0 }}>{plan.name}</Title>
-                            <Title level={3} style={{ margin: "6px 0" }}>{price ? money(Number(price.amount), currency) : "Price pending"}<Text type="secondary" style={{ fontSize: 13, fontWeight: 400 }}> / {billingInterval === "yearly" ? "year" : "month"}</Text></Title>
-                            {price && <Text type="secondary">Base price; GST depends on billing country.</Text>}
-                            {plan.trialDays > 0 && <Text type="success">Up to {plan.trialDays}-day free trial for eligible new accounts</Text>}
+                            <Title level={3} style={{ margin: "6px 0" }}>{price ? `${plan.code === "ENTERPRISE" ? "From " : ""}${money(Number(price.amount), currency)}${plan.code === "ENTERPRISE" ? "+" : ""}` : "Price pending"}<Text type="secondary" style={{ fontSize: 13, fontWeight: 400 }}> / {billingInterval === "yearly" ? "year" : "month"}</Text></Title>
+                            {price && <Text type="secondary">{plan.code === "ENTERPRISE" ? "Starting base price · excludes GST · final terms by quote" : "Base price · excludes GST"}</Text>}
+                            {billingInterval === "monthly" && plan.trialDays > 0 && <Text type="success">Up to {plan.trialDays}-day free trial for eligible new accounts</Text>}
                             <Paragraph type="secondary" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>{plan.description}</Paragraph>
                             <Divider style={{ margin: "12px 0" }} />
                             <Space direction="vertical" size={4}>{features.map(([label, included]) => <Text key={label} type={included ? undefined : "secondary"}>{included ? "✓" : "—"} {label}</Text>)}</Space>
@@ -209,42 +221,17 @@ export default function SignupPage() {
                   </Row>
                 </Radio.Group>
               </Form.Item>
-              {enterprisePlan && <Card style={{ marginTop: 12, borderRadius: 12 }}>
-                <Row gutter={[20, 16]} align="middle">
-                  <Col xs={24} md={15}>
-                    <Title level={4} style={{ marginTop: 0, marginBottom: 4 }}>Enterprise — customized quote</Title>
-                    <Paragraph type="secondary" style={{ marginBottom: 12 }}>{enterprisePlan.description}</Paragraph>
-                    <Space wrap size={[16, 8]}>
-                      <Text>{enterprisePlan.maxAgents == null ? "Unlimited" : `Up to ${enterprisePlan.maxAgents}`} users/technicians</Text>
-                      <Text>{enterprisePlan.maxOrgAdmins == null ? "Customized" : enterprisePlan.maxOrgAdmins} super admins</Text>
-                      <Text>{enterprisePlan.maxTicketsMonth == null ? "Unlimited" : enterprisePlan.maxTicketsMonth} tickets / month</Text>
-                      <Text>{enterprisePlan.storageMb == null ? "Customized" : `${enterprisePlan.storageMb / 1024} GB`} secure storage</Text>
-                    </Space>
-                    <Divider style={{ margin: "12px 0" }} />
-                    <Row gutter={[8, 6]}>
-                      {[
-                        ["Manage customers", true],
-                        ["Multi-branch management", enterprisePlan.featureMultiBranch],
-                        ["Service tickets & technician assignment", enterprisePlan.featureTicketing && enterprisePlan.featureAssignAgents],
-                        ["Performance & smart reports", enterprisePlan.featureReports],
-                        ["Email notifications", enterprisePlan.featureEmailNotifications],
-                        ["Audit logs", enterprisePlan.featureAuditLogs],
-                        ["Role-based access", enterprisePlan.featureRbac],
-                        ["MFA security", enterprisePlan.featureMfa],
-                        ["Live chat", enterprisePlan.featureLiveChat],
-                      ].map(([label, included]) => <Col xs={24} sm={12} key={label}><Text type={included ? undefined : "secondary"}>{included ? "✓" : "—"} {label}</Text></Col>)}
-                    </Row>
-                  </Col>
-                  <Col xs={24} md={9}>
-                    <Button type="primary" block onClick={() => setQuoteOpen(true)} style={{ background: "#701a40" }}>Request Enterprise quote</Button>
-                    <Text type="secondary" style={{ display: "block", marginTop: 8, textAlign: "center" }}>Custom pricing and limits</Text>
-                  </Col>
-                </Row>
-              </Card>}
+              {/* {enterprisePlan && <Space wrap style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
+                <Text type="secondary">Need custom Enterprise limits or terms?</Text>
+                <Button type="link" onClick={() => setQuoteOpen(true)} style={{ paddingInline: 0 }}>Request a custom quote</Button>
+              </Space>} */}
 
               <Button type="primary" size="large" block onClick={onContinueToDetails} style={{ height: 48, marginTop: 20, background: "#701a40" }}>
-                Continue with {standardPlans.find((plan) => plan.code === form.getFieldValue("planCode"))?.name ?? "selected plan"}
+                {selectedPlanCode === "ENTERPRISE" ? "Request Enterprise quote" : `Continue with ${standardPlans.find((plan) => plan.code === selectedPlanCode)?.name ?? "selected plan"}`}
               </Button>
+              </> : selectedPlanCode === "ENTERPRISE" ? <>
+                <Button icon={<ArrowLeftOutlined />} onClick={() => setSignupStep("plan")}>Back to plans</Button>
+                <Alert type="info" showIcon style={{ marginTop: 16 }} message="Enterprise starts with a quote request" description="We’ll agree the plan price and terms before creating an account or starting a subscription." action={<Button type="primary" onClick={() => setQuoteOpen(true)} style={{ background: "#701a40" }}>Request quote</Button>} />
               </> : <>
               <Space style={{ marginBottom: 16 }}>
                 <Button icon={<ArrowLeftOutlined />} onClick={() => setSignupStep("plan")}>Back to plans</Button>
@@ -252,16 +239,15 @@ export default function SignupPage() {
               </Space>
               <Card size="small" style={{ marginBottom: 20, background: "#faf7f9", borderColor: "#ead9e2" }}>
                 {(() => {
-                  const selected = standardPlans.find((plan) => plan.code === watchedPlanCode);
+                  const selected = standardPlans.find((plan) => plan.code === selectedPlanCode);
                   const selectedPrice = selected?.prices?.find((item) => item.currency === currency && item.billingInterval === billingInterval);
-                  const breakdown = subscriptionTax(selectedPrice?.amount, currency, watchedBillingCountry);
-                  const trialDays = selected?.trialDays ?? 0;
+                  const trialDays = billingInterval === "monthly" ? selected?.trialDays ?? 0 : 0;
                   const firstChargeDate = new Date(Date.now() + trialDays * 86400000);
+                  if (!selectedPrice) return <Text type="secondary">The selected plan price is not configured for this currency and billing period.</Text>;
                   return <Space direction="vertical" size={2}>
                     <Text strong>{selected?.name} plan price breakdown</Text>
-                    <Text>Base price: {money(breakdown.base, currency)} / {billingInterval === "yearly" ? "year" : "month"}</Text>
-                    <Text>{breakdown.rateBps ? `GST (${breakdown.rateBps / 100}%): ${money(breakdown.tax, currency)}` : "GST: Not applicable under the India GST rule for this billing country"}</Text>
-                    <Text strong>Total recurring charge: {money(breakdown.total, currency)} / {billingInterval === "yearly" ? "year" : "month"}</Text>
+                    <Text>Plan price: {money(Number(selectedPrice?.amount ?? 0), currency)} / {billingInterval === "yearly" ? "year" : "month"}</Text>
+                    <Text type="secondary">GST excluded. Applicable GST is calculated from your billing address and added at checkout.</Text>
                     {trialDays > 0 ? <Text type="secondary">Mandate authorization happens now. If your account is eligible for the trial, the first scheduled charge is on or around {firstChargeDate.toLocaleDateString()}; otherwise billing begins after authorization.</Text> : <Text type="secondary">Billing begins after authorization.</Text>}
                   </Space>;
                 })()}
@@ -284,19 +270,19 @@ export default function SignupPage() {
               <Title level={4} style={{ marginTop: 8 }}>Administrator account</Title>
               <Title level={5} style={{ marginTop: 8 }}>Billing tax details</Title>
               <Row gutter={16}>
-                <Col xs={24} md={8}><Form.Item name="billingCountry" label="Billing country code" rules={[{ required: true }, { pattern: /^[A-Za-z]{2}$/, message: "Enter a two-letter country code, such as IN or US" }]}><Input size="large" maxLength={2} onChange={(event) => form.setFieldValue("billingCountry", event.target.value.toUpperCase())} /></Form.Item></Col>
+                <Col xs={24} md={8}><Form.Item name="billingCountry" label="Billing country" rules={[{ required: true, message: "Select your billing country" }]}><Select size="large" showSearch optionFilterProp="label" placeholder="Select country" options={COUNTRY_OPTIONS} /></Form.Item></Col>
                 <Col xs={24} md={8}><Form.Item name="billingState" label="Billing state / region"><Input size="large" maxLength={100} /></Form.Item></Col>
                 <Col xs={24} md={8}><Form.Item name="gstin" label="GSTIN (optional)"><Input size="large" maxLength={20} /></Form.Item></Col>
               </Row>
-              <Text type="secondary" style={{ display: "block", marginBottom: 12 }}>India GST at 18% is applied when the billing country is India. Tax rules for other countries are not configured.</Text>
+              <Text type="secondary" style={{ display: "block", marginBottom: 12 }}>Plan prices exclude GST. Applicable GST is calculated from your billing address and added to the recurring charge at checkout.</Text>
               <Row gutter={16}>
                 <Col xs={24} md={12}><Form.Item name="adminName" label="Full name" rules={[{ required: true, min: 2, max: 100 }]}><Input size="large" prefix={<UserOutlined />} /></Form.Item></Col>
-                <Col xs={24} md={12}><Form.Item name="adminEmail" label="Email" rules={[{ required: true, type: "email" }]}><Input size="large" prefix={<MailOutlined />} /></Form.Item></Col>
+                <Col xs={24} md={12}><Form.Item name="adminEmail" label="Email" rules={[{ required: true, type: "email" }]}><Input size="large" prefix={<MailOutlined />} autoComplete="off" /></Form.Item></Col>
                 <Col xs={24} md={12}><Form.Item name="adminPhone" label="Mobile number" rules={[{ required: true, pattern: /^[6-9]\d{9}$/, message: "Enter a valid 10-digit Indian mobile number" }]}><Input size="large" prefix={<PhoneOutlined />} maxLength={10} /></Form.Item></Col>
-                <Col xs={24} md={12}><Form.Item name="password" label="Password" rules={[{ required: true, min: 8, max: 72 }]}><Input.Password size="large" prefix={<LockOutlined />} /></Form.Item></Col>
+                <Col xs={24} md={12}><Form.Item name="password" label="Password" rules={[{ required: true, min: 8, max: 72 }]}><Input.Password size="large" prefix={<LockOutlined />} autoComplete="new-password" /></Form.Item></Col>
               </Row>
               <Form.Item name="confirmPassword" label="Confirm password" dependencies={["password"]} rules={[{ required: true }, ({ getFieldValue }) => ({ validator(_, value) { return !value || getFieldValue("password") === value ? Promise.resolve() : Promise.reject(new Error("Passwords do not match")); } })]}>
-                <Input.Password size="large" prefix={<LockOutlined />} />
+                <Input.Password size="large" prefix={<LockOutlined />} autoComplete="new-password" />
               </Form.Item>
               <Alert type="info" showIcon style={{ marginBottom: 18 }} message="Your organization and admin account are created after Razorpay verifies the subscription authorization." />
               <Button type="primary" size="large" htmlType="submit" block loading={starting} disabled={!plans.length || !activePlans.find((p) => p.code === form.getFieldValue("planCode"))?.prices?.some((p) => p.currency === currency && p.billingInterval === billingInterval)} style={{ height: 48, background: "#701a40" }}>

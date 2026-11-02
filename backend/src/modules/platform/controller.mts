@@ -11,6 +11,7 @@ import type {
   CreatePlatformOperatorDtoType,
   UpdatePlatformOperatorDtoType,
   PlatformAuditQueryDtoType,
+  CreateEnterprisePlanOfferDtoType,
 } from "./dto.mts";
 
 class PlatformController {
@@ -31,6 +32,15 @@ class PlatformController {
   updateEnterpriseQuoteStatus = async (req: Request, res: Response) => {
     const body = req.body as { status: string };
     HttpResponse.ok(res, await platformService.updateEnterpriseQuoteStatus(String(req.params.id), body.status), "Quote request updated");
+  };
+
+  listEnterpriseOffers = async (_req: Request, res: Response) => {
+    HttpResponse.ok(res, await platformService.listEnterpriseOffers(), "Enterprise offers");
+  };
+
+  createEnterpriseOffer = async (req: Request, res: Response) => {
+    const offer = await platformService.createEnterpriseOffer(req.body as CreateEnterprisePlanOfferDtoType, (req as AuthRequest).user);
+    HttpResponse.created(res, offer, "Enterprise offer created");
   };
 
   createPlan = async (req: Request, res: Response) => {

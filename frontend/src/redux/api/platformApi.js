@@ -40,6 +40,14 @@ export const platformApi = baseApi.injectEndpoints({
       query: ({ id, status }) => ({ url: `/platform/enterprise-quotes/${id}`, method: "PATCH", body: { status } }),
       invalidatesTags: ["EnterpriseQuotes"],
     }),
+    listEnterpriseOffers: builder.query({
+      query: () => ({ url: "/platform/enterprise-offers" }),
+      providesTags: ["EnterpriseOffers"],
+    }),
+    createEnterpriseOffer: builder.mutation({
+      query: (body) => ({ url: "/platform/enterprise-offers", method: "POST", body }),
+      invalidatesTags: ["EnterpriseOffers", "Plans"],
+    }),
 
     listOrganizations: builder.query({
       query: () => ({
@@ -185,6 +193,8 @@ export const {
   useUpdatePlanMutation,
   useListEnterpriseQuotesQuery,
   useUpdateEnterpriseQuoteMutation,
+  useListEnterpriseOffersQuery,
+  useCreateEnterpriseOfferMutation,
   useListOrganizationsQuery,
   useGetOrganizationQuery,
   useCreateOrganizationMutation,

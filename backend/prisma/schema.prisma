@@ -123,6 +123,7 @@ enum NotificationType {
   TICKET_CLOSED
   TICKET_ESCALATION
   USER_ASSIGNED
+  ENTERPRISE_QUOTE_REQUEST
 }
 
 enum ActorType {
@@ -166,6 +167,7 @@ model Plan {
   featureLiveChat           Boolean @default(false)
 
   isActive Boolean @default(true)
+  isPublic Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -176,6 +178,7 @@ model Plan {
   prices         PlanPrice[]
   billingOperations OrganizationBillingOperation[]
   taxPlanMappings RazorpayTaxPlanMapping[]
+  enterpriseOffers OrganizationPlanOffer[]
 
   @@map("plans")
 }
@@ -215,6 +218,7 @@ model Organization {
   notifications      Notification[]
   billingOperations  OrganizationBillingOperation[]
   subscriptionEmails SubscriptionEmailOutbox[]
+  enterprisePlanOffers OrganizationPlanOffer[]
   idCounters         IdCounter[]
   savedViews         TicketSavedView[]
   cannedResponses    CannedResponse[]
@@ -437,6 +441,34 @@ model EnterpriseQuoteRequest {
 
   @@index([status, createdAt])
   @@map("enterprise_quote_requests")
+}
+
+model OrganizationPlanOffer {
+  id              String       @id @default(cuid())
+  idempotencyKey  String       @unique
+  requestHash     String
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  planId          String
+  plan            Plan         @relation(fields: [planId], references: [id], onDelete: Restrict)
+  billingInterval String
+  currency        String
+  baseAmount      Decimal      @db.Decimal(14, 2)
+  taxableAmount   Decimal      @db.Decimal(14, 2)
+  taxRateBps      Int
+  taxAmount       Decimal      @db.Decimal(14, 2)
+  grossAmount     Decimal      @db.Decimal(14, 2)
+  taxJurisdiction String
+  expiresAt       DateTime
+  status          String       @default("offered")
+  terms           String?
+  createdBy       String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([organizationId, status, expiresAt])
+  @@index([planId, status])
+  @@map("organization_plan_offers")
 }
 
 model IdCounter {

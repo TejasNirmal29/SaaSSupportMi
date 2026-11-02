@@ -62,6 +62,7 @@ export const ModelName = {
   RazorpayWebhookEvent: 'RazorpayWebhookEvent',
   PendingOrganizationSignup: 'PendingOrganizationSignup',
   EnterpriseQuoteRequest: 'EnterpriseQuoteRequest',
+  OrganizationPlanOffer: 'OrganizationPlanOffer',
   IdCounter: 'IdCounter',
   OrgRole: 'OrgRole',
   Department: 'Department',
@@ -128,6 +129,7 @@ export const PlanScalarFieldEnum = {
   featureMultiBranch: 'featureMultiBranch',
   featureLiveChat: 'featureLiveChat',
   isActive: 'isActive',
+  isPublic: 'isPublic',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -349,6 +351,31 @@ export const EnterpriseQuoteRequestScalarFieldEnum = {
 } as const
 
 export type EnterpriseQuoteRequestScalarFieldEnum = (typeof EnterpriseQuoteRequestScalarFieldEnum)[keyof typeof EnterpriseQuoteRequestScalarFieldEnum]
+
+
+export const OrganizationPlanOfferScalarFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  organizationId: 'organizationId',
+  planId: 'planId',
+  billingInterval: 'billingInterval',
+  currency: 'currency',
+  baseAmount: 'baseAmount',
+  taxableAmount: 'taxableAmount',
+  taxRateBps: 'taxRateBps',
+  taxAmount: 'taxAmount',
+  grossAmount: 'grossAmount',
+  taxJurisdiction: 'taxJurisdiction',
+  expiresAt: 'expiresAt',
+  status: 'status',
+  terms: 'terms',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationPlanOfferScalarFieldEnum = (typeof OrganizationPlanOfferScalarFieldEnum)[keyof typeof OrganizationPlanOfferScalarFieldEnum]
 
 
 export const IdCounterScalarFieldEnum = {

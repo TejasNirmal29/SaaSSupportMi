@@ -4,6 +4,7 @@ import {
   Card,
   Col,
   Descriptions,
+  DatePicker,
   Divider,
   Drawer,
   Flex,
@@ -38,6 +39,9 @@ import {
   useUpdatePlanMutation,
   useListEnterpriseQuotesQuery,
   useUpdateEnterpriseQuoteMutation,
+  useListOrganizationsQuery,
+  useListEnterpriseOffersQuery,
+  useCreateEnterpriseOfferMutation,
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -55,8 +59,12 @@ const { Text, Paragraph, Title } = Typography;
 const PRIMARY = "#701a40";
 const PRICE_CURRENCIES = ["INR", "USD", "EUR", "GBP", "JPY"];
 const PRICE_INTERVALS = ["monthly", "yearly"];
+const INR_YEARLY_BASE_PRICES = { BASIC: 9999, BUSINESS: 24999, ENTERPRISE: 49999 };
 
 function priceField(currency, interval) { return ["planPrices", currency, interval]; }
+function defaultInrYearlyPrice(code, monthlyPrice) {
+  return INR_YEARLY_BASE_PRICES[String(code ?? "").toUpperCase()] ?? Number(monthlyPrice ?? 0) * 12;
+}
 
 const emptyForm = {
   code: "",
@@ -82,6 +90,7 @@ const emptyForm = {
   featureMultiBranch: true,
   featureLiveChat: false,
   isActive: true,
+  isPublic: true,
 };
 
 function LimitCell({ value, unlimitedLabel = "Unlimited" }) {
@@ -176,6 +185,14 @@ function PlanViewDrawer({ plan, open, onClose, onEdit }) {
           <Descriptions size="small" column={1} bordered labelStyle={{ width: 160, background: "#fafafa" }}>
             <Descriptions.Item label="Price / month">₹{Number(plan.monthlyPriceInr ?? 0).toLocaleString("en-IN")}</Descriptions.Item>
             <Descriptions.Item label="Free trial">{plan.trialDays ? `${plan.trialDays} days` : "None"}</Descriptions.Item>
+            <Descriptions.Item label="Visibility">{plan.isPublic ? "Public catalog" : "Private / offer only"}</Descriptions.Item>
+            <Descriptions.Item label="Razorpay mappings">
+              <Space direction="vertical" size={2}>
+                {(plan.prices ?? []).map((price) => <Text key={price.id}>Base {price.currency} / {price.billingInterval}: {Number(price.amount).toLocaleString()} · {price.razorpayPlanId || "not linked yet"}</Text>)}
+                {(plan.taxPlanMappings ?? []).map((mapping) => <Text key={mapping.id}>Taxed {mapping.currency} / {mapping.billingInterval} ({mapping.taxJurisdiction} GST {mapping.taxRateBps / 100}%): {Number(mapping.grossAmount).toLocaleString()} · {mapping.razorpayPlanId}</Text>)}
+                {!plan.prices?.length && !plan.taxPlanMappings?.length && <Text type="secondary">No configured price mappings</Text>}
+              </Space>
+            </Descriptions.Item>
           </Descriptions>
 
           <Divider orientation="left" style={{ marginTop: 8 }}>
@@ -252,13 +269,20 @@ export default function PlatformPlans() {
   const [updatePlan, { isLoading: saving }] = useUpdatePlanMutation();
   const { data: quoteResponse } = useListEnterpriseQuotesQuery();
   const [updateQuote] = useUpdateEnterpriseQuoteMutation();
+  const { data: organizationsResponse } = useListOrganizationsQuery();
+  const { data: enterpriseOfferResponse } = useListEnterpriseOffersQuery();
+  const [createEnterpriseOffer, { isLoading: creatingOffer }] = useCreateEnterpriseOfferMutation();
   const [mode, setMode] = useState(null);
   const [editing, setEditing] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [form] = Form.useForm();
+  const [offerForm] = Form.useForm();
+  const [offerOpen, setOfferOpen] = useState(false);
 
   const plans = useMemo(() => data?.data ?? [], [data]);
   const quotes = quoteResponse?.data ?? [];
+  const organizations = organizationsResponse?.data ?? [];
+  const enterpriseOffers = enterpriseOfferResponse?.data ?? [];
 
   const openCreate = () => {
     setMode("create");
@@ -276,7 +300,7 @@ export default function PlatformPlans() {
         trialDays: plan.trialDays ?? 0,
         planPrices: Object.fromEntries(PRICE_CURRENCIES.map((currency) => [currency, Object.fromEntries(PRICE_INTERVALS.map((interval) => {
           const price = plan.prices?.find((item) => item.currency === currency && item.billingInterval === interval);
-          const fallback = currency === "INR" && interval === "monthly" ? plan.monthlyPriceInr : currency === "INR" && interval === "yearly" ? plan.monthlyPriceInr * 12 : undefined;
+          const fallback = currency === "INR" && interval === "monthly" ? plan.monthlyPriceInr : currency === "INR" && interval === "yearly" ? defaultInrYearlyPrice(plan.code, plan.monthlyPriceInr) : undefined;
           return [interval, price ? Number(price.amount) : fallback];
         }))])),
         description: plan.description ?? "",
@@ -298,6 +322,7 @@ export default function PlatformPlans() {
         featureMultiBranch: plan.featureMultiBranch !== false,
         featureLiveChat: !!plan.featureLiveChat,
         isActive: plan.isActive !== false,
+        isPublic: plan.isPublic !== false,
       });
     },
     [form],
@@ -314,7 +339,7 @@ export default function PlatformPlans() {
       const values = await form.validateFields();
       const { storageGb, planPrices, ...rest } = values;
       const inrMonthly = Number(planPrices?.INR?.monthly ?? values.monthlyPriceInr ?? 0);
-      const inrYearly = Number(planPrices?.INR?.yearly ?? inrMonthly * 12);
+      const inrYearly = Number(planPrices?.INR?.yearly ?? defaultInrYearlyPrice(rest.code, inrMonthly));
       const payload = {
         ...rest,
         monthlyPriceInr: inrMonthly,
@@ -347,6 +372,26 @@ export default function PlatformPlans() {
     }
   };
 
+  const onCreateOffer = async () => {
+    try {
+      const values = await offerForm.validateFields();
+      const { storageGb, expiresAt, ...rest } = values;
+      await createEnterpriseOffer({
+        ...rest,
+        idempotencyKey: values.idempotencyKey,
+        amount: Number(values.amount),
+        storageMb: gbInputToMb(storageGb),
+        expiresAt: expiresAt.toISOString(),
+      }).unwrap();
+      notify("success", { message: "Private Enterprise offer created" });
+      setOfferOpen(false);
+      offerForm.resetFields();
+    } catch (err) {
+      if (err?.errorFields) return;
+      notify("error", { message: "Offer creation failed", description: Helpers.errorHandler(err) });
+    }
+  };
+
   const columns = useMemo(
     () => [
       {
@@ -370,6 +415,7 @@ export default function PlatformPlans() {
                   Active
                 </Tag>
               )}
+              <Tag color={row.isPublic ? "blue" : "default"} style={{ margin: 0 }}>{row.isPublic ? "Public" : "Private"}</Tag>
             </Space>
           </Flex>
         ),
@@ -483,16 +529,10 @@ export default function PlatformPlans() {
         subtitle="Subscription catalog — limits, support, and included features"
         roleTag="Platform"
         backPath={Constants.Paths.PLATFORM_HOME}
-        extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={openCreate}
-            style={{ background: PRIMARY }}
-          >
-            Create Plan
-          </Button>
-        }
+        extra={<Space wrap>
+          <Button onClick={() => { offerForm.resetFields(); offerForm.setFieldsValue({ idempotencyKey: crypto.randomUUID(), currency: "INR", billingInterval: "monthly" }); setOfferOpen(true); }}>Create Enterprise offer</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate} style={{ background: PRIMARY }}>Create Plan</Button>
+        </Space>}
       >
         <Card styles={{ body: { padding: 0 } }}>
           <QueryStateBoundary
@@ -534,6 +574,28 @@ export default function PlatformPlans() {
               </Card>
             ))}
           </Space> : <Text type="secondary">No Enterprise quote requests yet.</Text>}
+        </Card>
+
+        <Card title="Organization specific Enterprise offers" style={{ marginTop: 18 }}>
+          {enterpriseOffers.length ? <Space direction="vertical" style={{ width: "100%" }} size={10}>
+            {enterpriseOffers.map((offer) => {
+              const providerIds = [
+                ...(offer.plan?.prices ?? []).filter((price) => price.currency === offer.currency && price.billingInterval === offer.billingInterval).map((price) => price.razorpayPlanId ? `base ${price.razorpayPlanId}` : null).filter(Boolean),
+                ...(offer.plan?.taxPlanMappings ?? []).filter((mapping) => mapping.currency === offer.currency && mapping.billingInterval === offer.billingInterval).map((mapping) => `tax inclusive ${mapping.razorpayPlanId}`),
+              ];
+              return <Card key={offer.id} size="small">
+                <Flex justify="space-between" align="flex-start" gap={12} wrap="wrap">
+                  <Flex vertical gap={4}>
+                    <Text strong>{offer.organization?.name} · {offer.plan?.name}</Text>
+                    <Text type="secondary">Offer {offer.id} · {offer.status} · expires {new Date(offer.expiresAt).toLocaleDateString()}</Text>
+                    <Text>{offer.currency} {Number(offer.baseAmount).toLocaleString()} base + {Number(offer.taxAmount).toLocaleString()} tax = {Number(offer.grossAmount).toLocaleString()} / {offer.billingInterval}</Text>
+                    <Text type="secondary">Razorpay plan: {providerIds.length ? providerIds.join(", ") : "Created or verified at checkout"}</Text>
+                  </Flex>
+                  {offer.terms && <Text type="secondary" style={{ maxWidth: 340 }}>{offer.terms}</Text>}
+                </Flex>
+              </Card>;
+            })}
+          </Space> : <Text type="secondary">No custom Enterprise offers yet.</Text>}
         </Card>
       </PageShell>
 
@@ -597,7 +659,7 @@ export default function PlatformPlans() {
             </Col>
           </Row>
           <Divider orientation="left">Recurring base prices by currency (before GST)</Divider>
-          <Text type="secondary">Yearly price defaults to 12× monthly. Edit any currency or billing period before enabling it for checkout.</Text>
+          <Text type="secondary">INR yearly base prices are ₹9,999 for Basic, ₹24,999 for Business, and ₹49,999 for Enterprise. New custom plans default to 12× monthly. All prices are before GST.</Text>
           <Row gutter={12} style={{ marginTop: 12 }}>
             {PRICE_CURRENCIES.map((currency) => (
               <Col xs={24} md={12} key={currency}>
@@ -687,6 +749,9 @@ export default function PlatformPlans() {
               <Form.Item name="isActive" label="Active" valuePropName="checked">
                 <Switch />
               </Form.Item>
+              <Form.Item name="isPublic" label="Visible in public plan catalog" valuePropName="checked">
+                <Switch />
+              </Form.Item>
             </Col>
           </Row>
 
@@ -705,6 +770,73 @@ export default function PlatformPlans() {
               </Col>
             ))}
           </Row>
+        </Form>
+      </Modal>
+
+      <Modal
+        title="Prepare a private Enterprise offer"
+        open={offerOpen}
+        onCancel={() => setOfferOpen(false)}
+        onOk={onCreateOffer}
+        confirmLoading={creatingOffer}
+        destroyOnClose
+        width={760}
+        okButtonProps={{ style: { background: PRIMARY } }}
+      >
+        <Paragraph type="secondary">The offer is scoped to one organization and does not change its current plan. Razorpay mapping and the customer’s choice of Upgrade now or At renewal happen during checkout.</Paragraph>
+        <Form form={offerForm} layout="vertical">
+          <Form.Item name="idempotencyKey" hidden><Input /></Form.Item>
+          <Row gutter={16}>
+            <Col xs={24} md={12}>
+              <Form.Item name="organizationId" label="Organization" rules={[{ required: true }]}>
+                <Select showSearch optionFilterProp="label" options={organizations.map((org) => ({ value: org.id, label: `${org.name} (${org.slug})` }))} placeholder="Choose organization" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={12}>
+              <Form.Item name="name" label="Offer / plan name" rules={[{ required: true }, { min: 2, max: 80 }]}>
+                <Input placeholder="Enterprise Custom" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={12}>
+              <Form.Item name="amount" label="Recurring base price (before tax)" rules={[{ required: true }]}>
+                <InputNumber min={0.01} precision={2} style={{ width: "100%" }} />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={6}>
+              <Form.Item name="currency" label="Currency" rules={[{ required: true }]}>
+                <Select options={PRICE_CURRENCIES.map((value) => ({ value, label: value }))} />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={6}>
+              <Form.Item name="billingInterval" label="Billing period" rules={[{ required: true }]}>
+                <Select options={PRICE_INTERVALS.map((value) => ({ value, label: value }))} />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={12}>
+              <Form.Item name="expiresAt" label="Offer expires" rules={[{ required: true }]}>
+                <DatePicker showTime style={{ width: "100%" }} />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={12}>
+              <Form.Item name="supportTier" label="Support tier">
+                <Select allowClear options={SUPPORT_TIER_OPTIONS} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="description" label="Plan description"><Input.TextArea maxLength={500} /></Form.Item>
+              <Form.Item name="terms" label="Offer terms"><Input.TextArea maxLength={2000} /></Form.Item>
+            </Col>
+          </Row>
+          <Divider orientation="left">Custom limits (blank inherits the Enterprise template)</Divider>
+          <Row gutter={16}>
+            <Col xs={24} md={8}><Form.Item name="maxAgents" label="Users"><InputNumber min={1} style={{ width: "100%" }} /></Form.Item></Col>
+            <Col xs={24} md={8}><Form.Item name="maxOrgAdmins" label="Org admins"><InputNumber min={1} style={{ width: "100%" }} /></Form.Item></Col>
+            <Col xs={24} md={8}><Form.Item name="maxTicketsMonth" label="Tickets / month"><InputNumber min={1} style={{ width: "100%" }} /></Form.Item></Col>
+            <Col xs={24} md={8}><Form.Item name="maxContacts" label="Customers"><InputNumber min={1} style={{ width: "100%" }} /></Form.Item></Col>
+            <Col xs={24} md={8}><Form.Item name="storageGb" label="Storage (GB)"><InputNumber min={1} style={{ width: "100%" }} /></Form.Item></Col>
+          </Row>
+          <Divider orientation="left">Feature overrides (blank inherits the Enterprise template)</Divider>
+          <Row gutter={[12, 0]}>{PLAN_FEATURE_DEFS.map((feature) => <Col xs={24} sm={12} key={feature.key}><Form.Item name={feature.key} label={feature.label} valuePropName="checked"><Switch /></Form.Item></Col>)}</Row>
         </Form>
       </Modal>
     </AppLayout>

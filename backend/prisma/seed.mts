@@ -70,6 +70,7 @@ const PLANS = [
     featureMultiBranch: true,
     featureLiveChat: false,
     isActive: true,
+    isPublic: true,
   },
   {
     code: "BUSINESS",
@@ -96,6 +97,7 @@ const PLANS = [
     featureMultiBranch: true,
     featureLiveChat: true,
     isActive: true,
+    isPublic: true,
   },
   {
     code: "ENTERPRISE",
@@ -122,8 +124,15 @@ const PLANS = [
     featureMultiBranch: true,
     featureLiveChat: true,
     isActive: true,
+    isPublic: true,
   },
 ];
+
+const INR_YEARLY_BASE_PRICES: Record<string, number> = {
+  BASIC: 9999,
+  BUSINESS: 24999,
+  ENTERPRISE: 49999,
+};
 
 /** Ensure demo org owner exists with ORG_ADMIN portal role (idempotent). */
 async function upsertDemoOrgAdmin(
@@ -183,6 +192,35 @@ async function main() {
     });
   }
   console.log("Plans seeded (Basic / Business / Enterprise)");
+
+  // The currency-price migration backfills plans that already exist. On a fresh
+  // database, however, migrations run before this seed creates those plans.
+  // Keep the self-service INR prices available after every fresh seed.
+  for (const code of ["BASIC", "BUSINESS", "ENTERPRISE"] as const) {
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { code } });
+    for (const [billingInterval, amount] of [
+      ["monthly", plan.monthlyPriceInr],
+      ["yearly", INR_YEARLY_BASE_PRICES[code]],
+    ] as const) {
+      await prisma.planPrice.upsert({
+        where: {
+          planId_billingInterval_currency: {
+            planId: plan.id,
+            billingInterval,
+            currency: "INR",
+          },
+        },
+        update: { amount, ...(billingInterval === "yearly" ? { razorpayPlanId: null } : {}) },
+        create: {
+          planId: plan.id,
+          billingInterval,
+          currency: "INR",
+          amount,
+        },
+      });
+    }
+  }
+  console.log("INR monthly and yearly prices seeded for Basic, Business, and Enterprise");
 
   const platformEmail = (
     normalizeSeedEnv("PLATFORM_SA_EMAIL") || getRequiredEnv("SA_L1_EMAIL")

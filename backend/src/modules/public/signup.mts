@@ -1,13 +1,18 @@
 import { prisma } from "@/lib/prisma.mts";
 import BcryptService from "@/lib/brcypt.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
+import { NotificationType, Role } from "@prisma/client.ts";
 import { seedOrgCategories } from "@/lib/orgCategorySeed.mts";
 import { seedOrgRoles, seedOrgStructure } from "@/lib/orgRoleSeed.mts";
 import {
   createRazorpaySubscriptionForSignup,
+  cancelPendingRazorpaySubscription,
   ensureTaxedRazorpayPlanPrice,
+  findSignupAuthorizationPayment,
   fetchRazorpaySubscription,
+  getRazorpayPayment,
   getRazorpayKeyId,
+  verifyRazorpayPlanPrice,
   verifySubscriptionSignature,
 } from "@/modules/orgPlan/billing.mts";
 
@@ -20,7 +25,7 @@ function fromEpoch(value: unknown): Date | null {
 
 export async function listPublicPlans() {
   return prisma.plan.findMany({
-    where: { isActive: true },
+    where: { isActive: true, isPublic: true },
     orderBy: [{ sortOrder: "asc" }, { code: "asc" }],
     select: {
       id: true, code: true, name: true, description: true, monthlyPriceInr: true, trialDays: true,
@@ -42,79 +47,120 @@ export async function startPublicSignup(input: {
   const email = input.adminEmail.trim().toLowerCase();
   const phone = input.adminPhone.trim();
   const slug = input.organizationSlug.trim().toLowerCase();
-  await prisma.pendingOrganizationSignup.updateMany({
-    where: { status: "pending", expiresAt: { lt: new Date() } },
-    data: { status: "expired", passwordHash: null },
-  });
   const currency = input.currency.toUpperCase();
   const billingInterval = input.billingInterval;
-  const [plan, existingUser, existingOrg, pending, priorTrial] = await Promise.all([
-    prisma.plan.findFirst({ where: { code: { equals: input.planCode.toUpperCase(), not: "ENTERPRISE" }, isActive: true, monthlyPriceInr: { gt: 0 }, prices: { some: { currency, billingInterval } } }, include: { prices: { where: { currency, billingInterval }, take: 1 } } }),
-    prisma.user.findFirst({ where: { email }, select: { id: true } }),
-    prisma.organization.findUnique({ where: { slug }, select: { id: true } }),
-    prisma.pendingOrganizationSignup.findFirst({
-      where: { status: "pending", expiresAt: { gt: new Date() }, OR: [{ adminEmail: email }, { adminPhone: phone }, { organizationSlug: slug }] },
-      select: { id: true },
-    }),
-    prisma.pendingOrganizationSignup.findFirst({
-      where: { status: "completed", trialEndsAt: { not: null }, OR: [{ adminEmail: email }, { adminPhone: phone }] },
-      select: { id: true },
-    }),
-  ]);
+  const plan = await prisma.plan.findFirst({
+    where: { code: { equals: input.planCode.toUpperCase(), not: "ENTERPRISE" }, isActive: true, isPublic: true, prices: { some: { currency, billingInterval } } },
+    include: { prices: { where: { currency, billingInterval }, take: 1 } },
+  });
   if (!plan) throw new AppError("The selected plan is unavailable.", 404);
   const price = plan.prices[0];
   if (!price) throw new AppError(`A ${currency} ${billingInterval} price is not configured for this plan yet.`, 409);
-  if (existingUser) throw new AppError("An account already uses this email. Sign in or contact your organization administrator.", 409);
-  if (existingOrg) throw new AppError("That workspace address is already in use.", 409);
-  if (pending) throw new AppError("A signup checkout is already in progress for this email or phone.", 409);
-
-  const trialDays = priorTrial ? 0 : plan.trialDays;
   const passwordHash = await BcryptService.hashPassword(input.password);
   const tax = await ensureTaxedRazorpayPlanPrice(plan, price, input.billingCountry);
   const razorpayPlanId = tax.razorpayPlanId;
-  const signup = await prisma.pendingOrganizationSignup.create({
-    data: {
-      organizationName: input.organizationName.trim(),
-      organizationSlug: slug,
-      adminName: input.adminName.trim(),
-      adminEmail: email,
-      adminPhone: phone,
-      passwordHash,
-      planId: plan.id,
-      razorpayPlanId,
-      currency,
-      billingInterval,
-      price: price.amount,
-      billingCountry: tax.taxJurisdiction,
-      billingState: input.billingState?.trim() || null,
-      gstin: input.gstin?.trim() || null,
-      taxableAmount: tax.taxableAmount,
-      taxRateBps: tax.taxRateBps,
-      taxAmount: tax.taxAmount,
-      grossAmount: tax.grossAmount,
-      taxJurisdiction: tax.taxJurisdiction,
-      expiresAt: new Date(Date.now() + SIGNUP_TTL_MS),
-      trialEndsAt: trialDays ? new Date(Date.now() + trialDays * 86_400_000) : null,
-    },
+
+  const allocation = await prisma.$transaction(async (tx) => {
+    const locks = [`signup-email:${email}`, `signup-phone:${phone}`, `signup-slug:${slug}`].sort();
+    for (const lock of locks) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))`;
+    const [existingUser, existingOrg, pending, priorTrial] = await Promise.all([
+      tx.user.findFirst({ where: { email }, select: { id: true } }),
+      tx.organization.findUnique({ where: { slug }, select: { id: true } }),
+      tx.pendingOrganizationSignup.findFirst({
+        where: { OR: [{ adminEmail: email }, { adminPhone: phone }, { organizationSlug: slug }] },
+        orderBy: { createdAt: "desc" },
+      }),
+      tx.pendingOrganizationSignup.findFirst({
+        where: { trialEndsAt: { not: null }, OR: [{ adminEmail: email }, { adminPhone: phone }] },
+        select: { id: true },
+      }),
+    ]);
+    if (existingUser) throw new AppError("An account already uses this email. Sign in or contact your organization administrator.", 409);
+    if (existingOrg) throw new AppError("That workspace address is already in use.", 409);
+    if (pending && ["pending", "reconciliation_required", "expired", "failed"].includes(pending.status)) return { kind: "existing" as const, pending };
+
+    const trialDays = billingInterval === "monthly" && !priorTrial ? plan.trialDays : 0;
+    const createdAt = new Date();
+    const signup = await tx.pendingOrganizationSignup.create({
+      data: {
+        organizationName: input.organizationName.trim(), organizationSlug: slug,
+        adminName: input.adminName.trim(), adminEmail: email, adminPhone: phone, passwordHash,
+        planId: plan.id, razorpayPlanId, currency, billingInterval, price: price.amount,
+        billingCountry: tax.taxJurisdiction, billingState: input.billingState?.trim() || null,
+        gstin: input.gstin?.trim() || null, taxableAmount: tax.taxableAmount,
+        taxRateBps: tax.taxRateBps, taxAmount: tax.taxAmount, grossAmount: tax.grossAmount,
+        taxJurisdiction: tax.taxJurisdiction, expiresAt: new Date(createdAt.getTime() + SIGNUP_TTL_MS),
+        trialEndsAt: trialDays ? new Date(createdAt.getTime() + trialDays * 86_400_000) : null,
+      },
+    });
+    return { kind: "created" as const, signup, trialDays };
   });
 
+  if (allocation.kind === "existing") {
+    const signup = allocation.pending;
+    const sameIdentity = signup.adminEmail === email && signup.adminPhone === phone && signup.organizationSlug === slug;
+    if (!signup.razorpaySubscriptionId) {
+      await prisma.pendingOrganizationSignup.update({ where: { id: signup.id }, data: { status: "reconciliation_required" } });
+      throw new AppError("An earlier signup has an uncertain Razorpay result. Contact SupportMi to reconcile it before starting another checkout.", 409);
+    }
+    const remote = await fetchRazorpaySubscription(signup.razorpaySubscriptionId);
+    if (remote.id !== signup.razorpaySubscriptionId || remote.plan_id !== signup.razorpayPlanId || remote.notes?.supportmi_signup_id !== signup.id) {
+      await prisma.pendingOrganizationSignup.update({ where: { id: signup.id }, data: { status: "reconciliation_required" } });
+      throw new AppError("The earlier signup does not match its Razorpay subscription. Contact SupportMi before retrying.", 409);
+    }
+    if (["authenticated", "active"].includes(String(remote.status))) {
+      if (!sameIdentity || !signup.passwordHash) throw new AppError("Razorpay authorized the earlier signup. Contact SupportMi to finish account recovery.", 409);
+      const authorizationPaymentId = remote.payment_id ?? await findSignupAuthorizationPayment(remote, signup.adminPhone, signup.currency);
+      return finalizeSignup(signup.id, remote, authorizationPaymentId ?? null);
+    }
+    const remoteExpiry = Number(remote.expire_by) * 1000;
+    const canResume = ["created", "pending"].includes(String(remote.status)) && remoteExpiry > Date.now();
+    const sameCheckout = Boolean(
+      sameIdentity && signup.planId === plan.id && signup.currency === currency && signup.billingInterval === billingInterval &&
+      signup.organizationName === input.organizationName.trim() && signup.adminName === input.adminName.trim() &&
+      signup.billingState === (input.billingState?.trim() || null) && signup.gstin === (input.gstin?.trim() || null) &&
+      signup.taxJurisdiction === tax.taxJurisdiction && Number(signup.taxableAmount) === tax.taxableAmount &&
+      Number(signup.taxAmount) === tax.taxAmount && Number(signup.grossAmount) === tax.grossAmount && signup.passwordHash &&
+      await BcryptService.comparePassword(input.password, signup.passwordHash)
+    );
+    if (canResume) {
+      if (!sameCheckout) throw new AppError("A signup checkout is already open for this email, phone, or workspace. Finish it before choosing different details.", 409);
+      const previousPlan = await prisma.plan.findUnique({ where: { id: signup.planId }, select: { code: true, name: true } });
+      const trialDays = signup.trialEndsAt ? Math.max(0, Math.round((signup.trialEndsAt.getTime() - signup.createdAt.getTime()) / 86_400_000)) : 0;
+      return {
+        signupId: signup.id, subscriptionId: signup.razorpaySubscriptionId, keyId: getRazorpayKeyId(),
+        plan: { code: previousPlan?.code, name: previousPlan?.name, price: Number(signup.price), taxableAmount: Number(signup.taxableAmount), taxRateBps: signup.taxRateBps, taxAmount: Number(signup.taxAmount), grossAmount: Number(signup.grossAmount), taxJurisdiction: signup.taxJurisdiction, currency: signup.currency, billingInterval: signup.billingInterval },
+        trialDays, prefill: { name: signup.adminName, email: signup.adminEmail, contact: signup.adminPhone },
+      };
+    }
+    if (["cancelled", "expired"].includes(String(remote.status))) {
+      await prisma.pendingOrganizationSignup.update({ where: { id: signup.id }, data: { status: "reconciled_cancelled", passwordHash: null } });
+    } else {
+      await cancelPendingRazorpaySubscription(signup.razorpaySubscriptionId);
+      await prisma.pendingOrganizationSignup.update({ where: { id: signup.id }, data: { status: "reconciled_cancelled", passwordHash: null } });
+    }
+    return startPublicSignup(input);
+  }
+
+  const { signup, trialDays } = allocation;
+  let createdRemote: any;
   try {
-    const remote = await createRazorpaySubscriptionForSignup({
+    createdRemote = await createRazorpaySubscriptionForSignup({
       planId: razorpayPlanId,
       subscriptionId: signup.id,
       trialDays,
       billingInterval,
     });
-    if (typeof remote?.id !== "string" || !remote.id.startsWith("sub_")) {
+    if (typeof createdRemote?.id !== "string" || !createdRemote.id.startsWith("sub_")) {
       throw new AppError("Razorpay returned an invalid subscription reference.", 502);
     }
     await prisma.pendingOrganizationSignup.update({
       where: { id: signup.id },
-      data: { razorpaySubscriptionId: remote.id },
+      data: { razorpaySubscriptionId: createdRemote.id },
     });
     return {
       signupId: signup.id,
-      subscriptionId: remote.id,
+      subscriptionId: createdRemote.id,
       keyId: getRazorpayKeyId(),
       plan: { code: plan.code, name: plan.name, price: Number(price.amount), ...tax, currency, billingInterval },
       trialDays,
@@ -122,8 +168,8 @@ export async function startPublicSignup(input: {
     };
   } catch (error) {
     await prisma.pendingOrganizationSignup.update({
-      where: { id: signup.id }, data: { status: "failed", passwordHash: null },
-    });
+      where: { id: signup.id }, data: { status: "reconciliation_required", ...(typeof createdRemote?.id === "string" && createdRemote.id.startsWith("sub_") ? { razorpaySubscriptionId: createdRemote.id } : {}) },
+    }).catch(() => undefined);
     throw error;
   }
 }
@@ -137,12 +183,25 @@ async function finalizeSignup(pendingId: string, remote: any, paymentId: string 
     const organization = await prisma.organization.findUnique({ where: { id: pending.organizationId }, select: { name: true, slug: true } });
     return { completed: true, organization, adminEmail: pending.adminEmail };
   }
-  if (pending.status !== "pending" || !pending.passwordHash || pending.expiresAt < new Date()) {
+  if (!["pending", "reconciliation_required", "expired"].includes(pending.status) || !pending.passwordHash) {
     throw new AppError("This signup checkout expired. Start again to create your workspace.", 410);
   }
   if (remote.id !== pending.razorpaySubscriptionId || remote.plan_id !== pending.razorpayPlanId ||
-      remote.notes?.supportmi_signup_id !== pending.id || !["authenticated", "active"].includes(String(remote.status))) {
+      remote.notes?.supportmi_signup_id !== pending.id || Number(remote.quantity) !== 1 || !["authenticated", "active"].includes(String(remote.status))) {
     throw new AppError("Razorpay has not authorized this signup subscription.", 409);
+  }
+  const verifiedPaymentId = paymentId ?? remote.payment_id;
+  if (typeof verifiedPaymentId !== "string" || !verifiedPaymentId.startsWith("pay_")) {
+    throw new AppError("Razorpay has not confirmed a subscription authorization payment.", 409);
+  }
+  const [providerPayment] = await Promise.all([
+    getRazorpayPayment(verifiedPaymentId),
+    verifyRazorpayPlanPrice(pending.razorpayPlanId, Number(pending.grossAmount), pending.currency, pending.billingInterval),
+  ]);
+  if (providerPayment.id !== verifiedPaymentId || (providerPayment.subscription_id && providerPayment.subscription_id !== remote.id) ||
+      String(providerPayment.currency).toUpperCase() !== pending.currency ||
+      !["authorized", "captured", "refunded"].includes(String(providerPayment.status))) {
+    throw new AppError("The subscription authorization payment does not match this signup.", 409);
   }
 
   const now = new Date();
@@ -155,7 +214,7 @@ async function finalizeSignup(pendingId: string, remote: any, paymentId: string 
       const organization = await tx.organization.findUnique({ where: { id: latest.organizationId }, select: { name: true, slug: true } });
       return { completed: true, organization, adminEmail: latest.adminEmail };
     }
-    if (latest.expiresAt < new Date() || !latest.passwordHash) throw new AppError("This signup checkout expired. Start again.", 410);
+    if (!["pending", "reconciliation_required", "expired"].includes(latest.status) || !latest.passwordHash) throw new AppError("This signup checkout cannot be finalized. Contact SupportMi for account recovery.", 409);
 
     const [user, orgBySlug] = await Promise.all([
       tx.user.findFirst({ where: { email: latest.adminEmail }, select: { id: true } }),
@@ -200,7 +259,7 @@ async function finalizeSignup(pendingId: string, remote: any, paymentId: string 
         trialEndsAt: latest.trialEndsAt,
         currentStart: fromEpoch(remote.current_start),
         currentEnd: fromEpoch(remote.current_end),
-        lastPaymentId: paymentId,
+        lastPaymentId: verifiedPaymentId,
       },
     });
     await tx.pendingOrganizationSignup.update({
@@ -212,15 +271,15 @@ async function finalizeSignup(pendingId: string, remote: any, paymentId: string 
 }
 
 export async function verifyPublicSignup(input: {
-  signupId: string; paymentId: string; subscriptionId: string; signature: string;
+  signupId: string; razorpayPaymentId: string; razorpaySubscriptionId: string; razorpaySignature: string;
 }) {
-  if (!verifySubscriptionSignature(input.paymentId, input.subscriptionId, input.signature)) {
+  if (!verifySubscriptionSignature(input.razorpayPaymentId, input.razorpaySubscriptionId, input.razorpaySignature)) {
     throw new AppError("Razorpay could not verify this signup payment.", 400);
   }
   const signup = await prisma.pendingOrganizationSignup.findUnique({ where: { id: input.signupId } });
-  if (!signup || signup.razorpaySubscriptionId !== input.subscriptionId) throw new AppError("Signup checkout was not found.", 404);
-  const remote = await fetchRazorpaySubscription(input.subscriptionId);
-  return finalizeSignup(input.signupId, remote, input.paymentId);
+  if (!signup || signup.razorpaySubscriptionId !== input.razorpaySubscriptionId) throw new AppError("Signup checkout was not found.", 404);
+  const remote = await fetchRazorpaySubscription(input.razorpaySubscriptionId);
+  return finalizeSignup(input.signupId, remote, input.razorpayPaymentId);
 }
 
 export async function finalizePublicSignupFromWebhook(remote: any) {
@@ -236,9 +295,23 @@ export async function submitEnterpriseQuote(input: {
   requestedUsers: number; requestedAdmins: number; expectedTicketsPerMonth: number;
   requestedStorageGb: number; billingInterval: string; currency: string; requirements?: string;
 }) {
-  const quote = await prisma.enterpriseQuoteRequest.create({
-    data: { ...input, contactEmail: input.contactEmail.trim().toLowerCase(), currency: input.currency.toUpperCase(), requirements: input.requirements?.trim() || null },
-    select: { id: true, organizationName: true },
+  const quote = await prisma.$transaction(async (tx) => {
+    const created = await tx.enterpriseQuoteRequest.create({
+      data: { ...input, contactEmail: input.contactEmail.trim().toLowerCase(), currency: input.currency.toUpperCase(), requirements: input.requirements?.trim() || null },
+      select: { id: true, organizationName: true },
+    });
+    const platformAdmins = await tx.user.findMany({
+      where: { role: Role.PLATFORM_SUPER_ADMIN, isActive: true }, select: { id: true },
+    });
+    if (platformAdmins.length) {
+      await tx.notification.createMany({ data: platformAdmins.map(({ id }) => ({
+        recipientId: id, type: NotificationType.ENTERPRISE_QUOTE_REQUEST,
+        title: "New Enterprise quote request",
+        body: `${created.organizationName} submitted an Enterprise quote request.`,
+        entityType: "EnterpriseQuoteRequest", entityId: created.id,
+      })) });
+    }
+    return created;
   });
   return { requestId: quote.id, organizationName: quote.organizationName };
 }

@@ -1,9 +1,12 @@
 import { prisma } from "@/lib/prisma.mts";
+import { createHash, randomUUID } from "node:crypto";
 import BcryptService from "@/lib/brcypt.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
 import { seedOrgCategories } from "@/lib/orgCategorySeed.mts";
 import { seedOrgRoles, seedOrgStructure } from "@/lib/orgRoleSeed.mts";
+import { amountToRazorpaySubunits } from "@/modules/orgPlan/billingMath.mts";
+import { calculateSubscriptionTax } from "@/modules/orgPlan/subscriptionTax.mts";
 import {
   AuditAction,
   ActorType,
@@ -20,6 +23,7 @@ import type {
   CreatePlatformOperatorDtoType,
   UpdatePlatformOperatorDtoType,
   PlatformAuditQueryDtoType,
+  CreateEnterprisePlanOfferDtoType,
 } from "./dto.mts";
 
 function currentUtcMonthKey(): number {
@@ -31,12 +35,85 @@ class PlatformService {
   async listPlans() {
     return prisma.plan.findMany({
       orderBy: [{ sortOrder: "asc" }, { isActive: "desc" }, { code: "asc" }],
-      include: { prices: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] } },
+      include: { prices: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] }, taxPlanMappings: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] } },
     });
   }
 
   async listEnterpriseQuotes() {
     return prisma.enterpriseQuoteRequest.findMany({ orderBy: [{ status: "asc" }, { createdAt: "desc" }], take: 200 });
+  }
+
+  async listEnterpriseOffers() {
+    await prisma.organizationPlanOffer.updateMany({ where: { status: "offered", expiresAt: { lt: new Date() } }, data: { status: "expired" } });
+    return prisma.organizationPlanOffer.findMany({
+      include: {
+        organization: { select: { id: true, name: true, slug: true } },
+        plan: { include: { prices: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] }, taxPlanMappings: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] } } },
+      },
+      orderBy: [{ status: "asc" }, { createdAt: "desc" }], take: 300,
+    });
+  }
+
+  async createEnterpriseOffer(dto: CreateEnterprisePlanOfferDtoType, actor: JWTPayload) {
+    const requestHash = createHash("sha256")
+      .update(JSON.stringify(Object.entries(dto).filter(([key]) => key !== "idempotencyKey").sort(([left], [right]) => left.localeCompare(right))))
+      .digest("hex");
+    amountToRazorpaySubunits(dto.amount, dto.currency);
+    const [organization, template] = await Promise.all([
+      prisma.organization.findUnique({ where: { id: dto.organizationId }, select: { id: true, name: true, billingCountry: true } }),
+      prisma.plan.findUnique({ where: { code: "ENTERPRISE" } }),
+    ]);
+    if (!organization) throw new AppError("Organization not found", 404);
+    if (!template) throw new AppError("The Enterprise base plan is missing. Restore it before creating a custom offer.", 409);
+    const tax = calculateSubscriptionTax({ baseAmount: dto.amount, currency: dto.currency, country: organization.billingCountry });
+    const code = `ENT_${randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase()}`;
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${dto.idempotencyKey}, 0))`;
+      const existingOffer = await tx.organizationPlanOffer.findUnique({ where: { idempotencyKey: dto.idempotencyKey }, include: { plan: true, organization: { select: { id: true, name: true, slug: true } } } });
+      if (existingOffer) {
+        if (existingOffer.requestHash !== requestHash) throw new AppError("This idempotency key was already used for a different Enterprise offer request.", 409);
+        return { offer: existingOffer, created: false };
+      }
+      const plan = await tx.plan.create({ data: {
+        code, name: dto.name, description: dto.description ?? null,
+        supportTier: dto.supportTier ?? template.supportTier,
+        sortOrder: Math.max(template.sortOrder + 1000, 1000),
+        maxAgents: dto.maxAgents === undefined ? template.maxAgents : dto.maxAgents,
+        maxOrgAdmins: dto.maxOrgAdmins === undefined ? template.maxOrgAdmins : dto.maxOrgAdmins,
+        maxTicketsMonth: dto.maxTicketsMonth === undefined ? template.maxTicketsMonth : dto.maxTicketsMonth,
+        maxContacts: dto.maxContacts === undefined ? template.maxContacts : dto.maxContacts,
+        storageMb: dto.storageMb === undefined ? template.storageMb : dto.storageMb,
+        monthlyPriceInr: dto.currency === "INR" && dto.billingInterval === "monthly" ? Math.round(dto.amount) : 0,
+        trialDays: 0, isActive: true, isPublic: false,
+        featureTicketing: dto.featureTicketing ?? template.featureTicketing,
+        featureAssignAgents: dto.featureAssignAgents ?? template.featureAssignAgents,
+        featureEmailNotifications: dto.featureEmailNotifications ?? template.featureEmailNotifications,
+        featureAuditLogs: dto.featureAuditLogs ?? template.featureAuditLogs,
+        featureRbac: dto.featureRbac ?? template.featureRbac,
+        featureReports: dto.featureReports ?? template.featureReports,
+        featureSla: dto.featureSla ?? template.featureSla,
+        featureMfa: dto.featureMfa ?? template.featureMfa,
+        featureMultiBranch: dto.featureMultiBranch ?? template.featureMultiBranch,
+        featureLiveChat: dto.featureLiveChat ?? template.featureLiveChat,
+      } });
+      await tx.planPrice.create({ data: { planId: plan.id, billingInterval: dto.billingInterval, currency: dto.currency, amount: dto.amount } });
+      const offer = await tx.organizationPlanOffer.create({ data: {
+        idempotencyKey: dto.idempotencyKey, requestHash, organizationId: organization.id, planId: plan.id, billingInterval: dto.billingInterval,
+        currency: dto.currency, baseAmount: dto.amount, taxableAmount: tax.taxableAmount,
+        taxRateBps: tax.taxRateBps, taxAmount: tax.taxAmount, grossAmount: tax.grossAmount,
+        taxJurisdiction: tax.taxJurisdiction, expiresAt: new Date(dto.expiresAt),
+        terms: dto.terms ?? null, createdBy: actor.id,
+      }, include: { plan: true, organization: { select: { id: true, name: true, slug: true } } } });
+      return { offer, created: true };
+    });
+    const offer = result.offer;
+    if (result.created) void AuditService.log({
+      action: AuditAction.PLAN_CREATED, entityType: "OrganizationPlanOffer", entityId: offer.id,
+      actorName: actor.name, actorType: ActorType.USER, performedByUserId: actor.id,
+      organizationId: organization.id,
+      detail: { offerId: offer.id, planCode: offer.plan.code, currency: offer.currency, billingInterval: offer.billingInterval, grossAmount: Number(offer.grossAmount) },
+    }).catch(console.error);
+    return offer;
   }
 
   async updateEnterpriseQuoteStatus(id: string, status: string) {
@@ -111,6 +188,11 @@ class PlatformService {
       where: { code: code.toUpperCase() },
     });
     if (!existing) throw new AppError("Plan not found", 404);
+    const hasOpenOffer = await prisma.organizationPlanOffer.findFirst({ where: { planId: existing.id, status: { in: ["offered", "accepted"] }, expiresAt: { gt: new Date() } }, select: { id: true } });
+    if (hasOpenOffer && Object.keys(dto).length > 0) throw new AppError("This plan has an open Enterprise offer. Close or let the offer expire before editing its terms.", 409);
+    if (dto.isPublic === true && await prisma.organizationPlanOffer.findFirst({ where: { planId: existing.id }, select: { id: true } })) {
+      throw new AppError("An organization specific Enterprise plan cannot be made public.", 409);
+    }
     const { priceMappings, ...planDto } = dto;
     const plan = await prisma.plan.update({
       where: { code: existing.code },

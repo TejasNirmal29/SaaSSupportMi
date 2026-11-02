@@ -395,6 +395,7 @@ export const ModelName = {
   RazorpayWebhookEvent: 'RazorpayWebhookEvent',
   PendingOrganizationSignup: 'PendingOrganizationSignup',
   EnterpriseQuoteRequest: 'EnterpriseQuoteRequest',
+  OrganizationPlanOffer: 'OrganizationPlanOffer',
   IdCounter: 'IdCounter',
   OrgRole: 'OrgRole',
   Department: 'Department',
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "idCounter" | "orgRole" | "department" | "user" | "customerType" | "customerCategory" | "customer" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification"
+    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "user" | "customerType" | "customerCategory" | "customer" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1247,6 +1248,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EnterpriseQuoteRequestCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EnterpriseQuoteRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    OrganizationPlanOffer: {
+      payload: Prisma.$OrganizationPlanOfferPayload<ExtArgs>
+      fields: Prisma.OrganizationPlanOfferFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrganizationPlanOfferFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrganizationPlanOfferFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload>
+        }
+        findFirst: {
+          args: Prisma.OrganizationPlanOfferFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrganizationPlanOfferFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload>
+        }
+        findMany: {
+          args: Prisma.OrganizationPlanOfferFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload>[]
+        }
+        create: {
+          args: Prisma.OrganizationPlanOfferCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload>
+        }
+        createMany: {
+          args: Prisma.OrganizationPlanOfferCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrganizationPlanOfferCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload>[]
+        }
+        delete: {
+          args: Prisma.OrganizationPlanOfferDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload>
+        }
+        update: {
+          args: Prisma.OrganizationPlanOfferUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload>
+        }
+        deleteMany: {
+          args: Prisma.OrganizationPlanOfferDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrganizationPlanOfferUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrganizationPlanOfferUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload>[]
+        }
+        upsert: {
+          args: Prisma.OrganizationPlanOfferUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPlanOfferPayload>
+        }
+        aggregate: {
+          args: Prisma.OrganizationPlanOfferAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrganizationPlanOffer>
+        }
+        groupBy: {
+          args: Prisma.OrganizationPlanOfferGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationPlanOfferGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrganizationPlanOfferCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationPlanOfferCountAggregateOutputType> | number
         }
       }
     }
@@ -2943,6 +3018,7 @@ export const PlanScalarFieldEnum = {
   featureMultiBranch: 'featureMultiBranch',
   featureLiveChat: 'featureLiveChat',
   isActive: 'isActive',
+  isPublic: 'isPublic',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3164,6 +3240,31 @@ export const EnterpriseQuoteRequestScalarFieldEnum = {
 } as const
 
 export type EnterpriseQuoteRequestScalarFieldEnum = (typeof EnterpriseQuoteRequestScalarFieldEnum)[keyof typeof EnterpriseQuoteRequestScalarFieldEnum]
+
+
+export const OrganizationPlanOfferScalarFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  organizationId: 'organizationId',
+  planId: 'planId',
+  billingInterval: 'billingInterval',
+  currency: 'currency',
+  baseAmount: 'baseAmount',
+  taxableAmount: 'taxableAmount',
+  taxRateBps: 'taxRateBps',
+  taxAmount: 'taxAmount',
+  grossAmount: 'grossAmount',
+  taxJurisdiction: 'taxJurisdiction',
+  expiresAt: 'expiresAt',
+  status: 'status',
+  terms: 'terms',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationPlanOfferScalarFieldEnum = (typeof OrganizationPlanOfferScalarFieldEnum)[keyof typeof OrganizationPlanOfferScalarFieldEnum]
 
 
 export const IdCounterScalarFieldEnum = {
@@ -3927,6 +4028,7 @@ export type GlobalOmitConfig = {
   razorpayWebhookEvent?: Prisma.RazorpayWebhookEventOmit
   pendingOrganizationSignup?: Prisma.PendingOrganizationSignupOmit
   enterpriseQuoteRequest?: Prisma.EnterpriseQuoteRequestOmit
+  organizationPlanOffer?: Prisma.OrganizationPlanOfferOmit
   idCounter?: Prisma.IdCounterOmit
   orgRole?: Prisma.OrgRoleOmit
   department?: Prisma.DepartmentOmit

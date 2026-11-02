@@ -306,6 +306,7 @@ export type OrganizationWhereInput = {
   notifications?: Prisma.NotificationListRelationFilter
   billingOperations?: Prisma.OrganizationBillingOperationListRelationFilter
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxListRelationFilter
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferListRelationFilter
   idCounters?: Prisma.IdCounterListRelationFilter
   savedViews?: Prisma.TicketSavedViewListRelationFilter
   cannedResponses?: Prisma.CannedResponseListRelationFilter
@@ -344,6 +345,7 @@ export type OrganizationOrderByWithRelationInput = {
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   billingOperations?: Prisma.OrganizationBillingOperationOrderByRelationAggregateInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxOrderByRelationAggregateInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferOrderByRelationAggregateInput
   idCounters?: Prisma.IdCounterOrderByRelationAggregateInput
   savedViews?: Prisma.TicketSavedViewOrderByRelationAggregateInput
   cannedResponses?: Prisma.CannedResponseOrderByRelationAggregateInput
@@ -385,6 +387,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   notifications?: Prisma.NotificationListRelationFilter
   billingOperations?: Prisma.OrganizationBillingOperationListRelationFilter
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxListRelationFilter
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferListRelationFilter
   idCounters?: Prisma.IdCounterListRelationFilter
   savedViews?: Prisma.TicketSavedViewListRelationFilter
   cannedResponses?: Prisma.CannedResponseListRelationFilter
@@ -464,6 +467,7 @@ export type OrganizationCreateInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -501,6 +505,7 @@ export type OrganizationUncheckedCreateInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -538,6 +543,7 @@ export type OrganizationUpdateInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -575,6 +581,7 @@ export type OrganizationUncheckedUpdateInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -823,6 +830,20 @@ export type OrganizationUpdateOneRequiredWithoutSubscriptionChargesNestedInput =
   upsert?: Prisma.OrganizationUpsertWithoutSubscriptionChargesInput
   connect?: Prisma.OrganizationWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSubscriptionChargesInput, Prisma.OrganizationUpdateWithoutSubscriptionChargesInput>, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionChargesInput>
+}
+
+export type OrganizationCreateNestedOneWithoutEnterprisePlanOffersInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEnterprisePlanOffersInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutEnterprisePlanOffersNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEnterprisePlanOffersInput
+  upsert?: Prisma.OrganizationUpsertWithoutEnterprisePlanOffersInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutEnterprisePlanOffersInput, Prisma.OrganizationUpdateWithoutEnterprisePlanOffersInput>, Prisma.OrganizationUncheckedUpdateWithoutEnterprisePlanOffersInput>
 }
 
 export type OrganizationCreateNestedOneWithoutIdCountersInput = {
@@ -1082,6 +1103,7 @@ export type OrganizationCreateWithoutPlanInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -1118,6 +1140,7 @@ export type OrganizationUncheckedCreateWithoutPlanInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1201,6 +1224,7 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -1237,6 +1261,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1289,6 +1314,7 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -1325,6 +1351,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1360,6 +1387,7 @@ export type OrganizationCreateWithoutBillingOperationsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -1396,6 +1424,7 @@ export type OrganizationUncheckedCreateWithoutBillingOperationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1448,6 +1477,7 @@ export type OrganizationUpdateWithoutBillingOperationsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -1484,6 +1514,7 @@ export type OrganizationUncheckedUpdateWithoutBillingOperationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1520,6 +1551,7 @@ export type OrganizationCreateWithoutSubscriptionEmailsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -1556,6 +1588,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionEmailsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1608,6 +1641,7 @@ export type OrganizationUpdateWithoutSubscriptionEmailsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -1644,6 +1678,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionEmailsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1681,6 +1716,7 @@ export type OrganizationCreateWithoutSubscriptionChargesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -1717,6 +1753,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionChargesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1769,6 +1806,7 @@ export type OrganizationUpdateWithoutSubscriptionChargesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -1805,12 +1843,177 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionChargesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutEnterprisePlanOffersInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutOrganizationsInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  planId: string
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutEnterprisePlanOffersInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput>
+}
+
+export type OrganizationUpsertWithoutEnterprisePlanOffersInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedUpdateWithoutEnterprisePlanOffersInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutEnterprisePlanOffersInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedUpdateWithoutEnterprisePlanOffersInput>
+}
+
+export type OrganizationUpdateWithoutEnterprisePlanOffersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutOrganizationsNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutEnterprisePlanOffersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutIdCountersInput = {
@@ -1841,6 +2044,7 @@ export type OrganizationCreateWithoutIdCountersInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
@@ -1877,6 +2081,7 @@ export type OrganizationUncheckedCreateWithoutIdCountersInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1929,6 +2134,7 @@ export type OrganizationUpdateWithoutIdCountersInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
@@ -1965,6 +2171,7 @@ export type OrganizationUncheckedUpdateWithoutIdCountersInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2000,6 +2207,7 @@ export type OrganizationCreateWithoutOrgRolesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -2036,6 +2244,7 @@ export type OrganizationUncheckedCreateWithoutOrgRolesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2088,6 +2297,7 @@ export type OrganizationUpdateWithoutOrgRolesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -2124,6 +2334,7 @@ export type OrganizationUncheckedUpdateWithoutOrgRolesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2160,6 +2371,7 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -2196,6 +2408,7 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2248,6 +2461,7 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -2284,6 +2498,7 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2320,6 +2535,7 @@ export type OrganizationCreateWithoutUsersInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -2356,6 +2572,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2408,6 +2625,7 @@ export type OrganizationUpdateWithoutUsersInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -2444,6 +2662,7 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2480,6 +2699,7 @@ export type OrganizationCreateWithoutCustomerTypesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -2516,6 +2736,7 @@ export type OrganizationUncheckedCreateWithoutCustomerTypesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2568,6 +2789,7 @@ export type OrganizationUpdateWithoutCustomerTypesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -2604,6 +2826,7 @@ export type OrganizationUncheckedUpdateWithoutCustomerTypesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2640,6 +2863,7 @@ export type OrganizationCreateWithoutCustomerCategoriesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -2676,6 +2900,7 @@ export type OrganizationUncheckedCreateWithoutCustomerCategoriesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2728,6 +2953,7 @@ export type OrganizationUpdateWithoutCustomerCategoriesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -2764,6 +2990,7 @@ export type OrganizationUncheckedUpdateWithoutCustomerCategoriesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2800,6 +3027,7 @@ export type OrganizationCreateWithoutCustomersInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -2836,6 +3064,7 @@ export type OrganizationUncheckedCreateWithoutCustomersInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2888,6 +3117,7 @@ export type OrganizationUpdateWithoutCustomersInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -2924,6 +3154,7 @@ export type OrganizationUncheckedUpdateWithoutCustomersInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2960,6 +3191,7 @@ export type OrganizationCreateWithoutProductCategoriesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -2996,6 +3228,7 @@ export type OrganizationUncheckedCreateWithoutProductCategoriesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3048,6 +3281,7 @@ export type OrganizationUpdateWithoutProductCategoriesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -3084,6 +3318,7 @@ export type OrganizationUncheckedUpdateWithoutProductCategoriesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3120,6 +3355,7 @@ export type OrganizationCreateWithoutJobTypesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -3156,6 +3392,7 @@ export type OrganizationUncheckedCreateWithoutJobTypesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3208,6 +3445,7 @@ export type OrganizationUpdateWithoutJobTypesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -3244,6 +3482,7 @@ export type OrganizationUncheckedUpdateWithoutJobTypesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3281,6 +3520,7 @@ export type OrganizationCreateWithoutTicketCategoriesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -3317,6 +3557,7 @@ export type OrganizationUncheckedCreateWithoutTicketCategoriesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3369,6 +3610,7 @@ export type OrganizationUpdateWithoutTicketCategoriesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -3405,6 +3647,7 @@ export type OrganizationUncheckedUpdateWithoutTicketCategoriesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3441,6 +3684,7 @@ export type OrganizationCreateWithoutHelpArticlesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -3477,6 +3721,7 @@ export type OrganizationUncheckedCreateWithoutHelpArticlesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3529,6 +3774,7 @@ export type OrganizationUpdateWithoutHelpArticlesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -3565,6 +3811,7 @@ export type OrganizationUncheckedUpdateWithoutHelpArticlesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3600,6 +3847,7 @@ export type OrganizationCreateWithoutTicketsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -3636,6 +3884,7 @@ export type OrganizationUncheckedCreateWithoutTicketsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3688,6 +3937,7 @@ export type OrganizationUpdateWithoutTicketsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -3724,6 +3974,7 @@ export type OrganizationUncheckedUpdateWithoutTicketsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3761,6 +4012,7 @@ export type OrganizationCreateWithoutSavedViewsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
@@ -3797,6 +4049,7 @@ export type OrganizationUncheckedCreateWithoutSavedViewsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3849,6 +4102,7 @@ export type OrganizationUpdateWithoutSavedViewsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
@@ -3885,6 +4139,7 @@ export type OrganizationUncheckedUpdateWithoutSavedViewsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3921,6 +4176,7 @@ export type OrganizationCreateWithoutCannedResponsesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
@@ -3957,6 +4213,7 @@ export type OrganizationUncheckedCreateWithoutCannedResponsesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4009,6 +4266,7 @@ export type OrganizationUpdateWithoutCannedResponsesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
@@ -4045,6 +4303,7 @@ export type OrganizationUncheckedUpdateWithoutCannedResponsesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4080,6 +4339,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -4116,6 +4376,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4168,6 +4429,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -4204,6 +4466,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4240,6 +4503,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
@@ -4276,6 +4540,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4328,6 +4593,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -4364,6 +4630,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4416,6 +4683,7 @@ export type OrganizationUpdateWithoutPlanInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
@@ -4452,6 +4720,7 @@ export type OrganizationUncheckedUpdateWithoutPlanInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
   subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4496,6 +4765,7 @@ export type OrganizationCountOutputType = {
   notifications: number
   billingOperations: number
   subscriptionEmails: number
+  enterprisePlanOffers: number
   idCounters: number
   savedViews: number
   cannedResponses: number
@@ -4519,6 +4789,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   notifications?: boolean | OrganizationCountOutputTypeCountNotificationsArgs
   billingOperations?: boolean | OrganizationCountOutputTypeCountBillingOperationsArgs
   subscriptionEmails?: boolean | OrganizationCountOutputTypeCountSubscriptionEmailsArgs
+  enterprisePlanOffers?: boolean | OrganizationCountOutputTypeCountEnterprisePlanOffersArgs
   idCounters?: boolean | OrganizationCountOutputTypeCountIdCountersArgs
   savedViews?: boolean | OrganizationCountOutputTypeCountSavedViewsArgs
   cannedResponses?: boolean | OrganizationCountOutputTypeCountCannedResponsesArgs
@@ -4632,6 +4903,13 @@ export type OrganizationCountOutputTypeCountSubscriptionEmailsArgs<ExtArgs exten
 /**
  * OrganizationCountOutputType without action
  */
+export type OrganizationCountOutputTypeCountEnterprisePlanOffersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationPlanOfferWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
 export type OrganizationCountOutputTypeCountIdCountersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.IdCounterWhereInput
 }
@@ -4708,6 +4986,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   notifications?: boolean | Prisma.Organization$notificationsArgs<ExtArgs>
   billingOperations?: boolean | Prisma.Organization$billingOperationsArgs<ExtArgs>
   subscriptionEmails?: boolean | Prisma.Organization$subscriptionEmailsArgs<ExtArgs>
+  enterprisePlanOffers?: boolean | Prisma.Organization$enterprisePlanOffersArgs<ExtArgs>
   idCounters?: boolean | Prisma.Organization$idCountersArgs<ExtArgs>
   savedViews?: boolean | Prisma.Organization$savedViewsArgs<ExtArgs>
   cannedResponses?: boolean | Prisma.Organization$cannedResponsesArgs<ExtArgs>
@@ -4787,6 +5066,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   notifications?: boolean | Prisma.Organization$notificationsArgs<ExtArgs>
   billingOperations?: boolean | Prisma.Organization$billingOperationsArgs<ExtArgs>
   subscriptionEmails?: boolean | Prisma.Organization$subscriptionEmailsArgs<ExtArgs>
+  enterprisePlanOffers?: boolean | Prisma.Organization$enterprisePlanOffersArgs<ExtArgs>
   idCounters?: boolean | Prisma.Organization$idCountersArgs<ExtArgs>
   savedViews?: boolean | Prisma.Organization$savedViewsArgs<ExtArgs>
   cannedResponses?: boolean | Prisma.Organization$cannedResponsesArgs<ExtArgs>
@@ -4820,6 +5100,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     billingOperations: Prisma.$OrganizationBillingOperationPayload<ExtArgs>[]
     subscriptionEmails: Prisma.$SubscriptionEmailOutboxPayload<ExtArgs>[]
+    enterprisePlanOffers: Prisma.$OrganizationPlanOfferPayload<ExtArgs>[]
     idCounters: Prisma.$IdCounterPayload<ExtArgs>[]
     savedViews: Prisma.$TicketSavedViewPayload<ExtArgs>[]
     cannedResponses: Prisma.$CannedResponsePayload<ExtArgs>[]
@@ -5254,6 +5535,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   notifications<T extends Prisma.Organization$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   billingOperations<T extends Prisma.Organization$billingOperationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$billingOperationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationBillingOperationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subscriptionEmails<T extends Prisma.Organization$subscriptionEmailsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$subscriptionEmailsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionEmailOutboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  enterprisePlanOffers<T extends Prisma.Organization$enterprisePlanOffersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$enterprisePlanOffersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationPlanOfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   idCounters<T extends Prisma.Organization$idCountersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$idCountersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IdCounterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   savedViews<T extends Prisma.Organization$savedViewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$savedViewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketSavedViewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cannedResponses<T extends Prisma.Organization$cannedResponsesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$cannedResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CannedResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6014,6 +6296,30 @@ export type Organization$subscriptionEmailsArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.SubscriptionEmailOutboxScalarFieldEnum | Prisma.SubscriptionEmailOutboxScalarFieldEnum[]
+}
+
+/**
+ * Organization.enterprisePlanOffers
+ */
+export type Organization$enterprisePlanOffersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationPlanOffer
+   */
+  select?: Prisma.OrganizationPlanOfferSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationPlanOffer
+   */
+  omit?: Prisma.OrganizationPlanOfferOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationPlanOfferInclude<ExtArgs> | null
+  where?: Prisma.OrganizationPlanOfferWhereInput
+  orderBy?: Prisma.OrganizationPlanOfferOrderByWithRelationInput | Prisma.OrganizationPlanOfferOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationPlanOfferWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationPlanOfferScalarFieldEnum | Prisma.OrganizationPlanOfferScalarFieldEnum[]
 }
 
 /**

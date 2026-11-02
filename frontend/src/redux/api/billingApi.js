@@ -4,6 +4,7 @@ export const billingApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getBilling: builder.query({ query: () => ({ url: "/orgPlan/billing" }), providesTags: ["OrgBilling"] }),
     getBillingPlans: builder.query({ query: () => ({ url: "/orgPlan/billing/plans" }) }),
+    getEnterpriseOffers: builder.query({ query: () => ({ url: "/orgPlan/billing/enterprise-offers" }), providesTags: ["EnterpriseOffers"] }),
     startBillingCheckout: builder.mutation({
       query: (body) => ({ url: "/orgPlan/billing/checkout", method: "POST", body }),
       invalidatesTags: ["OrgBilling"],
@@ -24,21 +25,33 @@ export const billingApi = baseApi.injectEndpoints({
       query: () => ({ url: "/orgPlan/billing/renew", method: "POST", body: {} }),
       invalidatesTags: ["OrgBilling", "OrgPlan"],
     }),
+    cancelRenewalBilling: builder.mutation({
+      query: () => ({ url: "/orgPlan/billing/renew/cancel", method: "POST", body: {} }),
+      invalidatesTags: ["OrgBilling", "OrgPlan"],
+    }),
     changeBillingPlan: builder.mutation({
-      query: (body) => ({ url: "/orgPlan/billing/plan-change", method: "POST", body }),
-      invalidatesTags: ["OrgBilling"],
+      query: (body) => ({ url: "/orgPlan/billing/plan-change", method: "POST", body, timeout: 45000 }),
+      invalidatesTags: ["OrgBilling", "OrgPlan", "EnterpriseOffers"],
     }),
     verifyBillingOperation: builder.mutation({
       query: (body) => ({ url: "/orgPlan/billing/operation/verify", method: "POST", body }),
-      invalidatesTags: ["OrgBilling", "OrgPlan", "User"],
+      invalidatesTags: ["OrgBilling", "OrgPlan", "User", "EnterpriseOffers"],
     }),
     verifyPlanChangePayment: builder.mutation({
       query: (body) => ({ url: "/orgPlan/billing/plan-change/payment/verify", method: "POST", body }),
-      invalidatesTags: ["OrgBilling", "OrgPlan", "User"],
+      invalidatesTags: ["OrgBilling", "OrgPlan", "User", "EnterpriseOffers"],
+    }),
+    reconcilePlanChange: builder.mutation({
+      query: (body) => ({ url: "/orgPlan/billing/plan-change/reconcile", method: "POST", body }),
+      invalidatesTags: ["OrgBilling", "OrgPlan", "User", "EnterpriseOffers"],
+    }),
+    abortPlanChange: builder.mutation({
+      query: (body) => ({ url: "/orgPlan/billing/plan-change/abort", method: "POST", body }),
+      invalidatesTags: ["OrgBilling", "OrgPlan", "User", "EnterpriseOffers"],
     }),
     cancelScheduledBillingPlan: builder.mutation({
       query: () => ({ url: "/orgPlan/billing/plan-change/cancel", method: "POST", body: {} }),
-      invalidatesTags: ["OrgBilling", "OrgPlan"],
+      invalidatesTags: ["OrgBilling", "OrgPlan", "EnterpriseOffers"],
     }),
   }),
 });
@@ -46,13 +59,17 @@ export const billingApi = baseApi.injectEndpoints({
 export const {
   useGetBillingQuery,
   useGetBillingPlansQuery,
+  useGetEnterpriseOffersQuery,
   useStartBillingCheckoutMutation,
   useVerifyBillingCheckoutMutation,
   useVerifyBillingPaymentMethodMutation,
   useCancelBillingMutation,
   useRenewBillingMutation,
+  useCancelRenewalBillingMutation,
   useChangeBillingPlanMutation,
   useVerifyBillingOperationMutation,
   useVerifyPlanChangePaymentMutation,
+  useReconcilePlanChangeMutation,
+  useAbortPlanChangeMutation,
   useCancelScheduledBillingPlanMutation,
 } = billingApi;

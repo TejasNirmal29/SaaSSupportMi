@@ -97,6 +97,10 @@ export type PendingOrganizationSignup = Prisma.PendingOrganizationSignupModel
  */
 export type EnterpriseQuoteRequest = Prisma.EnterpriseQuoteRequestModel
 /**
+ * Model OrganizationPlanOffer
+ */
+export type OrganizationPlanOffer = Prisma.OrganizationPlanOfferModel
+/**
  * Model IdCounter
  * 
  */

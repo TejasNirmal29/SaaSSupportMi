@@ -73,6 +73,7 @@ const planLimitFields = {
   monthlyPriceInr: z.number().int().min(0).max(42949672).optional(),
   trialDays: z.number().int().min(0).max(365).optional(),
   isActive: z.boolean().optional(),
+  isPublic: z.boolean().optional(),
   description: z.string().max(500).trim().optional().nullable(),
   supportTier: supportTierSchema,
   sortOrder: z.number().int().min(0).optional(),
@@ -128,6 +129,35 @@ export const AssignPlanDto = z.object({
 export const EnterpriseQuoteStatusDto = z.object({
   status: z.enum(["new", "contacted", "quoted", "closed"]),
 });
+
+export const CreateEnterprisePlanOfferDto = z.object({
+  idempotencyKey: z.uuid(),
+  organizationId: z.string().cuid(),
+  name: z.string().min(2).max(80).trim(),
+  description: z.string().max(500).trim().optional().nullable(),
+  amount: z.number().positive().max(100000000),
+  currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY"]),
+  billingInterval: z.enum(["monthly", "yearly"]),
+  maxAgents: z.number().int().positive().nullable().optional(),
+  maxOrgAdmins: z.number().int().positive().nullable().optional(),
+  maxTicketsMonth: z.number().int().positive().nullable().optional(),
+  maxContacts: z.number().int().positive().nullable().optional(),
+  storageMb: z.number().int().positive().nullable().optional(),
+  supportTier: supportTierSchema,
+  featureTicketing: z.boolean().optional(),
+  featureAssignAgents: z.boolean().optional(),
+  featureEmailNotifications: z.boolean().optional(),
+  featureAuditLogs: z.boolean().optional(),
+  featureRbac: z.boolean().optional(),
+  featureReports: z.boolean().optional(),
+  featureSla: z.boolean().optional(),
+  featureMfa: z.boolean().optional(),
+  featureMultiBranch: z.boolean().optional(),
+  featureLiveChat: z.boolean().optional(),
+  expiresAt: z.iso.datetime().refine((value) => new Date(value).getTime() > Date.now(), "Offer expiry must be in the future."),
+  terms: z.string().max(2000).trim().optional().nullable(),
+});
+export type CreateEnterprisePlanOfferDtoType = z.infer<typeof CreateEnterprisePlanOfferDto>;
 
 export const CreatePlatformOperatorDto = z.object({
   name: z.string().min(2).max(100).trim(),
