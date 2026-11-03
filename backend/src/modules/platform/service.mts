@@ -24,6 +24,7 @@ import type {
   UpdatePlatformOperatorDtoType,
   PlatformAuditQueryDtoType,
   CreateEnterprisePlanOfferDtoType,
+  UpdateEnterprisePlanOfferDtoType,
 } from "./dto.mts";
 
 function currentUtcMonthKey(): number {
@@ -110,6 +111,94 @@ class PlatformService {
     if (result.created) void AuditService.log({
       action: AuditAction.PLAN_CREATED, entityType: "OrganizationPlanOffer", entityId: offer.id,
       actorName: actor.name, actorType: ActorType.USER, performedByUserId: actor.id,
+      organizationId: organization.id,
+      detail: { offerId: offer.id, planCode: offer.plan.code, currency: offer.currency, billingInterval: offer.billingInterval, grossAmount: Number(offer.grossAmount) },
+    }).catch(console.error);
+    return offer;
+  }
+
+  async updateEnterpriseOffer(id: string, dto: UpdateEnterprisePlanOfferDtoType, actor: JWTPayload) {
+    amountToRazorpaySubunits(dto.amount, dto.currency);
+    const organization = await prisma.organization.findUnique({
+      where: { id: dto.organizationId },
+      select: { id: true, name: true, billingCountry: true },
+    });
+    if (!organization) throw new AppError("Organization not found", 404);
+    const tax = calculateSubscriptionTax({ baseAmount: dto.amount, currency: dto.currency, country: organization.billingCountry });
+
+    const offer = await prisma.$transaction(async (tx) => {
+      const existing = await tx.organizationPlanOffer.findUnique({ where: { id }, include: { plan: true } });
+      if (!existing) throw new AppError("Enterprise offer not found", 404);
+      if (existing.status !== "offered" || existing.expiresAt <= new Date()) {
+        throw new AppError("Only an unexpired offer that has not entered checkout can be edited.", 409);
+      }
+
+      const activeOperation = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "organization_billing_operations"
+        WHERE "organizationId" = ${existing.organizationId}
+          AND "metadata"->>'offerId' = ${id}
+          AND "status" IN ('creating', 'pending', 'authorized', 'payment_captured', 'reconciliation_required')
+        LIMIT 1
+      `;
+      if (activeOperation.length) throw new AppError("This Enterprise offer has an active billing operation and cannot be edited.", 409);
+
+      const template = await tx.plan.findUnique({ where: { code: "ENTERPRISE" } });
+      if (!template) throw new AppError("The Enterprise base plan is missing. Restore it before editing a custom offer.", 409);
+      const monthlyPriceInr = dto.currency === "INR" && dto.billingInterval === "monthly" ? Math.round(dto.amount) : 0;
+
+      await tx.plan.update({
+        where: { id: existing.planId },
+        data: {
+          name: dto.name,
+          description: dto.description ?? null,
+          supportTier: dto.supportTier ?? existing.plan.supportTier ?? template.supportTier,
+          monthlyPriceInr,
+          maxAgents: dto.maxAgents === undefined ? existing.plan.maxAgents : dto.maxAgents,
+          maxOrgAdmins: dto.maxOrgAdmins === undefined ? existing.plan.maxOrgAdmins : dto.maxOrgAdmins,
+          maxTicketsMonth: dto.maxTicketsMonth === undefined ? existing.plan.maxTicketsMonth : dto.maxTicketsMonth,
+          maxContacts: dto.maxContacts === undefined ? existing.plan.maxContacts : dto.maxContacts,
+          storageMb: dto.storageMb === undefined ? existing.plan.storageMb : dto.storageMb,
+          featureTicketing: dto.featureTicketing ?? existing.plan.featureTicketing,
+          featureAssignAgents: dto.featureAssignAgents ?? existing.plan.featureAssignAgents,
+          featureEmailNotifications: dto.featureEmailNotifications ?? existing.plan.featureEmailNotifications,
+          featureAuditLogs: dto.featureAuditLogs ?? existing.plan.featureAuditLogs,
+          featureRbac: dto.featureRbac ?? existing.plan.featureRbac,
+          featureReports: dto.featureReports ?? existing.plan.featureReports,
+          featureSla: dto.featureSla ?? existing.plan.featureSla,
+          featureMfa: dto.featureMfa ?? existing.plan.featureMfa,
+          featureMultiBranch: dto.featureMultiBranch ?? existing.plan.featureMultiBranch,
+          featureLiveChat: dto.featureLiveChat ?? existing.plan.featureLiveChat,
+        },
+      });
+      await tx.planPrice.deleteMany({ where: { planId: existing.planId } });
+      await tx.planPrice.create({ data: { planId: existing.planId, billingInterval: dto.billingInterval, currency: dto.currency, amount: dto.amount } });
+      await tx.razorpayTaxPlanMapping.deleteMany({ where: { planId: existing.planId } });
+      return tx.organizationPlanOffer.update({
+        where: { id },
+        data: {
+          organizationId: organization.id,
+          billingInterval: dto.billingInterval,
+          currency: dto.currency,
+          baseAmount: dto.amount,
+          taxableAmount: tax.taxableAmount,
+          taxRateBps: tax.taxRateBps,
+          taxAmount: tax.taxAmount,
+          grossAmount: tax.grossAmount,
+          taxJurisdiction: tax.taxJurisdiction,
+          expiresAt: new Date(dto.expiresAt),
+          terms: dto.terms ?? null,
+        },
+        include: { plan: true, organization: { select: { id: true, name: true, slug: true } } },
+      });
+    });
+
+    void AuditService.log({
+      action: AuditAction.PLAN_UPDATED,
+      entityType: "OrganizationPlanOffer",
+      entityId: offer.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
       organizationId: organization.id,
       detail: { offerId: offer.id, planCode: offer.plan.code, currency: offer.currency, billingInterval: offer.billingInterval, grossAmount: Number(offer.grossAmount) },
     }).catch(console.error);

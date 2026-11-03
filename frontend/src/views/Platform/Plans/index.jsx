@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback } from "react";
+import dayjs from "dayjs";
 import {
   Button,
   Card,
@@ -42,6 +43,7 @@ import {
   useListOrganizationsQuery,
   useListEnterpriseOffersQuery,
   useCreateEnterpriseOfferMutation,
+  useUpdateEnterpriseOfferMutation,
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -272,17 +274,59 @@ export default function PlatformPlans() {
   const { data: organizationsResponse } = useListOrganizationsQuery();
   const { data: enterpriseOfferResponse } = useListEnterpriseOffersQuery();
   const [createEnterpriseOffer, { isLoading: creatingOffer }] = useCreateEnterpriseOfferMutation();
+  const [updateEnterpriseOffer, { isLoading: updatingOffer }] = useUpdateEnterpriseOfferMutation();
   const [mode, setMode] = useState(null);
   const [editing, setEditing] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [form] = Form.useForm();
   const [offerForm] = Form.useForm();
   const [offerOpen, setOfferOpen] = useState(false);
+  const [editingOffer, setEditingOffer] = useState(null);
 
   const plans = useMemo(() => data?.data ?? [], [data]);
   const quotes = quoteResponse?.data ?? [];
   const organizations = organizationsResponse?.data ?? [];
   const enterpriseOffers = enterpriseOfferResponse?.data ?? [];
+
+  const openCreateOffer = () => {
+    setEditingOffer(null);
+    offerForm.resetFields();
+    offerForm.setFieldsValue({ idempotencyKey: crypto.randomUUID(), currency: "INR", billingInterval: "monthly" });
+    setOfferOpen(true);
+  };
+
+  const openEditOffer = (offer) => {
+    if (offer.status !== "offered") return;
+    setEditingOffer(offer);
+    offerForm.resetFields();
+    offerForm.setFieldsValue({
+      organizationId: offer.organizationId,
+      name: offer.plan?.name,
+      description: offer.plan?.description ?? "",
+      amount: Number(offer.baseAmount),
+      currency: offer.currency,
+      billingInterval: offer.billingInterval,
+      maxAgents: offer.plan?.maxAgents,
+      maxOrgAdmins: offer.plan?.maxOrgAdmins,
+      maxTicketsMonth: offer.plan?.maxTicketsMonth,
+      maxContacts: offer.plan?.maxContacts,
+      storageGb: mbToGbInput(offer.plan?.storageMb),
+      supportTier: offer.plan?.supportTier,
+      featureTicketing: offer.plan?.featureTicketing,
+      featureAssignAgents: offer.plan?.featureAssignAgents,
+      featureEmailNotifications: offer.plan?.featureEmailNotifications,
+      featureAuditLogs: offer.plan?.featureAuditLogs,
+      featureRbac: offer.plan?.featureRbac,
+      featureReports: offer.plan?.featureReports,
+      featureSla: offer.plan?.featureSla,
+      featureMfa: offer.plan?.featureMfa,
+      featureMultiBranch: offer.plan?.featureMultiBranch,
+      featureLiveChat: offer.plan?.featureLiveChat,
+      expiresAt: dayjs(offer.expiresAt),
+      terms: offer.terms ?? "",
+    });
+    setOfferOpen(true);
+  };
 
   const openCreate = () => {
     setMode("create");
@@ -375,20 +419,26 @@ export default function PlatformPlans() {
   const onCreateOffer = async () => {
     try {
       const values = await offerForm.validateFields();
-      const { storageGb, expiresAt, ...rest } = values;
-      await createEnterpriseOffer({
+      const { storageGb, expiresAt, idempotencyKey, ...rest } = values;
+      const payload = {
         ...rest,
-        idempotencyKey: values.idempotencyKey,
         amount: Number(values.amount),
         storageMb: gbInputToMb(storageGb),
         expiresAt: expiresAt.toISOString(),
-      }).unwrap();
-      notify("success", { message: "Private Enterprise offer created" });
+      };
+      if (editingOffer) {
+        await updateEnterpriseOffer({ id: editingOffer.id, ...payload }).unwrap();
+        notify("success", { message: "Enterprise offer updated" });
+      } else {
+        await createEnterpriseOffer({ ...payload, idempotencyKey }).unwrap();
+        notify("success", { message: "Private Enterprise offer created" });
+      }
       setOfferOpen(false);
+      setEditingOffer(null);
       offerForm.resetFields();
     } catch (err) {
       if (err?.errorFields) return;
-      notify("error", { message: "Offer creation failed", description: Helpers.errorHandler(err) });
+      notify("error", { message: editingOffer ? "Offer update failed" : "Offer creation failed", description: Helpers.errorHandler(err) });
     }
   };
 
@@ -421,11 +471,30 @@ export default function PlatformPlans() {
         ),
       },
       {
-        title: "Price / month",
+        title: "Price / billing period",
         key: "price",
-        width: 140,
+        width: 180,
         align: "right",
-        render: (_, row) => <Text>₹{Number(row.monthlyPriceInr ?? 0).toLocaleString("en-IN")}</Text>,
+        render: (_, row) => {
+          const monthlyInr = Number(row.monthlyPriceInr ?? 0);
+          const configuredPrices = monthlyInr > 0
+            ? [{ currency: "INR", billingInterval: "monthly", amount: monthlyInr }]
+            : row.prices ?? [];
+          if (!configuredPrices.length) return <Text type="secondary">—</Text>;
+          return (
+            <Space direction="vertical" size={0} align="end">
+              {configuredPrices.map((price) => (
+                <Text key={`${price.currency}-${price.billingInterval}`}>
+                  {new Intl.NumberFormat("en-IN", {
+                    style: "currency",
+                    currency: price.currency,
+                    maximumFractionDigits: price.currency === "JPY" ? 0 : 2,
+                  }).format(Number(price.amount))} / {price.billingInterval === "yearly" ? "year" : "month"}
+                </Text>
+              ))}
+            </Space>
+          );
+        },
       },
       {
         title: "Support",
@@ -530,7 +599,7 @@ export default function PlatformPlans() {
         roleTag="Platform"
         backPath={Constants.Paths.PLATFORM_HOME}
         extra={<Space wrap>
-          <Button onClick={() => { offerForm.resetFields(); offerForm.setFieldsValue({ idempotencyKey: crypto.randomUUID(), currency: "INR", billingInterval: "monthly" }); setOfferOpen(true); }}>Create Enterprise offer</Button>
+          <Button onClick={openCreateOffer}>Create Enterprise offer</Button>
           <Button type="primary" icon={<PlusOutlined />} onClick={openCreate} style={{ background: PRIMARY }}>Create Plan</Button>
         </Space>}
       >
@@ -591,7 +660,10 @@ export default function PlatformPlans() {
                     <Text>{offer.currency} {Number(offer.baseAmount).toLocaleString()} base + {Number(offer.taxAmount).toLocaleString()} tax = {Number(offer.grossAmount).toLocaleString()} / {offer.billingInterval}</Text>
                     <Text type="secondary">Razorpay plan: {providerIds.length ? providerIds.join(", ") : "Created or verified at checkout"}</Text>
                   </Flex>
-                  {offer.terms && <Text type="secondary" style={{ maxWidth: 340 }}>{offer.terms}</Text>}
+                  <Space direction="vertical" align="end">
+                    {offer.terms && <Text type="secondary" style={{ maxWidth: 340 }}>{offer.terms}</Text>}
+                    {offer.status === "offered" && <Button size="small" icon={<EditOutlined />} onClick={() => openEditOffer(offer)}>Edit offer</Button>}
+                  </Space>
                 </Flex>
               </Card>;
             })}
@@ -774,16 +846,16 @@ export default function PlatformPlans() {
       </Modal>
 
       <Modal
-        title="Prepare a private Enterprise offer"
+        title={editingOffer ? "Edit Enterprise offer" : "Prepare a private Enterprise offer"}
         open={offerOpen}
-        onCancel={() => setOfferOpen(false)}
+        onCancel={() => { setOfferOpen(false); setEditingOffer(null); offerForm.resetFields(); }}
         onOk={onCreateOffer}
-        confirmLoading={creatingOffer}
+        confirmLoading={creatingOffer || updatingOffer}
         destroyOnClose
         width={760}
         okButtonProps={{ style: { background: PRIMARY } }}
       >
-        <Paragraph type="secondary">The offer is scoped to one organization and does not change its current plan. Razorpay mapping and the customer’s choice of Upgrade now or At renewal happen during checkout.</Paragraph>
+        <Paragraph type="secondary">{editingOffer ? "Changes apply to this offer without creating a duplicate. Offers can only be edited before the organization starts checkout." : "The offer is scoped to one organization and does not change its current plan. Razorpay mapping and the customer’s choice of Upgrade now or At renewal happen during checkout."}</Paragraph>
         <Form form={offerForm} layout="vertical">
           <Form.Item name="idempotencyKey" hidden><Input /></Form.Item>
           <Row gutter={16}>
@@ -813,7 +885,12 @@ export default function PlatformPlans() {
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
-              <Form.Item name="expiresAt" label="Offer expires" rules={[{ required: true }]}>
+              <Form.Item
+                name="expiresAt"
+                label="Offer expires (acceptance deadline)"
+                extra="The organization must accept this offer and authorize checkout by this date. It does not end the subscription; after authorization, the selected billing term applies."
+                rules={[{ required: true }]}
+              >
                 <DatePicker showTime style={{ width: "100%" }} />
               </Form.Item>
             </Col>

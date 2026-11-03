@@ -177,11 +177,12 @@ export default function SignupPage() {
           {loadingPlans ? <div style={{ textAlign: "center", padding: 32 }}><Spin /></div> : isError ? <Alert type="error" showIcon message="Could not load plans" description="Refresh the page and try again." /> : (
             <Form form={form} layout="vertical" autoComplete="off" onFinish={onFinish} initialValues={{ planCode: standardPlans[0]?.code, billingCountry: "IN" }}>
               {signupStep === "plan" ? <>
-              <Title level={4}>Step 1 · Choose a plan</Title>
-              <Space wrap style={{ marginBottom: 16 }}>
-                <Tabs activeKey={billingInterval} onChange={setBillingInterval} items={[{ key: "monthly", label: "Monthly" }, { key: "yearly", label: "Yearly" }]} />
-                <Select aria-label="Billing currency" value={currency} onChange={setCurrency} options={["INR", "USD", "EUR", "GBP", "JPY"].map((code) => ({ value: code, label: code }))} />
-              </Space>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "nowrap", marginBottom: 16 }}>
+                <Title level={4} style={{ margin: 0, flex: "0 0 auto" }}>Step 1 · Choose a plan</Title>
+                <Tabs style={{ flex: "0 0 auto" }} tabBarStyle={{ marginBottom: 0 }} activeKey={billingInterval} onChange={setBillingInterval} items={[{ key: "monthly", label: "Monthly" }, { key: "yearly", label: "Yearly" }]} />
+                {/* Currency selection is temporarily hidden; signup currently uses INR. */}
+                {/* <Select aria-label="Billing currency" value={currency} onChange={setCurrency} options={["INR", "USD", "EUR", "GBP", "JPY"].map((code) => ({ value: code, label: code }))} /> */}
+              </div>
               <Form.Item name="planCode" rules={[{ required: true, message: "Choose a plan" }]}>
                 <Radio.Group style={{ width: "100%" }} onChange={(event) => setCheckoutPlanCode(event.target.value)}>
                   <Row gutter={[12, 12]}>

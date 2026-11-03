@@ -24,7 +24,7 @@ import {
   useAbortPlanChangeMutation,
   useCancelScheduledBillingPlanMutation,
 } from "@redux/api/billingApi";
-import { useSubmitEnterpriseQuoteMutation } from "@redux/api/publicApi";
+import { useGetPublicPlansQuery, useSubmitEnterpriseQuoteMutation } from "@redux/api/publicApi";
 import { refreshSession } from "@redux/features/auth/slice";
 
 const { Text, Title, Paragraph } = Typography;
@@ -76,6 +76,7 @@ export default function BillingPage() {
   const notify = useNotifier();
   const { data: billingResponse, isLoading: loadingBilling, refetch } = useGetBillingQuery();
   const { data: plansResponse, isLoading: loadingPlans } = useGetBillingPlansQuery();
+  const { data: publicPlansResponse } = useGetPublicPlansQuery();
   const { data: enterpriseOfferResponse } = useGetEnterpriseOffersQuery();
   const [startCheckout, { isLoading: starting }] = useStartBillingCheckoutMutation();
   const [verifyCheckout] = useVerifyBillingCheckoutMutation();
@@ -102,8 +103,15 @@ export default function BillingPage() {
   const billing = billingResponse?.data;
   const plans = useMemo(() => plansResponse?.data ?? [], [plansResponse]);
   const enterpriseOffers = useMemo(() => enterpriseOfferResponse?.data ?? [], [enterpriseOfferResponse]);
+  const enterpriseCatalogPlan = useMemo(
+    () => publicPlansResponse?.data?.find((plan) => plan.code === "ENTERPRISE"),
+    [publicPlansResponse],
+  );
   const current = billing?.subscription;
   const currency = current?.currency ?? "INR";
+  const enterpriseCatalogPrice = enterpriseCatalogPlan?.prices?.find(
+    (price) => price.currency === currency && price.billingInterval === billingInterval,
+  );
   const renewalOperation = billing?.operations?.find((operation) => operation.operation === "renewal");
   const renewalScheduled = renewalOperation?.status === "authorized"
     && renewalOperation.startAt
@@ -114,7 +122,10 @@ export default function BillingPage() {
   const isActive = current && ["active", "authenticated", "trialing", "pending", "halted"].includes(current.status) && (!current.currentEnd || new Date(current.currentEnd) > new Date());
   const isCurrentTrial = Boolean(current?.trialEndsAt && new Date(current.trialEndsAt) > new Date());
   const isCancelledTrial = current?.status === "cancelled" && current.trialEndsAt && new Date(current.trialEndsAt) > new Date();
-  const hasCurrentAccess = Boolean(isActive || isCancelledTrial);
+  const isCancelledBeforeFirstCycle = current?.status === "cancelled"
+    && current.currentStart && new Date(current.currentStart) > new Date()
+    && current.currentEnd && new Date(current.currentEnd) > new Date();
+  const hasCurrentAccess = Boolean(isActive || isCancelledTrial || isCancelledBeforeFirstCycle);
   const currentPlanSortOrder = current?.plan?.sortOrder ?? billing?.assignedPlan?.sortOrder;
   const currentPlanId = current?.plan?.id ?? billing?.assignedPlan?.id;
   const upgradePlans = hasCurrentAccess && Number.isFinite(Number(currentPlanSortOrder))
@@ -170,27 +181,27 @@ export default function BillingPage() {
       key: checkout.keyId,
       subscription_id: checkout.subscriptionId,
       name: "SupportMi",
-      description: `${checkout.plan.name}: recurring billing of ${money(checkout.recurringGrossAmount, checkout.currency)} / ${checkout.billingInterval === "yearly" ? "year" : "month"} begins ${date(checkout.effectiveAt)}. Your prorated payment is already captured; authorize the replacement mandate to finish the upgrade.`,
+      description: `${checkout.plan.name}: recurring billing of ${money(checkout.recurringGrossAmount, checkout.currency)} / ${checkout.billingInterval === "yearly" ? "year" : "month"} begins ${date(checkout.effectiveAt)}. Your ${checkout.fullTermCharge ? "full first-period payment" : "prorated payment"} is already captured; authorize the replacement mandate to finish the upgrade.`,
       prefill: checkout.prefill,
       theme: { color: "#701a40" },
       handler: async () => {
         try {
           const result = await reconcilePlanChange({ operationId: checkout.operationId }).unwrap();
           if (result?.data?.status !== "completed") throw new Error("Razorpay is still confirming the replacement mandate. Check payment status from Billing.");
-          notify("success", { message: `Upgraded to ${result?.data?.planName ?? checkout.plan.name}`, description: `${money(checkout.amountToday, checkout.currency)} was collected today. Business billing begins ${date(checkout.effectiveAt)}.` });
+          notify("success", { message: `Upgraded to ${result?.data?.planName ?? checkout.plan.name}`, description: `${money(checkout.amountToday, checkout.currency)} was collected today. ${checkout.plan.name} access starts now; recurring billing begins ${date(checkout.effectiveAt)}.` });
           await refreshPlanContext();
         } catch (error) {
-          notify("warning", { message: "Upgrade confirmation is pending", description: `Your prorated payment is already captured. Refresh Billing and continue this same authorization; do not pay again. ${Helpers.errorHandler(error)}` });
+          notify("warning", { message: "Upgrade confirmation is pending", description: `Your ${checkout.fullTermCharge ? "full first-period payment" : "prorated payment"} is already captured. Refresh Billing and continue this same authorization; do not pay again. ${Helpers.errorHandler(error)}` });
         } finally {
           setSelectedPlan("");
         }
       },
       modal: { ondismiss: () => {
         setSelectedPlan("");
-        notify("info", { message: "Replacement authorization is still needed", description: "Your prorated payment is captured. Resume this same upgrade from Billing to authorize the recurring plan; do not pay the prorated charge again." });
+          notify("info", { message: "Replacement authorization is still needed", description: `Your ${checkout.fullTermCharge ? "full first-period payment" : "prorated payment"} is captured. Resume this same upgrade from Billing to authorize the recurring plan; do not pay again.` });
       } },
     });
-    subscriptionModal.on("payment.failed", (event) => notify("error", { message: "Replacement authorization failed", description: event?.error?.description || "Your prorated payment is captured. Resume this same upgrade from Billing to authorize the replacement mandate." }));
+    subscriptionModal.on("payment.failed", (event) => notify("error", { message: "Replacement authorization failed", description: event?.error?.description || `Your ${checkout.fullTermCharge ? "full first-period payment" : "prorated payment"} is captured. Resume this same upgrade from Billing to authorize the replacement mandate.` }));
     subscriptionModal.open();
   };
 
@@ -213,7 +224,7 @@ export default function BillingPage() {
           key: checkout.keyId,
           subscription_id: checkout.subscriptionId,
           name: "SupportMi",
-          description: `${checkout.plan.name} upgrade: ${money(checkout.baseAmountToday, checkout.currency)} base + ${money(checkout.taxAmountToday, checkout.currency)} GST = ${money(checkout.amountToday, checkout.currency)} prorated today. Then ${money(checkout.recurringPrice, checkout.currency)} base + ${money(checkout.recurringTax, checkout.currency)} GST = ${money(checkout.recurringGrossAmount, checkout.currency)} per ${checkout.billingInterval === "yearly" ? "year" : "month"} from ${date(checkout.effectiveAt)}.`,
+          description: `${checkout.plan.name} upgrade: ${money(checkout.baseAmountToday, checkout.currency)} base + ${money(checkout.taxAmountToday, checkout.currency)} GST = ${money(checkout.amountToday, checkout.currency)} ${checkout.fullTermCharge ? "for the first full plan period" : "prorated today"}. ${checkout.plan.name} access starts after checkout; recurring billing of ${money(checkout.recurringGrossAmount, checkout.currency)} begins ${date(checkout.effectiveAt)}.`,
           prefill: checkout.prefill,
           theme: { color: "#701a40" },
           handler: async (authorization) => {
@@ -224,12 +235,12 @@ export default function BillingPage() {
                 razorpaySubscriptionPaymentId: authorization.razorpay_payment_id,
                 razorpaySubscriptionSignature: authorization.razorpay_signature,
               }).unwrap();
-              notify("success", { message: `Upgraded to ${verified?.data?.planName ?? checkout.plan.name}`, description: `${money(checkout.amountToday, checkout.currency)} was collected as the prorated charge. Recurring billing of ${money(checkout.recurringGrossAmount, checkout.currency)} begins ${date(checkout.effectiveAt)}.` });
+              notify("success", { message: `Upgraded to ${verified?.data?.planName ?? checkout.plan.name}`, description: `${money(checkout.amountToday, checkout.currency)} was collected ${checkout.fullTermCharge ? "for the first full plan period" : "as the prorated charge"}. ${checkout.plan.name} access starts now; recurring billing of ${money(checkout.recurringGrossAmount, checkout.currency)} begins ${date(checkout.effectiveAt)}.` });
               await refreshPlanContext();
             } catch (error) {
               try {
                 const reconciled = await reconcilePlanChange({ operationId: checkout.operationId }).unwrap();
-                notify("success", { message: `Upgraded to ${reconciled?.data?.planName ?? checkout.plan.name}`, description: "Razorpay confirmed the upfront prorated charge and subscription authorization." });
+                notify("success", { message: `Upgraded to ${reconciled?.data?.planName ?? checkout.plan.name}`, description: `Razorpay confirmed the upfront ${checkout.fullTermCharge ? "full-period charge" : "prorated charge"} and subscription authorization.` });
                 await refreshPlanContext();
               } catch (reconcileError) {
                 notify("warning", { message: "Upgrade confirmation is pending", description: `Do not pay again. Refresh Billing and check payment status; Razorpay may still be confirming the upfront charge. ${Helpers.errorHandler(reconcileError || error)}` });
@@ -332,7 +343,7 @@ export default function BillingPage() {
           key: checkout.keyId,
           order_id: checkout.orderId,
           name: "SupportMi",
-          description: `${money(checkout.baseAmountToday, checkout.currency)} base + ${money(checkout.taxAmountToday, checkout.currency)} tax = ${money(checkout.amountToday, checkout.currency)} prorated charge today`,
+            description: `${money(checkout.baseAmountToday, checkout.currency)} base + ${money(checkout.taxAmountToday, checkout.currency)} tax = ${money(checkout.amountToday, checkout.currency)} ${checkout.fullTermCharge ? "for the first full plan period" : "as a prorated charge today"}`,
           prefill: checkout.prefill,
           theme: { color: "#701a40" },
           handler: (prorationPayment) => {
@@ -354,7 +365,7 @@ export default function BillingPage() {
                     razorpaySubscriptionPaymentId: authorization.razorpay_payment_id,
                     razorpaySubscriptionSignature: authorization.razorpay_signature,
                   }).unwrap();
-                  notify("success", { message: `Upgraded to ${checkout.plan.name}`, description: `${money(checkout.amountToday, checkout.currency)} was collected today. Recurring billing of ${money(checkout.recurringGrossAmount, checkout.currency)} begins ${date(checkout.effectiveAt)}.` });
+                  notify("success", { message: `Upgraded to ${checkout.plan.name}`, description: `${money(checkout.amountToday, checkout.currency)} was collected ${checkout.fullTermCharge ? "for the first full plan period" : "today"}. ${checkout.plan.name} access starts now; recurring billing of ${money(checkout.recurringGrossAmount, checkout.currency)} begins ${date(checkout.effectiveAt)}.` });
                   await refreshPlanContext();
                 } catch (error) {
                   notify("error", { message: "Upgrade confirmation is pending", description: `The prorated payment may already be captured. Refresh Billing and reconcile before trying again. ${Helpers.errorHandler(error)}` });
@@ -367,7 +378,7 @@ export default function BillingPage() {
           },
           modal: { ondismiss: () => setSelectedPlan("") },
         });
-        orderModal.on("payment.failed", (event) => notify("error", { message: "Prorated upgrade payment failed", description: event?.error?.description || "No plan changes were applied." }));
+        orderModal.on("payment.failed", (event) => notify("error", { message: "Upgrade payment failed", description: event?.error?.description || "No plan changes were applied." }));
         orderModal.open();
         return;
       }
@@ -428,7 +439,9 @@ export default function BillingPage() {
       const accessUntil = date(cancellation?.trialAccessUntil ?? cancellation?.currentEnd ?? current?.currentEnd ?? current?.trialEndsAt);
       notify("success", cancellation?.cancelledDuringTrial
         ? { message: "Trial subscription cancelled", description: `The Razorpay mandate is cancelled now. Workspace access continues through ${accessUntil}; no subscription charge will start after the trial.` }
-        : { message: "Auto-renewal cancelled", description: `Access continues through ${accessUntil ?? "the end of the current billing period"}. No further renewal will be collected.` });
+        : cancellation?.cancelledBeforeFirstCycle
+          ? { message: "Upcoming subscription cancelled", description: `The Razorpay mandate was cancelled before recurring billing started. Enterprise access continues through ${accessUntil ?? date(current?.currentStart)}. Any amount already collected for the first plan period is not automatically refunded.` }
+          : { message: "Auto-renewal cancelled", description: `Access continues through ${accessUntil ?? "the end of the current billing period"}. No further renewal will be collected.` });
       setCancelConfirmOpen(false);
       await refetch();
     } catch (error) {
@@ -581,14 +594,15 @@ export default function BillingPage() {
                 </Flex>
                 <Descriptions size="small" column={{ xs: 1, sm: 2 }} style={{ marginTop: 16 }}>
                   {(renewalScheduled ? current.trialEndsAt ?? current.currentEnd : current.trialEndsAt) && <Descriptions.Item label={renewalScheduled ? "Current access through" : "Trial ends"}>{date(renewalScheduled ? current.trialEndsAt ?? current.currentEnd : current.trialEndsAt)}</Descriptions.Item>}
-                  {!renewalScheduled && current.currentEnd && <Descriptions.Item label={current.cancelAtCycleEnd ? "Access until" : "Next renewal"}>{date(current.currentEnd)}</Descriptions.Item>}
+                  {!renewalScheduled && current.currentEnd && <Descriptions.Item label={current.cancelAtCycleEnd || isCancelledBeforeFirstCycle ? "Access until" : "Next renewal"}>{date(current.currentEnd)}</Descriptions.Item>}
                   {renewalScheduled
                     ? <Descriptions.Item label="Renewal starts">{date(renewalOperation.startAt)}</Descriptions.Item>
-                    : <Descriptions.Item label="Cancellation">{isCancelledTrial ? `Cancelled · access through ${date(current.trialEndsAt)}` : current.cancelAtCycleEnd ? "Scheduled at period end" : "Not scheduled"}</Descriptions.Item>}
+                    : <Descriptions.Item label="Cancellation">{isCancelledTrial ? `Cancelled · access through ${date(current.trialEndsAt)}` : isCancelledBeforeFirstCycle ? `Cancelled before billing · access through ${date(current.currentEnd)}` : current.cancelAtCycleEnd ? "Scheduled at period end" : "Not scheduled"}</Descriptions.Item>}
                   <Descriptions.Item label="Billing period">{current.billingInterval} · {current.currency}</Descriptions.Item>
                   {current.paymentMethod && <Descriptions.Item label="Payment method">{current.paymentMethod}{current.cardNetwork ? ` · ${current.cardNetwork}` : ""}{current.cardLast4 ? ` ending ${current.cardLast4}` : ""}</Descriptions.Item>}
                 </Descriptions>
                 {isCancelledTrial && !renewalScheduled && <Alert type="info" showIcon message={`The Razorpay mandate is cancelled. Workspace access remains available through ${date(current.trialEndsAt)}; no subscription charge will start after the trial.`} />}
+                {isCancelledBeforeFirstCycle && !renewalScheduled && <Alert style={{ marginTop: 12 }} type="info" showIcon message={`The upcoming subscription was cancelled before recurring billing began. Enterprise access remains available through ${date(current.currentEnd)}.`} description="No recurring charge will start. Any amount already collected for the first plan period is not automatically refunded." />}
                 {current.status === "authenticated" && !renewalScheduled && <Alert style={{ marginTop: 12 }} type="success" showIcon message={authenticatedFutureStart ? `${current.plan.name} is active. Recurring billing starts ${date(current.currentStart)}.` : `${current.plan.name} is active${current.currentEnd ? ` · next billing date ${date(current.currentEnd)}` : ""}.`} description={authenticatedFutureStart ? `You can use your ${current.plan.name} features now. Your payment method is authorized, and recurring charges begin on the date above.` : "Your payment method is authorized for recurring billing."} />}
                 {renewalOperation && renewalScheduled && <Alert style={{ marginTop: 12 }} type="success" showIcon message={`${current.plan.name} renews ${date(renewalOperation.startAt)} at ${money(renewalOperation.amount, renewalOperation.currency)} / ${renewalOperation.billingInterval === "yearly" ? "year" : "month"}, including applicable GST. Access continues through ${date(current.trialEndsAt ?? current.currentEnd) ?? "the current period"}.`} />}
                 {renewalOperation && renewalOperation.status === "pending" && <Alert style={{ marginTop: 12 }} type="info" showIcon message="Renewal checkout is awaiting authorization." description={`The renewal will start ${date(renewalOperation.startAt) ?? "after the current access period"}. Resume checkout below to finish authorization.`} />}
@@ -596,7 +610,7 @@ export default function BillingPage() {
                 {current.cancelAtCycleEnd && <Alert type="info" showIcon message="Your plan remains available until the current period ends." />}
                 {isActive && (!current.paymentMethod || current.paymentMethod === "card") && <Button style={{ marginTop: 16, marginRight: 8 }} onClick={updatePaymentMethod}>Update payment method</Button>}
                 {isActive && current.paymentMethod && current.paymentMethod !== "card" && <Alert style={{ marginTop: 16 }} type="info" showIcon message={`Razorpay cannot replace an existing ${current.paymentMethod} mandate in place.`} description="Contact SupportMi before replacing it so your current subscription is not interrupted or duplicated." />}
-                {isActive && !current.cancelAtCycleEnd && <Button danger style={{ marginTop: 16 }} loading={cancelling} onClick={() => setCancelConfirmOpen(true)}>{isCurrentTrial ? "Cancel trial" : "Cancel auto-renewal"}</Button>}
+                {isActive && !current.cancelAtCycleEnd && <Button danger style={{ marginTop: 16 }} loading={cancelling} onClick={() => setCancelConfirmOpen(true)}>{authenticatedFutureStart ? "Cancel upcoming subscription" : isCurrentTrial ? "Cancel trial" : "Cancel auto-renewal"}</Button>}
                 {renewalScheduled && <Button danger style={{ marginTop: 16, marginLeft: 8 }} loading={cancellingRenewal} onClick={() => setCancelRenewConfirmOpen(true)}>Cancel renewal</Button>}
                 {(current.cancelAtCycleEnd || !isActive) && !renewalScheduled && !renewalNeedsReconciliation && <Button type="primary" style={{ marginTop: 16, marginLeft: 8, background: "#701a40" }} loading={renewing} onClick={() => setRenewConfirmOpen(true)}>{renewalOperation?.status === "pending" ? "Resume renewal checkout" : "Renew subscription"}</Button>}
               </>
@@ -655,7 +669,7 @@ export default function BillingPage() {
                         <Button type="primary" block loading={starting && selectedPlan === plan.code} disabled={starting || !plan.prices?.some((item) => item.currency === currency && item.billingInterval === billingInterval)} onClick={() => beginCheckout(plan)} style={{ background: "#701a40" }}>{billing?.assignedPlan?.id === plan.id ? "Subscribe to assigned plan" : `Choose ${plan.name}`}</Button>
                       ) : plan.sortOrder > (current.plan?.sortOrder ?? billing?.assignedPlan?.sortOrder ?? 0) ? (
                         <Space direction="vertical" style={{ width: "100%" }}>
-                          <Button type="primary" block loading={changingPlan && selectedPlan === plan.code} disabled={changingPlan || Boolean(pendingUpgrade) || Boolean(scheduledPlanChange) || !plan.prices?.some((item) => item.currency === currency && item.billingInterval === billingInterval)} onClick={() => beginOperationCheckout(plan, "now")} style={{ background: "#701a40" }}>Upgrade now (prorated)</Button>
+                          <Button type="primary" block loading={changingPlan && selectedPlan === plan.code} disabled={changingPlan || Boolean(pendingUpgrade) || Boolean(scheduledPlanChange) || !plan.prices?.some((item) => item.currency === currency && item.billingInterval === billingInterval)} onClick={() => beginOperationCheckout(plan, "now")} style={{ background: "#701a40" }}>{isCurrentTrial ? "Upgrade now (trial prorated)" : "Upgrade now (prorated)"}</Button>
                           <Button block disabled={changingPlan || Boolean(scheduledPlanChange) || !plan.prices?.some((item) => item.currency === currency && item.billingInterval === billingInterval)} loading={changingPlan && selectedPlan === plan.code} onClick={() => pendingUpgrade ? setSwitchToRenewal(plan) : beginOperationCheckout(plan, "renewal")}>Change at renewal</Button>
                         </Space>
                       ) : plan.id === current.plan?.id && billingInterval !== current.billingInterval ? (
@@ -670,9 +684,9 @@ export default function BillingPage() {
               <Col xs={24} md={8} key="enterprise-quote">
                 <Card style={{ height: "100%", borderRadius: 14, borderColor: "#701a40" }}>
                   <Space direction="vertical" size={10} style={{ width: "100%" }}>
-                    <Flex justify="space-between" align="center"><Title level={4} style={{ margin: 0 }}>Enterprise</Title><Tag color="purple">Custom</Tag></Flex>
-                    <Title level={2} style={{ margin: 0 }}>Custom pricing</Title>
-                    <Text type="secondary">Your quote will show the plan price before GST. Applicable GST is added to the checkout total.</Text>
+                    <Flex justify="space-between" align="center"><Title level={4} style={{ margin: 0 }}>Enterprise</Title><Tag color="purple">Quote-based</Tag></Flex>
+                    <Title level={2} style={{ margin: 0 }}>{enterpriseCatalogPrice ? `From ${money(Number(enterpriseCatalogPrice.amount), currency)}+` : "Price pending"}<Text type="secondary" style={{ fontSize: 14, fontWeight: 400 }}> / {billingInterval === "yearly" ? "year" : "month"}</Text></Title>
+                    <Text type="secondary">Starting base price · excludes GST · final terms by quote</Text>
                     <Paragraph type="secondary" style={{ minHeight: 44 }}>Get a tailored plan for larger teams, higher ticket volumes, and storage requirements.</Paragraph>
                     <Button type="primary" block onClick={openEnterpriseQuote} style={{ background: "#701a40" }}>Request an Enterprise quote</Button>
                   </Space>
@@ -702,14 +716,14 @@ export default function BillingPage() {
             {pendingUpgrade && (
               <Card size="small" style={{ marginTop: 12 }}>
                 <Flex justify="space-between" align="center" wrap="wrap" gap={10}>
-                  <Text strong>{pendingUpgrade.status === "reconciliation_required" ? `${pendingUpgrade.planName} upgrade needs attention` : pendingUpgrade.paymentCaptured && pendingUpgrade.replacementAuthorizationRequired ? `${pendingUpgrade.planName} prorated payment received · authorization needed` : `${pendingUpgrade.planName} upgrade checkout is open`}</Text>
+                  <Text strong>{pendingUpgrade.status === "reconciliation_required" ? `${pendingUpgrade.planName} upgrade needs attention` : pendingUpgrade.paymentCaptured && pendingUpgrade.replacementAuthorizationRequired ? `${pendingUpgrade.planName} ${pendingUpgrade.fullTermCharge ? "full-period payment" : "prorated payment"} received · authorization needed` : `${pendingUpgrade.planName} upgrade checkout is open`}</Text>
                   <Space wrap>
                     {pendingUpgrade.status === "reconciliation_required"
                       ? <Button size="small" loading={reconcilingUpgrade} onClick={() => reconcileUpgrade(pendingUpgrade)}>Check payment status</Button>
                       : <Button size="small" onClick={() => { const target = plans.find((plan) => plan.name === pendingUpgrade.planName); if (target) void beginOperationCheckout({ ...target, currency: pendingUpgrade.currency, billingInterval: pendingUpgrade.billingInterval }, "now"); }}>{pendingUpgrade.paymentCaptured && pendingUpgrade.replacementAuthorizationRequired ? "Continue authorization" : "Continue checkout"}</Button>}
                     {!pendingUpgrade.abortRequested && (pendingUpgrade.orderId || pendingUpgrade.subscriptionId) && <Popconfirm
                       title="Cancel this upgrade?"
-                      description="Any captured prorated payment will be refunded. Your existing plan renewal will remain in place."
+                      description={`Any captured ${pendingUpgrade.fullTermCharge ? "first-period payment" : "prorated payment"} will be refunded. Your existing plan renewal will remain in place.`}
                       okText="Cancel upgrade"
                       okButtonProps={{ danger: true, loading: abortingUpgrade }}
                       onConfirm={() => abortUpgrade(pendingUpgrade)}
@@ -739,23 +753,25 @@ export default function BillingPage() {
               const recurringTax = immediate ? checkout.recurringTax : checkout.plan?.taxAmount;
               const recurringTotal = immediate ? checkout.recurringGrossAmount : checkout.plan?.grossAmount;
               const intervalLabel = checkout.billingInterval === "yearly" ? "year" : "month";
+              const fullTermCharge = immediate && checkout.fullTermCharge;
+              const trialProration = immediate && checkout.trialProration;
               return <>
                 <Paragraph>Plan prices exclude GST. Applicable GST is added to the checkout amount.</Paragraph>
                 <Descriptions size="small" column={1}>
                   <Descriptions.Item label="Plan">{checkout.plan?.name}</Descriptions.Item>
                   {immediate && (checkout.paymentCaptured
-                    ? <Descriptions.Item label="Prorated payment"><Text strong>Already paid · {money(checkout.amountToday, checkout.currency)}</Text></Descriptions.Item>
+                    ? <Descriptions.Item label={fullTermCharge ? "First full-period payment" : "Prorated payment"}><Text strong>Already paid · {money(checkout.amountToday, checkout.currency)}</Text></Descriptions.Item>
                     : <>
-                      <Descriptions.Item label="Prorated plan charge today">{money(checkout.baseAmountToday, checkout.currency)} · GST excluded</Descriptions.Item>
+                      <Descriptions.Item label={fullTermCharge ? "First full-period plan charge" : "Prorated plan charge today"}>{money(checkout.baseAmountToday, checkout.currency)} · GST excluded</Descriptions.Item>
                       {Number(checkout.taxAmountToday) > 0 && <Descriptions.Item label="GST due today">{money(checkout.taxAmountToday, checkout.currency)}</Descriptions.Item>}
                       <Descriptions.Item label="Total due today"><Text strong>{money(checkout.amountToday, checkout.currency)}</Text></Descriptions.Item>
                     </>)}
                   <Descriptions.Item label={`Recurring plan price / ${intervalLabel}`}>{money(recurringBase, checkout.currency)} · GST excluded</Descriptions.Item>
                   {Number(recurringTax) > 0 && <Descriptions.Item label="GST per billing period">{money(recurringTax, checkout.currency)}</Descriptions.Item>}
                   <Descriptions.Item label={`Recurring total / ${intervalLabel}`}><Text strong>{money(recurringTotal, checkout.currency)}</Text></Descriptions.Item>
-                  <Descriptions.Item label={immediate ? "Subscription starts" : "Plan change starts"}>{date(checkout.effectiveAt ?? checkout.startAt) ?? "After the current access period"}</Descriptions.Item>
+                  <Descriptions.Item label={immediate ? "Next recurring charge" : "Plan change starts"}>{date(checkout.effectiveAt ?? checkout.startAt) ?? "After the current access period"}</Descriptions.Item>
                 </Descriptions>
-                <Text type="secondary">The upfront prorated charge and recurring authorization are completed in one Razorpay checkout. Razorpay may include a temporary mandate verification amount in that same checkout.</Text>
+                <Text type="secondary">{fullTermCharge ? `${checkout.plan?.name} access starts after checkout. Today's payment covers one full ${intervalLabel} plan period; the next recurring charge begins on the date above.` : trialProration ? `Today's charge is prorated for the remaining Basic trial days. ${checkout.plan?.name} access starts after checkout; regular ${intervalLabel} billing starts when the trial ends.` : immediate ? "The upfront prorated charge and recurring authorization are completed in one Razorpay checkout." : "Plan changes scheduled at renewal start after your current access period."} Razorpay may include a temporary mandate verification amount in that same checkout.</Text>
               </>;
             })()}
           </Modal>
@@ -769,25 +785,27 @@ export default function BillingPage() {
             confirmLoading={abortingUpgrade || changingPlan}
           >
             <Paragraph>
-              The open immediate upgrade checkout for {pendingUpgrade?.planName ?? switchToRenewal?.name} will be cancelled. Any captured prorated payment will be refunded. Your existing plan renewal remains active until the new plan is authorized.
+              The open immediate upgrade checkout for {pendingUpgrade?.planName ?? switchToRenewal?.name} will be cancelled. Any captured {pendingUpgrade?.fullTermCharge ? "first-period payment" : "prorated payment"} will be refunded. Your existing plan renewal remains active until the new plan is authorized.
             </Paragraph>
           </Modal>
           <Modal
-            title={isCurrentTrial ? "Cancel trial subscription?" : "Cancel auto-renewal?"}
+            title={authenticatedFutureStart ? "Cancel upcoming subscription?" : isCurrentTrial ? "Cancel trial subscription?" : "Cancel auto-renewal?"}
             open={cancelConfirmOpen}
             onCancel={() => !cancelling && setCancelConfirmOpen(false)}
             onOk={cancel}
-            okText="Confirm cancellation"
+            okText={authenticatedFutureStart ? "Cancel subscription" : "Confirm cancellation"}
             cancelText="Keep subscription"
             okButtonProps={{ danger: true }}
             confirmLoading={cancelling}
           >
-            <Paragraph>{isCurrentTrial
-              ? `Razorpay will cancel the payment mandate now. Your ${current?.plan?.name ?? "current"} plan access will remain available until the trial ends.`
-              : `Your ${current?.plan?.name ?? "current"} plan will not renew for another billing period.`}</Paragraph>
+            <Paragraph>{authenticatedFutureStart
+              ? `The ${current?.plan?.name ?? "upcoming"} subscription has been authorized, but its first recurring billing cycle has not started. Razorpay will cancel the mandate immediately.`
+              : isCurrentTrial
+                ? `Razorpay will cancel the payment mandate now. Your ${current?.plan?.name ?? "current"} plan access will remain available until the trial ends.`
+                : `Your ${current?.plan?.name ?? "current"} plan will not renew for another billing period.`}</Paragraph>
             <Card size="small" style={{ background: "#fafafa" }}>
-              <Text strong>Access through: </Text>{date(current?.trialEndsAt ?? current?.currentEnd) ?? "the end of the current billing period"}
-              <Paragraph style={{ margin: "12px 0 0" }}>You and your team can keep using the plan until then. {isCurrentTrial ? "The subscription mandate will be cancelled now, so the trial will not convert into a paid subscription." : "Razorpay will not collect the next recurring payment."} Payments already collected for this period are not automatically refunded. After access ends, the workspace will be locked until an organization admin authorizes another plan; the admin can still sign in to Billing.</Paragraph>
+              <Text strong>Access through: </Text>{date(authenticatedFutureStart ? current?.currentStart : current?.trialEndsAt ?? current?.currentEnd) ?? "the end of the current billing period"}
+              <Paragraph style={{ margin: "12px 0 0" }}>You and your team can keep using the plan until then. {authenticatedFutureStart ? "The mandate will be cancelled before the first recurring charge starts." : isCurrentTrial ? "The subscription mandate will be cancelled now, so the trial will not convert into a paid subscription." : "Razorpay will not collect the next recurring payment."} {authenticatedFutureStart ? "Any amount already collected for this period is not automatically refunded." : "Payments already collected for this period are not automatically refunded."} After access ends, the workspace will be locked until an organization admin authorizes another plan; the admin can still sign in to Billing.</Paragraph>
             </Card>
           </Modal>
           <Modal

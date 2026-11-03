@@ -159,6 +159,9 @@ export const CreateEnterprisePlanOfferDto = z.object({
 });
 export type CreateEnterprisePlanOfferDtoType = z.infer<typeof CreateEnterprisePlanOfferDto>;
 
+export const UpdateEnterprisePlanOfferDto = CreateEnterprisePlanOfferDto.omit({ idempotencyKey: true });
+export type UpdateEnterprisePlanOfferDtoType = z.infer<typeof UpdateEnterprisePlanOfferDto>;
+
 export const CreatePlatformOperatorDto = z.object({
   name: z.string().min(2).max(100).trim(),
   email: z.email().toLowerCase().trim(),

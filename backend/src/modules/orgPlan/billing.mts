@@ -502,7 +502,7 @@ export async function getOrganizationBilling(organizationId: string) {
         shortUrl: invoice.short_url, description: invoice.description,
       };
     }),
-    operations: operations.map((item) => ({ id: item.id, operation: item.operation, status: item.status, abortRequested: Boolean((item.metadata as Record<string, unknown> | null)?.abortRequested), replacementAuthorizationRequired: Boolean((item.metadata as Record<string, unknown> | null)?.replacementAuthorizationRequired), paymentCaptured: Boolean((item.metadata as Record<string, unknown> | null)?.prorationPaymentCaptured), targetPlanId: item.targetPlanId, planCode: item.targetPlan?.code, planName: item.targetPlan?.name, currency: item.currency, billingInterval: item.billingInterval, amount: Number(item.amount), taxableAmount: Number(item.taxableAmount), taxRateBps: item.taxRateBps, taxAmount: Number(item.taxAmount), grossAmount: Number(item.grossAmount), orderId: item.razorpayOrderId, subscriptionId: item.razorpaySubscriptionId, paymentId: item.paymentId, startAt: item.startAt, expiresAt: item.expiresAt })),
+    operations: operations.map((item) => ({ id: item.id, operation: item.operation, status: item.status, abortRequested: Boolean((item.metadata as Record<string, unknown> | null)?.abortRequested), replacementAuthorizationRequired: Boolean((item.metadata as Record<string, unknown> | null)?.replacementAuthorizationRequired), paymentCaptured: Boolean((item.metadata as Record<string, unknown> | null)?.prorationPaymentCaptured), fullTermCharge: Boolean((item.metadata as Record<string, unknown> | null)?.fullTermCharge), targetPlanId: item.targetPlanId, planCode: item.targetPlan?.code, planName: item.targetPlan?.name, currency: item.currency, billingInterval: item.billingInterval, amount: Number(item.amount), taxableAmount: Number(item.taxableAmount), taxRateBps: item.taxRateBps, taxAmount: Number(item.taxAmount), grossAmount: Number(item.grossAmount), orderId: item.razorpayOrderId, subscriptionId: item.razorpaySubscriptionId, paymentId: item.paymentId, startAt: item.startAt, expiresAt: item.expiresAt })),
   };
 }
 
@@ -653,27 +653,34 @@ export async function cancelOrganizationSubscription(organizationId: string) {
   if (!local) throw new AppError("No active subscription was found.", 404);
   const now = new Date();
   const cancellingDuringTrial = Boolean(local.trialEndsAt && local.trialEndsAt > now);
+  const cancellingBeforeFirstCycle = !cancellingDuringTrial
+    && local.status === "authenticated"
+    && (!local.currentStart || local.currentStart > now)
+    && (!local.currentEnd || local.currentEnd <= now);
+  const cancelImmediately = cancellingDuringTrial || cancellingBeforeFirstCycle;
   const remote = await razorpayRequest<any>(`/subscriptions/${encodeURIComponent(local.razorpaySubscriptionId)}/cancel`, "POST", {
     // Razorpay rejects end-of-cycle cancellation before the first billing cycle.
-    // Cancel the mandate immediately and let SupportMi honor the remaining trial.
-    cancel_at_cycle_end: !cancellingDuringTrial,
+    // Cancel the mandate immediately and preserve any already-paid access window.
+    cancel_at_cycle_end: !cancelImmediately,
   });
   const updated = await prisma.organizationSubscription.update({
     where: { id: local.id },
     data: {
-      status: cancellingDuringTrial ? "cancelled" : String(remote.status ?? local.status),
-      cancelAtCycleEnd: cancellingDuringTrial ? false : Boolean(remote.cancel_at_cycle_end ?? true),
+      status: cancelImmediately ? "cancelled" : String(remote.status ?? local.status),
+      cancelAtCycleEnd: cancelImmediately ? false : Boolean(remote.cancel_at_cycle_end ?? true),
       currentStart: fromEpoch(remote.current_start) ?? local.currentStart,
-      currentEnd: fromEpoch(remote.current_end) ?? local.currentEnd,
+      currentEnd: fromEpoch(remote.current_end) ?? (cancellingBeforeFirstCycle ? local.currentEnd ?? local.currentStart : local.currentEnd),
       lastWebhookAt: now,
     },
   });
+  const accessUntil = cancellingDuringTrial ? local.trialEndsAt : cancellingBeforeFirstCycle ? local.currentStart : null;
   return {
     status: updated.status,
     cancelAtCycleEnd: updated.cancelAtCycleEnd,
     currentEnd: updated.currentEnd,
     cancelledDuringTrial: cancellingDuringTrial,
-    trialAccessUntil: cancellingDuringTrial ? local.trialEndsAt : null,
+    cancelledBeforeFirstCycle: cancellingBeforeFirstCycle,
+    trialAccessUntil: accessUntil,
   };
 }
 
@@ -886,10 +893,17 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
       throw new AppError("The Enterprise offer price or tax snapshot changed. Ask SupportMi for a refreshed offer.", 409);
     }
     const now = new Date();
-    const isFreeTrial = Boolean(current.trialEndsAt && current.trialEndsAt > now && (current.status === "trialing" || current.status === "cancelled"));
+    const isFreeTrial = current.plan.code === "BASIC" && Boolean(current.trialEndsAt && current.trialEndsAt > now);
     const periodEnd = isFreeTrial ? current.trialEndsAt! : current.currentEnd;
     const periodStart = isFreeTrial ? current.currentStart ?? current.createdAt : current.currentStart;
     if (!periodStart || !periodEnd || periodEnd <= now) throw new AppError("Immediate upgrades require verified billing period boundaries.", 409);
+    // Upgrades from the Basic trial to any plan or billing interval are
+    // prorated through the remaining trial days; recurring billing starts
+    // when the Basic trial ends.
+    const trialProration = isFreeTrial;
+    const effectiveAt = isFreeTrial
+      ? trialProration ? periodEnd : addBillingInterval(now, billingInterval as "monthly" | "yearly")
+      : periodEnd;
     const remote = await fetchRazorpaySubscription(current.razorpaySubscriptionId);
     const cancelledTrialWithAccess = isFreeTrial && current.status === "cancelled" && ["cancelled", "expired"].includes(String(remote?.status));
     if (!remote || (!cancelledTrialWithAccess && (!["active", "authenticated"].includes(String(remote.status)) || remote.cancel_at_cycle_end || current.cancelAtCycleEnd))) throw new AppError("Immediate upgrades require an active subscription or an unexpired trial.", 409);
@@ -898,10 +912,12 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
     const sourceGross = isFreeTrial ? 0 : Number(current.grossAmount || current.price);
     const sourceBase = isFreeTrial ? 0 : Number(current.taxableAmount || current.price);
     const amount = isFreeTrial
-      ? calculateTrialUpgradeAmount({ targetPrice: targetTax.grossAmount, trialStart: periodStart, trialEnd: periodEnd, now, currency, targetInterval: billingInterval as "monthly" | "yearly" })
+      ? trialProration
+        ? calculateTrialUpgradeAmount({ targetPrice: targetTax.grossAmount, trialStart: periodStart, trialEnd: periodEnd, now, currency, targetInterval: billingInterval as "monthly" | "yearly" })
+        : targetTax.grossAmount
       : calculateProratedUpgradeAmount({ currentPrice: sourceGross, targetPrice: targetTax.grossAmount, currentStart: periodStart, currentEnd: periodEnd, currency, currentInterval: current.billingInterval as "monthly" | "yearly", targetInterval: billingInterval as "monthly" | "yearly" });
     if ((!isFreeTrial && billingInterval === current.billingInterval && Number(price.amount) <= Number(current.price)) || amount <= 0) throw new AppError("Immediate upgrade requires a higher recurring price and a billable remaining period. Schedule the change at renewal instead.", 409);
-    if (amount < 1) throw new AppError("The prorated amount is below the minimum supported immediate charge. Schedule the change at renewal instead.", 409);
+    if (amount < 1) throw new AppError("The amount is below the minimum supported immediate charge. Schedule the change at renewal instead.", 409);
     const existingOperation = await prisma.organizationBillingOperation.findFirst({
       where: { organizationId, sourceSubscriptionId: current.razorpaySubscriptionId, operation: "upgrade_now", status: { in: ["creating", "pending", "authorized", "payment_captured", "reconciliation_required"] } },
       orderBy: { createdAt: "desc" },
@@ -925,6 +941,9 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
           replacementSubscriptionId = (await ensureTrialUpgradeReplacementAuthorization(existingOperation)).subscriptionId;
         }
         if (existingOperation.status === "reconciliation_required") throw new AppError("The single-payment upgrade needs provider reconciliation. Use Check payment status in Billing.", 409);
+        if (isFreeTrial && !paymentCaptured && Math.abs(Number(existingOperation.amount) - amount) >= 0.01) {
+          throw new AppError("This open trial-upgrade checkout uses an outdated trial price. Cancel it, then start the upgrade again to see the current charge.", 409);
+        }
         return {
           operationId: existingOperation.id, orderId: existingOperation.razorpayOrderId,
           subscriptionId: replacementSubscriptionId,
@@ -934,6 +953,8 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
           currency: existingOperation.currency, billingInterval: existingOperation.billingInterval,
           recurringPrice: Number(saved.targetPrice), recurringTax: Number(saved.targetTaxAmount),
           recurringGrossAmount: Number(saved.targetGrossAmount), effectiveAt: existingOperation.startAt,
+          fullTermCharge: saved.fullTermCharge === true,
+          trialProration,
           paymentCaptured, replacementAuthorizationRequired: Boolean(replacementSubscriptionId), plan: { id: target.id, code: target.code, name: target.name },
           prefill: organization.users[0] ? { name: organization.users[0].name, email: organization.users[0].email, contact: organization.users[0].phone } : undefined,
         };
@@ -953,6 +974,9 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
           await reconcileImmediatePlanUpgrade({ organizationId, operationId: existingOperation.id });
           return { operationId: existingOperation.id, authorized: true, plan: { id: target.id, code: target.code, name: target.name } };
         }
+        if (isFreeTrial && !upfront && Math.abs(Number(existingOperation.amount) - amount) >= 0.01) {
+          throw new AppError("This open trial-upgrade checkout uses an outdated trial price. Cancel it, then start the upgrade again to see the current charge.", 409);
+        }
         return {
           operationId: existingOperation.id, singleCheckoutUpgrade: true, subscriptionId: existingOperation.razorpaySubscriptionId,
           keyId: getRazorpayKeyId(), amountToday: Number(existingOperation.amount), proratedAmount: Number(existingOperation.amount),
@@ -960,6 +984,8 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
           currency: existingOperation.currency, billingInterval: existingOperation.billingInterval,
           recurringPrice: Number(saved.targetPrice), recurringTax: Number(saved.targetTaxAmount),
           recurringGrossAmount: Number(saved.targetGrossAmount), effectiveAt: existingOperation.startAt,
+          fullTermCharge: saved.fullTermCharge === true,
+          trialProration,
           paymentCaptured: Boolean(upfront), replacementAuthorizationRequired: true,
           prefill: organization.users[0] ? { name: organization.users[0].name, email: organization.users[0].email, contact: organization.users[0].phone } : undefined,
           plan: { id: target.id, code: target.code, name: target.name },
@@ -981,7 +1007,7 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
           payment.status === "captured" && String(payment.currency).toUpperCase() === existingOperation.currency.toUpperCase() && Number(payment.amount) === expectedAmount);
       }
       if (isFreeTrial && !paymentCaptured && Math.abs(Number(existingOperation.amount) - amount) >= 0.01) {
-        throw new AppError("This open trial-upgrade checkout has an outdated prorated amount. Cancel that checkout, then start the upgrade again to receive the corrected amount.", 409);
+        throw new AppError("This open trial-upgrade checkout uses an outdated trial price. Cancel it, then start the upgrade again to see the current charge.", 409);
       }
       if (existingOperation.status === "authorized" && paymentCaptured) {
         await reconcileImmediatePlanUpgrade({ organizationId, operationId: existingOperation.id });
@@ -994,6 +1020,8 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
         currency: existingOperation.currency, billingInterval: existingOperation.billingInterval,
         recurringPrice: Number(saved.targetPrice), recurringTax: Number(saved.targetTaxAmount),
         recurringGrossAmount: Number(saved.targetGrossAmount), effectiveAt: existingOperation.startAt,
+        fullTermCharge: saved.fullTermCharge === true,
+        trialProration,
         paymentCaptured,
         replacementAuthorizationRequired: existingOperation.status !== "reconciliation_required",
         prefill: organization.users[0] ? { name: organization.users[0].name, email: organization.users[0].email, contact: organization.users[0].phone } : undefined,
@@ -1003,7 +1031,9 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
     const taxedPlan = await ensureTaxedRazorpayPlanPrice(target, price, organization.billingCountry);
     const razorpayPlanId = taxedPlan.razorpayPlanId;
     const basePart = isFreeTrial
-      ? calculateTrialUpgradeAmount({ targetPrice: targetTax.taxableAmount, trialStart: periodStart, trialEnd: periodEnd, now, currency, targetInterval: billingInterval as "monthly" | "yearly" })
+      ? trialProration
+        ? calculateTrialUpgradeAmount({ targetPrice: targetTax.taxableAmount, trialStart: periodStart, trialEnd: periodEnd, now, currency, targetInterval: billingInterval as "monthly" | "yearly" })
+        : targetTax.taxableAmount
       : calculateProratedUpgradeAmount({ currentPrice: sourceBase, targetPrice: targetTax.taxableAmount, currentStart: periodStart, currentEnd: periodEnd, currency, currentInterval: current.billingInterval as "monthly" | "yearly", targetInterval: billingInterval as "monthly" | "yearly" });
     const taxPart = Math.max(0, amount - basePart);
 
@@ -1027,12 +1057,12 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
           organizationId, operation: "upgrade_now", status: "creating", sourceSubscriptionId: current.razorpaySubscriptionId,
           targetPlanId: target.id, currency, billingInterval, amount, taxableAmount: basePart,
           taxRateBps: targetTax.taxRateBps, taxAmount: taxPart, grossAmount: amount,
-          taxJurisdiction: targetTax.taxJurisdiction, startAt: periodEnd, expiresAt: new Date(Date.now() + CHECKOUT_TTL_MS),
+          taxJurisdiction: targetTax.taxJurisdiction, startAt: effectiveAt, expiresAt: new Date(Date.now() + CHECKOUT_TTL_MS),
           razorpayPlanId,
           metadata: { targetPrice: Number(price.amount), targetTaxableAmount: targetTax.taxableAmount,
             targetTaxRateBps: targetTax.taxRateBps, targetTaxAmount: targetTax.taxAmount,
-            targetGrossAmount: targetTax.grossAmount, currentPeriodEnd: periodEnd.toISOString(),
-            isFreeTrial, inPlace: true, ...(offerId ? { offerId } : {}) },
+            targetGrossAmount: targetTax.grossAmount, currentPeriodEnd: effectiveAt.toISOString(),
+            isFreeTrial, fullTermCharge: isFreeTrial && !trialProration, trialProration, inPlace: true, ...(offerId ? { offerId } : {}) },
         } });
         let confirmed: any = null;
         let inPlaceFailed = false;
@@ -1076,7 +1106,7 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
             operationId: row.id, inPlace: true, amountToday: amount, proratedAmount: amount,
             baseAmountToday: basePart, taxAmountToday: taxPart, currency, billingInterval,
             recurringPrice: Number(price.amount), recurringTax: targetTax.taxAmount,
-            recurringGrossAmount: targetTax.grossAmount, effectiveAt: periodEnd,
+            recurringGrossAmount: targetTax.grossAmount, effectiveAt,
             plan: { id: target.id, code: target.code, name: target.name },
           };
         }
@@ -1084,21 +1114,21 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
     }
     const row = await prisma.organizationBillingOperation.create({ data: {
       organizationId, operation: "upgrade_now", status: "creating", sourceSubscriptionId: current.razorpaySubscriptionId,
-      targetPlanId: target.id, currency, billingInterval, amount, taxableAmount: basePart, taxRateBps: targetTax.taxRateBps, taxAmount: taxPart, grossAmount: amount, taxJurisdiction: targetTax.taxJurisdiction, startAt: periodEnd, expiresAt: new Date(Date.now() + CHECKOUT_TTL_MS),
+      targetPlanId: target.id, currency, billingInterval, amount, taxableAmount: basePart, taxRateBps: targetTax.taxRateBps, taxAmount: taxPart, grossAmount: amount, taxJurisdiction: targetTax.taxJurisdiction, startAt: effectiveAt, expiresAt: new Date(Date.now() + CHECKOUT_TTL_MS),
       razorpayPlanId,
-      metadata: { targetPrice: Number(price.amount), targetTaxableAmount: targetTax.taxableAmount, targetTaxRateBps: targetTax.taxRateBps, targetTaxAmount: targetTax.taxAmount, targetGrossAmount: targetTax.grossAmount, currentPeriodEnd: periodEnd.toISOString(), isFreeTrial, singleCheckoutUpgrade: true, replacementAuthorizationRequired: true, ...(offerId ? { offerId } : {}) },
+      metadata: { targetPrice: Number(price.amount), targetTaxableAmount: targetTax.taxableAmount, targetTaxRateBps: targetTax.taxRateBps, targetTaxAmount: targetTax.taxAmount, targetGrossAmount: targetTax.grossAmount, currentPeriodEnd: effectiveAt.toISOString(), isFreeTrial, fullTermCharge: isFreeTrial && !trialProration, trialProration, singleCheckoutUpgrade: true, replacementAuthorizationRequired: true, ...(offerId ? { offerId } : {}) },
     } });
     try {
       const replacement = await createRazorpayReplacementSubscriptionForUpgrade({
         planId: razorpayPlanId, operationId: row.id, organizationId, targetPlanId: target.id,
-        billingInterval, startAt: periodEnd, upfrontAmount: amountToRazorpaySubunits(amount, currency),
-        upfrontDescription: `${target.name} prorated upgrade`, currency,
+        billingInterval, startAt: effectiveAt, upfrontAmount: amountToRazorpaySubunits(amount, currency),
+        upfrontDescription: trialProration ? `${target.name} trial-period proration` : isFreeTrial ? `${target.name} first billing period` : `${target.name} prorated upgrade`, currency,
       });
       if (typeof replacement?.id !== "string" || !replacement.id.startsWith("sub_")) throw new AppError("Razorpay returned an invalid replacement subscription reference.", 502);
       await prisma.organizationBillingOperation.update({ where: { id: row.id }, data: { status: "pending", razorpaySubscriptionId: replacement.id } });
       if (offerId) await prisma.organizationPlanOffer.update({ where: { id: offerId }, data: { status: "accepted" } });
       const prefillUser = organization.users[0];
-      return { operationId: row.id, singleCheckoutUpgrade: true, subscriptionId: replacement.id, keyId: getRazorpayKeyId(), amountToday: amount, proratedAmount: amount, baseAmountToday: basePart, taxAmountToday: taxPart, currency, billingInterval, recurringPrice: Number(price.amount), recurringTax: targetTax.taxAmount, recurringGrossAmount: targetTax.grossAmount, effectiveAt: periodEnd, prefill: prefillUser ? { name: prefillUser.name, email: prefillUser.email, contact: prefillUser.phone } : undefined, plan: { id: target.id, code: target.code, name: target.name } };
+      return { operationId: row.id, singleCheckoutUpgrade: true, subscriptionId: replacement.id, keyId: getRazorpayKeyId(), amountToday: amount, proratedAmount: amount, fullTermCharge: isFreeTrial && !trialProration, trialProration, baseAmountToday: basePart, taxAmountToday: taxPart, currency, billingInterval, recurringPrice: Number(price.amount), recurringTax: targetTax.taxAmount, recurringGrossAmount: targetTax.grossAmount, effectiveAt, prefill: prefillUser ? { name: prefillUser.name, email: prefillUser.email, contact: prefillUser.phone } : undefined, plan: { id: target.id, code: target.code, name: target.name } };
     } catch (error) {
       await prisma.organizationBillingOperation.update({ where: { id: row.id }, data: { status: "reconciliation_required" } }).catch(() => undefined);
       if (offerId) await prisma.organizationPlanOffer.update({ where: { id: offerId }, data: { status: "accepted" } }).catch(() => undefined);
@@ -1291,7 +1321,7 @@ async function finalizeImmediatePlanUpgrade(input: { organizationId: string; ope
       price: recurringPrice, taxableAmount: recurringTaxableAmount, taxRateBps: recurringTaxRateBps,
       taxAmount: recurringTaxAmount, grossAmount: recurringGrossAmount, taxJurisdiction: operation.taxJurisdiction,
       status: String(replacement.status), currentStart: fromEpoch(replacement.start_at) ?? operation.startAt,
-      currentEnd: fromEpoch(replacement.current_end), lastPaymentId: input.subscriptionPaymentId,
+      currentEnd: fromEpoch(replacement.current_end) ?? (sourceIsFreeTrial ? operation.startAt : null), lastPaymentId: input.subscriptionPaymentId,
       paymentMethod: replacement.payment_method ?? null, cancelAtCycleEnd: false,
     };
     if (replacementRow) await tx.organizationSubscription.update({ where: { id: replacementRow.id }, data: replacementData });
