@@ -1,0 +1,27 @@
+services:
+  database:
+    image: postgres:16-alpine
+    container_name: supportmi_local_database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in backend/.env.development}
+      POSTGRES_USER: ${DB_USER:?Set DB_USER in backend/.env.development}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in backend/.env.development}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - supportmi_local_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - supportmi_local
+
+volumes:
+  supportmi_local_postgres:
+
+networks:
+  supportmi_local:
+    driver: bridge

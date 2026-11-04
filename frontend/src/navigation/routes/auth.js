@@ -8,6 +8,7 @@ import {
 const OrgLogin = lazy(() => import("@views/Auth/OrgLogin"));
 const PlatformLogin = lazy(() => import("@views/Auth/PlatformLogin"));
 const LoginHub = lazy(() => import("@views/Auth/LoginHub"));
+const SignupPage = lazy(() => import("@views/Auth/Signup"));
 
 /**
  * Auth routes — public except logout (any authenticated role).
@@ -16,6 +17,7 @@ const LoginHub = lazy(() => import("@views/Auth/LoginHub"));
 const authRoutes = [
   { path: "/auth", component: RedirectToLoginHub, protected: false },
   { path: "/auth/login", component: LoginHub, protected: false },
+  { path: "/auth/signup", component: SignupPage, protected: false },
 
   { path: "/auth/org", component: OrgLogin, protected: false },
   { path: "/auth/org/:orgSlug", component: OrgLogin, protected: false },

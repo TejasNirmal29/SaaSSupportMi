@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma.mts";
 import type { Plan, Organization, Prisma } from "@prisma/client.ts";
 
 export type OrgWithPlan = Organization & { plan: Plan };
+type PlanLimitDb = Prisma.TransactionClient | typeof prisma;
 
 export type PlanFeatureKey =
   | "reports"
@@ -12,7 +13,9 @@ export type PlanFeatureKey =
   | "emailNotifications"
   | "rbac"
   | "assignAgents"
-  | "ticketing";
+  | "ticketing"
+  | "multiBranch"
+  | "liveChat";
 
 export type PlanUsageSnapshot = {
   plan: {
@@ -23,7 +26,7 @@ export type PlanUsageSnapshot = {
     limits: {
       maxAgents: number | null;
       maxOrgAdmins: number | null;
-      maxTicketsYear: number | null;
+      maxTicketsMonth: number | null;
       maxContacts: number | null;
       storageMb: number | null;
     };
@@ -33,7 +36,7 @@ export type PlanUsageSnapshot = {
     agents: number;
     orgAdmins: number;
     contacts: number;
-    ticketsThisYear: number;
+    ticketsThisMonth: number;
     storageUsedMb: number;
     storageUsedBytes: string;
   };
@@ -41,7 +44,7 @@ export type PlanUsageSnapshot = {
     agents: number | null;
     orgAdmins: number | null;
     contacts: number | null;
-    ticketsThisYear: number | null;
+    ticketsThisMonth: number | null;
     storageMb: number | null;
   };
 };
@@ -50,8 +53,9 @@ const BYTES_PER_MB = 1024n * 1024n;
 
 export async function loadOrgWithPlan(
   organizationId: string,
+  db: PlanLimitDb = prisma,
 ): Promise<OrgWithPlan> {
-  const org = await prisma.organization.findUnique({
+  const org = await db.organization.findUnique({
     where: { id: organizationId },
     include: { plan: true },
   });
@@ -59,10 +63,6 @@ export async function loadOrgWithPlan(
   if (org.status === "SUSPENDED")
     throw new AppError("Organization is suspended", 403);
   return org;
-}
-
-function currentYear(): number {
-  return new Date().getFullYear();
 }
 
 function remainingOf(limit: number | null, used: number): number | null {
@@ -80,29 +80,41 @@ function planFeatures(plan: Plan): Record<PlanFeatureKey, boolean> {
     reports: plan.featureReports,
     sla: plan.featureSla,
     mfa: plan.featureMfa,
+    multiBranch: plan.featureMultiBranch,
+    liveChat: plan.featureLiveChat,
   };
 }
 
-/** Roll ticket counter if calendar year changed (atomic per org). */
-export async function ensureTicketYear(
+function currentMonthKey(): number {
+  const now = new Date();
+  return now.getUTCFullYear() * 100 + now.getUTCMonth() + 1;
+}
+
+/** Roll the ticket counter when the UTC calendar month changes. */
+export async function ensureTicketMonth(
   org: Organization,
   tx: Prisma.TransactionClient | typeof prisma = prisma,
 ): Promise<Organization> {
-  const y = currentYear();
-  if (org.yearKey === y) return org;
+  const monthKey = currentMonthKey();
+  if (org.monthKey === monthKey) return org;
   return tx.organization.update({
     where: { id: org.id },
-    data: { yearKey: y, ticketCountYear: 0 },
+    data: { monthKey, ticketCountMonth: 0 },
   });
 }
 
 export async function assertCanAddAgent(
   organizationId: string,
   additional = 1,
+  tx?: Prisma.TransactionClient,
 ): Promise<void> {
-  const org = await loadOrgWithPlan(organizationId);
+  if (tx) {
+    await tx.$queryRaw`SELECT "id" FROM "organizations" WHERE "id" = ${organizationId} FOR UPDATE`;
+  }
+  const db = tx ?? prisma;
+  const org = await loadOrgWithPlan(organizationId, db);
   if (org.plan.maxAgents == null) return;
-  const count = await prisma.user.count({
+  const count = await db.user.count({
     where: { organizationId, role: "EMPLOYEE", isActive: true },
   });
   if (count + additional > org.plan.maxAgents) {
@@ -115,10 +127,15 @@ export async function assertCanAddAgent(
 
 export async function assertCanAddOrgAdmin(
   organizationId: string,
+  tx?: Prisma.TransactionClient,
 ): Promise<void> {
-  const org = await loadOrgWithPlan(organizationId);
+  if (tx) {
+    await tx.$queryRaw`SELECT "id" FROM "organizations" WHERE "id" = ${organizationId} FOR UPDATE`;
+  }
+  const db = tx ?? prisma;
+  const org = await loadOrgWithPlan(organizationId, db);
   if (org.plan.maxOrgAdmins == null) return;
-  const count = await prisma.user.count({
+  const count = await db.user.count({
     where: {
       organizationId,
       role: "ORG_ADMIN",
@@ -134,17 +151,17 @@ export async function assertCanAddOrgAdmin(
 }
 
 /**
- * Atomically reserve one ticket slot under the plan yearly cap.
+ * Atomically reserve one ticket slot under the plan monthly cap.
  * Call inside the same DB transaction as ticket insert.
  */
 export async function reserveTicketSlot(
   organizationId: string,
   tx: Prisma.TransactionClient,
 ): Promise<void> {
-  const y = currentYear();
+  const monthKey = currentMonthKey();
   await tx.organization.updateMany({
-    where: { id: organizationId, yearKey: { not: y } },
-    data: { yearKey: y, ticketCountYear: 0 },
+    where: { id: organizationId, monthKey: { not: monthKey } },
+    data: { monthKey, ticketCountMonth: 0 },
   });
 
   const org = await tx.organization.findUnique({
@@ -161,10 +178,10 @@ export async function reserveTicketSlot(
     );
   }
 
-  if (org.plan.maxTicketsYear == null) {
+  if (org.plan.maxTicketsMonth == null) {
     await tx.organization.update({
       where: { id: organizationId },
-      data: { ticketCountYear: { increment: 1 } },
+      data: { ticketCountMonth: { increment: 1 } },
     });
     return;
   }
@@ -172,14 +189,14 @@ export async function reserveTicketSlot(
   const updated = await tx.organization.updateMany({
     where: {
       id: organizationId,
-      ticketCountYear: { lt: org.plan.maxTicketsYear },
+      ticketCountMonth: { lt: org.plan.maxTicketsMonth },
     },
-    data: { ticketCountYear: { increment: 1 } },
+    data: { ticketCountMonth: { increment: 1 } },
   });
 
   if (updated.count === 0) {
     throw new AppError(
-      `${org.plan.name} plan allows ${org.plan.maxTicketsYear} tickets/year. Upgrade for more.`,
+      `${org.plan.name} plan allows ${org.plan.maxTicketsMonth} tickets/month. Upgrade for more.`,
       403,
     );
   }
@@ -187,10 +204,15 @@ export async function reserveTicketSlot(
 
 export async function assertCanAddContact(
   organizationId: string,
+  tx?: Prisma.TransactionClient,
 ): Promise<void> {
-  const org = await loadOrgWithPlan(organizationId);
+  if (tx) {
+    await tx.$queryRaw`SELECT "id" FROM "organizations" WHERE "id" = ${organizationId} FOR UPDATE`;
+  }
+  const db = tx ?? prisma;
+  const org = await loadOrgWithPlan(organizationId, db);
   if (org.plan.maxContacts == null) return;
-  const count = await prisma.customer.count({
+  const count = await db.customer.count({
     where: { organizationId, isActive: true },
   });
   if (count >= org.plan.maxContacts) {
@@ -282,7 +304,7 @@ export async function getPlanUsage(
   organizationId: string,
 ): Promise<PlanUsageSnapshot> {
   const org = await loadOrgWithPlan(organizationId);
-  await ensureTicketYear(org);
+  await ensureTicketMonth(org);
   const fresh = await loadOrgWithPlan(organizationId);
 
   const [agents, orgAdmins, contacts] = await Promise.all([
@@ -298,7 +320,7 @@ export async function getPlanUsage(
   ]);
 
   const storageUsedMb = bytesToStorageMb(fresh.storageUsedBytes);
-  const ticketsThisYear = fresh.ticketCountYear;
+  const ticketsThisMonth = fresh.ticketCountMonth;
   const { plan } = fresh;
 
   return {
@@ -310,7 +332,7 @@ export async function getPlanUsage(
       limits: {
         maxAgents: plan.maxAgents,
         maxOrgAdmins: plan.maxOrgAdmins,
-        maxTicketsYear: plan.maxTicketsYear,
+        maxTicketsMonth: plan.maxTicketsMonth,
         maxContacts: plan.maxContacts,
         storageMb: plan.storageMb,
       },
@@ -320,7 +342,7 @@ export async function getPlanUsage(
       agents,
       orgAdmins,
       contacts,
-      ticketsThisYear,
+      ticketsThisMonth,
       storageUsedMb,
       storageUsedBytes: fresh.storageUsedBytes.toString(),
     },
@@ -328,7 +350,7 @@ export async function getPlanUsage(
       agents: remainingOf(plan.maxAgents, agents),
       orgAdmins: remainingOf(plan.maxOrgAdmins, orgAdmins),
       contacts: remainingOf(plan.maxContacts, contacts),
-      ticketsThisYear: remainingOf(plan.maxTicketsYear, ticketsThisYear),
+      ticketsThisMonth: remainingOf(plan.maxTicketsMonth, ticketsThisMonth),
       storageMb: remainingOf(plan.storageMb, storageUsedMb),
     },
   };

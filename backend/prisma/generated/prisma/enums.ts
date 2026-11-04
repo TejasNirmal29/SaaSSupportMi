@@ -150,7 +150,8 @@ export const NotificationType = {
   TICKET_CREATED: 'TICKET_CREATED',
   TICKET_CLOSED: 'TICKET_CLOSED',
   TICKET_ESCALATION: 'TICKET_ESCALATION',
-  USER_ASSIGNED: 'USER_ASSIGNED'
+  USER_ASSIGNED: 'USER_ASSIGNED',
+  ENTERPRISE_QUOTE_REQUEST: 'ENTERPRISE_QUOTE_REQUEST'
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]

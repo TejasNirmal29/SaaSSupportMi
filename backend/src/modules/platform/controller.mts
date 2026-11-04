@@ -7,9 +7,12 @@ import type {
   UpdateOrganizationDtoType,
   CreatePlanDtoType,
   UpdatePlanDtoType,
+  EnterpriseQuoteStatusDto,
   CreatePlatformOperatorDtoType,
   UpdatePlatformOperatorDtoType,
   PlatformAuditQueryDtoType,
+  CreateEnterprisePlanOfferDtoType,
+  UpdateEnterprisePlanOfferDtoType,
 } from "./dto.mts";
 
 class PlatformController {
@@ -21,6 +24,29 @@ class PlatformController {
   listPlans = async (_req: Request, res: Response) => {
     const plans = await platformService.listPlans();
     HttpResponse.ok(res, plans, "Plans retrieved");
+  };
+
+  listEnterpriseQuotes = async (_req: Request, res: Response) => {
+    HttpResponse.ok(res, await platformService.listEnterpriseQuotes(), "Enterprise quote requests");
+  };
+
+  updateEnterpriseQuoteStatus = async (req: Request, res: Response) => {
+    const body = req.body as { status: string };
+    HttpResponse.ok(res, await platformService.updateEnterpriseQuoteStatus(String(req.params.id), body.status), "Quote request updated");
+  };
+
+  listEnterpriseOffers = async (_req: Request, res: Response) => {
+    HttpResponse.ok(res, await platformService.listEnterpriseOffers(), "Enterprise offers");
+  };
+
+  createEnterpriseOffer = async (req: Request, res: Response) => {
+    const offer = await platformService.createEnterpriseOffer(req.body as CreateEnterprisePlanOfferDtoType, (req as AuthRequest).user);
+    HttpResponse.created(res, offer, "Enterprise offer created");
+  };
+
+  updateEnterpriseOffer = async (req: Request, res: Response) => {
+    const offer = await platformService.updateEnterpriseOffer(String(req.params.id), req.body as UpdateEnterprisePlanOfferDtoType, (req as AuthRequest).user);
+    HttpResponse.ok(res, offer, "Enterprise offer updated");
   };
 
   createPlan = async (req: Request, res: Response) => {

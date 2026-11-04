@@ -7,7 +7,7 @@ const axiosBaseQuery =
   async (args) => {
     try {
       const request = typeof args === "string" ? { url: args } : args;
-      const { url, method = "GET", data, body, params, headers } = request;
+      const { url, method = "GET", data, body, params, headers, timeout } = request;
 
       const result = await https({
         url: baseUrl + url,
@@ -15,6 +15,7 @@ const axiosBaseQuery =
         data: data ?? body,
         params,
         headers,
+        timeout,
       });
       return { data: result };
     } catch (err) {
@@ -47,6 +48,9 @@ export const baseApi = createApi({
     "Organizations",
     "Plans",
     "OrgPlan",
+    "OrgBilling",
+    "EnterpriseQuotes",
+    "EnterpriseOffers",
     "PlatformDashboard",
     "PlatformOperators",
     "PlatformAudit",

@@ -11,6 +11,7 @@ import {
   UserOutlined,
   LockOutlined,
   CloudOutlined,
+  CreditCardOutlined,
   QuestionCircleOutlined,
 } from "@ant-design/icons";
 import AppLayout from "@layouts/index";
@@ -25,6 +26,14 @@ const { useBreakpoint } = Grid;
 const BRAND = "#701a40";
 
 const ORG_LINKS = [
+  {
+    key: "billing",
+    label: "Billing & subscription",
+    description: "Choose a plan and manage recurring payments",
+    icon: <CreditCardOutlined />,
+    path: "/super-admin/billing",
+    color: "#701a40",
+  },
   {
     key: "roles",
     label: "Roles & Permissions",

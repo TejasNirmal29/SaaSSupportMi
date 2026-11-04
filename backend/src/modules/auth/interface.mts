@@ -43,6 +43,8 @@ export interface IAdminAuthUser extends Omit<
     reports: boolean;
     sla: boolean;
     mfa: boolean;
+    multiBranch: boolean;
+    liveChat: boolean;
   } | null;
   orgRoleId?: string | null;
   orgRoleName?: string | null;
@@ -74,7 +76,7 @@ export interface TechnicianLoginResult {
     role: string;
     organizationId: string;
     planCode: string | null;
-    features: { reports: boolean; sla: boolean; mfa: boolean; ticketing?: boolean; assignAgents?: boolean; emailNotifications?: boolean; auditLogs?: boolean; rbac?: boolean } | null;
+    features: { reports: boolean; sla: boolean; mfa: boolean; ticketing?: boolean; assignAgents?: boolean; emailNotifications?: boolean; auditLogs?: boolean; rbac?: boolean; multiBranch?: boolean; liveChat?: boolean } | null;
     orgRoleId?: string | null;
     orgRoleName?: string | null;
     orgRoleSlug?: string | null;

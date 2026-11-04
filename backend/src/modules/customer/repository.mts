@@ -202,8 +202,12 @@ class CustomerRepository implements ICustomerRepository {
   }
 
   // ─── Write ────────────────────────────────────────────────────────────────
-  async create(data: CreateCustomerData): Promise<ICustomer> {
-    const raw = await prisma.customer.create({
+  async create(
+    data: CreateCustomerData,
+    tx?: Prisma.TransactionClient,
+  ): Promise<ICustomer> {
+    const db = tx ?? prisma;
+    const raw = await db.customer.create({
       data: {
         customerId: data.customerId,
         companyName: data.companyName,

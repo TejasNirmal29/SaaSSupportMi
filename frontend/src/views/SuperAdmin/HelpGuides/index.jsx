@@ -577,7 +577,7 @@ function buildGuides(navigate) {
               <Term>Change password</Term> — update sign-in password.
             </>,
             <>
-              <Term>Plan & usage</Term> — see limits (users, tickets/year, customers,
+              <Term>Plan & usage</Term> — see limits (users, tickets/month, customers,
               storage) and which features are on. Org admins cannot self-upgrade; the
               platform operator assigns the plan.
             </>,

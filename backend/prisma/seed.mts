@@ -52,20 +52,25 @@ const PLANS = [
       "Essential ticketing features to efficiently manage and resolve internal support requests.",
     supportTier: "48h",
     sortOrder: 1,
-    maxAgents: 50,
+    maxAgents: 10,
     maxOrgAdmins: 2,
-    maxTicketsYear: 1000,
+    maxTicketsMonth: 250,
     maxContacts: 200,
     storageMb: 10240,
+    monthlyPriceInr: 999,
+    trialDays: 30,
     featureTicketing: true,
     featureAssignAgents: true,
     featureEmailNotifications: true,
-    featureAuditLogs: true,
+    featureAuditLogs: false,
     featureRbac: true,
-    featureReports: false,
+    featureReports: true,
     featureSla: false,
     featureMfa: true,
+    featureMultiBranch: true,
+    featureLiveChat: false,
     isActive: true,
+    isPublic: true,
   },
   {
     code: "BUSINESS",
@@ -74,11 +79,13 @@ const PLANS = [
       "Enhanced automation, SLA management, and reporting for growing teams and multi-department support.",
     supportTier: "24h",
     sortOrder: 2,
-    maxAgents: 100,
+    maxAgents: 50,
     maxOrgAdmins: 5,
-    maxTicketsYear: 5000,
+    maxTicketsMonth: 1000,
     maxContacts: 500,
     storageMb: 25600,
+    monthlyPriceInr: 2499,
+    trialDays: 0,
     featureTicketing: true,
     featureAssignAgents: true,
     featureEmailNotifications: true,
@@ -87,7 +94,10 @@ const PLANS = [
     featureReports: true,
     featureSla: true,
     featureMfa: true,
+    featureMultiBranch: true,
+    featureLiveChat: true,
     isActive: true,
+    isPublic: true,
   },
   {
     code: "ENTERPRISE",
@@ -98,9 +108,11 @@ const PLANS = [
     sortOrder: 3,
     maxAgents: null,
     maxOrgAdmins: null,
-    maxTicketsYear: null,
+    maxTicketsMonth: null,
     maxContacts: 1000,
     storageMb: null,
+    monthlyPriceInr: 4999,
+    trialDays: 0,
     featureTicketing: true,
     featureAssignAgents: true,
     featureEmailNotifications: true,
@@ -109,9 +121,18 @@ const PLANS = [
     featureReports: true,
     featureSla: true,
     featureMfa: true,
+    featureMultiBranch: true,
+    featureLiveChat: true,
     isActive: true,
+    isPublic: true,
   },
 ];
+
+const INR_YEARLY_BASE_PRICES: Record<string, number> = {
+  BASIC: 9999,
+  BUSINESS: 24999,
+  ENTERPRISE: 49999,
+};
 
 /** Ensure demo org owner exists with ORG_ADMIN portal role (idempotent). */
 async function upsertDemoOrgAdmin(
@@ -189,6 +210,35 @@ async function main() {
     });
   }
   console.log("Plans seeded (Basic / Business / Enterprise)");
+
+  // The currency-price migration backfills plans that already exist. On a fresh
+  // database, however, migrations run before this seed creates those plans.
+  // Keep the self-service INR prices available after every fresh seed.
+  for (const code of ["BASIC", "BUSINESS", "ENTERPRISE"] as const) {
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { code } });
+    for (const [billingInterval, amount] of [
+      ["monthly", plan.monthlyPriceInr],
+      ["yearly", INR_YEARLY_BASE_PRICES[code]],
+    ] as const) {
+      await prisma.planPrice.upsert({
+        where: {
+          planId_billingInterval_currency: {
+            planId: plan.id,
+            billingInterval,
+            currency: "INR",
+          },
+        },
+        update: { amount, ...(billingInterval === "yearly" ? { razorpayPlanId: null } : {}) },
+        create: {
+          planId: plan.id,
+          billingInterval,
+          currency: "INR",
+          amount,
+        },
+      });
+    }
+  }
+  console.log("INR monthly and yearly prices seeded for Basic, Business, and Enterprise");
 
   const platformEmail = (
     normalizeSeedEnv("PLATFORM_SA_EMAIL") || getRequiredEnv("SA_L1_EMAIL")
@@ -275,6 +325,7 @@ async function main() {
   });
 
   if (!demoOrg) {
+    const now = new Date();
     demoOrg = await prisma.$transaction(async (tx) => {
       const org = await tx.organization.create({
         data: {
@@ -282,8 +333,8 @@ async function main() {
           slug: "demo",
           status: OrganizationStatus.ACTIVE,
           planId: business.id,
-          yearKey: new Date().getFullYear(),
-          ticketCountYear: 0,
+          monthKey: now.getUTCFullYear() * 100 + now.getUTCMonth() + 1,
+          ticketCountMonth: 0,
         },
       });
       await seedOrgCategories(tx, org.id);

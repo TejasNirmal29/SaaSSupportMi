@@ -32,6 +32,27 @@ export async function resolveOrgPlanContext(organizationId: string | null): Prom
       reports: org.plan.featureReports,
       sla: org.plan.featureSla,
       mfa: org.plan.featureMfa,
+      multiBranch: org.plan.featureMultiBranch,
+      liveChat: org.plan.featureLiveChat,
     },
   };
+}
+
+/** Existing platform-provisioned organizations without billing rows remain
+ * usable. Once an organization has a Razorpay subscription, access follows its
+ * paid period or one-time trial window. */
+export async function assertOrganizationSubscriptionAccess(organizationId: string): Promise<void> {
+  const subscription = await prisma.organizationSubscription.findFirst({
+    where: { organizationId },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { status: true, trialEndsAt: true, currentEnd: true },
+  });
+  if (!subscription || ["created", "failed"].includes(subscription.status)) return;
+
+  const now = new Date();
+  if (subscription.trialEndsAt && subscription.trialEndsAt > now) return;
+  if (subscription.currentEnd && subscription.currentEnd > now) return;
+  if (subscription.status === "active" && !subscription.currentEnd && !subscription.trialEndsAt) return;
+
+  throw new AppError("Your subscription period has ended. Open Billing to renew your SupportMi plan.", 403);
 }

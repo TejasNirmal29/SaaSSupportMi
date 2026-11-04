@@ -1,9 +1,13 @@
 import { prisma } from "@/lib/prisma.mts";
+import { createHash, randomUUID } from "node:crypto";
 import BcryptService from "@/lib/brcypt.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
 import { seedOrgCategories } from "@/lib/orgCategorySeed.mts";
 import { seedOrgRoles, seedOrgStructure } from "@/lib/orgRoleSeed.mts";
+import { amountToRazorpaySubunits } from "@/modules/orgPlan/billingMath.mts";
+import { calculateSubscriptionTax } from "@/modules/orgPlan/subscriptionTax.mts";
+import { verifyRazorpayPlanPrice } from "@/modules/orgPlan/billing.mts";
 import {
   AuditAction,
   ActorType,
@@ -20,13 +24,262 @@ import type {
   CreatePlatformOperatorDtoType,
   UpdatePlatformOperatorDtoType,
   PlatformAuditQueryDtoType,
+  CreateEnterprisePlanOfferDtoType,
+  UpdateEnterprisePlanOfferDtoType,
 } from "./dto.mts";
+
+function currentUtcMonthKey(): number {
+  const now = new Date();
+  return now.getUTCFullYear() * 100 + now.getUTCMonth() + 1;
+}
 
 class PlatformService {
   async listPlans() {
     return prisma.plan.findMany({
       orderBy: [{ sortOrder: "asc" }, { isActive: "desc" }, { code: "asc" }],
+      include: { prices: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] }, taxPlanMappings: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] } },
     });
+  }
+
+  async listEnterpriseQuotes() {
+    return prisma.enterpriseQuoteRequest.findMany({ orderBy: [{ status: "asc" }, { createdAt: "desc" }], take: 200 });
+  }
+
+  async listEnterpriseOffers() {
+    await prisma.organizationPlanOffer.updateMany({ where: { status: "offered", expiresAt: { lt: new Date() } }, data: { status: "expired" } });
+    return prisma.organizationPlanOffer.findMany({
+      include: {
+        organization: { select: { id: true, name: true, slug: true } },
+        plan: { include: { prices: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] }, taxPlanMappings: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] } } },
+      },
+      orderBy: [{ status: "asc" }, { createdAt: "desc" }], take: 300,
+    });
+  }
+
+  async createEnterpriseOffer(dto: CreateEnterprisePlanOfferDtoType, actor: JWTPayload) {
+    const requestHash = createHash("sha256")
+      .update(JSON.stringify(Object.entries(dto).filter(([key]) => key !== "idempotencyKey").sort(([left], [right]) => left.localeCompare(right))))
+      .digest("hex");
+    amountToRazorpaySubunits(dto.amount, dto.currency);
+    const [organization, template] = await Promise.all([
+      prisma.organization.findUnique({ where: { id: dto.organizationId }, select: { id: true, name: true, billingCountry: true } }),
+      dto.reusePlanId ? Promise.resolve(null) : prisma.plan.findUnique({ where: { code: "ENTERPRISE" } }),
+    ]);
+    if (!organization) throw new AppError("Organization not found", 404);
+    if (!dto.reusePlanId && !template) throw new AppError("The Enterprise base plan is missing. Restore it before creating a custom offer.", 409);
+    const tax = calculateSubscriptionTax({ baseAmount: dto.amount, currency: dto.currency, country: organization.billingCountry });
+    const code = `ENT_${randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase()}`;
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${dto.idempotencyKey}, 0))`;
+      const existingOffer = await tx.organizationPlanOffer.findUnique({ where: { idempotencyKey: dto.idempotencyKey }, include: { plan: true, organization: { select: { id: true, name: true, slug: true } } } });
+      if (existingOffer) {
+        if (existingOffer.requestHash !== requestHash) throw new AppError("This idempotency key was already used for a different Enterprise offer request.", 409);
+        return { offer: existingOffer, created: false };
+      }
+      let planId: string;
+      if (dto.reusePlanId) {
+        const reusable = await tx.plan.findUnique({
+          where: { id: dto.reusePlanId },
+          include: { prices: true },
+        });
+        if (!reusable || !reusable.code.startsWith("ENT_") || !reusable.isActive || reusable.isPublic) {
+          throw new AppError("Choose an active private Enterprise plan to reuse.", 409);
+        }
+        const matchingPrice = reusable.prices.find((price: { billingInterval: string; currency: string; amount: unknown }) =>
+          price.billingInterval === dto.billingInterval && price.currency === dto.currency &&
+          amountToRazorpaySubunits(Number(price.amount), price.currency) === amountToRazorpaySubunits(dto.amount, dto.currency),
+        );
+        if (!matchingPrice) {
+          throw new AppError("The selected Enterprise plan must have the same currency, billing period, and recurring price as this offer.", 409);
+        }
+        planId = reusable.id;
+      } else {
+        const plan = await tx.plan.create({ data: {
+          code, name: dto.name, description: dto.description ?? null,
+          supportTier: dto.supportTier ?? template!.supportTier,
+          sortOrder: Math.max(template!.sortOrder + 1000, 1000),
+          maxAgents: dto.maxAgents === undefined ? template!.maxAgents : dto.maxAgents,
+          maxOrgAdmins: dto.maxOrgAdmins === undefined ? template!.maxOrgAdmins : dto.maxOrgAdmins,
+          maxTicketsMonth: dto.maxTicketsMonth === undefined ? template!.maxTicketsMonth : dto.maxTicketsMonth,
+          maxContacts: dto.maxContacts === undefined ? template!.maxContacts : dto.maxContacts,
+          storageMb: dto.storageMb === undefined ? template!.storageMb : dto.storageMb,
+          monthlyPriceInr: dto.currency === "INR" && dto.billingInterval === "monthly" ? Math.round(dto.amount) : 0,
+          trialDays: 0, isActive: true, isPublic: false,
+          featureTicketing: dto.featureTicketing ?? template!.featureTicketing,
+          featureAssignAgents: dto.featureAssignAgents ?? template!.featureAssignAgents,
+          featureEmailNotifications: dto.featureEmailNotifications ?? template!.featureEmailNotifications,
+          featureAuditLogs: dto.featureAuditLogs ?? template!.featureAuditLogs,
+          featureRbac: dto.featureRbac ?? template!.featureRbac,
+          featureReports: dto.featureReports ?? template!.featureReports,
+          featureSla: dto.featureSla ?? template!.featureSla,
+          featureMfa: dto.featureMfa ?? template!.featureMfa,
+          featureMultiBranch: dto.featureMultiBranch ?? template!.featureMultiBranch,
+          featureLiveChat: dto.featureLiveChat ?? template!.featureLiveChat,
+        } });
+        planId = plan.id;
+        await tx.planPrice.create({ data: { planId, billingInterval: dto.billingInterval, currency: dto.currency, amount: dto.amount } });
+      }
+      const offer = await tx.organizationPlanOffer.create({ data: {
+        idempotencyKey: dto.idempotencyKey, requestHash, organizationId: organization.id, planId, billingInterval: dto.billingInterval,
+        currency: dto.currency, baseAmount: dto.amount, taxableAmount: tax.taxableAmount,
+        taxRateBps: tax.taxRateBps, taxAmount: tax.taxAmount, grossAmount: tax.grossAmount,
+        taxJurisdiction: tax.taxJurisdiction, expiresAt: new Date(dto.expiresAt),
+        terms: dto.terms ?? null, createdBy: actor.id,
+      }, include: { plan: true, organization: { select: { id: true, name: true, slug: true } } } });
+      return { offer, created: true };
+    });
+    const offer = result.offer;
+    if (result.created) void AuditService.log({
+      action: AuditAction.PLAN_CREATED, entityType: "OrganizationPlanOffer", entityId: offer.id,
+      actorName: actor.name, actorType: ActorType.USER, performedByUserId: actor.id,
+      organizationId: organization.id,
+      detail: { offerId: offer.id, planCode: offer.plan.code, currency: offer.currency, billingInterval: offer.billingInterval, grossAmount: Number(offer.grossAmount) },
+    }).catch(console.error);
+    return offer;
+  }
+
+  async updateEnterpriseOffer(id: string, dto: UpdateEnterprisePlanOfferDtoType, actor: JWTPayload) {
+    amountToRazorpaySubunits(dto.amount, dto.currency);
+    const organization = await prisma.organization.findUnique({
+      where: { id: dto.organizationId },
+      select: { id: true, name: true, billingCountry: true },
+    });
+    if (!organization) throw new AppError("Organization not found", 404);
+    const tax = calculateSubscriptionTax({ baseAmount: dto.amount, currency: dto.currency, country: organization.billingCountry });
+
+    const offer = await prisma.$transaction(async (tx) => {
+      const existing = await tx.organizationPlanOffer.findUnique({
+        where: { id },
+        include: { plan: { include: { _count: { select: { enterpriseOffers: true, organizations: true, subscriptions: true } } } } },
+      });
+      if (!existing) throw new AppError("Enterprise offer not found", 404);
+      if (existing.status !== "offered" || existing.expiresAt <= new Date()) {
+        throw new AppError("Only an unexpired offer that has not entered checkout can be edited.", 409);
+      }
+
+      const activeOperation = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "organization_billing_operations"
+        WHERE "organizationId" = ${existing.organizationId}
+          AND "metadata"->>'offerId' = ${id}
+          AND "status" IN ('creating', 'pending', 'authorized', 'payment_captured', 'reconciliation_required')
+        LIMIT 1
+      `;
+      if (activeOperation.length) throw new AppError("This Enterprise offer has an active billing operation and cannot be edited.", 409);
+
+      const template = await tx.plan.findUnique({ where: { code: "ENTERPRISE" } });
+      if (!template) throw new AppError("The Enterprise base plan is missing. Restore it before editing a custom offer.", 409);
+      const monthlyPriceInr = dto.currency === "INR" && dto.billingInterval === "monthly" ? Math.round(dto.amount) : 0;
+      const planChanges = {
+        name: dto.name,
+        description: dto.description ?? null,
+        supportTier: dto.supportTier ?? existing.plan.supportTier ?? template.supportTier,
+        monthlyPriceInr,
+        maxAgents: dto.maxAgents === undefined ? existing.plan.maxAgents : dto.maxAgents,
+        maxOrgAdmins: dto.maxOrgAdmins === undefined ? existing.plan.maxOrgAdmins : dto.maxOrgAdmins,
+        maxTicketsMonth: dto.maxTicketsMonth === undefined ? existing.plan.maxTicketsMonth : dto.maxTicketsMonth,
+        maxContacts: dto.maxContacts === undefined ? existing.plan.maxContacts : dto.maxContacts,
+        storageMb: dto.storageMb === undefined ? existing.plan.storageMb : dto.storageMb,
+        featureTicketing: dto.featureTicketing ?? existing.plan.featureTicketing,
+        featureAssignAgents: dto.featureAssignAgents ?? existing.plan.featureAssignAgents,
+        featureEmailNotifications: dto.featureEmailNotifications ?? existing.plan.featureEmailNotifications,
+        featureAuditLogs: dto.featureAuditLogs ?? existing.plan.featureAuditLogs,
+        featureRbac: dto.featureRbac ?? existing.plan.featureRbac,
+        featureReports: dto.featureReports ?? existing.plan.featureReports,
+        featureSla: dto.featureSla ?? existing.plan.featureSla,
+        featureMfa: dto.featureMfa ?? existing.plan.featureMfa,
+        featureMultiBranch: dto.featureMultiBranch ?? existing.plan.featureMultiBranch,
+        featureLiveChat: dto.featureLiveChat ?? existing.plan.featureLiveChat,
+      };
+      const counts = existing.plan._count;
+      const isShared = counts && (counts.enterpriseOffers > 1 || counts.organizations > 0 || counts.subscriptions > 0);
+      let planId = existing.planId;
+      if (isShared) {
+        // Reused plans may be referenced by other organizations. Fork before
+        // editing so one customer's offer cannot change another customer's limits.
+        const plan = await tx.plan.create({ data: {
+          code: `ENT_${randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase()}`,
+          ...planChanges,
+          sortOrder: Math.max(template.sortOrder + 1000, 1000),
+          trialDays: 0,
+          isActive: true,
+          isPublic: false,
+        } });
+        planId = plan.id;
+      } else {
+        await tx.plan.update({ where: { id: existing.planId }, data: planChanges });
+      }
+      await tx.planPrice.deleteMany({ where: { planId } });
+      await tx.planPrice.create({ data: { planId, billingInterval: dto.billingInterval, currency: dto.currency, amount: dto.amount } });
+      await tx.razorpayTaxPlanMapping.deleteMany({ where: { planId } });
+      return tx.organizationPlanOffer.update({
+        where: { id },
+        data: {
+          organizationId: organization.id,
+          planId,
+          billingInterval: dto.billingInterval,
+          currency: dto.currency,
+          baseAmount: dto.amount,
+          taxableAmount: tax.taxableAmount,
+          taxRateBps: tax.taxRateBps,
+          taxAmount: tax.taxAmount,
+          grossAmount: tax.grossAmount,
+          taxJurisdiction: tax.taxJurisdiction,
+          expiresAt: new Date(dto.expiresAt),
+          terms: dto.terms ?? null,
+        },
+        include: { plan: true, organization: { select: { id: true, name: true, slug: true } } },
+      });
+    });
+
+    void AuditService.log({
+      action: AuditAction.PLAN_UPDATED,
+      entityType: "OrganizationPlanOffer",
+      entityId: offer.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      organizationId: organization.id,
+      detail: { offerId: offer.id, planCode: offer.plan.code, currency: offer.currency, billingInterval: offer.billingInterval, grossAmount: Number(offer.grossAmount) },
+    }).catch(console.error);
+    return offer;
+  }
+
+  async updateEnterpriseQuoteStatus(id: string, status: string) {
+    const quote = await prisma.enterpriseQuoteRequest.findUnique({ where: { id } });
+    if (!quote) throw new AppError("Enterprise quote request not found", 404);
+    return prisma.enterpriseQuoteRequest.update({ where: { id }, data: { status } });
+  }
+
+  private async savePlanPrices(planId: string, rows: CreatePlanDtoType["priceMappings"] | UpdatePlanDtoType["priceMappings"]) {
+    if (!rows) return;
+    for (const row of rows) {
+      const where = { planId_billingInterval_currency: { planId, billingInterval: row.billingInterval, currency: row.currency } };
+      if (row.amount == null) {
+        if (row.razorpayPlanId) throw new AppError("Configure a price before linking a Razorpay plan ID.", 409);
+        await prisma.planPrice.deleteMany({ where: where.planId_billingInterval_currency });
+        continue;
+      }
+      const existing = await prisma.planPrice.findUnique({ where });
+      const amountChanged = Boolean(existing && Number(existing.amount) !== row.amount);
+      const requestedId = row.razorpayPlanId === undefined
+        ? existing?.razorpayPlanId ?? null
+        : row.razorpayPlanId?.trim() || null;
+      // A changed price invalidates its old provider plan. Keep legacy API
+      // callers safe by clearing the old ID unless a new ID was supplied.
+      const razorpayPlanId = amountChanged && requestedId === existing?.razorpayPlanId ? null : requestedId;
+      if (razorpayPlanId && razorpayPlanId !== existing?.razorpayPlanId) {
+        await verifyRazorpayPlanPrice(razorpayPlanId, row.amount, row.currency, row.billingInterval);
+        const duplicate = await prisma.planPrice.findUnique({ where: { razorpayPlanId }, select: { id: true } });
+        if (duplicate && duplicate.id !== existing?.id) {
+          throw new AppError("This Razorpay plan ID is already assigned to another price mapping.", 409);
+        }
+      }
+      await prisma.planPrice.upsert({
+        where,
+        create: { planId, billingInterval: row.billingInterval, currency: row.currency, amount: row.amount, razorpayPlanId },
+        update: { amount: row.amount, razorpayPlanId },
+      });
+    }
   }
 
   async createPlan(dto: CreatePlanDtoType, actor: JWTPayload, ip?: string) {
@@ -34,29 +287,24 @@ class PlatformService {
     const exists = await prisma.plan.findUnique({ where: { code } });
     if (exists) throw new AppError("Plan code already exists", 409);
 
+    const { priceMappings, ...planDto } = dto;
     const plan = await prisma.plan.create({
       data: {
+        ...planDto,
         code,
-        name: dto.name,
-        description: dto.description ?? null,
-        supportTier: dto.supportTier ?? null,
-        sortOrder: dto.sortOrder ?? 0,
-        maxAgents: dto.maxAgents ?? null,
-        maxOrgAdmins: dto.maxOrgAdmins ?? null,
-        maxTicketsYear: dto.maxTicketsYear ?? null,
-        maxContacts: dto.maxContacts ?? null,
-        storageMb: dto.storageMb ?? null,
-        featureTicketing: dto.featureTicketing ?? true,
-        featureAssignAgents: dto.featureAssignAgents ?? true,
-        featureEmailNotifications: dto.featureEmailNotifications ?? true,
-        featureAuditLogs: dto.featureAuditLogs ?? true,
-        featureRbac: dto.featureRbac ?? true,
-        featureReports: dto.featureReports ?? false,
-        featureSla: dto.featureSla ?? false,
-        featureMfa: dto.featureMfa ?? false,
-        isActive: dto.isActive ?? true,
+        description: planDto.description ?? null,
+        supportTier: planDto.supportTier ?? null,
+        sortOrder: planDto.sortOrder ?? 0,
+        maxAgents: planDto.maxAgents ?? null,
+        maxOrgAdmins: planDto.maxOrgAdmins ?? null,
+        maxTicketsMonth: planDto.maxTicketsMonth ?? null,
+        maxContacts: planDto.maxContacts ?? null,
+        storageMb: planDto.storageMb ?? null,
+        monthlyPriceInr: planDto.monthlyPriceInr ?? 0,
+        trialDays: planDto.trialDays ?? 0,
       },
     });
+    await this.savePlanPrices(plan.id, priceMappings);
 
     void AuditService.log({
       action: AuditAction.PLAN_CREATED,
@@ -83,10 +331,20 @@ class PlatformService {
       where: { code: code.toUpperCase() },
     });
     if (!existing) throw new AppError("Plan not found", 404);
+    const hasOpenOffer = await prisma.organizationPlanOffer.findFirst({ where: { planId: existing.id, status: { in: ["offered", "accepted"] }, expiresAt: { gt: new Date() } }, select: { id: true } });
+    if (hasOpenOffer && Object.keys(dto).length > 0) throw new AppError("This plan has an open Enterprise offer. Close or let the offer expire before editing its terms.", 409);
+    if (dto.isPublic === true && await prisma.organizationPlanOffer.findFirst({ where: { planId: existing.id }, select: { id: true } })) {
+      throw new AppError("An organization specific Enterprise plan cannot be made public.", 409);
+    }
+    const { priceMappings, ...planDto } = dto;
     const plan = await prisma.plan.update({
       where: { code: existing.code },
-      data: dto,
+      data: {
+        ...planDto,
+        ...(planDto.monthlyPriceInr !== undefined && planDto.monthlyPriceInr !== existing.monthlyPriceInr ? { razorpayPlanId: null } : {}),
+      },
     });
+    await this.savePlanPrices(plan.id, priceMappings);
 
     void AuditService.log({
       action: AuditAction.PLAN_UPDATED,
@@ -195,13 +453,15 @@ class PlatformService {
       orgAdminCounts.map((row) => [row.organizationId!, row._count._all]),
     );
 
+    const monthKey = currentUtcMonthKey();
     return orgs.map((o) => ({
       id: o.id,
       name: o.name,
       slug: o.slug,
       status: o.status,
-      yearKey: o.yearKey,
-      ticketCountYear: o.ticketCountYear,
+      monthKey: o.monthKey,
+      ticketCountMonth:
+        o.monthKey === monthKey ? o.ticketCountMonth : 0,
       storageUsedBytes: o.storageUsedBytes.toString(),
       createdAt: o.createdAt,
       updatedAt: o.updatedAt,
@@ -213,7 +473,7 @@ class PlatformService {
         supportTier: o.plan.supportTier,
         maxAgents: o.plan.maxAgents,
         maxOrgAdmins: o.plan.maxOrgAdmins,
-        maxTicketsYear: o.plan.maxTicketsYear,
+        maxTicketsMonth: o.plan.maxTicketsMonth,
         maxContacts: o.plan.maxContacts,
         storageMb: o.plan.storageMb,
         featureTicketing: o.plan.featureTicketing,
@@ -224,6 +484,8 @@ class PlatformService {
         featureReports: o.plan.featureReports,
         featureSla: o.plan.featureSla,
         featureMfa: o.plan.featureMfa,
+        featureMultiBranch: o.plan.featureMultiBranch,
+        featureLiveChat: o.plan.featureLiveChat,
       },
       usage: {
         agents: agentsByOrg.get(o.id) ?? 0,
@@ -231,7 +493,8 @@ class PlatformService {
         contacts: o._count.customers,
         tickets: o._count.tickets,
         users: o._count.users,
-        ticketsThisYear: o.ticketCountYear,
+        ticketsThisMonth:
+          o.monthKey === monthKey ? o.ticketCountMonth : 0,
         storageUsedMb: Number(o.storageUsedBytes / (1024n * 1024n)),
         storageUsedBytes: o.storageUsedBytes.toString(),
       },
@@ -265,18 +528,29 @@ class PlatformService {
     });
     if (!org) throw new AppError("Organization not found", 404);
 
-    const agentCount = await prisma.user.count({
-      where: { organizationId: id, role: Role.EMPLOYEE },
-    });
+    const [agentCount, customerCount, orgAdminCount] = await Promise.all([
+      prisma.user.count({
+        where: { organizationId: id, role: Role.EMPLOYEE, isActive: true },
+      }),
+      prisma.customer.count({
+        where: { organizationId: id, isActive: true },
+      }),
+      prisma.user.count({
+        where: { organizationId: id, role: Role.ORG_ADMIN, isActive: true },
+      }),
+    ]);
+    const monthKey = currentUtcMonthKey();
 
     return {
       ...org,
       storageUsedBytes: org.storageUsedBytes.toString(),
       usage: {
         agents: agentCount,
-        contacts: org._count.customers,
+        contacts: customerCount,
+        orgAdmins: orgAdminCount,
         tickets: org._count.tickets,
-        ticketsThisYear: org.ticketCountYear,
+        ticketsThisMonth:
+          org.monthKey === monthKey ? org.ticketCountMonth : 0,
       },
     };
   }
@@ -295,7 +569,8 @@ class PlatformService {
     if (slugTaken) throw new AppError("Organization slug already in use", 409);
 
     const passwordHash = await BcryptService.hashPassword(dto.adminPassword);
-    const yearKey = new Date().getFullYear();
+    const now = new Date();
+    const monthKey = now.getUTCFullYear() * 100 + now.getUTCMonth() + 1;
 
     const org = await prisma.$transaction(async (tx) => {
       const created = await tx.organization.create({
@@ -304,8 +579,8 @@ class PlatformService {
           slug: dto.slug,
           status: dto.status ?? OrganizationStatus.ACTIVE,
           planId: plan.id,
-          yearKey,
-          ticketCountYear: 0,
+          monthKey,
+          ticketCountMonth: 0,
         },
       });
 
@@ -377,27 +652,20 @@ class PlatformService {
     actor: JWTPayload,
     ip?: string,
   ) {
+    if (dto.planCode !== undefined) {
+      throw new AppError("Manual subscription plan assignment is temporarily disabled. Use the organization billing flow for plan changes.", 409);
+    }
     const existing = await prisma.organization.findUnique({
       where: { id },
       include: { plan: true },
     });
     if (!existing) throw new AppError("Organization not found", 404);
 
-    let planId = existing.planId;
-    if (dto.planCode) {
-      const plan = await prisma.plan.findUnique({
-        where: { code: dto.planCode },
-      });
-      if (!plan) throw new AppError("Plan not found", 404);
-      planId = plan.id;
-    }
-
     const updated = await prisma.organization.update({
       where: { id },
       data: {
         ...(dto.name !== undefined && { name: dto.name }),
         ...(dto.status !== undefined && { status: dto.status }),
-        ...(dto.planCode !== undefined && { planId }),
       },
     });
 
@@ -436,23 +704,6 @@ class PlatformService {
         performedByUserId: actor.id,
         organizationId: id,
         detail: dto as Record<string, unknown>,
-        ipAddress: ip,
-      }).catch(console.error);
-    }
-
-    if (dto.planCode && dto.planCode !== existing.plan.code) {
-      void AuditService.log({
-        action: AuditAction.PLAN_ASSIGNED,
-        entityType: "Organization",
-        entityId: id,
-        actorName: actor.name,
-        actorType: ActorType.USER,
-        performedByUserId: actor.id,
-        organizationId: id,
-        detail: {
-          from: existing.plan.code,
-          to: dto.planCode,
-        },
         ipAddress: ip,
       }).catch(console.error);
     }

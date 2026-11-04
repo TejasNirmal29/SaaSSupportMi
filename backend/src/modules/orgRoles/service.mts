@@ -104,6 +104,7 @@ class OrgRoleService {
     portalAccess?: boolean,
   ) {
     const organizationId = requireOrganizationId(actor.organizationId);
+    await assertFeature(organizationId, "rbac");
     const role = await orgRoleRepository.findById(id, organizationId);
     if (!role) throw new AppError("Role not found", 404);
     if (role.slug === "org-owner") {

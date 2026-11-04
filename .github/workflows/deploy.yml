@@ -132,6 +132,21 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
+      - name: Verify production billing credentials
+        env:
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
+        run: |
+          missing=()
+          [[ -n "$RAZORPAY_KEY_ID" ]] || missing+=(RAZORPAY_KEY_ID)
+          [[ -n "$RAZORPAY_KEY_SECRET" ]] || missing+=(RAZORPAY_KEY_SECRET)
+          [[ -n "$RAZORPAY_WEBHOOK_SECRET" ]] || missing+=(RAZORPAY_WEBHOOK_SECRET)
+          if ((${#missing[@]})); then
+            printf '::error::Missing production secrets: %s\n' "$(IFS=,; echo "${missing[*]}")"
+            exit 1
+          fi
+
       # ── Fail fast: verify all required files exist in the repo ────────────
       - name: Verify required repo files exist
         run: |
@@ -197,6 +212,10 @@ jobs:
 
           HELPDESK_EMAIL="$HELPDESK_EMAIL"
 
+          RAZORPAY_KEY_ID="$RAZORPAY_KEY_ID"
+          RAZORPAY_KEY_SECRET="$RAZORPAY_KEY_SECRET"
+          RAZORPAY_WEBHOOK_SECRET="$RAZORPAY_WEBHOOK_SECRET"
+
           BACKUP_ENCRYPTION_KEY="$BACKUP_ENCRYPTION_KEY"
           BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
           BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
@@ -232,6 +251,9 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           HELPDESK_EMAIL: ${{ secrets.HELPDESK_EMAIL }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
           BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
           BACKUP_SCHEDULE: ${{ secrets.BACKUP_SCHEDULE }}
           BACKUP_RETENTION_DAYS: ${{ secrets.BACKUP_RETENTION_DAYS }}

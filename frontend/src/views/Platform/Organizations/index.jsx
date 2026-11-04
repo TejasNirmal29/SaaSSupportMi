@@ -2,17 +2,14 @@ import { useMemo, useState, useCallback } from "react";
 import {
   Button,
   Card,
-  Form,
   Input,
   Modal,
-  Select,
   Tag,
   Typography,
 } from "antd";
 import {
   PlusOutlined,
   EyeOutlined,
-  EditOutlined,
   UnlockOutlined,
   PauseCircleOutlined,
 } from "@ant-design/icons";
@@ -26,10 +23,8 @@ import TableSkeleton from "@components/ui/TableSkeleton";
 import Constants from "@constants";
 import {
   useListOrganizationsQuery,
-  useListPlansQuery,
   useSuspendOrganizationMutation,
   useActivateOrganizationMutation,
-  useUpdateOrganizationMutation,
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -42,44 +37,20 @@ const STATUS_COLORS = {
   TRIAL: "blue",
 };
 
-const STATUS_OPTIONS = [
-  { value: "ACTIVE", label: "Active" },
-  { value: "TRIAL", label: "Trial" },
-  { value: "SUSPENDED", label: "Suspended" },
-];
-
 export default function Organizations() {
   const navigate = useNavigate();
   const notify = useNotifier();
   const [modal, contextHolder] = Modal.useModal();
-  const [editForm] = Form.useForm();
-
   const { data: orgRes, isLoading, isFetching, isError, error, refetch } =
     useListOrganizationsQuery();
-  const { data: plansRes } = useListPlansQuery();
 
   const [suspendOrg, { isLoading: suspending }] =
     useSuspendOrganizationMutation();
   const [activateOrg, { isLoading: activating }] =
     useActivateOrganizationMutation();
-  const [updateOrg, { isLoading: updating }] = useUpdateOrganizationMutation();
-
-  const [editingOrg, setEditingOrg] = useState(null);
   const [search, setSearch] = useState("");
 
   const organizations = orgRes?.data ?? [];
-  const plans = plansRes?.data ?? [];
-
-  const planOptions = useMemo(
-    () =>
-      plans
-        .filter((p) => p.isActive !== false)
-        .map((p) => ({
-          label: `${p.name} (${p.code})`,
-          value: p.code,
-        })),
-    [plans],
-  );
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -142,41 +113,6 @@ export default function Organizations() {
     });
   };
 
-  const openEdit = (org) => {
-    setEditingOrg(org);
-    editForm.setFieldsValue({
-      name: org.name,
-      planCode: org.plan?.code,
-      status: org.status,
-    });
-  };
-
-  const closeEdit = () => {
-    setEditingOrg(null);
-    editForm.resetFields();
-  };
-
-  const handleSaveSubscription = async () => {
-    try {
-      const values = await editForm.validateFields();
-      await updateOrg({
-        id: editingOrg.id,
-        name: values.name.trim(),
-        planCode: values.planCode,
-        status: values.status,
-      }).unwrap();
-      notify("success", { message: "Subscription updated" });
-      closeEdit();
-    } catch (err) {
-      if (!err?.errorFields) {
-        notify("error", {
-          message: "Update failed",
-          description: Helpers.errorHandler(err),
-        });
-      }
-    }
-  };
-
   const columns = useMemo(
     () => [
       {
@@ -237,12 +173,6 @@ export default function Organizations() {
                     navigate(
                       `${Constants.Paths.PLATFORM_ORG_DETAIL}/${row.id}`,
                     ),
-                },
-                {
-                  key: "edit",
-                  label: "Edit subscription",
-                  icon: <EditOutlined />,
-                  onClick: () => openEdit(row),
                 },
                 {
                   key: "toggle",
@@ -310,8 +240,7 @@ export default function Organizations() {
               loading={
                 (isFetching && !isLoading) ||
                 activating ||
-                suspending ||
-                updating
+                suspending
               }
               pagination={{ pageSize: 10, showSizeChanger: true }}
               scroll={{ x: 800 }}
@@ -325,40 +254,6 @@ export default function Organizations() {
         </Card>
       </PageShell>
 
-      <Modal
-        title={editingOrg ? `Edit subscription — ${editingOrg.name}` : "Edit"}
-        open={Boolean(editingOrg)}
-        onCancel={closeEdit}
-        onOk={handleSaveSubscription}
-        confirmLoading={updating}
-        destroyOnClose
-        okText="Save changes"
-        width={520}
-      >
-        <Form form={editForm} layout="vertical">
-          <Form.Item
-            name="name"
-            label="Organization name"
-            rules={[{ required: true, message: "Required" }]}
-          >
-            <Input placeholder="Acme Corp" />
-          </Form.Item>
-          <Form.Item
-            name="planCode"
-            label="Subscription plan"
-            rules={[{ required: true, message: "Select a plan" }]}
-          >
-            <Select placeholder="Select plan" options={planOptions} />
-          </Form.Item>
-          <Form.Item
-            name="status"
-            label="Subscription status"
-            rules={[{ required: true, message: "Select status" }]}
-          >
-            <Select options={STATUS_OPTIONS} />
-          </Form.Item>
-        </Form>
-      </Modal>
     </AppLayout>
   );
 }

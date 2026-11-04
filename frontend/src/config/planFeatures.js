@@ -30,7 +30,7 @@ export const PLAN_FEATURE_DEFS = [
     key: "featureAuditLogs",
     label: "Audit Logs",
     group: "Platform",
-    baseline: true,
+    baseline: false,
   },
   {
     key: "featureRbac",
@@ -42,17 +42,29 @@ export const PLAN_FEATURE_DEFS = [
     key: "featureMfa",
     label: "MFA (Multi Factor Authentication)",
     group: "Security",
-    baseline: false,
+    baseline: true,
   },
   {
     key: "featureReports",
     label: "Performance & Report",
     group: "Analytics",
-    baseline: false,
+    baseline: true,
   },
   {
     key: "featureSla",
     label: "SLA Management",
+    group: "Service",
+    baseline: false,
+  },
+  {
+    key: "featureMultiBranch",
+    label: "Multi-Branch Management",
+    group: "Core",
+    baseline: true,
+  },
+  {
+    key: "featureLiveChat",
+    label: "Live Chat",
     group: "Service",
     baseline: false,
   },
@@ -68,6 +80,8 @@ export const SESSION_FEATURE_KEYS = [
   "reports",
   "sla",
   "mfa",
+  "multiBranch",
+  "liveChat",
 ];
 
 export function formatSupportTier(tier) {
@@ -104,7 +118,7 @@ export function planFeatureBullets(plan) {
   const bullets = [
     `Users: ${formatLimit(plan.maxAgents)}`,
     `Super Admins: ${formatLimit(plan.maxOrgAdmins, { unlimitedLabel: "Customized" })}`,
-    `Tickets: ${formatLimit(plan.maxTicketsYear)}`,
+    `Tickets/month: ${formatLimit(plan.maxTicketsMonth)}`,
     `Customers: ${formatLimit(plan.maxContacts, { unlimitedLabel: "1000+" })}`,
   ];
 

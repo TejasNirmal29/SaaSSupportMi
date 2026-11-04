@@ -11,6 +11,7 @@ import {
   startEscalationScheduler,
   stopEscalationScheduler,
 } from "@/utils/escalation.scheduler.mts";
+import { startSubscriptionEmailScheduler, stopSubscriptionEmailScheduler } from "@/utils/subscriptionEmail.scheduler.mts";
 import { getDbStatus, shutdownDb, prisma } from "@/lib/prisma.mts";
 import { cleanupUploadOnError } from "@/middlewares/upload.mts";
 import { syncBuiltInRolePermissions } from "@/lib/orgRoleSeed.mts";
@@ -39,7 +40,12 @@ app.set("trust proxy", 1);
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? "*" }));
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({
+  limit: "1mb",
+  verify: (req, _res, buffer) => {
+    (req as typeof req & { rawBody?: Buffer }).rawBody = Buffer.from(buffer);
+  },
+}));
 
 app.use(
   (pinoHttp as any)({
@@ -145,6 +151,7 @@ const server = app.listen(PORT, () => {
   // Crash loudly on start rather than run in a half-functional state.
   try {
     startEscalationScheduler();
+    startSubscriptionEmailScheduler();
     console.log("[scheduler] Escalation scheduler started.");
   } catch (err) {
     console.error("[scheduler] FATAL — could not start:", err);
@@ -215,6 +222,7 @@ async function handleGracefulShutdown(signal: string): Promise<void> {
   try {
     // Step 1 — Stop background jobs. No new escalation tasks can be queued.
     stopEscalationScheduler();
+    stopSubscriptionEmailScheduler();
     console.log("[system] Scheduler stopped.");
 
     // Step 2 — Stop accepting new HTTP connections.

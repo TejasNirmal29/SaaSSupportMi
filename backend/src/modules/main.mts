@@ -22,6 +22,7 @@ import {
   ticketCategoryRouter,
 } from "@/modules/services/router.mts";
 import { Router } from "express";
+import webhooksRouter from "@/modules/webhooks/router.mts";
 
 /**
  * Tickets-only API surface + platform SaaS console.
@@ -50,6 +51,7 @@ const routes: Record<string, Router> = {
   jobTypes: jobTypeRouter,
   customerTypes: customerTypeRouter,
   ticketCategories: ticketCategoryRouter,
+  webhooks: webhooksRouter,
 };
 
 export default routes;

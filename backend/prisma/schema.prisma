@@ -127,6 +127,7 @@ enum NotificationType {
   TICKET_CLOSED
   TICKET_ESCALATION
   USER_ASSIGNED
+  ENTERPRISE_QUOTE_REQUEST
 }
 
 enum ActorType {
@@ -145,13 +146,17 @@ model Plan {
   supportTier String?
   sortOrder   Int     @default(0)
 
-  maxAgents      Int?
-  maxOrgAdmins   Int?
-  maxTicketsYear Int?
+  maxAgents       Int?
+  maxOrgAdmins    Int?
+  maxTicketsMonth Int?
   /// Active contacts / customers quota
-  maxContacts    Int?
+  maxContacts     Int?
   /// Secure storage quota in megabytes (null = unlimited / custom)
-  storageMb      Int?
+  storageMb       Int?
+  /// Monthly subscription price in Indian rupees.
+  monthlyPriceInr Int     @default(0)
+  trialDays       Int     @default(0)
+  razorpayPlanId  String? @unique
 
   /// Included product capabilities (mirrors public pricing)
   featureTicketing          Boolean @default(true)
@@ -162,13 +167,22 @@ model Plan {
   featureReports            Boolean @default(false)
   featureSla                Boolean @default(false)
   featureMfa                Boolean @default(false)
+  featureMultiBranch        Boolean @default(true)
+  featureLiveChat           Boolean @default(false)
 
   isActive Boolean @default(true)
+  isPublic Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   organizations Organization[]
+  subscriptions  OrganizationSubscription[]
+  pendingSignups PendingOrganizationSignup[]
+  prices         PlanPrice[]
+  billingOperations OrganizationBillingOperation[]
+  taxPlanMappings RazorpayTaxPlanMapping[]
+  enterpriseOffers OrganizationPlanOffer[]
 
   @@map("plans")
 }
@@ -178,13 +192,16 @@ model Organization {
   name   String
   slug   String             @unique
   status OrganizationStatus @default(ACTIVE)
+  billingCountry String     @default("UNKNOWN")
+  billingState   String?
+  gstin           String?
 
   plan   Plan   @relation(fields: [planId], references: [id], onDelete: Restrict)
   planId String
 
   storageUsedBytes BigInt @default(0)
-  ticketCountYear  Int    @default(0)
-  yearKey          Int
+  ticketCountMonth Int    @default(0)
+  monthKey         Int
 
   /// Org-level JSON settings (tickets SLA, escalation hours, etc.)
   settings Json @default("{}")
@@ -204,15 +221,259 @@ model Organization {
   tickets            Ticket[]
   auditLogs          AuditLog[]
   notifications      Notification[]
+  billingOperations  OrganizationBillingOperation[]
+  subscriptionEmails SubscriptionEmailOutbox[]
+  enterprisePlanOffers OrganizationPlanOffer[]
   idCounters         IdCounter[]
   savedViews         TicketSavedView[]
   cannedResponses    CannedResponse[]
   ticketCategories   TicketCategory[]
   helpArticles       HelpArticle[]
+  subscriptions      OrganizationSubscription[]
+  subscriptionCharges OrganizationSubscriptionCharge[]
 
   @@index([status])
   @@index([planId])
   @@map("organizations")
+}
+
+model OrganizationSubscription {
+  id                     String       @id @default(cuid())
+  organizationId         String
+  organization           Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  planId                 String
+  plan                   Plan         @relation(fields: [planId], references: [id], onDelete: Restrict)
+  razorpaySubscriptionId String       @unique
+  razorpayPlanId         String
+  currency               String       @default("INR")
+  billingInterval        String       @default("monthly")
+  price                  Decimal      @default(0) @db.Decimal(14, 2)
+  taxableAmount          Decimal      @default(0) @db.Decimal(14, 2)
+  taxRateBps             Int          @default(0)
+  taxAmount              Decimal      @default(0) @db.Decimal(14, 2)
+  grossAmount            Decimal      @default(0) @db.Decimal(14, 2)
+  taxJurisdiction        String       @default("UNKNOWN")
+  status                 String       @default("created")
+  trialEndsAt            DateTime?
+  currentStart           DateTime?
+  currentEnd             DateTime?
+  cancelAtCycleEnd        Boolean      @default(false)
+  lastPaymentId          String?
+    paymentMethod          String?
+    cardLast4              String?
+    cardNetwork            String?
+    lastWebhookAt          DateTime?
+  checkoutExpiresAt      DateTime?
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+  charges                OrganizationSubscriptionCharge[]
+
+  @@index([organizationId, createdAt])
+  @@index([status, currentEnd])
+  @@map("organization_subscriptions")
+}
+
+model OrganizationBillingOperation {
+  id                       String       @id @default(cuid())
+  organizationId           String
+  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  operation                String
+  status                   String       @default("pending")
+  sourceSubscriptionId     String?
+  targetPlanId             String?
+  targetPlan               Plan?        @relation(fields: [targetPlanId], references: [id], onDelete: SetNull)
+  currency                 String       @default("INR")
+  billingInterval          String       @default("monthly")
+  amount                   Decimal      @default(0) @db.Decimal(14, 2)
+  taxableAmount            Decimal      @default(0) @db.Decimal(14, 2)
+  taxRateBps               Int          @default(0)
+  taxAmount                Decimal      @default(0) @db.Decimal(14, 2)
+  grossAmount              Decimal      @default(0) @db.Decimal(14, 2)
+  taxJurisdiction          String       @default("UNKNOWN")
+  startAt                  DateTime?
+  expiresAt                DateTime?
+  razorpaySubscriptionId   String?      @unique
+  razorpayPlanId           String?
+  razorpayOrderId          String?      @unique
+  paymentId                String?
+  lastWebhookAt            DateTime?
+  metadata                 Json         @default("{}")
+  createdAt                DateTime     @default(now())
+  updatedAt                DateTime     @updatedAt
+
+  @@index([organizationId, operation, status])
+  @@index([sourceSubscriptionId, status])
+  @@map("organization_billing_operations")
+}
+
+model SubscriptionEmailOutbox {
+  id             String       @id @default(cuid())
+  dedupeKey      String       @unique
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  emailType      String
+  payload        Json         @default("{}")
+  status         String       @default("pending")
+  attempts       Int          @default(0)
+  availableAt    DateTime     @default(now())
+  sentAt         DateTime?
+  lastError      String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([status, availableAt])
+  @@map("subscription_email_outbox")
+}
+
+model PlanPrice {
+  id             String   @id @default(cuid())
+  planId         String
+  plan           Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  billingInterval String
+  currency       String
+  amount         Decimal  @db.Decimal(14, 2)
+  razorpayPlanId String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([planId, billingInterval, currency])
+  @@index([currency, billingInterval])
+  @@map("plan_prices")
+}
+
+model RazorpayTaxPlanMapping {
+  id             String   @id @default(cuid())
+  planId         String
+  plan           Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  billingInterval String
+  currency       String
+  taxJurisdiction String
+  taxRateBps     Int
+  taxableAmount  Decimal  @db.Decimal(14, 2)
+  taxAmount      Decimal  @db.Decimal(14, 2)
+  grossAmount    Decimal  @db.Decimal(14, 2)
+  razorpayPlanId String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([planId, billingInterval, currency, taxJurisdiction, taxRateBps])
+  @@index([currency, billingInterval])
+  @@map("razorpay_tax_plan_mappings")
+}
+
+model OrganizationSubscriptionCharge {
+  id                       String                   @id @default(cuid())
+  razorpayEventId          String                   @unique
+  razorpayPaymentId        String?                  @unique
+  organizationSubscriptionId String
+  subscription             OrganizationSubscription @relation(fields: [organizationSubscriptionId], references: [id], onDelete: Cascade)
+  organizationId           String
+  organization             Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  currency                 String
+  taxJurisdiction          String
+  taxRateBps               Int
+  taxableAmount            Decimal                  @db.Decimal(14, 2)
+  taxAmount                Decimal                  @db.Decimal(14, 2)
+  grossAmount              Decimal                  @db.Decimal(14, 2)
+  amountCharged            Decimal                  @db.Decimal(14, 2)
+  taxCollected             Boolean                  @default(false)
+  chargedAt                DateTime
+  createdAt                DateTime                 @default(now())
+
+  @@index([organizationId, chargedAt])
+  @@map("organization_subscription_charges")
+}
+
+model RazorpayWebhookEvent {
+  id         String   @id
+  event      String
+  receivedAt DateTime @default(now())
+
+  @@map("razorpay_webhook_events")
+}
+
+model PendingOrganizationSignup {
+  id                     String   @id @default(cuid())
+  organizationName       String
+  organizationSlug       String
+  adminName              String
+  adminEmail             String
+  adminPhone             String
+  passwordHash           String?
+  planId                 String
+  plan                   Plan     @relation(fields: [planId], references: [id], onDelete: Restrict)
+  billingInterval        String   @default("monthly")
+  currency               String   @default("INR")
+  price                  Decimal  @default(0) @db.Decimal(14, 2)
+  billingCountry         String   @default("UNKNOWN")
+  billingState           String?
+  gstin                  String?
+  taxableAmount          Decimal  @default(0) @db.Decimal(14, 2)
+  taxRateBps             Int      @default(0)
+  taxAmount              Decimal  @default(0) @db.Decimal(14, 2)
+  grossAmount            Decimal  @default(0) @db.Decimal(14, 2)
+  taxJurisdiction        String   @default("UNKNOWN")
+  razorpayPlanId         String
+  razorpaySubscriptionId String?  @unique
+  status                 String   @default("pending")
+  expiresAt              DateTime
+  organizationId         String?
+  trialEndsAt            DateTime?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([adminEmail, status])
+  @@index([organizationSlug, status])
+  @@map("pending_organization_signups")
+}
+
+model EnterpriseQuoteRequest {
+  id                     String   @id @default(cuid())
+  organizationName       String
+  contactName            String
+  contactEmail           String
+  phone                  String
+  requestedUsers         Int
+  requestedAdmins        Int
+  expectedTicketsPerMonth Int
+  requestedStorageGb     Int
+  billingInterval        String
+  currency               String
+  requirements           String?
+  status                 String   @default("new")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@map("enterprise_quote_requests")
+}
+
+model OrganizationPlanOffer {
+  id              String       @id @default(cuid())
+  idempotencyKey  String       @unique
+  requestHash     String
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  planId          String
+  plan            Plan         @relation(fields: [planId], references: [id], onDelete: Restrict)
+  billingInterval String
+  currency        String
+  baseAmount      Decimal      @db.Decimal(14, 2)
+  taxableAmount   Decimal      @db.Decimal(14, 2)
+  taxRateBps      Int
+  taxAmount       Decimal      @db.Decimal(14, 2)
+  grossAmount     Decimal      @db.Decimal(14, 2)
+  taxJurisdiction String
+  expiresAt       DateTime
+  status          String       @default("offered")
+  terms           String?
+  createdBy       String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([organizationId, status, expiresAt])
+  @@index([planId, status])
+  @@map("organization_plan_offers")
 }
 
 model IdCounter {

@@ -28,14 +28,14 @@ export type AggregateOrganization = {
 
 export type OrganizationAvgAggregateOutputType = {
   storageUsedBytes: number | null
-  ticketCountYear: number | null
-  yearKey: number | null
+  ticketCountMonth: number | null
+  monthKey: number | null
 }
 
 export type OrganizationSumAggregateOutputType = {
   storageUsedBytes: bigint | null
-  ticketCountYear: number | null
-  yearKey: number | null
+  ticketCountMonth: number | null
+  monthKey: number | null
 }
 
 export type OrganizationMinAggregateOutputType = {
@@ -43,10 +43,13 @@ export type OrganizationMinAggregateOutputType = {
   name: string | null
   slug: string | null
   status: $Enums.OrganizationStatus | null
+  billingCountry: string | null
+  billingState: string | null
+  gstin: string | null
   planId: string | null
   storageUsedBytes: bigint | null
-  ticketCountYear: number | null
-  yearKey: number | null
+  ticketCountMonth: number | null
+  monthKey: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,10 +59,13 @@ export type OrganizationMaxAggregateOutputType = {
   name: string | null
   slug: string | null
   status: $Enums.OrganizationStatus | null
+  billingCountry: string | null
+  billingState: string | null
+  gstin: string | null
   planId: string | null
   storageUsedBytes: bigint | null
-  ticketCountYear: number | null
-  yearKey: number | null
+  ticketCountMonth: number | null
+  monthKey: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,10 +75,13 @@ export type OrganizationCountAggregateOutputType = {
   name: number
   slug: number
   status: number
+  billingCountry: number
+  billingState: number
+  gstin: number
   planId: number
   storageUsedBytes: number
-  ticketCountYear: number
-  yearKey: number
+  ticketCountMonth: number
+  monthKey: number
   settings: number
   createdAt: number
   updatedAt: number
@@ -82,14 +91,14 @@ export type OrganizationCountAggregateOutputType = {
 
 export type OrganizationAvgAggregateInputType = {
   storageUsedBytes?: true
-  ticketCountYear?: true
-  yearKey?: true
+  ticketCountMonth?: true
+  monthKey?: true
 }
 
 export type OrganizationSumAggregateInputType = {
   storageUsedBytes?: true
-  ticketCountYear?: true
-  yearKey?: true
+  ticketCountMonth?: true
+  monthKey?: true
 }
 
 export type OrganizationMinAggregateInputType = {
@@ -97,10 +106,13 @@ export type OrganizationMinAggregateInputType = {
   name?: true
   slug?: true
   status?: true
+  billingCountry?: true
+  billingState?: true
+  gstin?: true
   planId?: true
   storageUsedBytes?: true
-  ticketCountYear?: true
-  yearKey?: true
+  ticketCountMonth?: true
+  monthKey?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -110,10 +122,13 @@ export type OrganizationMaxAggregateInputType = {
   name?: true
   slug?: true
   status?: true
+  billingCountry?: true
+  billingState?: true
+  gstin?: true
   planId?: true
   storageUsedBytes?: true
-  ticketCountYear?: true
-  yearKey?: true
+  ticketCountMonth?: true
+  monthKey?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -123,10 +138,13 @@ export type OrganizationCountAggregateInputType = {
   name?: true
   slug?: true
   status?: true
+  billingCountry?: true
+  billingState?: true
+  gstin?: true
   planId?: true
   storageUsedBytes?: true
-  ticketCountYear?: true
-  yearKey?: true
+  ticketCountMonth?: true
+  monthKey?: true
   settings?: true
   createdAt?: true
   updatedAt?: true
@@ -224,10 +242,13 @@ export type OrganizationGroupByOutputType = {
   name: string
   slug: string
   status: $Enums.OrganizationStatus
+  billingCountry: string
+  billingState: string | null
+  gstin: string | null
   planId: string
   storageUsedBytes: bigint
-  ticketCountYear: number
-  yearKey: number
+  ticketCountMonth: number
+  monthKey: number
   settings: runtime.JsonValue
   createdAt: Date
   updatedAt: Date
@@ -261,10 +282,13 @@ export type OrganizationWhereInput = {
   name?: Prisma.StringFilter<"Organization"> | string
   slug?: Prisma.StringFilter<"Organization"> | string
   status?: Prisma.EnumOrganizationStatusFilter<"Organization"> | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFilter<"Organization"> | string
+  billingState?: Prisma.StringNullableFilter<"Organization"> | string | null
+  gstin?: Prisma.StringNullableFilter<"Organization"> | string | null
   planId?: Prisma.StringFilter<"Organization"> | string
   storageUsedBytes?: Prisma.BigIntFilter<"Organization"> | bigint | number
-  ticketCountYear?: Prisma.IntFilter<"Organization"> | number
-  yearKey?: Prisma.IntFilter<"Organization"> | number
+  ticketCountMonth?: Prisma.IntFilter<"Organization"> | number
+  monthKey?: Prisma.IntFilter<"Organization"> | number
   settings?: Prisma.JsonFilter<"Organization">
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
@@ -281,11 +305,16 @@ export type OrganizationWhereInput = {
   tickets?: Prisma.TicketListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
+  billingOperations?: Prisma.OrganizationBillingOperationListRelationFilter
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxListRelationFilter
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferListRelationFilter
   idCounters?: Prisma.IdCounterListRelationFilter
   savedViews?: Prisma.TicketSavedViewListRelationFilter
   cannedResponses?: Prisma.CannedResponseListRelationFilter
   ticketCategories?: Prisma.TicketCategoryListRelationFilter
   helpArticles?: Prisma.HelpArticleListRelationFilter
+  subscriptions?: Prisma.OrganizationSubscriptionListRelationFilter
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -293,10 +322,13 @@ export type OrganizationOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  billingCountry?: Prisma.SortOrder
+  billingState?: Prisma.SortOrderInput | Prisma.SortOrder
+  gstin?: Prisma.SortOrderInput | Prisma.SortOrder
   planId?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
-  ticketCountYear?: Prisma.SortOrder
-  yearKey?: Prisma.SortOrder
+  ticketCountMonth?: Prisma.SortOrder
+  monthKey?: Prisma.SortOrder
   settings?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -313,11 +345,16 @@ export type OrganizationOrderByWithRelationInput = {
   tickets?: Prisma.TicketOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
+  billingOperations?: Prisma.OrganizationBillingOperationOrderByRelationAggregateInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxOrderByRelationAggregateInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferOrderByRelationAggregateInput
   idCounters?: Prisma.IdCounterOrderByRelationAggregateInput
   savedViews?: Prisma.TicketSavedViewOrderByRelationAggregateInput
   cannedResponses?: Prisma.CannedResponseOrderByRelationAggregateInput
   ticketCategories?: Prisma.TicketCategoryOrderByRelationAggregateInput
   helpArticles?: Prisma.HelpArticleOrderByRelationAggregateInput
+  subscriptions?: Prisma.OrganizationSubscriptionOrderByRelationAggregateInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -328,10 +365,13 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.OrganizationWhereInput | Prisma.OrganizationWhereInput[]
   name?: Prisma.StringFilter<"Organization"> | string
   status?: Prisma.EnumOrganizationStatusFilter<"Organization"> | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFilter<"Organization"> | string
+  billingState?: Prisma.StringNullableFilter<"Organization"> | string | null
+  gstin?: Prisma.StringNullableFilter<"Organization"> | string | null
   planId?: Prisma.StringFilter<"Organization"> | string
   storageUsedBytes?: Prisma.BigIntFilter<"Organization"> | bigint | number
-  ticketCountYear?: Prisma.IntFilter<"Organization"> | number
-  yearKey?: Prisma.IntFilter<"Organization"> | number
+  ticketCountMonth?: Prisma.IntFilter<"Organization"> | number
+  monthKey?: Prisma.IntFilter<"Organization"> | number
   settings?: Prisma.JsonFilter<"Organization">
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
@@ -348,11 +388,16 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   tickets?: Prisma.TicketListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
+  billingOperations?: Prisma.OrganizationBillingOperationListRelationFilter
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxListRelationFilter
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferListRelationFilter
   idCounters?: Prisma.IdCounterListRelationFilter
   savedViews?: Prisma.TicketSavedViewListRelationFilter
   cannedResponses?: Prisma.CannedResponseListRelationFilter
   ticketCategories?: Prisma.TicketCategoryListRelationFilter
   helpArticles?: Prisma.HelpArticleListRelationFilter
+  subscriptions?: Prisma.OrganizationSubscriptionListRelationFilter
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -360,10 +405,13 @@ export type OrganizationOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  billingCountry?: Prisma.SortOrder
+  billingState?: Prisma.SortOrderInput | Prisma.SortOrder
+  gstin?: Prisma.SortOrderInput | Prisma.SortOrder
   planId?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
-  ticketCountYear?: Prisma.SortOrder
-  yearKey?: Prisma.SortOrder
+  ticketCountMonth?: Prisma.SortOrder
+  monthKey?: Prisma.SortOrder
   settings?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -382,10 +430,13 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   status?: Prisma.EnumOrganizationStatusWithAggregatesFilter<"Organization"> | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringWithAggregatesFilter<"Organization"> | string
+  billingState?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  gstin?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   planId?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   storageUsedBytes?: Prisma.BigIntWithAggregatesFilter<"Organization"> | bigint | number
-  ticketCountYear?: Prisma.IntWithAggregatesFilter<"Organization"> | number
-  yearKey?: Prisma.IntWithAggregatesFilter<"Organization"> | number
+  ticketCountMonth?: Prisma.IntWithAggregatesFilter<"Organization"> | number
+  monthKey?: Prisma.IntWithAggregatesFilter<"Organization"> | number
   settings?: Prisma.JsonWithAggregatesFilter<"Organization">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
@@ -396,9 +447,12 @@ export type OrganizationCreateInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -415,11 +469,16 @@ export type OrganizationCreateInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -427,10 +486,13 @@ export type OrganizationUncheckedCreateInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -446,11 +508,16 @@ export type OrganizationUncheckedCreateInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -458,9 +525,12 @@ export type OrganizationUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -477,11 +547,16 @@ export type OrganizationUpdateInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -489,10 +564,13 @@ export type OrganizationUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -508,11 +586,16 @@ export type OrganizationUncheckedUpdateInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -520,10 +603,13 @@ export type OrganizationCreateManyInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -534,9 +620,12 @@ export type OrganizationUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -547,10 +636,13 @@ export type OrganizationUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -571,10 +663,13 @@ export type OrganizationCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  billingCountry?: Prisma.SortOrder
+  billingState?: Prisma.SortOrder
+  gstin?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
-  ticketCountYear?: Prisma.SortOrder
-  yearKey?: Prisma.SortOrder
+  ticketCountMonth?: Prisma.SortOrder
+  monthKey?: Prisma.SortOrder
   settings?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -582,8 +677,8 @@ export type OrganizationCountOrderByAggregateInput = {
 
 export type OrganizationAvgOrderByAggregateInput = {
   storageUsedBytes?: Prisma.SortOrder
-  ticketCountYear?: Prisma.SortOrder
-  yearKey?: Prisma.SortOrder
+  ticketCountMonth?: Prisma.SortOrder
+  monthKey?: Prisma.SortOrder
 }
 
 export type OrganizationMaxOrderByAggregateInput = {
@@ -591,10 +686,13 @@ export type OrganizationMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  billingCountry?: Prisma.SortOrder
+  billingState?: Prisma.SortOrder
+  gstin?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
-  ticketCountYear?: Prisma.SortOrder
-  yearKey?: Prisma.SortOrder
+  ticketCountMonth?: Prisma.SortOrder
+  monthKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -604,18 +702,21 @@ export type OrganizationMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  billingCountry?: Prisma.SortOrder
+  billingState?: Prisma.SortOrder
+  gstin?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
-  ticketCountYear?: Prisma.SortOrder
-  yearKey?: Prisma.SortOrder
+  ticketCountMonth?: Prisma.SortOrder
+  monthKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type OrganizationSumOrderByAggregateInput = {
   storageUsedBytes?: Prisma.SortOrder
-  ticketCountYear?: Prisma.SortOrder
-  yearKey?: Prisma.SortOrder
+  ticketCountMonth?: Prisma.SortOrder
+  monthKey?: Prisma.SortOrder
 }
 
 export type OrganizationScalarRelationFilter = {
@@ -680,6 +781,76 @@ export type BigIntFieldUpdateOperationsInput = {
   decrement?: bigint | number
   multiply?: bigint | number
   divide?: bigint | number
+}
+
+export type OrganizationCreateNestedOneWithoutSubscriptionsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionsInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutSubscriptionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutSubscriptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionsInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutSubscriptionsInput
+  upsert?: Prisma.OrganizationUpsertWithoutSubscriptionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSubscriptionsInput, Prisma.OrganizationUpdateWithoutSubscriptionsInput>, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutBillingOperationsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutBillingOperationsInput, Prisma.OrganizationUncheckedCreateWithoutBillingOperationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutBillingOperationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutBillingOperationsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutBillingOperationsInput, Prisma.OrganizationUncheckedCreateWithoutBillingOperationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutBillingOperationsInput
+  upsert?: Prisma.OrganizationUpsertWithoutBillingOperationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutBillingOperationsInput, Prisma.OrganizationUpdateWithoutBillingOperationsInput>, Prisma.OrganizationUncheckedUpdateWithoutBillingOperationsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutSubscriptionEmailsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionEmailsInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionEmailsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutSubscriptionEmailsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutSubscriptionEmailsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionEmailsInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionEmailsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutSubscriptionEmailsInput
+  upsert?: Prisma.OrganizationUpsertWithoutSubscriptionEmailsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSubscriptionEmailsInput, Prisma.OrganizationUpdateWithoutSubscriptionEmailsInput>, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionEmailsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutSubscriptionChargesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionChargesInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionChargesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutSubscriptionChargesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutSubscriptionChargesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionChargesInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionChargesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutSubscriptionChargesInput
+  upsert?: Prisma.OrganizationUpsertWithoutSubscriptionChargesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSubscriptionChargesInput, Prisma.OrganizationUpdateWithoutSubscriptionChargesInput>, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionChargesInput>
+}
+
+export type OrganizationCreateNestedOneWithoutEnterprisePlanOffersInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEnterprisePlanOffersInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutEnterprisePlanOffersNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEnterprisePlanOffersInput
+  upsert?: Prisma.OrganizationUpsertWithoutEnterprisePlanOffersInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutEnterprisePlanOffersInput, Prisma.OrganizationUpdateWithoutEnterprisePlanOffersInput>, Prisma.OrganizationUncheckedUpdateWithoutEnterprisePlanOffersInput>
 }
 
 export type OrganizationCreateNestedOneWithoutIdCountersInput = {
@@ -931,9 +1102,12 @@ export type OrganizationCreateWithoutPlanInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -949,11 +1123,16 @@ export type OrganizationCreateWithoutPlanInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPlanInput = {
@@ -961,9 +1140,12 @@ export type OrganizationUncheckedCreateWithoutPlanInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -979,11 +1161,16 @@ export type OrganizationUncheckedCreateWithoutPlanInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPlanInput = {
@@ -1020,23 +1207,29 @@ export type OrganizationScalarWhereInput = {
   name?: Prisma.StringFilter<"Organization"> | string
   slug?: Prisma.StringFilter<"Organization"> | string
   status?: Prisma.EnumOrganizationStatusFilter<"Organization"> | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFilter<"Organization"> | string
+  billingState?: Prisma.StringNullableFilter<"Organization"> | string | null
+  gstin?: Prisma.StringNullableFilter<"Organization"> | string | null
   planId?: Prisma.StringFilter<"Organization"> | string
   storageUsedBytes?: Prisma.BigIntFilter<"Organization"> | bigint | number
-  ticketCountYear?: Prisma.IntFilter<"Organization"> | number
-  yearKey?: Prisma.IntFilter<"Organization"> | number
+  ticketCountMonth?: Prisma.IntFilter<"Organization"> | number
+  monthKey?: Prisma.IntFilter<"Organization"> | number
   settings?: Prisma.JsonFilter<"Organization">
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
 }
 
-export type OrganizationCreateWithoutIdCountersInput = {
+export type OrganizationCreateWithoutSubscriptionsInput = {
   id?: string
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1053,21 +1246,29 @@ export type OrganizationCreateWithoutIdCountersInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
-export type OrganizationUncheckedCreateWithoutIdCountersInput = {
+export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   id?: string
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1083,10 +1284,855 @@ export type OrganizationUncheckedCreateWithoutIdCountersInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutSubscriptionsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionsInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionsInput>
+}
+
+export type OrganizationUpsertWithoutSubscriptionsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutSubscriptionsInput, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionsInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutSubscriptionsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutSubscriptionsInput, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionsInput>
+}
+
+export type OrganizationUpdateWithoutSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutOrganizationsNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutBillingOperationsInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutOrganizationsInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutBillingOperationsInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  planId: string
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutBillingOperationsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutBillingOperationsInput, Prisma.OrganizationUncheckedCreateWithoutBillingOperationsInput>
+}
+
+export type OrganizationUpsertWithoutBillingOperationsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutBillingOperationsInput, Prisma.OrganizationUncheckedUpdateWithoutBillingOperationsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutBillingOperationsInput, Prisma.OrganizationUncheckedCreateWithoutBillingOperationsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutBillingOperationsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutBillingOperationsInput, Prisma.OrganizationUncheckedUpdateWithoutBillingOperationsInput>
+}
+
+export type OrganizationUpdateWithoutBillingOperationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutOrganizationsNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutBillingOperationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutSubscriptionEmailsInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutOrganizationsInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutSubscriptionEmailsInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  planId: string
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutSubscriptionEmailsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionEmailsInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionEmailsInput>
+}
+
+export type OrganizationUpsertWithoutSubscriptionEmailsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutSubscriptionEmailsInput, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionEmailsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionEmailsInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionEmailsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutSubscriptionEmailsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutSubscriptionEmailsInput, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionEmailsInput>
+}
+
+export type OrganizationUpdateWithoutSubscriptionEmailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutOrganizationsNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutSubscriptionEmailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutSubscriptionChargesInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutOrganizationsInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutSubscriptionChargesInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  planId: string
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutSubscriptionChargesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionChargesInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionChargesInput>
+}
+
+export type OrganizationUpsertWithoutSubscriptionChargesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutSubscriptionChargesInput, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionChargesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutSubscriptionChargesInput, Prisma.OrganizationUncheckedCreateWithoutSubscriptionChargesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutSubscriptionChargesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutSubscriptionChargesInput, Prisma.OrganizationUncheckedUpdateWithoutSubscriptionChargesInput>
+}
+
+export type OrganizationUpdateWithoutSubscriptionChargesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutOrganizationsNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutSubscriptionChargesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutEnterprisePlanOffersInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutOrganizationsInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  planId: string
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutEnterprisePlanOffersInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput>
+}
+
+export type OrganizationUpsertWithoutEnterprisePlanOffersInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedUpdateWithoutEnterprisePlanOffersInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutEnterprisePlanOffersInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutEnterprisePlanOffersInput, Prisma.OrganizationUncheckedUpdateWithoutEnterprisePlanOffersInput>
+}
+
+export type OrganizationUpdateWithoutEnterprisePlanOffersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutOrganizationsNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutEnterprisePlanOffersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutIdCountersInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutOrganizationsInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutIdCountersInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  planId: string
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutIdCountersInput = {
@@ -1110,9 +2156,12 @@ export type OrganizationUpdateWithoutIdCountersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1129,10 +2178,15 @@ export type OrganizationUpdateWithoutIdCountersInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutIdCountersInput = {
@@ -1140,10 +2194,13 @@ export type OrganizationUncheckedUpdateWithoutIdCountersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1159,10 +2216,15 @@ export type OrganizationUncheckedUpdateWithoutIdCountersInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOrgRolesInput = {
@@ -1170,9 +2232,12 @@ export type OrganizationCreateWithoutOrgRolesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1188,11 +2253,16 @@ export type OrganizationCreateWithoutOrgRolesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOrgRolesInput = {
@@ -1200,10 +2270,13 @@ export type OrganizationUncheckedCreateWithoutOrgRolesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1218,11 +2291,16 @@ export type OrganizationUncheckedCreateWithoutOrgRolesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOrgRolesInput = {
@@ -1246,9 +2324,12 @@ export type OrganizationUpdateWithoutOrgRolesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1264,11 +2345,16 @@ export type OrganizationUpdateWithoutOrgRolesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOrgRolesInput = {
@@ -1276,10 +2362,13 @@ export type OrganizationUncheckedUpdateWithoutOrgRolesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1294,11 +2383,16 @@ export type OrganizationUncheckedUpdateWithoutOrgRolesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDepartmentsInput = {
@@ -1306,9 +2400,12 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1324,11 +2421,16 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
@@ -1336,10 +2438,13 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1354,11 +2459,16 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDepartmentsInput = {
@@ -1382,9 +2492,12 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1400,11 +2513,16 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
@@ -1412,10 +2530,13 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1430,11 +2551,16 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutBranchesInput = {
@@ -1442,9 +2568,12 @@ export type OrganizationCreateWithoutBranchesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1460,11 +2589,16 @@ export type OrganizationCreateWithoutBranchesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutBranchesInput = {
@@ -1472,10 +2606,13 @@ export type OrganizationUncheckedCreateWithoutBranchesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1490,11 +2627,16 @@ export type OrganizationUncheckedCreateWithoutBranchesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutBranchesInput = {
@@ -1518,9 +2660,12 @@ export type OrganizationUpdateWithoutBranchesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1536,11 +2681,16 @@ export type OrganizationUpdateWithoutBranchesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutBranchesInput = {
@@ -1548,10 +2698,13 @@ export type OrganizationUncheckedUpdateWithoutBranchesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1566,11 +2719,16 @@ export type OrganizationUncheckedUpdateWithoutBranchesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUsersInput = {
@@ -1578,9 +2736,12 @@ export type OrganizationCreateWithoutUsersInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1596,11 +2757,16 @@ export type OrganizationCreateWithoutUsersInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUsersInput = {
@@ -1608,10 +2774,13 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1626,11 +2795,16 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUsersInput = {
@@ -1654,9 +2828,12 @@ export type OrganizationUpdateWithoutUsersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1672,11 +2849,16 @@ export type OrganizationUpdateWithoutUsersInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUsersInput = {
@@ -1684,10 +2866,13 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1702,11 +2887,16 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCustomerTypesInput = {
@@ -1714,9 +2904,12 @@ export type OrganizationCreateWithoutCustomerTypesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1732,11 +2925,16 @@ export type OrganizationCreateWithoutCustomerTypesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCustomerTypesInput = {
@@ -1744,10 +2942,13 @@ export type OrganizationUncheckedCreateWithoutCustomerTypesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1762,11 +2963,16 @@ export type OrganizationUncheckedCreateWithoutCustomerTypesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCustomerTypesInput = {
@@ -1790,9 +2996,12 @@ export type OrganizationUpdateWithoutCustomerTypesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1808,11 +3017,16 @@ export type OrganizationUpdateWithoutCustomerTypesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCustomerTypesInput = {
@@ -1820,10 +3034,13 @@ export type OrganizationUncheckedUpdateWithoutCustomerTypesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1838,11 +3055,16 @@ export type OrganizationUncheckedUpdateWithoutCustomerTypesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCustomerCategoriesInput = {
@@ -1850,9 +3072,12 @@ export type OrganizationCreateWithoutCustomerCategoriesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1868,11 +3093,16 @@ export type OrganizationCreateWithoutCustomerCategoriesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCustomerCategoriesInput = {
@@ -1880,10 +3110,13 @@ export type OrganizationUncheckedCreateWithoutCustomerCategoriesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1898,11 +3131,16 @@ export type OrganizationUncheckedCreateWithoutCustomerCategoriesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCustomerCategoriesInput = {
@@ -1926,9 +3164,12 @@ export type OrganizationUpdateWithoutCustomerCategoriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1944,11 +3185,16 @@ export type OrganizationUpdateWithoutCustomerCategoriesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCustomerCategoriesInput = {
@@ -1956,10 +3202,13 @@ export type OrganizationUncheckedUpdateWithoutCustomerCategoriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1974,11 +3223,16 @@ export type OrganizationUncheckedUpdateWithoutCustomerCategoriesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCustomersInput = {
@@ -1986,9 +3240,12 @@ export type OrganizationCreateWithoutCustomersInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2004,11 +3261,16 @@ export type OrganizationCreateWithoutCustomersInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCustomersInput = {
@@ -2016,10 +3278,13 @@ export type OrganizationUncheckedCreateWithoutCustomersInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2034,11 +3299,16 @@ export type OrganizationUncheckedCreateWithoutCustomersInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCustomersInput = {
@@ -2062,9 +3332,12 @@ export type OrganizationUpdateWithoutCustomersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2080,11 +3353,16 @@ export type OrganizationUpdateWithoutCustomersInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCustomersInput = {
@@ -2092,10 +3370,13 @@ export type OrganizationUncheckedUpdateWithoutCustomersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2110,11 +3391,16 @@ export type OrganizationUncheckedUpdateWithoutCustomersInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutProductCategoriesInput = {
@@ -2122,9 +3408,12 @@ export type OrganizationCreateWithoutProductCategoriesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2140,11 +3429,16 @@ export type OrganizationCreateWithoutProductCategoriesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutProductCategoriesInput = {
@@ -2152,10 +3446,13 @@ export type OrganizationUncheckedCreateWithoutProductCategoriesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2170,11 +3467,16 @@ export type OrganizationUncheckedCreateWithoutProductCategoriesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutProductCategoriesInput = {
@@ -2198,9 +3500,12 @@ export type OrganizationUpdateWithoutProductCategoriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2216,11 +3521,16 @@ export type OrganizationUpdateWithoutProductCategoriesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutProductCategoriesInput = {
@@ -2228,10 +3538,13 @@ export type OrganizationUncheckedUpdateWithoutProductCategoriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2246,11 +3559,16 @@ export type OrganizationUncheckedUpdateWithoutProductCategoriesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutJobTypesInput = {
@@ -2258,9 +3576,12 @@ export type OrganizationCreateWithoutJobTypesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2276,11 +3597,16 @@ export type OrganizationCreateWithoutJobTypesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutJobTypesInput = {
@@ -2288,10 +3614,13 @@ export type OrganizationUncheckedCreateWithoutJobTypesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2306,11 +3635,16 @@ export type OrganizationUncheckedCreateWithoutJobTypesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutJobTypesInput = {
@@ -2334,9 +3668,12 @@ export type OrganizationUpdateWithoutJobTypesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2352,11 +3689,16 @@ export type OrganizationUpdateWithoutJobTypesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutJobTypesInput = {
@@ -2364,10 +3706,13 @@ export type OrganizationUncheckedUpdateWithoutJobTypesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2382,11 +3727,16 @@ export type OrganizationUncheckedUpdateWithoutJobTypesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutTicketCategoriesInput = {
@@ -2394,9 +3744,12 @@ export type OrganizationCreateWithoutTicketCategoriesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2413,10 +3766,15 @@ export type OrganizationCreateWithoutTicketCategoriesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutTicketCategoriesInput = {
@@ -2424,10 +3782,13 @@ export type OrganizationUncheckedCreateWithoutTicketCategoriesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2443,10 +3804,15 @@ export type OrganizationUncheckedCreateWithoutTicketCategoriesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutTicketCategoriesInput = {
@@ -2470,9 +3836,12 @@ export type OrganizationUpdateWithoutTicketCategoriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2489,10 +3858,15 @@ export type OrganizationUpdateWithoutTicketCategoriesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTicketCategoriesInput = {
@@ -2500,10 +3874,13 @@ export type OrganizationUncheckedUpdateWithoutTicketCategoriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2519,10 +3896,15 @@ export type OrganizationUncheckedUpdateWithoutTicketCategoriesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutHelpArticlesInput = {
@@ -2530,9 +3912,12 @@ export type OrganizationCreateWithoutHelpArticlesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2549,10 +3934,15 @@ export type OrganizationCreateWithoutHelpArticlesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutHelpArticlesInput = {
@@ -2560,10 +3950,13 @@ export type OrganizationUncheckedCreateWithoutHelpArticlesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2579,10 +3972,15 @@ export type OrganizationUncheckedCreateWithoutHelpArticlesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutHelpArticlesInput = {
@@ -2606,9 +4004,12 @@ export type OrganizationUpdateWithoutHelpArticlesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2625,10 +4026,15 @@ export type OrganizationUpdateWithoutHelpArticlesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutHelpArticlesInput = {
@@ -2636,10 +4042,13 @@ export type OrganizationUncheckedUpdateWithoutHelpArticlesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2655,10 +4064,15 @@ export type OrganizationUncheckedUpdateWithoutHelpArticlesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutTicketsInput = {
@@ -2666,9 +4080,12 @@ export type OrganizationCreateWithoutTicketsInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2684,11 +4101,16 @@ export type OrganizationCreateWithoutTicketsInput = {
   jobTypes?: Prisma.JobTypeCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutTicketsInput = {
@@ -2696,10 +4118,13 @@ export type OrganizationUncheckedCreateWithoutTicketsInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2714,11 +4139,16 @@ export type OrganizationUncheckedCreateWithoutTicketsInput = {
   jobTypes?: Prisma.JobTypeUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutTicketsInput = {
@@ -2742,9 +4172,12 @@ export type OrganizationUpdateWithoutTicketsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2760,11 +4193,16 @@ export type OrganizationUpdateWithoutTicketsInput = {
   jobTypes?: Prisma.JobTypeUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTicketsInput = {
@@ -2772,10 +4210,13 @@ export type OrganizationUncheckedUpdateWithoutTicketsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2790,11 +4231,16 @@ export type OrganizationUncheckedUpdateWithoutTicketsInput = {
   jobTypes?: Prisma.JobTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSavedViewsInput = {
@@ -2802,9 +4248,12 @@ export type OrganizationCreateWithoutSavedViewsInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2821,10 +4270,15 @@ export type OrganizationCreateWithoutSavedViewsInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSavedViewsInput = {
@@ -2832,10 +4286,13 @@ export type OrganizationUncheckedCreateWithoutSavedViewsInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2851,10 +4308,15 @@ export type OrganizationUncheckedCreateWithoutSavedViewsInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSavedViewsInput = {
@@ -2878,9 +4340,12 @@ export type OrganizationUpdateWithoutSavedViewsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2897,10 +4362,15 @@ export type OrganizationUpdateWithoutSavedViewsInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSavedViewsInput = {
@@ -2908,10 +4378,13 @@ export type OrganizationUncheckedUpdateWithoutSavedViewsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2927,10 +4400,15 @@ export type OrganizationUncheckedUpdateWithoutSavedViewsInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCannedResponsesInput = {
@@ -2938,9 +4416,12 @@ export type OrganizationCreateWithoutCannedResponsesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2957,10 +4438,15 @@ export type OrganizationCreateWithoutCannedResponsesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCannedResponsesInput = {
@@ -2968,10 +4454,13 @@ export type OrganizationUncheckedCreateWithoutCannedResponsesInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2987,10 +4476,15 @@ export type OrganizationUncheckedCreateWithoutCannedResponsesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCannedResponsesInput = {
@@ -3014,9 +4508,12 @@ export type OrganizationUpdateWithoutCannedResponsesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3033,10 +4530,15 @@ export type OrganizationUpdateWithoutCannedResponsesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCannedResponsesInput = {
@@ -3044,10 +4546,13 @@ export type OrganizationUncheckedUpdateWithoutCannedResponsesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3063,10 +4568,15 @@ export type OrganizationUncheckedUpdateWithoutCannedResponsesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAuditLogsInput = {
@@ -3074,9 +4584,12 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3092,11 +4605,16 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   jobTypes?: Prisma.JobTypeCreateNestedManyWithoutOrganizationInput
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
@@ -3104,10 +4622,13 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3122,11 +4643,16 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   jobTypes?: Prisma.JobTypeUncheckedCreateNestedManyWithoutOrganizationInput
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAuditLogsInput = {
@@ -3150,9 +4676,12 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3168,11 +4697,16 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   jobTypes?: Prisma.JobTypeUpdateManyWithoutOrganizationNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
@@ -3180,10 +4714,13 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3198,11 +4735,16 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   jobTypes?: Prisma.JobTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutNotificationsInput = {
@@ -3210,9 +4752,12 @@ export type OrganizationCreateWithoutNotificationsInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3228,11 +4773,16 @@ export type OrganizationCreateWithoutNotificationsInput = {
   jobTypes?: Prisma.JobTypeCreateNestedManyWithoutOrganizationInput
   tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutNotificationsInput = {
@@ -3240,10 +4790,13 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   planId: string
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3258,11 +4811,16 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   jobTypes?: Prisma.JobTypeUncheckedCreateNestedManyWithoutOrganizationInput
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
   idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
   savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
   cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
   ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutNotificationsInput = {
@@ -3286,9 +4844,12 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3304,11 +4865,16 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   jobTypes?: Prisma.JobTypeUpdateManyWithoutOrganizationNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
@@ -3316,10 +4882,13 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3334,11 +4903,16 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   jobTypes?: Prisma.JobTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyPlanInput = {
@@ -3346,9 +4920,12 @@ export type OrganizationCreateManyPlanInput = {
   name: string
   slug: string
   status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
   storageUsedBytes?: bigint | number
-  ticketCountYear?: number
-  yearKey: number
+  ticketCountMonth?: number
+  monthKey: number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3359,9 +4936,12 @@ export type OrganizationUpdateWithoutPlanInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3377,11 +4957,16 @@ export type OrganizationUpdateWithoutPlanInput = {
   tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPlanInput = {
@@ -3389,9 +4974,12 @@ export type OrganizationUncheckedUpdateWithoutPlanInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3407,11 +4995,16 @@ export type OrganizationUncheckedUpdateWithoutPlanInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
   idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
   savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
   cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
   ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateManyWithoutPlanInput = {
@@ -3419,9 +5012,12 @@ export type OrganizationUncheckedUpdateManyWithoutPlanInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  ticketCountYear?: Prisma.IntFieldUpdateOperationsInput | number
-  yearKey?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3445,11 +5041,16 @@ export type OrganizationCountOutputType = {
   tickets: number
   auditLogs: number
   notifications: number
+  billingOperations: number
+  subscriptionEmails: number
+  enterprisePlanOffers: number
   idCounters: number
   savedViews: number
   cannedResponses: number
   ticketCategories: number
   helpArticles: number
+  subscriptions: number
+  subscriptionCharges: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3465,11 +5066,16 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   tickets?: boolean | OrganizationCountOutputTypeCountTicketsArgs
   auditLogs?: boolean | OrganizationCountOutputTypeCountAuditLogsArgs
   notifications?: boolean | OrganizationCountOutputTypeCountNotificationsArgs
+  billingOperations?: boolean | OrganizationCountOutputTypeCountBillingOperationsArgs
+  subscriptionEmails?: boolean | OrganizationCountOutputTypeCountSubscriptionEmailsArgs
+  enterprisePlanOffers?: boolean | OrganizationCountOutputTypeCountEnterprisePlanOffersArgs
   idCounters?: boolean | OrganizationCountOutputTypeCountIdCountersArgs
   savedViews?: boolean | OrganizationCountOutputTypeCountSavedViewsArgs
   cannedResponses?: boolean | OrganizationCountOutputTypeCountCannedResponsesArgs
   ticketCategories?: boolean | OrganizationCountOutputTypeCountTicketCategoriesArgs
   helpArticles?: boolean | OrganizationCountOutputTypeCountHelpArticlesArgs
+  subscriptions?: boolean | OrganizationCountOutputTypeCountSubscriptionsArgs
+  subscriptionCharges?: boolean | OrganizationCountOutputTypeCountSubscriptionChargesArgs
 }
 
 /**
@@ -3569,6 +5175,27 @@ export type OrganizationCountOutputTypeCountNotificationsArgs<ExtArgs extends ru
 /**
  * OrganizationCountOutputType without action
  */
+export type OrganizationCountOutputTypeCountBillingOperationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationBillingOperationWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountSubscriptionEmailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubscriptionEmailOutboxWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountEnterprisePlanOffersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationPlanOfferWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
 export type OrganizationCountOutputTypeCountIdCountersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.IdCounterWhereInput
 }
@@ -3601,16 +5228,33 @@ export type OrganizationCountOutputTypeCountHelpArticlesArgs<ExtArgs extends run
   where?: Prisma.HelpArticleWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationSubscriptionWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountSubscriptionChargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationSubscriptionChargeWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   slug?: boolean
   status?: boolean
+  billingCountry?: boolean
+  billingState?: boolean
+  gstin?: boolean
   planId?: boolean
   storageUsedBytes?: boolean
-  ticketCountYear?: boolean
-  yearKey?: boolean
+  ticketCountMonth?: boolean
+  monthKey?: boolean
   settings?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3627,11 +5271,16 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   tickets?: boolean | Prisma.Organization$ticketsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Organization$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Organization$notificationsArgs<ExtArgs>
+  billingOperations?: boolean | Prisma.Organization$billingOperationsArgs<ExtArgs>
+  subscriptionEmails?: boolean | Prisma.Organization$subscriptionEmailsArgs<ExtArgs>
+  enterprisePlanOffers?: boolean | Prisma.Organization$enterprisePlanOffersArgs<ExtArgs>
   idCounters?: boolean | Prisma.Organization$idCountersArgs<ExtArgs>
   savedViews?: boolean | Prisma.Organization$savedViewsArgs<ExtArgs>
   cannedResponses?: boolean | Prisma.Organization$cannedResponsesArgs<ExtArgs>
   ticketCategories?: boolean | Prisma.Organization$ticketCategoriesArgs<ExtArgs>
   helpArticles?: boolean | Prisma.Organization$helpArticlesArgs<ExtArgs>
+  subscriptions?: boolean | Prisma.Organization$subscriptionsArgs<ExtArgs>
+  subscriptionCharges?: boolean | Prisma.Organization$subscriptionChargesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -3640,10 +5289,13 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   name?: boolean
   slug?: boolean
   status?: boolean
+  billingCountry?: boolean
+  billingState?: boolean
+  gstin?: boolean
   planId?: boolean
   storageUsedBytes?: boolean
-  ticketCountYear?: boolean
-  yearKey?: boolean
+  ticketCountMonth?: boolean
+  monthKey?: boolean
   settings?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3655,10 +5307,13 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   name?: boolean
   slug?: boolean
   status?: boolean
+  billingCountry?: boolean
+  billingState?: boolean
+  gstin?: boolean
   planId?: boolean
   storageUsedBytes?: boolean
-  ticketCountYear?: boolean
-  yearKey?: boolean
+  ticketCountMonth?: boolean
+  monthKey?: boolean
   settings?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3670,16 +5325,19 @@ export type OrganizationSelectScalar = {
   name?: boolean
   slug?: boolean
   status?: boolean
+  billingCountry?: boolean
+  billingState?: boolean
+  gstin?: boolean
   planId?: boolean
   storageUsedBytes?: boolean
-  ticketCountYear?: boolean
-  yearKey?: boolean
+  ticketCountMonth?: boolean
+  monthKey?: boolean
   settings?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "status" | "planId" | "storageUsedBytes" | "ticketCountYear" | "yearKey" | "settings" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "status" | "billingCountry" | "billingState" | "gstin" | "planId" | "storageUsedBytes" | "ticketCountMonth" | "monthKey" | "settings" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
@@ -3694,11 +5352,16 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   tickets?: boolean | Prisma.Organization$ticketsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Organization$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Organization$notificationsArgs<ExtArgs>
+  billingOperations?: boolean | Prisma.Organization$billingOperationsArgs<ExtArgs>
+  subscriptionEmails?: boolean | Prisma.Organization$subscriptionEmailsArgs<ExtArgs>
+  enterprisePlanOffers?: boolean | Prisma.Organization$enterprisePlanOffersArgs<ExtArgs>
   idCounters?: boolean | Prisma.Organization$idCountersArgs<ExtArgs>
   savedViews?: boolean | Prisma.Organization$savedViewsArgs<ExtArgs>
   cannedResponses?: boolean | Prisma.Organization$cannedResponsesArgs<ExtArgs>
   ticketCategories?: boolean | Prisma.Organization$ticketCategoriesArgs<ExtArgs>
   helpArticles?: boolean | Prisma.Organization$helpArticlesArgs<ExtArgs>
+  subscriptions?: boolean | Prisma.Organization$subscriptionsArgs<ExtArgs>
+  subscriptionCharges?: boolean | Prisma.Organization$subscriptionChargesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3724,21 +5387,29 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     tickets: Prisma.$TicketPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
+    billingOperations: Prisma.$OrganizationBillingOperationPayload<ExtArgs>[]
+    subscriptionEmails: Prisma.$SubscriptionEmailOutboxPayload<ExtArgs>[]
+    enterprisePlanOffers: Prisma.$OrganizationPlanOfferPayload<ExtArgs>[]
     idCounters: Prisma.$IdCounterPayload<ExtArgs>[]
     savedViews: Prisma.$TicketSavedViewPayload<ExtArgs>[]
     cannedResponses: Prisma.$CannedResponsePayload<ExtArgs>[]
     ticketCategories: Prisma.$TicketCategoryPayload<ExtArgs>[]
     helpArticles: Prisma.$HelpArticlePayload<ExtArgs>[]
+    subscriptions: Prisma.$OrganizationSubscriptionPayload<ExtArgs>[]
+    subscriptionCharges: Prisma.$OrganizationSubscriptionChargePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     slug: string
     status: $Enums.OrganizationStatus
+    billingCountry: string
+    billingState: string | null
+    gstin: string | null
     planId: string
     storageUsedBytes: bigint
-    ticketCountYear: number
-    yearKey: number
+    ticketCountMonth: number
+    monthKey: number
     /**
      * Org-level JSON settings (tickets SLA, escalation hours, etc.)
      */
@@ -4152,11 +5823,16 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   tickets<T extends Prisma.Organization$ticketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$ticketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.Organization$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.Organization$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  billingOperations<T extends Prisma.Organization$billingOperationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$billingOperationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationBillingOperationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  subscriptionEmails<T extends Prisma.Organization$subscriptionEmailsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$subscriptionEmailsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionEmailOutboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  enterprisePlanOffers<T extends Prisma.Organization$enterprisePlanOffersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$enterprisePlanOffersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationPlanOfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   idCounters<T extends Prisma.Organization$idCountersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$idCountersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IdCounterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   savedViews<T extends Prisma.Organization$savedViewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$savedViewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketSavedViewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cannedResponses<T extends Prisma.Organization$cannedResponsesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$cannedResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CannedResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ticketCategories<T extends Prisma.Organization$ticketCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$ticketCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   helpArticles<T extends Prisma.Organization$helpArticlesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$helpArticlesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HelpArticlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  subscriptions<T extends Prisma.Organization$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  subscriptionCharges<T extends Prisma.Organization$subscriptionChargesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$subscriptionChargesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationSubscriptionChargePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4190,10 +5866,13 @@ export interface OrganizationFieldRefs {
   readonly name: Prisma.FieldRef<"Organization", 'String'>
   readonly slug: Prisma.FieldRef<"Organization", 'String'>
   readonly status: Prisma.FieldRef<"Organization", 'OrganizationStatus'>
+  readonly billingCountry: Prisma.FieldRef<"Organization", 'String'>
+  readonly billingState: Prisma.FieldRef<"Organization", 'String'>
+  readonly gstin: Prisma.FieldRef<"Organization", 'String'>
   readonly planId: Prisma.FieldRef<"Organization", 'String'>
   readonly storageUsedBytes: Prisma.FieldRef<"Organization", 'BigInt'>
-  readonly ticketCountYear: Prisma.FieldRef<"Organization", 'Int'>
-  readonly yearKey: Prisma.FieldRef<"Organization", 'Int'>
+  readonly ticketCountMonth: Prisma.FieldRef<"Organization", 'Int'>
+  readonly monthKey: Prisma.FieldRef<"Organization", 'Int'>
   readonly settings: Prisma.FieldRef<"Organization", 'Json'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Organization", 'DateTime'>
@@ -4886,6 +6565,78 @@ export type Organization$notificationsArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * Organization.billingOperations
+ */
+export type Organization$billingOperationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationBillingOperation
+   */
+  select?: Prisma.OrganizationBillingOperationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationBillingOperation
+   */
+  omit?: Prisma.OrganizationBillingOperationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationBillingOperationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationBillingOperationWhereInput
+  orderBy?: Prisma.OrganizationBillingOperationOrderByWithRelationInput | Prisma.OrganizationBillingOperationOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationBillingOperationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationBillingOperationScalarFieldEnum | Prisma.OrganizationBillingOperationScalarFieldEnum[]
+}
+
+/**
+ * Organization.subscriptionEmails
+ */
+export type Organization$subscriptionEmailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SubscriptionEmailOutbox
+   */
+  select?: Prisma.SubscriptionEmailOutboxSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SubscriptionEmailOutbox
+   */
+  omit?: Prisma.SubscriptionEmailOutboxOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubscriptionEmailOutboxInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionEmailOutboxWhereInput
+  orderBy?: Prisma.SubscriptionEmailOutboxOrderByWithRelationInput | Prisma.SubscriptionEmailOutboxOrderByWithRelationInput[]
+  cursor?: Prisma.SubscriptionEmailOutboxWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SubscriptionEmailOutboxScalarFieldEnum | Prisma.SubscriptionEmailOutboxScalarFieldEnum[]
+}
+
+/**
+ * Organization.enterprisePlanOffers
+ */
+export type Organization$enterprisePlanOffersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationPlanOffer
+   */
+  select?: Prisma.OrganizationPlanOfferSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationPlanOffer
+   */
+  omit?: Prisma.OrganizationPlanOfferOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationPlanOfferInclude<ExtArgs> | null
+  where?: Prisma.OrganizationPlanOfferWhereInput
+  orderBy?: Prisma.OrganizationPlanOfferOrderByWithRelationInput | Prisma.OrganizationPlanOfferOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationPlanOfferWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationPlanOfferScalarFieldEnum | Prisma.OrganizationPlanOfferScalarFieldEnum[]
+}
+
+/**
  * Organization.idCounters
  */
 export type Organization$idCountersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5003,6 +6754,54 @@ export type Organization$helpArticlesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.HelpArticleScalarFieldEnum | Prisma.HelpArticleScalarFieldEnum[]
+}
+
+/**
+ * Organization.subscriptions
+ */
+export type Organization$subscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationSubscription
+   */
+  select?: Prisma.OrganizationSubscriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationSubscription
+   */
+  omit?: Prisma.OrganizationSubscriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationSubscriptionInclude<ExtArgs> | null
+  where?: Prisma.OrganizationSubscriptionWhereInput
+  orderBy?: Prisma.OrganizationSubscriptionOrderByWithRelationInput | Prisma.OrganizationSubscriptionOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationSubscriptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationSubscriptionScalarFieldEnum | Prisma.OrganizationSubscriptionScalarFieldEnum[]
+}
+
+/**
+ * Organization.subscriptionCharges
+ */
+export type Organization$subscriptionChargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationSubscriptionCharge
+   */
+  select?: Prisma.OrganizationSubscriptionChargeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationSubscriptionCharge
+   */
+  omit?: Prisma.OrganizationSubscriptionChargeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationSubscriptionChargeInclude<ExtArgs> | null
+  where?: Prisma.OrganizationSubscriptionChargeWhereInput
+  orderBy?: Prisma.OrganizationSubscriptionChargeOrderByWithRelationInput | Prisma.OrganizationSubscriptionChargeOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationSubscriptionChargeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationSubscriptionChargeScalarFieldEnum | Prisma.OrganizationSubscriptionChargeScalarFieldEnum[]
 }
 
 /**

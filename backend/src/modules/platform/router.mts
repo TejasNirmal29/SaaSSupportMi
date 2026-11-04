@@ -17,6 +17,9 @@ import {
   CreatePlatformOperatorDto,
   UpdatePlatformOperatorDto,
   PlatformAuditQueryDto,
+  EnterpriseQuoteStatusDto,
+  CreateEnterprisePlanOfferDto,
+  UpdateEnterprisePlanOfferDto,
 } from "./dto.mts";
 
 const router = Router();
@@ -26,6 +29,11 @@ router.use(authMiddleware, requireRole("PLATFORM_SUPER_ADMIN"));
 router.get("/dashboard", asyncHandler(platformController.getDashboard));
 
 router.get("/plans", asyncHandler(platformController.listPlans));
+router.get("/enterprise-quotes", asyncHandler(platformController.listEnterpriseQuotes));
+router.patch("/enterprise-quotes/:id", validate(IdParamDto, "params"), validate(EnterpriseQuoteStatusDto), asyncHandler(platformController.updateEnterpriseQuoteStatus));
+router.get("/enterprise-offers", asyncHandler(platformController.listEnterpriseOffers));
+router.post("/enterprise-offers", validate(CreateEnterprisePlanOfferDto), asyncHandler(platformController.createEnterpriseOffer));
+router.patch("/enterprise-offers/:id", validate(IdParamDto, "params"), validate(UpdateEnterprisePlanOfferDto), asyncHandler(platformController.updateEnterpriseOffer));
 router.post(
   "/plans",
   validate(CreatePlanDto),

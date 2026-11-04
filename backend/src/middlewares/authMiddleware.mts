@@ -6,7 +6,10 @@ import JWTService, {
 } from "@/lib/jwt.mts";
 import { prisma } from "@/lib/prisma.mts";
 import type { Role, TicketVisibility } from "@prisma/client.ts";
-import { resolveOrgPlanContext } from "@/lib/orgContext.mts";
+import {
+  assertOrganizationSubscriptionAccess,
+  resolveOrgPlanContext,
+} from "@/lib/orgContext.mts";
 import type { PlanFeatures } from "@/lib/jwt.mts";
 import {
   hasAnyPermission,
@@ -242,6 +245,12 @@ const authMiddleware = async (
       const orgCtx = await resolveOrgPlanContext(dbOrganizationId);
       dbPlanCode = orgCtx.planCode;
       dbFeatures = orgCtx.features;
+      const requestPath = req.originalUrl.split("?")[0];
+      const isBillingRequest = requestPath.includes("/orgPlan/billing");
+      const isSessionRefresh = requestPath.endsWith("/auth/me");
+      if (!isBillingRequest && !isSessionRefresh) {
+        await assertOrganizationSubscriptionAccess(dbOrganizationId);
+      }
     } catch (err) {
       next(err);
       return;
@@ -414,7 +423,9 @@ export const requirePlanFeature =
       | "emailNotifications"
       | "rbac"
       | "assignAgents"
-      | "ticketing",
+      | "ticketing"
+      | "multiBranch"
+      | "liveChat",
   ) =>
   async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     try {
