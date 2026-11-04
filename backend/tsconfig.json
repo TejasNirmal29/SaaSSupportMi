@@ -1,17 +1,16 @@
 {
   "extends": "@tsconfig/node23/tsconfig.json",
   "compilerOptions": {
-    "baseUrl": "./src",
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "paths": {
-      "@/*": ["./*"],
-      "@configs/*": ["configs/*"],
-      "@lib/*": ["lib/*"],
-      "@middlewares/*": ["middlewares/*"],
-      "@modules/*": ["modules/*"],
-      "@utils/*": ["utils/*"],
-      "@prisma/*": ["../prisma/generated/prisma/*"]
+      "@/*": ["./src/*"],
+      "@configs/*": ["./src/configs/*"],
+      "@lib/*": ["./src/lib/*"],
+      "@middlewares/*": ["./src/middlewares/*"],
+      "@modules/*": ["./src/modules/*"],
+      "@utils/*": ["./src/utils/*"],
+      "@prisma/*": ["./prisma/generated/prisma/*"]
     }
   },
   "exclude": ["node_modules"],
