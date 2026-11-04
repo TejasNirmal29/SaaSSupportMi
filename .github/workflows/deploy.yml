@@ -137,6 +137,7 @@ jobs:
           RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
           RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
           RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
+          INDIA_GST_RATE_BPS: ${{ vars.INDIA_GST_RATE_BPS || '1800' }}
         run: |
           missing=()
           [[ -n "$RAZORPAY_KEY_ID" ]] || missing+=(RAZORPAY_KEY_ID)
@@ -144,6 +145,10 @@ jobs:
           [[ -n "$RAZORPAY_WEBHOOK_SECRET" ]] || missing+=(RAZORPAY_WEBHOOK_SECRET)
           if ((${#missing[@]})); then
             printf '::error::Missing production secrets: %s\n' "$(IFS=,; echo "${missing[*]}")"
+            exit 1
+          fi
+          if ! [[ "$INDIA_GST_RATE_BPS" =~ ^([0-9]{1,4}|10000)$ ]]; then
+            echo '::error::INDIA_GST_RATE_BPS must be an integer from 0 to 10000.'
             exit 1
           fi
 
@@ -215,6 +220,7 @@ jobs:
           RAZORPAY_KEY_ID="$RAZORPAY_KEY_ID"
           RAZORPAY_KEY_SECRET="$RAZORPAY_KEY_SECRET"
           RAZORPAY_WEBHOOK_SECRET="$RAZORPAY_WEBHOOK_SECRET"
+          INDIA_GST_RATE_BPS="$INDIA_GST_RATE_BPS"
 
           BACKUP_ENCRYPTION_KEY="$BACKUP_ENCRYPTION_KEY"
           BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
@@ -254,6 +260,7 @@ jobs:
           RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
           RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
           RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
+          INDIA_GST_RATE_BPS: ${{ vars.INDIA_GST_RATE_BPS || '1800' }}
           BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
           BACKUP_SCHEDULE: ${{ secrets.BACKUP_SCHEDULE }}
           BACKUP_RETENTION_DAYS: ${{ secrets.BACKUP_RETENTION_DAYS }}
