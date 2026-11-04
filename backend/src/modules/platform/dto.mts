@@ -83,6 +83,7 @@ const planPriceMappings = z.array(z.object({
   billingInterval: z.enum(["monthly", "yearly"]),
   currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY"]),
   amount: z.number().positive().max(100000000).nullable(),
+  razorpayPlanId: z.string().regex(/^plan_[A-Za-z0-9]+$/, "Enter a Razorpay plan ID such as plan_...").max(100).nullable().optional(),
 })).max(10).optional();
 
 export const CreatePlanDto = z.object({
@@ -133,6 +134,9 @@ export const EnterpriseQuoteStatusDto = z.object({
 export const CreateEnterprisePlanOfferDto = z.object({
   idempotencyKey: z.uuid(),
   organizationId: z.string().cuid(),
+  // Reuse the entitlements of a previously configured private Enterprise plan.
+  // Each organization still receives a distinct OrganizationPlanOffer row.
+  reusePlanId: z.string().cuid().optional(),
   name: z.string().min(2).max(80).trim(),
   description: z.string().max(500).trim().optional().nullable(),
   amount: z.number().positive().max(100000000),
@@ -159,7 +163,7 @@ export const CreateEnterprisePlanOfferDto = z.object({
 });
 export type CreateEnterprisePlanOfferDtoType = z.infer<typeof CreateEnterprisePlanOfferDto>;
 
-export const UpdateEnterprisePlanOfferDto = CreateEnterprisePlanOfferDto.omit({ idempotencyKey: true });
+export const UpdateEnterprisePlanOfferDto = CreateEnterprisePlanOfferDto.omit({ idempotencyKey: true, reusePlanId: true });
 export type UpdateEnterprisePlanOfferDtoType = z.infer<typeof UpdateEnterprisePlanOfferDto>;
 
 export const CreatePlatformOperatorDto = z.object({

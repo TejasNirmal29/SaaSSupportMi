@@ -416,7 +416,13 @@ export default function BillingPage() {
             await refetch();
           } catch (error) { notify("error", { message: "Could not verify billing action", description: Helpers.errorHandler(error) }); }
         },
-        modal: { ondismiss: () => setSelectedPlan("") },
+        modal: { ondismiss: () => {
+          setSelectedPlan("");
+          if (operation === "plan-change") {
+            notify("info", { message: "Plan change not scheduled yet", description: "Razorpay checkout was closed before authorization. The change is still pending; continue checkout or cancel the change from Billing." });
+            void refetch();
+          }
+        } },
       };
       const modal = new window.Razorpay(options);
       modal.on("payment.failed", (event) => notify("error", { message: "Payment authorization failed", description: event?.error?.description || "Please retry checkout." }));
@@ -674,7 +680,17 @@ export default function BillingPage() {
                         </Space>
                       ) : plan.id === current.plan?.id && billingInterval !== current.billingInterval ? (
                         scheduledPlanChange?.targetPlanId === plan.id && scheduledPlanChange.billingInterval === billingInterval
-                          ? <Alert type="success" showIcon message={`${plan.name} ${billingInterval} plan scheduled for ${date(scheduledPlanChange.startAt) ?? "renewal"}.`} />
+                          ? <Alert
+                            type={scheduledPlanChange.status === "authorized" ? "success" : scheduledPlanChange.status === "reconciliation_required" ? "warning" : "info"}
+                            showIcon
+                            message={scheduledPlanChange.status === "authorized"
+                              ? `${plan.name} ${billingInterval} plan scheduled for ${date(scheduledPlanChange.startAt) ?? "renewal"}.`
+                              : scheduledPlanChange.status === "creating"
+                                ? `Preparing the ${plan.name} ${billingInterval} change for ${date(scheduledPlanChange.startAt) ?? "renewal"}.`
+                                : scheduledPlanChange.status === "reconciliation_required"
+                                  ? `${plan.name} ${billingInterval} plan change needs payment reconciliation.`
+                                  : `${plan.name} ${billingInterval} change checkout is open; authorize it to schedule the change.`}
+                          />
                           : <Button block type="primary" style={{ background: "#701a40" }} loading={changingPlan && selectedPlan === plan.code} disabled={changingPlan || Boolean(pendingUpgrade) || Boolean(scheduledPlanChange) || !plan.prices?.some((item) => item.currency === currency && item.billingInterval === billingInterval)} onClick={() => beginOperationCheckout({ ...plan, currency, billingInterval }, "renewal")}>Change to {billingInterval === "yearly" ? "yearly" : "monthly"} at renewal</Button>
                       ) : null}
                     </Space>

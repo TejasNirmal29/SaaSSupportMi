@@ -1,15 +1,12 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   Button,
   Card,
   Col,
   Descriptions,
   Flex,
-  Form,
-  Input,
   Modal,
   Row,
-  Select,
   Space,
   Spin,
   Table,
@@ -19,7 +16,6 @@ import {
 import {
   UnlockOutlined,
   PauseCircleOutlined,
-  EditOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
@@ -28,10 +24,8 @@ import PageShell from "@layouts/PageShell";
 import Constants from "@constants";
 import {
   useGetOrganizationQuery,
-  useListPlansQuery,
   useSuspendOrganizationMutation,
   useActivateOrganizationMutation,
-  useUpdateOrganizationMutation,
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -43,12 +37,6 @@ const STATUS_COLORS = {
   SUSPENDED: "red",
   TRIAL: "blue",
 };
-
-const STATUS_OPTIONS = [
-  { value: "ACTIVE", label: "Active" },
-  { value: "TRIAL", label: "Trial" },
-  { value: "SUSPENDED", label: "Suspended" },
-];
 
 function UsageStat({ label, used, limit, unit = "" }) {
   const limitLabel = limit == null ? "Unlimited" : `${limit}${unit}`;
@@ -73,33 +61,16 @@ export default function OrganizationView() {
   const navigate = useNavigate();
   const notify = useNotifier();
   const [modal, contextHolder] = Modal.useModal();
-  const [editForm] = Form.useForm();
-  const [editOpen, setEditOpen] = useState(false);
 
   const { data, isLoading, isError } = useGetOrganizationQuery(id, {
     skip: !id,
   });
-  const { data: plansRes } = useListPlansQuery();
   const [suspendOrg, { isLoading: suspending }] =
     useSuspendOrganizationMutation();
   const [activateOrg, { isLoading: unlocking }] =
     useActivateOrganizationMutation();
-  const [updateOrg, { isLoading: updating }] = useUpdateOrganizationMutation();
-
   const org = data?.data;
-  const plans = plansRes?.data ?? [];
   const suspended = org?.status === "SUSPENDED";
-
-  const planOptions = useMemo(
-    () =>
-      plans
-        .filter((p) => p.isActive !== false)
-        .map((p) => ({
-          label: `${p.name} (${p.code})`,
-          value: p.code,
-        })),
-    [plans],
-  );
 
   const adminColumns = useMemo(
     () => [
@@ -162,36 +133,6 @@ export default function OrganizationView() {
     });
   };
 
-  const openEdit = () => {
-    editForm.setFieldsValue({
-      name: org.name,
-      planCode: org.plan?.code,
-      status: org.status,
-    });
-    setEditOpen(true);
-  };
-
-  const handleSaveSubscription = async () => {
-    try {
-      const values = await editForm.validateFields();
-      await updateOrg({
-        id,
-        name: values.name.trim(),
-        planCode: values.planCode,
-        status: values.status,
-      }).unwrap();
-      notify("success", { message: "Subscription updated" });
-      setEditOpen(false);
-    } catch (err) {
-      if (!err?.errorFields) {
-        notify("error", {
-          message: "Update failed",
-          description: Helpers.errorHandler(err),
-        });
-      }
-    }
-  };
-
   const usage = org?.usage ?? {};
   const plan = org?.plan ?? {};
   const storageMb =
@@ -211,9 +152,6 @@ export default function OrganizationView() {
         extra={
           org ? (
             <Space wrap>
-              <Button icon={<EditOutlined />} onClick={openEdit}>
-                Edit subscription
-              </Button>
               <Button
                 type={suspended ? "primary" : "default"}
                 danger={!suspended}
@@ -327,40 +265,6 @@ export default function OrganizationView() {
         )}
       </PageShell>
 
-      <Modal
-        title={org ? `Edit subscription — ${org.name}` : "Edit subscription"}
-        open={editOpen}
-        onCancel={() => setEditOpen(false)}
-        onOk={handleSaveSubscription}
-        confirmLoading={updating}
-        destroyOnClose
-        okText="Save changes"
-        width={520}
-      >
-        <Form form={editForm} layout="vertical">
-          <Form.Item
-            name="name"
-            label="Organization name"
-            rules={[{ required: true, message: "Required" }]}
-          >
-            <Input placeholder="Acme Corp" />
-          </Form.Item>
-          <Form.Item
-            name="planCode"
-            label="Subscription plan"
-            rules={[{ required: true, message: "Select a plan" }]}
-          >
-            <Select placeholder="Select plan" options={planOptions} />
-          </Form.Item>
-          <Form.Item
-            name="status"
-            label="Subscription status"
-            rules={[{ required: true, message: "Select status" }]}
-          >
-            <Select options={STATUS_OPTIONS} />
-          </Form.Item>
-        </Form>
-      </Modal>
     </AppLayout>
   );
 }
