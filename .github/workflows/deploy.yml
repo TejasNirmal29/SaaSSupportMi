@@ -466,6 +466,28 @@ jobs:
             set -euo pipefail
             cd /opt/saassupportmi
 
+            if [ "${FIRST_DEPLOY}" = "true" ] || ! docker ps -a --format '{{.Names}}' | grep -q 'SaaSSupportMi_backend_'; then
+              TARGET_SLOT="a"
+            else
+              CURRENT_SLOT=$(tr -d '[:space:]' < active-slot 2>/dev/null || echo "a")
+              case "${CURRENT_SLOT}" in
+                a) TARGET_SLOT="b" ;;
+                b) TARGET_SLOT="a" ;;
+                *) echo "❌ Invalid active-slot value: ${CURRENT_SLOT}"; exit 1 ;;
+              esac
+            fi
+            if [ "${TARGET_SLOT}" = "a" ]; then
+              TARGET_FRONTEND_PORT=3008
+            else
+              TARGET_FRONTEND_PORT=3011
+            fi
+            PORT_LISTENERS=$(ss -H -ltn "sport = :${TARGET_FRONTEND_PORT}" 2>/dev/null || true)
+            if [ -n "${PORT_LISTENERS}" ]; then
+              echo "❌ Standby frontend port ${TARGET_FRONTEND_PORT} is already in use; aborting before backup or migrations."
+              echo "${PORT_LISTENERS}"
+              exit 1
+            fi
+
             chmod 600 .env.production 2>/dev/null || true
             chmod +x scripts/*.sh 2>/dev/null || true
 
@@ -574,7 +596,7 @@ jobs:
               echo "---- frontend logs ----"
               docker compose ${COMPOSE} --env-file .env.production logs --tail 50 "saassupportmi_frontend_${ACTIVE_SLOT}" 2>/dev/null || true
               echo "---- ports ----"
-              ss -ltnp 2>/dev/null | grep -E ':(3008|3010|8008|8010)' || true
+              ss -ltnp 2>/dev/null | grep -E ':(3008|3011|8008|8010)' || true
 
               docker tag "${BACKEND_IMG}:rollback"  "${BACKEND_IMG}:latest"  2>/dev/null || true
               docker tag "${FRONTEND_IMG}:rollback" "${FRONTEND_IMG}:latest" 2>/dev/null || true
@@ -588,7 +610,7 @@ jobs:
               FE_PORT=3008
             else
               BE_PORT=8010
-              FE_PORT=3010
+              FE_PORT=3011
             fi
 
             poll_health() {

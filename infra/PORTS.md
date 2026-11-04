@@ -6,7 +6,7 @@
 | Environment | Frontend | Backend | Notes |
 |-------------|----------|---------|-------|
 | **Prod slot A** | **3008** | **8008** | Active by default after first flip |
-| **Prod slot B** | **3010** | **8010** | Blue/green standby |
+| **Prod slot B** | **3011** | **8010** | Blue/green standby; 3010 is held by an unidentified host listener outside Docker |
 | **Staging** | **3009** | **8009** | `/opt/saassupportmi-staging` |
 | Storage | — | — | Docker network only (no host port) |
 

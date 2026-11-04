@@ -13,7 +13,7 @@ SUDO="${SUDO:-sudo}"
 
 usage() {
   echo "Usage: $0 [a|b]" >&2
-  echo "  Flip traffic to slot a (8008/3008) or b (8010/3010)." >&2
+  echo "  Flip traffic to slot a (8008/3008) or b (8010/3011)." >&2
   exit 1
 }
 
@@ -47,11 +47,11 @@ if [[ "${TARGET}" == "a" ]]; then
   ACTIVE_BACKEND="127.0.0.1:8008"
   STANDBY_BACKEND="127.0.0.1:8010"
   ACTIVE_FRONTEND="127.0.0.1:3008"
-  STANDBY_FRONTEND="127.0.0.1:3010"
+  STANDBY_FRONTEND="127.0.0.1:3011"
 else
   ACTIVE_BACKEND="127.0.0.1:8010"
   STANDBY_BACKEND="127.0.0.1:8008"
-  ACTIVE_FRONTEND="127.0.0.1:3010"
+  ACTIVE_FRONTEND="127.0.0.1:3011"
   STANDBY_FRONTEND="127.0.0.1:3008"
 fi
 

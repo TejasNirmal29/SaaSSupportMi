@@ -45,8 +45,7 @@ services:
     container_name: SaaSSupportMi_database
     image: postgres:16-alpine
     restart: unless-stopped
-    env_file:
-      - .env.production
+    # Pass only the database settings below; app/payment secrets belong to the backend.
     environment:
       POSTGRES_DB: "${DB_NAME}"
       POSTGRES_USER: "${DB_USER}"

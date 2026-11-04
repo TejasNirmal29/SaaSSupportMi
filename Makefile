@@ -48,7 +48,7 @@ help:
 	@echo "    make ssh-check            Ping deploy@server"
 	@echo "    make ports                Show PORTS.md"
 	@echo ""
-	@echo "Ports: prod A 3008/8008 | prod B 3010/8010 | staging 3009/8009"
+	@echo "Ports: prod A 3008/8008 | prod B 3011/8010 | staging 3009/8009"
 	@echo "Data:  /mnt/racca-data/saassupportmi[_staging]"
 
 # ── Host bootstrap (must run as root on 43.242.226.33) ───────────────────────
