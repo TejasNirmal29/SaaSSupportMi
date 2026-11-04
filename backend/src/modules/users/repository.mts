@@ -23,6 +23,17 @@ export const orgUserSelect = {
   updatedAt: true,
   organizationId: true,
   orgRoleId: true,
+  departmentId: true,
+  branchId: true,
+  department: { select: { id: true, name: true } },
+  branch: { select: { id: true, name: true, code: true } },
+  branchMemberships: {
+    select: {
+      isPrimary: true,
+      branchId: true,
+      branch: { select: { id: true, name: true, code: true } },
+    },
+  },
   orgRole: {
     select: {
       id: true,

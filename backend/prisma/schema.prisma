@@ -21,6 +21,7 @@ enum TicketVisibility {
   OWN
   ASSIGNED
   DEPARTMENT
+  BRANCH
   ORGANIZATION
 }
 
@@ -115,6 +116,9 @@ enum AuditAction {
   DEPARTMENT_CREATED
   DEPARTMENT_UPDATED
   DEPARTMENT_DELETED
+  BRANCH_CREATED
+  BRANCH_UPDATED
+  BRANCH_DELETED
   USER_ROLE_CHANGED
 }
 
@@ -208,6 +212,7 @@ model Organization {
   users              User[]
   orgRoles           OrgRole[]
   departments        Department[]
+  branches           Branch[]
   customers          Customer[]
   customerTypes      CustomerType[]
   customerCategories CustomerCategory[]
@@ -527,6 +532,49 @@ model Department {
   @@map("departments")
 }
 
+/// Office / location branch for multi-site orgs and BRANCH ticket visibility
+model Branch {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  code           String?
+  address        String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  managerId    String?
+  manager      User?        @relation("BranchManager", fields: [managerId], references: [id], onDelete: SetNull)
+  /// @deprecated Prefer BranchMembership; kept as primary-branch shortcut on User
+  users        User[]       @relation("UserBranch")
+  memberships  BranchMembership[]
+  tickets      Ticket[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@index([managerId])
+  @@map("branches")
+}
+
+/// Many-to-many: a user can access multiple branches; one is primary
+model BranchMembership {
+  id        String   @id @default(cuid())
+  userId    String
+  branchId  String
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, branchId])
+  @@index([userId])
+  @@index([branchId])
+  @@index([userId, isPrimary])
+  @@map("branch_memberships")
+}
+
 model User {
   id              String           @id @default(cuid())
   name            String
@@ -556,6 +604,12 @@ model User {
   departmentId String?
   department   Department? @relation("UserDepartment", fields: [departmentId], references: [id], onDelete: SetNull)
 
+  /// Primary branch (must also appear in branchMemberships when set)
+  branchId String?
+  branch   Branch? @relation("UserBranch", fields: [branchId], references: [id], onDelete: SetNull)
+
+  branchMemberships BranchMembership[]
+
   createdTickets      Ticket[]           @relation("TicketCreatedByUser")
   assignedTickets     Ticket[]           @relation("TicketAssignee")
   requestedTickets    Ticket[]           @relation("TicketRequestedByUser")
@@ -572,6 +626,7 @@ model User {
   restoredCustomers   Customer[]         @relation("CustomerRestoredBy")
   savedViews          TicketSavedView[]
   managedDepartments  Department[]       @relation("DepartmentManager")
+  managedBranches     Branch[]           @relation("BranchManager")
 
   @@unique([organizationId, email])
   @@unique([organizationId, phone])
@@ -582,6 +637,7 @@ model User {
   @@index([organizationId])
   @@index([orgRoleId])
   @@index([departmentId])
+  @@index([branchId])
   @@map("users")
 }
 
@@ -773,6 +829,9 @@ model Ticket {
   departmentId String?
   department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
 
+  branchId String?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
   resolution     String?
   proofPhotoUrls String[] @default([])
 
@@ -818,6 +877,7 @@ model Ticket {
   @@index([organizationId, status, createdAt(sort: Desc)])
   @@index([assigneeId, status, createdAt(sort: Desc)])
   @@index([departmentId])
+  @@index([branchId])
   @@map("tickets")
 }
 

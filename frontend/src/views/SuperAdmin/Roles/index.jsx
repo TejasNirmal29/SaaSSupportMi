@@ -7,6 +7,7 @@ import {
   Input,
   Modal,
   Select,
+  Space,
   Switch,
   Tag,
   Typography,
@@ -21,7 +22,7 @@ import Helpers from "@helpers/common";
 import { P } from "@helpers/permissions";
 import { useListPageState } from "@hooks/useListPageState";
 
-const { Text } = Typography;
+const { Text, Paragraph } = Typography;
 
 const BASE_ROLE_OPTIONS = [
   { value: "ORG_ADMIN", label: "Org admin portal" },
@@ -29,11 +30,148 @@ const BASE_ROLE_OPTIONS = [
 ];
 
 const DEFAULT_VISIBILITY = [
-  { key: "OWN", label: "Only my tickets" },
-  { key: "ASSIGNED", label: "Assigned to me" },
-  { key: "DEPARTMENT", label: "My department tickets" },
-  { key: "ORGANIZATION", label: "All organization tickets" },
+  {
+    key: "OWN",
+    label: "Only my tickets",
+    description: "Tickets I created or that are assigned to me",
+  },
+  {
+    key: "ASSIGNED",
+    label: "Assigned to me",
+    description: "Queue focused on my assignments",
+  },
+  {
+    key: "DEPARTMENT",
+    label: "My department tickets",
+    description: "Own/assigned + tickets in my department",
+  },
+  {
+    key: "BRANCH",
+    label: "My branch tickets",
+    description: "Own/assigned + tickets in any assigned branch",
+  },
+  {
+    key: "ORGANIZATION",
+    label: "All organization tickets",
+    description: "Every ticket in the organization",
+  },
 ];
+
+function PermissionModulesEditor({
+  modules,
+  flatItems,
+  value = [],
+  onChange,
+  disabled,
+}) {
+  const selected = new Set(value);
+
+  const toggleModule = (keys, checked) => {
+    const next = new Set(selected);
+    keys.forEach((k) => {
+      if (checked) next.add(k);
+      else next.delete(k);
+    });
+    onChange?.([...next]);
+  };
+
+  if (modules?.length) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 14,
+          maxHeight: 360,
+          overflow: "auto",
+          paddingRight: 4,
+        }}
+      >
+        {modules.map((mod) => {
+          const keys = (mod.permissions ?? []).map((p) => p.key);
+          const allOn = keys.length > 0 && keys.every((k) => selected.has(k));
+          const someOn = keys.some((k) => selected.has(k));
+          return (
+            <div
+              key={mod.key}
+              style={{
+                border: "1px solid #e8ecf1",
+                borderRadius: 10,
+                padding: 12,
+                background: "#fafbfc",
+              }}
+            >
+              <Space
+                style={{
+                  width: "100%",
+                  justifyContent: "space-between",
+                  marginBottom: 8,
+                }}
+                wrap
+              >
+                <Text strong>{mod.label}</Text>
+                {!disabled && (
+                  <Space size={4}>
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => toggleModule(keys, true)}
+                    >
+                      Grant all
+                    </Button>
+                    <Button
+                      type="link"
+                      size="small"
+                      danger={someOn}
+                      onClick={() => toggleModule(keys, false)}
+                      disabled={!someOn}
+                    >
+                      Clear
+                    </Button>
+                  </Space>
+                )}
+              </Space>
+              <Checkbox.Group
+                value={value}
+                onChange={onChange}
+                disabled={disabled}
+                style={{ display: "flex", flexDirection: "column", gap: 6 }}
+              >
+                {(mod.permissions ?? []).map((p) => (
+                  <Checkbox key={p.key} value={p.key}>
+                    {p.label}
+                    {allOn ? null : null}
+                  </Checkbox>
+                ))}
+              </Checkbox.Group>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <Checkbox.Group
+      value={value}
+      onChange={onChange}
+      disabled={disabled}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+        maxHeight: 320,
+        overflow: "auto",
+      }}
+    >
+      {(flatItems ?? []).map((item) => (
+        <Checkbox key={item.key} value={item.key}>
+          {item.label}
+        </Checkbox>
+      ))}
+    </Checkbox.Group>
+  );
+}
 
 export default function OrgRolesPage() {
   const notify = useNotifier();
@@ -101,6 +239,9 @@ export default function OrgRolesPage() {
     return catalog.permissions ?? [];
   }, [catalog]);
 
+  const visibilityOptions =
+    catalog.ticketVisibilityOptions ?? DEFAULT_VISIBILITY;
+
   const filteredRoles = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return roles;
@@ -119,7 +260,13 @@ export default function OrgRolesPage() {
       baseRole: "EMPLOYEE",
       portalAccess: true,
       ticketVisibility: "OWN",
-      permissions: [P.TICKETS_READ, P.TICKETS_CREATE, P.TICKETS_COMMENT],
+      permissions: [
+        P.TICKETS_READ,
+        P.TICKETS_CREATE,
+        P.TICKETS_COMMENT,
+        P.DEPARTMENTS_READ,
+        P.BRANCHES_READ,
+      ],
     });
     setModalOpen(true);
   };
@@ -199,11 +346,7 @@ export default function OrgRolesPage() {
         dataIndex: "ticketVisibility",
         key: "ticketVisibility",
         render: (v) =>
-          (catalog.ticketVisibilityOptions ?? DEFAULT_VISIBILITY).find(
-            (o) => o.key === v,
-          )?.label ??
-          v ??
-          "—",
+          visibilityOptions.find((o) => o.key === v)?.label ?? v ?? "—",
       },
       {
         title: "Permissions",
@@ -218,18 +361,20 @@ export default function OrgRolesPage() {
         key: "action",
         render: (_, row) => (
           <Button type="link" onClick={() => openEdit(row)}>
-            {row.isBuiltIn ? "Edit permissions" : "Edit"}
+            {row.isBuiltIn ? "Edit access" : "Edit"}
           </Button>
         ),
       },
     ],
-    [catalog.ticketVisibilityOptions],
+    [visibilityOptions],
   );
+
+  const lockOwner = !!editing?.isBuiltIn && editing.slug === "org-owner";
 
   return (
     <ListPageLayout
       title="Roles & Permissions"
-      subtitle="Define what each team member can do in your organization"
+      subtitle="Grant or block pages and actions; set ticket scope (including branch-wise)"
       backPath="/super-admin/settings"
       roleTag="Access Control"
       wrapTable={false}
@@ -257,9 +402,28 @@ export default function OrgRolesPage() {
       <Alert
         type="info"
         showIcon
-        message="Portal access — some can, some cannot"
-        description="Turn Portal access ON so members with this role can sign in (Admin or Employee portal). Turn it OFF to block login while still assigning the role for tickets/permissions."
         style={{ marginBottom: 16 }}
+        message="How access works"
+        description={
+          <div>
+            <Paragraph style={{ marginBottom: 6 }}>
+              <Text strong>Permissions</Text> — tick what this role can open
+              (Tickets, Users, Branches, Reports, …). Untick to block. Use{" "}
+              <Text strong>Grant all / Clear</Text> per section when editing.
+            </Paragraph>
+            <Paragraph style={{ marginBottom: 6 }}>
+              <Text strong>Ticket visibility</Text> — which tickets appear in
+              lists. For <Text strong>My branch tickets</Text>, give the user{" "}
+              <Text strong>Assigned branches</Text> (and a{" "}
+              <Text strong>Primary branch</Text>) under Users → Branch Access.
+              They see tickets tagged with any assigned branch.
+            </Paragraph>
+            <Paragraph style={{ marginBottom: 0 }}>
+              <Text strong>Portal login</Text> — off blocks sign-in entirely.
+              Org Owner keeps full access; other roles only get what you grant.
+            </Paragraph>
+          </div>
+        }
       />
 
       <TableCard>
@@ -278,7 +442,8 @@ export default function OrgRolesPage() {
         onCancel={() => setModalOpen(false)}
         onOk={handleSave}
         okText="Save"
-        width={640}
+        width={720}
+        destroyOnClose
       >
         <Form form={form} layout="vertical">
           {!editing && (
@@ -288,7 +453,7 @@ export default function OrgRolesPage() {
                 label="Role name"
                 rules={[{ required: true }]}
               >
-                <Input placeholder="e.g. Field Agent" />
+                <Input placeholder="e.g. Branch Supervisor" />
               </Form.Item>
               <Form.Item
                 name="slug"
@@ -301,7 +466,7 @@ export default function OrgRolesPage() {
                   },
                 ]}
               >
-                <Input placeholder="field-agent" />
+                <Input placeholder="branch-supervisor" />
               </Form.Item>
               <Form.Item
                 name="portalAccess"
@@ -323,9 +488,7 @@ export default function OrgRolesPage() {
           )}
           {editing && (
             <Form.Item name="name" label="Role name">
-              <Input
-                disabled={editing.isBuiltIn && editing.slug === "org-owner"}
-              />
+              <Input disabled={lockOwner} />
             </Form.Item>
           )}
           {editing && (
@@ -343,46 +506,33 @@ export default function OrgRolesPage() {
             </Form.Item>
           )}
           <Form.Item name="description" label="Description">
-            <Input.TextArea
-              rows={2}
-              disabled={!!editing?.isBuiltIn && editing.slug === "org-owner"}
-            />
+            <Input.TextArea rows={2} disabled={lockOwner} />
           </Form.Item>
           <Form.Item
             name="ticketVisibility"
-            label="Ticket visibility"
+            label="Ticket visibility (scope)"
             rules={[{ required: true }]}
+            extra="Controls which tickets this role can see — independent of page permissions"
           >
             <Select
-              options={(
-                catalog.ticketVisibilityOptions ?? DEFAULT_VISIBILITY
-              ).map((o) => ({
+              options={visibilityOptions.map((o) => ({
                 value: o.key,
-                label: o.label,
+                label: o.description ? `${o.label} — ${o.description}` : o.label,
               }))}
-              disabled={!!editing?.isBuiltIn && editing.slug === "org-owner"}
+              disabled={lockOwner}
             />
           </Form.Item>
           <Form.Item
             name="permissions"
-            label="Permissions (account access)"
-            rules={[{ required: true }]}
+            label="Page & action permissions"
+            rules={[{ required: true, message: "Select at least one permission" }]}
+            extra="Untick to block access. Organization structure includes Branches and Departments."
           >
-            <Checkbox.Group
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 8,
-                maxHeight: 320,
-                overflow: "auto",
-              }}
-            >
-              {permissionItems.map((item) => (
-                <Checkbox key={item.key} value={item.key}>
-                  {item.label}
-                </Checkbox>
-              ))}
-            </Checkbox.Group>
+            <PermissionModulesEditor
+              modules={catalog.modules}
+              flatItems={permissionItems}
+              disabled={lockOwner}
+            />
           </Form.Item>
         </Form>
       </Modal>

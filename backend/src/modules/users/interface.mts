@@ -19,6 +19,15 @@ export interface IOrgUser {
   updatedAt: Date;
   organizationId: string;
   orgRoleId: string | null;
+  departmentId: string | null;
+  /** Primary branch id */
+  branchId: string | null;
+  primaryBranchId: string | null;
+  /** All assigned branch ids */
+  branchIds: string[];
+  department: { id: string; name: string } | null;
+  branch: { id: string; name: string; code?: string | null } | null;
+  branches: { id: string; name: string; code: string | null; isPrimary: boolean }[];
   orgRole: {
     id: string;
     name: string;
@@ -45,6 +54,17 @@ export type OrgUserRow = Prisma.UserGetPayload<{
     updatedAt: true;
     organizationId: true;
     orgRoleId: true;
+    departmentId: true;
+    branchId: true;
+    department: { select: { id: true; name: true } };
+    branch: { select: { id: true; name: true; code: true } };
+    branchMemberships: {
+      select: {
+        isPrimary: true;
+        branchId: true;
+        branch: { select: { id: true; name: true; code: true } };
+      };
+    };
     orgRole: {
       select: {
         id: true;
@@ -60,6 +80,17 @@ export type OrgUserRow = Prisma.UserGetPayload<{
 
 export function mapUserToOrgUser(row: OrgUserRow): IOrgUser {
   const employeeId = row.employeeId ?? "";
+  const memberships = row.branchMemberships ?? [];
+  const branches = memberships.map((m) => ({
+    id: m.branch.id,
+    name: m.branch.name,
+    code: m.branch.code,
+    isPrimary: m.isPrimary,
+  }));
+  const branchIds = branches.map((b) => b.id);
+  const primaryBranchId =
+    branches.find((b) => b.isPrimary)?.id ?? row.branchId ?? null;
+
   return {
     id: row.id,
     employeeId,
@@ -76,6 +107,13 @@ export function mapUserToOrgUser(row: OrgUserRow): IOrgUser {
     updatedAt: row.updatedAt,
     organizationId: row.organizationId!,
     orgRoleId: row.orgRoleId,
+    departmentId: row.departmentId ?? null,
+    branchId: primaryBranchId,
+    primaryBranchId,
+    branchIds,
+    department: row.department ?? null,
+    branch: row.branch ?? null,
+    branches,
     orgRole: row.orgRole
       ? {
           id: row.orgRole.id,

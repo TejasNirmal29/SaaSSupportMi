@@ -586,9 +586,9 @@ class PlatformService {
 
       await seedOrgCategories(tx, created.id);
       const roleMap = await seedOrgRoles(tx, created.id);
-      await seedOrgStructure(tx, created.id);
+      const { branchId: mainBranchId } = await seedOrgStructure(tx, created.id);
 
-      await tx.user.create({
+      const admin = await tx.user.create({
         data: {
           name: dto.adminName,
           email: dto.adminEmail,
@@ -599,6 +599,15 @@ class PlatformService {
           isActive: true,
           organizationId: created.id,
           orgRoleId: roleMap["org-owner"],
+          branchId: mainBranchId,
+        },
+      });
+
+      await tx.branchMembership.create({
+        data: {
+          userId: admin.id,
+          branchId: mainBranchId,
+          isPrimary: true,
         },
       });
 

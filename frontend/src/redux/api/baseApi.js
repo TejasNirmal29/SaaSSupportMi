@@ -59,6 +59,11 @@ export const baseApi = createApi({
     "HelpdeskViews",
     "CannedResponses",
     "TicketCategories",
+    "MyBranches",
+    "Overview",
+    "TechReport",
+    "CustomerReport",
+    "MyReport",
   ],
   endpoints: () => ({}),
 });

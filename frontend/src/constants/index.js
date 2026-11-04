@@ -105,6 +105,8 @@ class Constants {
     ADMIN_HOME: "/super-admin/home",
     ADMIN_SETTINGS: "/super-admin/settings",
     ADMIN_HELP_GUIDES: "/super-admin/help-guides",
+    ADMIN_BRANCHES: "/super-admin/branches",
+    ADMIN_DEPARTMENTS: "/super-admin/departments",
     ADMIN_TICKETS: "/super-admin/tickets",
     ADMIN_TICKET_NEW: "/super-admin/tickets/new",
     ADMIN_AGENTS: "/super-admin/agents",

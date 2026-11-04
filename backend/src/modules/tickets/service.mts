@@ -42,10 +42,27 @@ async function loadActorStructureExtras(actor: JWTPayload) {
     where: { id: actor.id },
     select: {
       departmentId: true,
+      branchId: true,
+      branchMemberships: { select: { branchId: true, isPrimary: true } },
     },
   });
+  const membershipIds = (user?.branchMemberships ?? []).map((m) => m.branchId);
+  const branchIds = [
+    ...new Set(
+      [...membershipIds, ...(user?.branchId ? [user.branchId] : [])].filter(
+        Boolean,
+      ),
+    ),
+  ];
+  const primary =
+    user?.branchMemberships?.find((m) => m.isPrimary)?.branchId ??
+    user?.branchId ??
+    branchIds[0] ??
+    null;
   return {
     departmentId: user?.departmentId ?? null,
+    branchId: primary,
+    branchIds,
   };
 }
 
@@ -75,6 +92,7 @@ class TicketService {
       channel: query.channel,
       categoryId: query.categoryId,
       departmentId: query.departmentId,
+      branchId: query.branchId,
       technicianId: query.assigneeId ?? query.technicianId,
       search: query.search,
       fromDate: query.fromDate,
@@ -124,6 +142,14 @@ class TicketService {
       if (!dept) throw new AppError("Department not found", 404);
     }
 
+    if (dto.branchId) {
+      const branch = await prisma.branch.findFirst({
+        where: { id: dto.branchId, organizationId },
+        select: { id: true },
+      });
+      if (!branch) throw new AppError("Branch not found", 404);
+    }
+
     const changes: Record<string, { from: unknown; to: unknown }> = {};
     const trackable: (keyof UpdateTicketDtoType)[] = [
       "priority",
@@ -131,6 +157,7 @@ class TicketService {
       "description",
       "categoryId",
       "departmentId",
+      "branchId",
       "dueAt",
       "serviceLocation",
       "secondaryPhone",
@@ -173,6 +200,9 @@ class TicketService {
           ...(dto.categoryId !== undefined && { categoryId: dto.categoryId }),
           ...(dto.departmentId !== undefined && {
             departmentId: dto.departmentId,
+          }),
+          ...(dto.branchId !== undefined && {
+            branchId: dto.branchId,
           }),
           ...(dto.dueAt !== undefined && { dueAt: dto.dueAt }),
           ...(dto.serviceLocation !== undefined && {
@@ -401,6 +431,7 @@ class TicketService {
       channel: query.channel,
       categoryId: query.categoryId,
       departmentId: query.departmentId,
+      branchId: query.branchId,
       technicianId: query.assigneeId ?? query.technicianId,
       search: query.search,
       fromDate: query.fromDate,

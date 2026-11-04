@@ -98,6 +98,7 @@ export const TechReportQueryDto = z
     technicianId: z.string().cuid().optional(),
     city: z.string().min(1).max(100).optional(),
     search: z.string().min(1).max(100).optional(),
+    branchId: z.string().optional(),
     page: positiveInt(1),
     limit: positiveInt(20),
   })
@@ -116,6 +117,7 @@ export type TechReportQueryDtoType = z.infer<typeof TechReportQueryDto>;
     to:     z.coerce.date().optional(),
     date:   z.string().optional(),
     city:   z.string().optional(),   // ← ADD THIS — enables location filter
+    branchId: z.string().optional(),
   })
   .refine((d) => !(d.from && d.to && d.from > d.to), {
     message: "'from' must be before 'to'",
@@ -134,6 +136,7 @@ export const CustomerReportQueryDto = z
     customerId: z.string().cuid().optional(),
     city: z.string().min(1).max(100).optional(),
     search: z.string().min(1).max(100).optional(),
+    branchId: z.string().optional(),
     page: positiveInt(1),
     limit: positiveInt(20),
   })

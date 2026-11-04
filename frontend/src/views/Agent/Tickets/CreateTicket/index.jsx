@@ -17,6 +17,7 @@ import {
   PRIORITY_FILTER_OPTIONS,
 } from "@constants/tickets";
 import Helpers from "@helpers/common";
+import { useBranch } from "@contexts/BranchContext";
 
 const { TextArea } = Input;
 const BRAND = "#701a40";
@@ -49,6 +50,8 @@ export default function EmployeeCreateTicket() {
 
   const channel = Form.useWatch("channel", form) ?? "INTERNAL";
   const [departmentOptions, setDepartmentOptions] = useState([]);
+  const [branchOptions, setBranchOptions] = useState([]);
+  const { createBranchId } = useBranch();
 
   const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
 
@@ -56,11 +59,20 @@ export default function EmployeeCreateTicket() {
 
   useEffect(() => {
     let active = true;
-    Services.listDepartments({ page: 1, limit: 100 })
-      .then((res) => {
+    Promise.all([
+      Services.listDepartments({ page: 1, limit: 100 }),
+      Services.listBranches({ page: 1, limit: 100, activeOnly: true }),
+    ])
+      .then(([deptRes, branchRes]) => {
         if (!active) return;
         setDepartmentOptions(
-          (res?.data?.data ?? []).map((d) => ({ label: d.name, value: d.id })),
+          (deptRes?.data?.data ?? []).map((d) => ({ label: d.name, value: d.id })),
+        );
+        setBranchOptions(
+          (branchRes?.data?.data ?? []).map((b) => ({
+            label: b.code ? `${b.name} (${b.code})` : b.name,
+            value: b.id,
+          })),
         );
       })
       .catch(() => {});
@@ -68,6 +80,14 @@ export default function EmployeeCreateTicket() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!createBranchId) return;
+    const current = form.getFieldValue("branchId");
+    if (!current) {
+      form.setFieldsValue({ branchId: createBranchId });
+    }
+  }, [createBranchId, form]);
 
   const handleChannelChange = (val) => {
     if (val === "INTERNAL") {
@@ -86,6 +106,7 @@ export default function EmployeeCreateTicket() {
         description: values.description.trim(),
         categoryId: values.categoryId || undefined,
         departmentId: values.departmentId || undefined,
+        branchId: values.branchId || undefined,
         priority: values.priority,
         source: values.source || undefined,
         ...(values.channel === "EXTERNAL" && values.customerId
@@ -144,13 +165,23 @@ export default function EmployeeCreateTicket() {
               />
             </Form.Item>
 
+            {channel === "EXTERNAL" && (
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 16 }}
+                message="Customer ticket"
+                description="Link a customer account. Company details will show on the ticket."
+              />
+            )}
+
             {channel === "INTERNAL" && (
               <Alert
                 type="info"
                 showIcon
                 style={{ marginBottom: 16 }}
                 message="Internal request"
-                description="This ticket will be raised as an internal request. No customer is required."
+                description="Raised for staff — no customer is required. Requester will show on the ticket."
               />
             )}
 
@@ -243,6 +274,22 @@ export default function EmployeeCreateTicket() {
                     placeholder="Select department"
                     options={departmentOptions}
                     allowClear
+                  />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="branchId"
+                  label="Branch"
+                  extra="Prefilled from the header branch; change if needed"
+                >
+                  <Select
+                    size="large"
+                    placeholder="Select office / branch"
+                    options={branchOptions}
+                    allowClear
+                    showSearch
+                    optionFilterProp="label"
                   />
                 </Form.Item>
               </Col>

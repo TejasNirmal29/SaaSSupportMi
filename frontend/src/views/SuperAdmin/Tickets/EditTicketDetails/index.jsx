@@ -37,6 +37,7 @@ export default function AdminEditTicket() {
   const [form] = Form.useForm();
 
   const [departmentOptions, setDepartmentOptions] = useState([]);
+  const [branchOptions, setBranchOptions] = useState([]);
 
   // ── API ──────────────────────────────────────────────────────────────────────
   const { data: ticket, isLoading, isError } = useGetTicketQuery(id);
@@ -44,11 +45,20 @@ export default function AdminEditTicket() {
 
   useEffect(() => {
     let active = true;
-    Services.listDepartments({ page: 1, limit: 100 })
-      .then((res) => {
+    Promise.all([
+      Services.listDepartments({ page: 1, limit: 100 }),
+      Services.listBranches({ page: 1, limit: 100, activeOnly: true }),
+    ])
+      .then(([deptRes, branchRes]) => {
         if (!active) return;
         setDepartmentOptions(
-          (res?.data?.data ?? []).map((d) => ({ label: d.name, value: d.id })),
+          (deptRes?.data?.data ?? []).map((d) => ({ label: d.name, value: d.id })),
+        );
+        setBranchOptions(
+          (branchRes?.data?.data ?? []).map((b) => ({
+            label: b.code ? `${b.name} (${b.code})` : b.name,
+            value: b.id,
+          })),
         );
       })
       .catch(() => {});
@@ -59,15 +69,25 @@ export default function AdminEditTicket() {
 
   // ── Populate form once ticket loads ──────────────────────────────────────────
   useEffect(() => {
-    if (ticket) {
-      form.setFieldsValue({
-        priority: ticket.priority,
-        subject: ticket.subject,
-        description: ticket.description,
-        categoryId: ticket.categoryId,
-        departmentId: ticket.departmentId,
-        serviceLocation: ticket.serviceLocation,
-        secondaryPhone: ticket.secondaryPhone,
+    if (!ticket) return;
+    form.setFieldsValue({
+      priority: ticket.priority,
+      subject: ticket.subject,
+      description: ticket.description,
+      categoryId: ticket.categoryId,
+      departmentId: ticket.departmentId,
+      branchId: ticket.branchId,
+      serviceLocation: ticket.serviceLocation,
+      secondaryPhone: ticket.secondaryPhone,
+    });
+    // Keep current branch selectable even if it was deactivated
+    if (ticket.branch?.id) {
+      setBranchOptions((prev) => {
+        if (prev.some((o) => o.value === ticket.branch.id)) return prev;
+        const label = ticket.branch.code
+          ? `${ticket.branch.name} (${ticket.branch.code})`
+          : ticket.branch.name;
+        return [...prev, { value: ticket.branch.id, label }];
       });
     }
   }, [ticket, form]);
@@ -194,6 +214,23 @@ export default function AdminEditTicket() {
                     placeholder="Select department"
                     options={departmentOptions}
                     allowClear
+                  />
+                </Form.Item>
+              </Col>
+
+              {/* Branch */}
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="branchId"
+                  label={<Text strong>Branch</Text>}
+                  extra="Office this ticket belongs to"
+                >
+                  <Select
+                    placeholder="Select office / branch"
+                    options={branchOptions}
+                    allowClear
+                    showSearch
+                    optionFilterProp="label"
                   />
                 </Form.Item>
               </Col>

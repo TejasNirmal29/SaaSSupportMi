@@ -8,8 +8,7 @@ describe("frontend permissions", () => {
     expect(homePathForRole("EMPLOYEE")).toBe("/agent/home");
   });
 
-  it("hasPermission: ORG_ADMIN full access; platform never; employee by grant", () => {
-    // Platform operators do not hold org permission keys
+  it("hasPermission: owner full access; others by grant; platform never", () => {
     expect(
       hasPermission(
         { role: "PLATFORM_SUPER_ADMIN", permissions: [] },
@@ -17,14 +16,57 @@ describe("frontend permissions", () => {
       ),
     ).toBe(false);
 
-    // isSystemAdmin alone is not enough — must be ORG_ADMIN for portal grants
     expect(
       hasPermission({ isSystemAdmin: true, permissions: [] }, P.AUDIT_READ),
     ).toBe(false);
 
+    // Org owner / system admin on org-admin portal: full access
     expect(
-      hasPermission({ role: "ORG_ADMIN", permissions: [] }, P.AUDIT_READ),
+      hasPermission(
+        {
+          role: "ORG_ADMIN",
+          orgRoleSlug: "org-owner",
+          permissions: [],
+        },
+        P.BRANCHES_WRITE,
+      ),
     ).toBe(true);
+    expect(
+      hasPermission(
+        { role: "ORG_ADMIN", isSystemAdmin: true, permissions: [] },
+        P.AUDIT_READ,
+      ),
+    ).toBe(true);
+
+    // Limited org admin: only granted keys
+    expect(
+      hasPermission(
+        {
+          role: "ORG_ADMIN",
+          orgRoleSlug: "administrator",
+          permissions: [P.TICKETS_READ, P.BRANCHES_READ],
+        },
+        P.BRANCHES_READ,
+      ),
+    ).toBe(true);
+    expect(
+      hasPermission(
+        {
+          role: "ORG_ADMIN",
+          orgRoleSlug: "administrator",
+          permissions: [P.TICKETS_READ, P.BRANCHES_READ],
+        },
+        P.BRANCHES_WRITE,
+      ),
+    ).toBe(false);
+
+    // Empty-permission ORG_ADMIN (non-owner) is blocked
+    expect(
+      hasPermission(
+        { role: "ORG_ADMIN", orgRoleSlug: "administrator", permissions: [] },
+        P.AUDIT_READ,
+      ),
+    ).toBe(false);
 
     expect(
       hasPermission({ permissions: [P.TICKETS_READ] }, P.TICKETS_READ),

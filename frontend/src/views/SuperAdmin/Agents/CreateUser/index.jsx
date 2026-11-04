@@ -19,6 +19,8 @@ import { useCreateAgentMutation } from "@redux/api/agentApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import Services from "@services";
+import BranchAccessFields from "@components/BranchAccessFields";
+import { toBranchOptions } from "@helpers/branches";
 import dayjs from "dayjs";
 
 const { Title } = Typography;
@@ -30,6 +32,8 @@ export default function CreateUser() {
   const [createAgent, { isLoading }] = useCreateAgentMutation();
   const [roles, setRoles] = useState([]);
   const [rolesLoading, setRolesLoading] = useState(true);
+  const [departmentOptions, setDepartmentOptions] = useState([]);
+  const [branchOptions, setBranchOptions] = useState([]);
   const selectedRoleId = Form.useWatch("orgRoleId", form);
   const selectedRole = roles.find((r) => r.id === selectedRoleId);
   const portalLoginAllowed = selectedRole
@@ -40,16 +44,29 @@ export default function CreateUser() {
     let mounted = true;
     (async () => {
       try {
-        const res = await Services.listOrgRoles();
-        const memberRoles = (res?.data ?? []).filter(
+        const [rolesRes, deptRes, branchRes] = await Promise.all([
+          Services.listOrgRoles(),
+          Services.listDepartments({ page: 1, limit: 100 }),
+          Services.listBranches({ page: 1, limit: 100, activeOnly: true }),
+        ]);
+        const memberRoles = (rolesRes?.data ?? []).filter(
           (r) =>
             (r.baseRole === "EMPLOYEE" || r.baseRole === "ORG_ADMIN") &&
             r.slug !== "org-owner",
         );
-        if (mounted) setRoles(memberRoles);
+        if (mounted) {
+          setRoles(memberRoles);
+          setDepartmentOptions(
+            (deptRes?.data?.data ?? []).map((d) => ({
+              value: d.id,
+              label: d.name,
+            })),
+          );
+          setBranchOptions(toBranchOptions(branchRes?.data?.data ?? []));
+        }
       } catch (err) {
         notify("error", {
-          message: "Failed to load roles",
+          message: "Failed to load form options",
           description: Helpers.errorHandler(err),
         });
       } finally {
@@ -72,6 +89,9 @@ export default function CreateUser() {
         phone: values.phone?.trim(),
         email: values.email?.trim().toLowerCase(),
         orgRoleId: values.orgRoleId,
+        departmentId: values.departmentId || null,
+        branchIds: values.branchIds ?? [],
+        primaryBranchId: values.primaryBranchId || null,
         panNumber: values.panNumber?.trim().toUpperCase() || undefined,
         address: values.address?.trim() || undefined,
         joinDate: values.joinDate ? dayjs(values.joinDate) : undefined,
@@ -218,6 +238,22 @@ export default function CreateUser() {
 
               <Col span={12}>
                 <Form.Item
+                  name="departmentId"
+                  label="Department"
+                  extra="Used for department ticket visibility"
+                >
+                  <Select
+                    allowClear
+                    showSearch
+                    optionFilterProp="label"
+                    placeholder="Select department"
+                    options={departmentOptions}
+                  />
+                </Form.Item>
+              </Col>
+
+              <Col span={12}>
+                <Form.Item
                   name="panNumber"
                   label="PAN Number"
                   rules={[
@@ -268,6 +304,9 @@ export default function CreateUser() {
                 </Form.Item>
               </Col>
             </Row>
+
+            <Divider />
+            <BranchAccessFields form={form} options={branchOptions} />
 
             <Space
               style={{

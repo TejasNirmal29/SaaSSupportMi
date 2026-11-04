@@ -93,4 +93,4 @@ HEALTHCHECK \
 
 # ── Entrypoint ───────────────────────────────────────────────────────────────
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["node", "dist/index.mjs"]
+CMD ["npm", "run", "start:docker"]

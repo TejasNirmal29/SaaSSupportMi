@@ -129,6 +129,14 @@ export const NAV_CONFIG = {
         permissionKey: P.REPORTS_READ,
       },
       {
+        key: "branches",
+        label: "Branches",
+        icon: <BankOutlined />,
+        path: Constants.Paths.ADMIN_BRANCHES,
+        color: "#1a3a70",
+        permissionKey: P.BRANCHES_READ,
+      },
+      {
         key: "settings",
         label: "Settings",
         icon: <SettingOutlined />,

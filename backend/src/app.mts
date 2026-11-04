@@ -12,8 +12,9 @@ import {
   stopEscalationScheduler,
 } from "@/utils/escalation.scheduler.mts";
 import { startSubscriptionEmailScheduler, stopSubscriptionEmailScheduler } from "@/utils/subscriptionEmail.scheduler.mts";
-import { getDbStatus, shutdownDb } from "@/lib/prisma.mts";
+import { getDbStatus, shutdownDb, prisma } from "@/lib/prisma.mts";
 import { cleanupUploadOnError } from "@/middlewares/upload.mts";
+import { syncBuiltInRolePermissions } from "@/lib/orgRoleSeed.mts";
 import { log } from "console";
 
 const env = process.env.NODE_ENV ?? "development";
@@ -149,6 +150,26 @@ const server = app.listen(PORT, () => {
     console.error("[scheduler] FATAL — could not start:", err);
     process.exit(1);
   }
+
+  // Idempotent: merge new permission keys (e.g. branches:*) onto built-in roles.
+  // Non-blocking — failures must not take the API down.
+  void (async () => {
+    try {
+      const orgs = await prisma.organization.findMany({ select: { id: true } });
+      for (const org of orgs) {
+        await prisma.$transaction(async (tx) => {
+          await syncBuiltInRolePermissions(tx, org.id);
+        });
+      }
+      if (orgs.length) {
+        console.log(
+          `[permissions] Built-in role permissions synced for ${orgs.length} org(s)`,
+        );
+      }
+    } catch (err) {
+      console.error("[permissions] Built-in role sync failed:", err);
+    }
+  })();
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

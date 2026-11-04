@@ -66,6 +66,8 @@ export const ModelName = {
   IdCounter: 'IdCounter',
   OrgRole: 'OrgRole',
   Department: 'Department',
+  Branch: 'Branch',
+  BranchMembership: 'BranchMembership',
   User: 'User',
   CustomerType: 'CustomerType',
   CustomerCategory: 'CustomerCategory',
@@ -420,6 +422,32 @@ export const DepartmentScalarFieldEnum = {
 export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof typeof DepartmentScalarFieldEnum]
 
 
+export const BranchScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  code: 'code',
+  address: 'address',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  managerId: 'managerId'
+} as const
+
+export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
+
+
+export const BranchMembershipScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  branchId: 'branchId',
+  isPrimary: 'isPrimary',
+  createdAt: 'createdAt'
+} as const
+
+export type BranchMembershipScalarFieldEnum = (typeof BranchMembershipScalarFieldEnum)[keyof typeof BranchMembershipScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -440,7 +468,8 @@ export const UserScalarFieldEnum = {
   updatedAt: 'updatedAt',
   organizationId: 'organizationId',
   orgRoleId: 'orgRoleId',
-  departmentId: 'departmentId'
+  departmentId: 'departmentId',
+  branchId: 'branchId'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -574,6 +603,7 @@ export const TicketScalarFieldEnum = {
   requestedByUserId: 'requestedByUserId',
   assignedById: 'assignedById',
   departmentId: 'departmentId',
+  branchId: 'branchId',
   resolution: 'resolution',
   proofPhotoUrls: 'proofPhotoUrls',
   dueAt: 'dueAt',

@@ -39,6 +39,7 @@ import QueryStateBoundary from "@components/ui/QueryStateBoundary";
 import EmptyState from "@components/ui/EmptyState";
 import { useGetTechReportQuery } from "@redux/api/reportApi.js";
 import Constants from "@constants";
+import { useBranch } from "@contexts/BranchContext";
 import {
   C,
   CARD_STYLE,
@@ -488,19 +489,25 @@ export default function TechReportPanel({ preset, from, to }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [drillId, setDrillId] = useState(null);
+  const { branchQueryParam, hydrated } = useBranch();
 
-  const params = useMemo(
-    () => ({
+  const params = useMemo(() => {
+    const base = {
       ...(from && to ? { from, to } : { preset }),
       ...(search && { search }),
       page,
       limit: 20,
       ...(drillId && { technicianId: drillId }),
-    }),
-    [preset, from, to, search, page, drillId],
-  );
+    };
+    if (branchQueryParam && branchQueryParam !== "all") {
+      return { ...base, branchId: branchQueryParam };
+    }
+    return base;
+  }, [preset, from, to, search, page, drillId, branchQueryParam]);
   const { data: res, isLoading, isFetching, isError, error, refetch } =
-    useGetTechReportQuery(params);
+    useGetTechReportQuery(params, {
+      skip: !hydrated || branchQueryParam === undefined,
+    });
   const result = res?.data;
 
   return (

@@ -1,4 +1,5 @@
 import { useSelector } from "react-redux";
+import { useMemo } from "react";
 import {
   Row,
   Col,
@@ -43,6 +44,7 @@ import { useGetOverviewQuery } from "@redux/api/reportApi.js";
 import QueryStateBoundary from "@components/ui/QueryStateBoundary";
 import EmptyState from "@components/ui/EmptyState";
 import { hasPlanFeature } from "@helpers/permissions";
+import { useBranch } from "@contexts/BranchContext";
 import {
   C,
   CARD_STYLE,
@@ -148,9 +150,18 @@ const topCustCols = [
 export default function OverviewPanel({ preset, from, to }) {
   const user = useSelector((state) => state.auth.user);
   const showSla = hasPlanFeature(user, "sla");
-  const params = from && to ? { from, to } : { preset };
+  const { branchQueryParam, hydrated } = useBranch();
+  const params = useMemo(() => {
+    const base = from && to ? { from, to } : { preset };
+    if (branchQueryParam && branchQueryParam !== "all") {
+      return { ...base, branchId: branchQueryParam };
+    }
+    return base;
+  }, [preset, from, to, branchQueryParam]);
   const { data: res, isLoading, isError, error, refetch } =
-    useGetOverviewQuery(params);
+    useGetOverviewQuery(params, {
+      skip: !hydrated || branchQueryParam === undefined,
+    });
   const report = res?.data?.data;
 
   return (

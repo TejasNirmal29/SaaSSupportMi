@@ -13,16 +13,12 @@ import {
   Result,
   Flex,
   Avatar,
-  Tooltip,
   Dropdown,
   Grid,
   Modal,
 } from "antd";
 import {
   CheckCircleOutlined,
-  UserOutlined,
-  MailOutlined,
-  PhoneOutlined,
   HistoryOutlined,
   EnvironmentOutlined,
   FileImageOutlined,
@@ -37,6 +33,7 @@ import {
   CrownOutlined,
   MoreOutlined,
   DeleteOutlined,
+  PhoneOutlined,
 } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -54,6 +51,8 @@ import AssignUserModal from "@components/AssignUserModal";
 import TicketCommentsPanel from "@features/tickets/components/TicketCommentsPanel";
 import TicketAttachmentsPanel from "@features/tickets/components/TicketAttachmentsPanel";
 import SlaBadge from "@features/tickets/components/SlaBadge";
+import TicketChannelTag from "@features/tickets/components/TicketChannelTag";
+import TicketPartyCard from "@features/tickets/components/TicketPartyCard";
 import {
   TicketKV as KV,
   TicketSectionCard as SCard,
@@ -214,13 +213,7 @@ export default function AdminTicketView() {
             >
               {ticket.ticketNo}
             </span>
-            {ticket.channel === "INTERNAL" && (
-              <Tooltip title="Internal request">
-                <Tag color="geekblue" style={{ borderRadius: 20, fontSize: 11 }}>
-                  Internal
-                </Tag>
-              </Tooltip>
-            )}
+            <TicketChannelTag channel={ticket.channel} />
           </Flex>
         }
         subtitle={
@@ -340,12 +333,7 @@ export default function AdminTicketView() {
                         {ticket.category.name}
                       </Tag>
                     )}
-                    <Tag
-                      color={ticket.channel === "EXTERNAL" ? "blue" : "geekblue"}
-                      style={{ borderRadius: 20, fontSize: 11 }}
-                    >
-                      {ticket.channel}
-                    </Tag>
+                    <TicketChannelTag channel={ticket.channel} />
                   </Flex>
                 }
               >
@@ -574,67 +562,11 @@ export default function AdminTicketView() {
           {/* ── RIGHT SIDEBAR ────────────────────────────────────────────────── */}
           <Col xs={24} lg={8}>
             <Space direction="vertical" size={14} style={{ width: "100%" }}>
-              {/* Customer */}
-              <SCard icon={<UserOutlined />} title="Customer">
-                <Flex align="center" gap={12} style={{ margin: "10px 0 14px" }}>
-                  <Avatar
-                    size={44}
-                    style={{
-                      background: BRAND,
-                      flexShrink: 0,
-                      fontWeight: 700,
-                      fontSize: 16,
-                    }}
-                  >
-                    {ticket.customer?.pocName?.[0]?.toUpperCase()}
-                  </Avatar>
-                  <div>
-                    <Text strong style={{ display: "block", fontSize: 14 }}>
-                      {ticket.customer?.pocName}
-                    </Text>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      {ticket.customer?.companyName}
-                    </Text>
-                    {ticket.customer?.category && (
-                      <Tag
-                        color="blue"
-                        style={{ borderRadius: 20, fontSize: 10, marginTop: 4 }}
-                      >
-                        {ticket.customer.category.name}
-                      </Tag>
-                    )}
-                  </div>
-                </Flex>
-                <Space direction="vertical" size={6} style={{ width: "100%" }}>
-                  <Flex align="center" gap={8}>
-                    <PhoneOutlined style={{ color: BRAND, fontSize: 12 }} />
-                    <Text style={{ fontSize: 13 }}>
-                      {ticket.customer?.pocPhone}
-                    </Text>
-                  </Flex>
-                  <Flex align="center" gap={8}>
-                    <MailOutlined style={{ color: BRAND, fontSize: 12 }} />
-                    <Text style={{ fontSize: 13 }}>
-                      {ticket.customer?.pocEmail}
-                    </Text>
-                  </Flex>
-                  {ticket.customer?.gmapLink && (
-                    <Flex align="center" gap={8}>
-                      <EnvironmentOutlined
-                        style={{ color: BRAND, fontSize: 12 }}
-                      />
-                      <a
-                        href={ticket.customer.gmapLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ fontSize: 13, color: BRAND }}
-                      >
-                        View on Map
-                      </a>
-                    </Flex>
-                  )}
-                </Space>
-              </SCard>
+              <TicketPartyCard
+                ticket={ticket}
+                showContact
+                SCard={SCard}
+              />
 
               {/* Ticket Info */}
               <SCard icon={<TagOutlined />} title="Ticket Info">
@@ -659,14 +591,7 @@ export default function AdminTicketView() {
                   <KV label="Department" value={ticket.department?.name ?? "—"} />
                   <KV
                     label="Channel"
-                    value={
-                      <Tag
-                        color={ticket.channel === "EXTERNAL" ? "blue" : "geekblue"}
-                        style={{ borderRadius: 20, fontSize: 11 }}
-                      >
-                        {ticket.channel}
-                      </Tag>
-                    }
+                    value={<TicketChannelTag channel={ticket.channel} />}
                   />
                   <KV
                     label="Priority"

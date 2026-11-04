@@ -296,6 +296,7 @@ export type OrganizationWhereInput = {
   users?: Prisma.UserListRelationFilter
   orgRoles?: Prisma.OrgRoleListRelationFilter
   departments?: Prisma.DepartmentListRelationFilter
+  branches?: Prisma.BranchListRelationFilter
   customers?: Prisma.CustomerListRelationFilter
   customerTypes?: Prisma.CustomerTypeListRelationFilter
   customerCategories?: Prisma.CustomerCategoryListRelationFilter
@@ -335,6 +336,7 @@ export type OrganizationOrderByWithRelationInput = {
   users?: Prisma.UserOrderByRelationAggregateInput
   orgRoles?: Prisma.OrgRoleOrderByRelationAggregateInput
   departments?: Prisma.DepartmentOrderByRelationAggregateInput
+  branches?: Prisma.BranchOrderByRelationAggregateInput
   customers?: Prisma.CustomerOrderByRelationAggregateInput
   customerTypes?: Prisma.CustomerTypeOrderByRelationAggregateInput
   customerCategories?: Prisma.CustomerCategoryOrderByRelationAggregateInput
@@ -377,6 +379,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   users?: Prisma.UserListRelationFilter
   orgRoles?: Prisma.OrgRoleListRelationFilter
   departments?: Prisma.DepartmentListRelationFilter
+  branches?: Prisma.BranchListRelationFilter
   customers?: Prisma.CustomerListRelationFilter
   customerTypes?: Prisma.CustomerTypeListRelationFilter
   customerCategories?: Prisma.CustomerCategoryListRelationFilter
@@ -457,6 +460,7 @@ export type OrganizationCreateInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -495,6 +499,7 @@ export type OrganizationUncheckedCreateInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -533,6 +538,7 @@ export type OrganizationUpdateInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -571,6 +577,7 @@ export type OrganizationUncheckedUpdateInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -888,6 +895,20 @@ export type OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutDepartmentsInput, Prisma.OrganizationUpdateWithoutDepartmentsInput>, Prisma.OrganizationUncheckedUpdateWithoutDepartmentsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutBranchesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutBranchesInput, Prisma.OrganizationUncheckedCreateWithoutBranchesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutBranchesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutBranchesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutBranchesInput, Prisma.OrganizationUncheckedCreateWithoutBranchesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutBranchesInput
+  upsert?: Prisma.OrganizationUpsertWithoutBranchesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutBranchesInput, Prisma.OrganizationUpdateWithoutBranchesInput>, Prisma.OrganizationUncheckedUpdateWithoutBranchesInput>
+}
+
 export type OrganizationCreateNestedOneWithoutUsersInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutUsersInput, Prisma.OrganizationUncheckedCreateWithoutUsersInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutUsersInput
@@ -1093,6 +1114,7 @@ export type OrganizationCreateWithoutPlanInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -1130,6 +1152,7 @@ export type OrganizationUncheckedCreateWithoutPlanInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1214,6 +1237,7 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -1251,6 +1275,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1304,6 +1329,7 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -1341,6 +1367,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1378,6 +1405,7 @@ export type OrganizationCreateWithoutBillingOperationsInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -1415,6 +1443,7 @@ export type OrganizationUncheckedCreateWithoutBillingOperationsInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1468,6 +1497,7 @@ export type OrganizationUpdateWithoutBillingOperationsInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -1505,6 +1535,7 @@ export type OrganizationUncheckedUpdateWithoutBillingOperationsInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1542,6 +1573,7 @@ export type OrganizationCreateWithoutSubscriptionEmailsInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -1579,6 +1611,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionEmailsInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1632,6 +1665,7 @@ export type OrganizationUpdateWithoutSubscriptionEmailsInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -1669,6 +1703,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionEmailsInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1706,6 +1741,7 @@ export type OrganizationCreateWithoutSubscriptionChargesInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -1743,6 +1779,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionChargesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1796,6 +1833,7 @@ export type OrganizationUpdateWithoutSubscriptionChargesInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -1833,6 +1871,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionChargesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1870,6 +1909,7 @@ export type OrganizationCreateWithoutEnterprisePlanOffersInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -1907,6 +1947,7 @@ export type OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1960,6 +2001,7 @@ export type OrganizationUpdateWithoutEnterprisePlanOffersInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -1997,6 +2039,7 @@ export type OrganizationUncheckedUpdateWithoutEnterprisePlanOffersInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2034,6 +2077,7 @@ export type OrganizationCreateWithoutIdCountersInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -2071,6 +2115,7 @@ export type OrganizationUncheckedCreateWithoutIdCountersInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2124,6 +2169,7 @@ export type OrganizationUpdateWithoutIdCountersInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -2161,6 +2207,7 @@ export type OrganizationUncheckedUpdateWithoutIdCountersInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2197,6 +2244,7 @@ export type OrganizationCreateWithoutOrgRolesInput = {
   plan: Prisma.PlanCreateNestedOneWithoutOrganizationsInput
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -2234,6 +2282,7 @@ export type OrganizationUncheckedCreateWithoutOrgRolesInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2287,6 +2336,7 @@ export type OrganizationUpdateWithoutOrgRolesInput = {
   plan?: Prisma.PlanUpdateOneRequiredWithoutOrganizationsNestedInput
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -2324,6 +2374,7 @@ export type OrganizationUncheckedUpdateWithoutOrgRolesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2361,6 +2412,7 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   plan: Prisma.PlanCreateNestedOneWithoutOrganizationsInput
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -2398,6 +2450,7 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2451,6 +2504,7 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   plan?: Prisma.PlanUpdateOneRequiredWithoutOrganizationsNestedInput
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -2488,6 +2542,175 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUncheckedUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutBranchesInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  plan: Prisma.PlanCreateNestedOneWithoutOrganizationsInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutBranchesInput = {
+  id?: string
+  name: string
+  slug: string
+  status?: $Enums.OrganizationStatus
+  billingCountry?: string
+  billingState?: string | null
+  gstin?: string | null
+  planId: string
+  storageUsedBytes?: bigint | number
+  ticketCountMonth?: number
+  monthKey: number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  jobTypes?: Prisma.JobTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  billingOperations?: Prisma.OrganizationBillingOperationUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUncheckedCreateNestedManyWithoutOrganizationInput
+  idCounters?: Prisma.IdCounterUncheckedCreateNestedManyWithoutOrganizationInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+  cannedResponses?: Prisma.CannedResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  ticketCategories?: Prisma.TicketCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  helpArticles?: Prisma.HelpArticleUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptions?: Prisma.OrganizationSubscriptionUncheckedCreateNestedManyWithoutOrganizationInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutBranchesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutBranchesInput, Prisma.OrganizationUncheckedCreateWithoutBranchesInput>
+}
+
+export type OrganizationUpsertWithoutBranchesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutBranchesInput, Prisma.OrganizationUncheckedUpdateWithoutBranchesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutBranchesInput, Prisma.OrganizationUncheckedCreateWithoutBranchesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutBranchesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutBranchesInput, Prisma.OrganizationUncheckedUpdateWithoutBranchesInput>
+}
+
+export type OrganizationUpdateWithoutBranchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plan?: Prisma.PlanUpdateOneRequiredWithoutOrganizationsNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
+  customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
+  productCategories?: Prisma.ProductCategoryUpdateManyWithoutOrganizationNestedInput
+  jobTypes?: Prisma.JobTypeUpdateManyWithoutOrganizationNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  billingOperations?: Prisma.OrganizationBillingOperationUpdateManyWithoutOrganizationNestedInput
+  subscriptionEmails?: Prisma.SubscriptionEmailOutboxUpdateManyWithoutOrganizationNestedInput
+  enterprisePlanOffers?: Prisma.OrganizationPlanOfferUpdateManyWithoutOrganizationNestedInput
+  idCounters?: Prisma.IdCounterUpdateManyWithoutOrganizationNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutOrganizationNestedInput
+  cannedResponses?: Prisma.CannedResponseUpdateManyWithoutOrganizationNestedInput
+  ticketCategories?: Prisma.TicketCategoryUpdateManyWithoutOrganizationNestedInput
+  helpArticles?: Prisma.HelpArticleUpdateManyWithoutOrganizationNestedInput
+  subscriptions?: Prisma.OrganizationSubscriptionUpdateManyWithoutOrganizationNestedInput
+  subscriptionCharges?: Prisma.OrganizationSubscriptionChargeUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutBranchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
+  monthKey?: Prisma.IntFieldUpdateOperationsInput | number
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2525,6 +2748,7 @@ export type OrganizationCreateWithoutUsersInput = {
   plan: Prisma.PlanCreateNestedOneWithoutOrganizationsInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -2562,6 +2786,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   updatedAt?: Date | string
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2615,6 +2840,7 @@ export type OrganizationUpdateWithoutUsersInput = {
   plan?: Prisma.PlanUpdateOneRequiredWithoutOrganizationsNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -2652,6 +2878,7 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2690,6 +2917,7 @@ export type OrganizationCreateWithoutCustomerTypesInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
   productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutOrganizationInput
@@ -2727,6 +2955,7 @@ export type OrganizationUncheckedCreateWithoutCustomerTypesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2780,6 +3009,7 @@ export type OrganizationUpdateWithoutCustomerTypesInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
   productCategories?: Prisma.ProductCategoryUpdateManyWithoutOrganizationNestedInput
@@ -2817,6 +3047,7 @@ export type OrganizationUncheckedUpdateWithoutCustomerTypesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2854,6 +3085,7 @@ export type OrganizationCreateWithoutCustomerCategoriesInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutOrganizationInput
@@ -2891,6 +3123,7 @@ export type OrganizationUncheckedCreateWithoutCustomerCategoriesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2944,6 +3177,7 @@ export type OrganizationUpdateWithoutCustomerCategoriesInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   productCategories?: Prisma.ProductCategoryUpdateManyWithoutOrganizationNestedInput
@@ -2981,6 +3215,7 @@ export type OrganizationUncheckedUpdateWithoutCustomerCategoriesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3018,6 +3253,7 @@ export type OrganizationCreateWithoutCustomersInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
   productCategories?: Prisma.ProductCategoryCreateNestedManyWithoutOrganizationInput
@@ -3055,6 +3291,7 @@ export type OrganizationUncheckedCreateWithoutCustomersInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
   productCategories?: Prisma.ProductCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3108,6 +3345,7 @@ export type OrganizationUpdateWithoutCustomersInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
   productCategories?: Prisma.ProductCategoryUpdateManyWithoutOrganizationNestedInput
@@ -3145,6 +3383,7 @@ export type OrganizationUncheckedUpdateWithoutCustomersInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
   productCategories?: Prisma.ProductCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3182,6 +3421,7 @@ export type OrganizationCreateWithoutProductCategoriesInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -3219,6 +3459,7 @@ export type OrganizationUncheckedCreateWithoutProductCategoriesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3272,6 +3513,7 @@ export type OrganizationUpdateWithoutProductCategoriesInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -3309,6 +3551,7 @@ export type OrganizationUncheckedUpdateWithoutProductCategoriesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3346,6 +3589,7 @@ export type OrganizationCreateWithoutJobTypesInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -3383,6 +3627,7 @@ export type OrganizationUncheckedCreateWithoutJobTypesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3436,6 +3681,7 @@ export type OrganizationUpdateWithoutJobTypesInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -3473,6 +3719,7 @@ export type OrganizationUncheckedUpdateWithoutJobTypesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3510,6 +3757,7 @@ export type OrganizationCreateWithoutTicketCategoriesInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -3547,6 +3795,7 @@ export type OrganizationUncheckedCreateWithoutTicketCategoriesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3600,6 +3849,7 @@ export type OrganizationUpdateWithoutTicketCategoriesInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -3637,6 +3887,7 @@ export type OrganizationUncheckedUpdateWithoutTicketCategoriesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3674,6 +3925,7 @@ export type OrganizationCreateWithoutHelpArticlesInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -3711,6 +3963,7 @@ export type OrganizationUncheckedCreateWithoutHelpArticlesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3764,6 +4017,7 @@ export type OrganizationUpdateWithoutHelpArticlesInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -3801,6 +4055,7 @@ export type OrganizationUncheckedUpdateWithoutHelpArticlesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3838,6 +4093,7 @@ export type OrganizationCreateWithoutTicketsInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -3875,6 +4131,7 @@ export type OrganizationUncheckedCreateWithoutTicketsInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3928,6 +4185,7 @@ export type OrganizationUpdateWithoutTicketsInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -3965,6 +4223,7 @@ export type OrganizationUncheckedUpdateWithoutTicketsInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4002,6 +4261,7 @@ export type OrganizationCreateWithoutSavedViewsInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -4039,6 +4299,7 @@ export type OrganizationUncheckedCreateWithoutSavedViewsInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4092,6 +4353,7 @@ export type OrganizationUpdateWithoutSavedViewsInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -4129,6 +4391,7 @@ export type OrganizationUncheckedUpdateWithoutSavedViewsInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4166,6 +4429,7 @@ export type OrganizationCreateWithoutCannedResponsesInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -4203,6 +4467,7 @@ export type OrganizationUncheckedCreateWithoutCannedResponsesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4256,6 +4521,7 @@ export type OrganizationUpdateWithoutCannedResponsesInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -4293,6 +4559,7 @@ export type OrganizationUncheckedUpdateWithoutCannedResponsesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4330,6 +4597,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -4367,6 +4635,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4420,6 +4689,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -4457,6 +4727,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4494,6 +4765,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryCreateNestedManyWithoutOrganizationInput
@@ -4531,6 +4803,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   orgRoles?: Prisma.OrgRoleUncheckedCreateNestedManyWithoutOrganizationInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutOrganizationInput
   customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
   customerTypes?: Prisma.CustomerTypeUncheckedCreateNestedManyWithoutOrganizationInput
   customerCategories?: Prisma.CustomerCategoryUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4584,6 +4857,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -4621,6 +4895,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4673,6 +4948,7 @@ export type OrganizationUpdateWithoutPlanInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUpdateManyWithoutOrganizationNestedInput
@@ -4710,6 +4986,7 @@ export type OrganizationUncheckedUpdateWithoutPlanInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   orgRoles?: Prisma.OrgRoleUncheckedUpdateManyWithoutOrganizationNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutOrganizationNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
   customerTypes?: Prisma.CustomerTypeUncheckedUpdateManyWithoutOrganizationNestedInput
   customerCategories?: Prisma.CustomerCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4755,6 +5032,7 @@ export type OrganizationCountOutputType = {
   users: number
   orgRoles: number
   departments: number
+  branches: number
   customers: number
   customerTypes: number
   customerCategories: number
@@ -4779,6 +5057,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   users?: boolean | OrganizationCountOutputTypeCountUsersArgs
   orgRoles?: boolean | OrganizationCountOutputTypeCountOrgRolesArgs
   departments?: boolean | OrganizationCountOutputTypeCountDepartmentsArgs
+  branches?: boolean | OrganizationCountOutputTypeCountBranchesArgs
   customers?: boolean | OrganizationCountOutputTypeCountCustomersArgs
   customerTypes?: boolean | OrganizationCountOutputTypeCountCustomerTypesArgs
   customerCategories?: boolean | OrganizationCountOutputTypeCountCustomerCategoriesArgs
@@ -4828,6 +5107,13 @@ export type OrganizationCountOutputTypeCountOrgRolesArgs<ExtArgs extends runtime
  */
 export type OrganizationCountOutputTypeCountDepartmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DepartmentWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountBranchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BranchWhereInput
 }
 
 /**
@@ -4976,6 +5262,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
   orgRoles?: boolean | Prisma.Organization$orgRolesArgs<ExtArgs>
   departments?: boolean | Prisma.Organization$departmentsArgs<ExtArgs>
+  branches?: boolean | Prisma.Organization$branchesArgs<ExtArgs>
   customers?: boolean | Prisma.Organization$customersArgs<ExtArgs>
   customerTypes?: boolean | Prisma.Organization$customerTypesArgs<ExtArgs>
   customerCategories?: boolean | Prisma.Organization$customerCategoriesArgs<ExtArgs>
@@ -5056,6 +5343,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
   orgRoles?: boolean | Prisma.Organization$orgRolesArgs<ExtArgs>
   departments?: boolean | Prisma.Organization$departmentsArgs<ExtArgs>
+  branches?: boolean | Prisma.Organization$branchesArgs<ExtArgs>
   customers?: boolean | Prisma.Organization$customersArgs<ExtArgs>
   customerTypes?: boolean | Prisma.Organization$customerTypesArgs<ExtArgs>
   customerCategories?: boolean | Prisma.Organization$customerCategoriesArgs<ExtArgs>
@@ -5090,6 +5378,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     users: Prisma.$UserPayload<ExtArgs>[]
     orgRoles: Prisma.$OrgRolePayload<ExtArgs>[]
     departments: Prisma.$DepartmentPayload<ExtArgs>[]
+    branches: Prisma.$BranchPayload<ExtArgs>[]
     customers: Prisma.$CustomerPayload<ExtArgs>[]
     customerTypes: Prisma.$CustomerTypePayload<ExtArgs>[]
     customerCategories: Prisma.$CustomerCategoryPayload<ExtArgs>[]
@@ -5525,6 +5814,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   users<T extends Prisma.Organization$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orgRoles<T extends Prisma.Organization$orgRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$orgRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrgRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   departments<T extends Prisma.Organization$departmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$departmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  branches<T extends Prisma.Organization$branchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$branchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customers<T extends Prisma.Organization$customersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$customersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customerTypes<T extends Prisma.Organization$customerTypesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$customerTypesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customerCategories<T extends Prisma.Organization$customerCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$customerCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6056,6 +6346,30 @@ export type Organization$departmentsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.DepartmentScalarFieldEnum | Prisma.DepartmentScalarFieldEnum[]
+}
+
+/**
+ * Organization.branches
+ */
+export type Organization$branchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Branch
+   */
+  select?: Prisma.BranchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Branch
+   */
+  omit?: Prisma.BranchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BranchInclude<ExtArgs> | null
+  where?: Prisma.BranchWhereInput
+  orderBy?: Prisma.BranchOrderByWithRelationInput | Prisma.BranchOrderByWithRelationInput[]
+  cursor?: Prisma.BranchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BranchScalarFieldEnum | Prisma.BranchScalarFieldEnum[]
 }
 
 /**

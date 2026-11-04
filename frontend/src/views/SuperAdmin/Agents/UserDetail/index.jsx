@@ -135,6 +135,56 @@ export default function UserDetails() {
       ),
       span: 3,
     },
+    {
+      key: "11",
+      label: "Role",
+      children: user?.orgRole?.name || "—",
+    },
+    {
+      key: "12",
+      label: "Ticket visibility",
+      children: user?.orgRole?.ticketVisibility || "—",
+    },
+    {
+      key: "13",
+      label: "Department",
+      children: user?.department?.name || "—",
+    },
+    {
+      key: "14",
+      label: "Primary branch",
+      children: (() => {
+        const primary =
+          user?.branches?.find((b) => b.isPrimary) ||
+          user?.branch ||
+          null;
+        if (!primary?.name) return "—";
+        return (
+          <Tag color="blue">
+            {primary.code
+              ? `${primary.name} (${primary.code})`
+              : primary.name}
+          </Tag>
+        );
+      })(),
+    },
+    {
+      key: "15",
+      label: "Assigned branches",
+      children: user?.branches?.length ? (
+        <Space size={[4, 4]} wrap>
+          {user.branches.map((b) => (
+            <Tag key={b.id} color={b.isPrimary ? "blue" : "default"}>
+              {b.code ? `${b.name} (${b.code})` : b.name}
+              {b.isPrimary ? " · primary" : ""}
+            </Tag>
+          ))}
+        </Space>
+      ) : (
+        "—"
+      ),
+      span: 2,
+    },
   ];
 
   return (

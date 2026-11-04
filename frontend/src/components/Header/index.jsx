@@ -21,6 +21,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { NAV_CONFIG, getVisibleNavItems } from "@components/NavigationConfig";
 import Logo from "@components/Logo";
+import BranchSwitcher from "@components/BranchSwitcher";
 import { portalSectionForRole } from "@helpers/permissions";
 import Constants from "@constants";
 
@@ -66,6 +67,7 @@ const AppHeader = () => {
 
   const isSuperAdmin = role === "superadmin";
   const isPlatform = role === "platform";
+  const showBranchSwitcher = !isPlatform;
   const profilePath = isPlatform
     ? null
     : isSuperAdmin
@@ -127,22 +129,32 @@ const AppHeader = () => {
           lineHeight: `${headerHeight}px`,
         }}
       >
-        <Flex
-          align="center"
-          gap={isMobile ? 8 : 12}
-          style={{ cursor: "pointer" }}
-          onClick={() => navigate(config?.homePath || "/")}
-        >
-          <Logo
-            size={isMobile ? "large" : "large"}
-            variant={isMobile ? "icon" : "full"}
-          />
+        <Flex align="center" gap={isMobile ? 10 : 16} style={{ minWidth: 0 }}>
+          <Flex
+            align="center"
+            gap={isMobile ? 8 : 12}
+            style={{ cursor: "pointer", flexShrink: 0 }}
+            onClick={() => navigate(config?.homePath || "/")}
+          >
+            <Logo
+              size={isMobile ? "large" : "large"}
+              variant={isMobile ? "icon" : "full"}
+            />
+          </Flex>
+
+          {showBranchSwitcher ? (
+            <BranchSwitcher
+              style={
+                isMobile
+                  ? { minWidth: 120, maxWidth: 150 }
+                  : { minWidth: 170, maxWidth: 240 }
+              }
+            />
+          ) : null}
         </Flex>
 
         {/* Right Section */}
         <Flex align="center" gap={isMobile ? 10 : 16}>
-          {/* CHANGE: NotificationBell is now a plain import — no Suspense needed,
-              no remount on navigation, unread count stays intact */}
           <NotificationBell />
 
           {isSuperAdmin && (
@@ -230,6 +242,17 @@ const AppHeader = () => {
           <Text type="secondary" style={{ fontSize: 12 }}>
             {displayRole}
           </Text>
+          {showBranchSwitcher ? (
+            <div style={{ marginTop: 14 }}>
+              <Text
+                type="secondary"
+                style={{ fontSize: 11, display: "block", marginBottom: 6 }}
+              >
+                Branch
+              </Text>
+              <BranchSwitcher placement="drawer" />
+            </div>
+          ) : null}
         </div>
 
         <Menu

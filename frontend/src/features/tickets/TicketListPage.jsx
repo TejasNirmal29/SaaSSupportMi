@@ -53,6 +53,7 @@ import {
   TICKET_STATUS,
   STATUS_FILTER_OPTIONS,
   PRIORITY_FILTER_OPTIONS,
+  CHANNEL_FILTER_OPTIONS,
 } from "@constants/tickets";
 import { useListTicketsQuery } from "@redux/api/ticketApi";
 import {
@@ -63,6 +64,10 @@ import {
 import { useGetTicketCategoryOptionsQuery } from "@redux/api/serviceApi";
 import Helpers from "@helpers/common";
 import { hasPlanFeature } from "@helpers/permissions";
+import { useBranch } from "@contexts/BranchContext";
+import TicketChannelTag, {
+  formatTicketParty,
+} from "@features/tickets/components/TicketChannelTag";
 
 const AssignUserModal = React.lazy(
   () => import("@components/AssignUserModal"),
@@ -135,6 +140,7 @@ export default function TicketListPage({ variant = "admin" }) {
   const [dateRange, setDateRange] = useState([]);
   const [statusFilter, setStatusFilter] = useState(undefined);
   const [priorityFilter, setPriorityFilter] = useState(undefined);
+  const [channelFilter, setChannelFilter] = useState(undefined);
   const [categoryFilter, setCategoryFilter] = useState(undefined);
   const [presetFilter, setPresetFilter] = useState(undefined);
   const [activeViewId, setActiveViewId] = useState(null);
@@ -150,6 +156,7 @@ export default function TicketListPage({ variant = "admin" }) {
   const [createSavedView, { isLoading: savingView }] =
     useCreateSavedViewMutation();
   const [deleteSavedView] = useDeleteSavedViewMutation();
+  const { branchQueryParam, membershipError, hydrated } = useBranch();
 
   const categoryOptions = useMemo(
     () =>
@@ -169,8 +176,13 @@ export default function TicketListPage({ variant = "admin" }) {
       search: debouncedSearch || undefined,
       status: statusFilter,
       priority: priorityFilter,
+      channel: channelFilter,
       categoryId: categoryFilter,
       preset: presetFilter,
+      branchId:
+        branchQueryParam && branchQueryParam !== "all"
+          ? branchQueryParam
+          : undefined,
       fromDate: dateRange?.[0]
         ? dayjs(dateRange[0]).format("YYYY-MM-DD")
         : undefined,
@@ -184,9 +196,11 @@ export default function TicketListPage({ variant = "admin" }) {
       debouncedSearch,
       statusFilter,
       priorityFilter,
+      channelFilter,
       categoryFilter,
       presetFilter,
       dateRange,
+      branchQueryParam,
     ],
   );
 
@@ -197,7 +211,9 @@ export default function TicketListPage({ variant = "admin" }) {
     isError,
     error,
     refetch,
-  } = useListTicketsQuery(params);
+  } = useListTicketsQuery(params, {
+    skip: !hydrated || membershipError || branchQueryParam === undefined,
+  });
 
   const applySavedView = useCallback(
     (view) => {
@@ -208,6 +224,7 @@ export default function TicketListPage({ variant = "admin" }) {
       );
       setStatusFilter(f.status || undefined);
       setPriorityFilter(f.priority || undefined);
+      setChannelFilter(f.channel || undefined);
       setCategoryFilter(f.categoryId || undefined);
       setSearch(f.search ?? "");
       if (f.fromDate && f.toDate) {
@@ -259,6 +276,7 @@ export default function TicketListPage({ variant = "admin" }) {
     setDateRange([]);
     setStatusFilter(undefined);
     setPriorityFilter(undefined);
+    setChannelFilter(undefined);
     setCategoryFilter(undefined);
     setPresetFilter(undefined);
     setActiveViewId(null);
@@ -270,6 +288,7 @@ export default function TicketListPage({ variant = "admin" }) {
     dateRange.length > 0 ||
     statusFilter ||
     priorityFilter ||
+    channelFilter ||
     categoryFilter ||
     presetFilter;
 
@@ -278,6 +297,7 @@ export default function TicketListPage({ variant = "admin" }) {
       presetFilter,
       statusFilter,
       priorityFilter,
+      channelFilter,
       categoryFilter,
       debouncedSearch,
       dateRange,
@@ -294,6 +314,7 @@ export default function TicketListPage({ variant = "admin" }) {
           presetFilter,
           statusFilter,
           priorityFilter,
+          channelFilter,
           categoryFilter,
           debouncedSearch,
           dateRange,
@@ -397,10 +418,20 @@ export default function TicketListPage({ variant = "admin" }) {
         ),
       },
       {
-        title: "Customer",
+        title: "Channel",
+        dataIndex: "channel",
+        width: 120,
+        ...getColumnFilterProps("Channel", "select", CHANNEL_FILTER_OPTIONS),
+        filteredValue: channelFilter ? [channelFilter] : null,
+        render: (channel) => <TicketChannelTag channel={channel} />,
+      },
+      {
+        title: "Requester",
         width: 200,
-        dataIndex: ["customer", "companyName"],
-        render: (t) => <EllipsisText text={t} strong />,
+        key: "party",
+        render: (_, row) => (
+          <EllipsisText text={formatTicketParty(row)} strong />
+        ),
       },
       {
         title: "Category",
@@ -571,6 +602,7 @@ export default function TicketListPage({ variant = "admin" }) {
       categoryOptions,
       statusFilter,
       priorityFilter,
+      channelFilter,
       categoryFilter,
       dateRange,
       hasSla,
@@ -587,6 +619,7 @@ export default function TicketListPage({ variant = "admin" }) {
 
     setStatusFilter(filters.status?.[0]);
     setPriorityFilter(filters.priority?.[0]);
+    setChannelFilter(filters.channel?.[0]);
     if (isAdmin) {
       setCategoryFilter(filters.categoryId?.[0]);
     }
@@ -598,11 +631,24 @@ export default function TicketListPage({ variant = "admin" }) {
       subtitle={subtitle}
       backPath={homePath}
       wrapTable={false}
-      isLoading={isTicketsLoading || isSavedViewsLoading}
-      isError={isError}
-      error={error}
+      isLoading={
+        !hydrated ||
+        isTicketsLoading ||
+        isSavedViewsLoading ||
+        branchQueryParam === undefined
+      }
+      isError={membershipError || isError}
+      error={
+        membershipError
+          ? { message: "No branch assigned. Ask an admin to set Branch Access." }
+          : error
+      }
       onRetry={refetch}
-      errorTitle="Failed to load tickets"
+      errorTitle={
+        membershipError
+          ? "No branch access"
+          : "Failed to load tickets"
+      }
       extra={
         <Space>
           {isAdmin ? (
@@ -704,7 +750,7 @@ export default function TicketListPage({ variant = "admin" }) {
           dataSource={response?.data?.data ?? []}
           loading={isFetching && !isTicketsLoading}
           meta={response?.data?.meta}
-          scroll={{ x: 1100 }}
+          scroll={{ x: 1200 }}
           onChange={(cp, ps, filters) =>
             handleTableChange({ current: cp, pageSize: ps }, filters)
           }
