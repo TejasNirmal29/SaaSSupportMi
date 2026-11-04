@@ -30,6 +30,7 @@ import {
   MoreOutlined,
 } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import GstDownloadButton from "@components/GstDownloadButton";
@@ -44,6 +45,10 @@ import TicketAttachmentsPanel from "@features/tickets/components/TicketAttachmen
 import SlaBadge from "@features/tickets/components/SlaBadge";
 import TicketChannelTag from "@features/tickets/components/TicketChannelTag";
 import TicketPartyCard from "@features/tickets/components/TicketPartyCard";
+import {
+  ticketMapUrl,
+  ticketActionPermissions,
+} from "@features/tickets/ticketDetailShared";
 import {
   TicketKV as KV,
   TicketSectionCard as SCard,
@@ -76,6 +81,7 @@ const PRIORITY_CONFIG = Object.fromEntries(
 export default function EmployeeTicketView() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useSelector((state) => state.auth);
   const { useBreakpoint } = Grid;
   const screens = useBreakpoint();
   const isMobile = !screens.md;
@@ -111,24 +117,27 @@ export default function EmployeeTicketView() {
   const priority = PRIORITY_CONFIG[ticket.priority] ?? PRIORITY_CONFIG.MEDIUM;
   const status = STATUS_CONFIG[ticket.status] ?? STATUS_CONFIG.PENDING;
 
+  const mapUrl = ticketMapUrl(ticket);
+  const { canUpdate, canClose } = ticketActionPermissions(user);
+
   // ── Action items (mobile dropdown) ──────────────────────────────────────────
   const actionItems = [
-    ticket.customer?.gmapLink && {
+    mapUrl && {
       key: "navigate",
       label: (
-        <a href={ticket.customer.gmapLink} target="_blank" rel="noreferrer">
+        <a href={mapUrl} target="_blank" rel="noreferrer">
           Navigate
         </a>
       ),
       icon: <EnvironmentOutlined />,
     },
-    {
+    canUpdate && {
       key: "partial",
       label: "Mark Partial Done",
       icon: <SyncOutlined />,
       onClick: () => setPartialModal(true),
     },
-    {
+    canClose && {
       key: "close",
       label: "Close Ticket",
       danger: true,
@@ -195,33 +204,38 @@ export default function EmployeeTicketView() {
             </Dropdown>
           ) : (
             <Flex gap={8} wrap="wrap" justify="flex-end">
-              {ticket.customer?.gmapLink && (
+              {mapUrl && (
                 <Button
                   icon={<EnvironmentOutlined />}
-                  href={ticket.customer.gmapLink}
+                  href={mapUrl}
                   target="_blank"
+                  rel="noreferrer"
                   style={{ borderRadius: 8 }}
                 >
                   Navigate
                 </Button>
               )}
 
-              <Button
-                icon={<SyncOutlined />}
-                onClick={() => setPartialModal(true)}
-                style={{ borderRadius: 8, borderColor: CYAN, color: CYAN }}
-              >
-                Partial
-              </Button>
-              <Button
-                danger
-                type="primary"
-                icon={<CheckCircleOutlined />}
-                onClick={() => setCloseModal(true)}
-                style={{ borderRadius: 8 }}
-              >
-                Close
-              </Button>
+              {canUpdate && (
+                <Button
+                  icon={<SyncOutlined />}
+                  onClick={() => setPartialModal(true)}
+                  style={{ borderRadius: 8, borderColor: CYAN, color: CYAN }}
+                >
+                  Partial
+                </Button>
+              )}
+              {canClose && (
+                <Button
+                  danger
+                  type="primary"
+                  icon={<CheckCircleOutlined />}
+                  onClick={() => setCloseModal(true)}
+                  style={{ borderRadius: 8 }}
+                >
+                  Close
+                </Button>
+              )}
             </Flex>
           ))
         }

@@ -25,6 +25,29 @@ function requireEntity<T extends { organizationId: string }>(
   return entity;
 }
 
+/** Managers must belong to the same organization (prevents cross-tenant FK). */
+async function assertManagerInOrg(
+  managerId: string | null | undefined,
+  organizationId: string,
+): Promise<void> {
+  if (!managerId) return;
+  const manager = await prisma.user.findFirst({
+    where: {
+      id: managerId,
+      organizationId,
+      isActive: true,
+      role: { in: ["ORG_ADMIN", "EMPLOYEE"] },
+    },
+    select: { id: true },
+  });
+  if (!manager) {
+    throw new AppError(
+      "Manager must be an active user in this organization",
+      400,
+    );
+  }
+}
+
 class OrgStructureService {
   async listDepartments(
     actor: JWTPayload,
@@ -71,6 +94,7 @@ class OrgStructureService {
     ip?: string,
   ) {
     const organizationId = requireOrganizationId(actor.organizationId);
+    await assertManagerInOrg(dto.managerId, organizationId);
     const dept = await prisma.department.create({
       data: {
         organizationId,
@@ -103,6 +127,9 @@ class OrgStructureService {
     const organizationId = requireOrganizationId(actor.organizationId);
     const existing = await prisma.department.findFirst({ where: { id } });
     requireEntity(existing, actor, "Department");
+    if (dto.managerId !== undefined) {
+      await assertManagerInOrg(dto.managerId, organizationId);
+    }
     const dept = await prisma.department.update({
       where: { id },
       data: {
@@ -265,6 +292,7 @@ class OrgStructureService {
 
   async createBranch(dto: CreateBranchDtoType, actor: JWTPayload, ip?: string) {
     const organizationId = requireOrganizationId(actor.organizationId);
+    await assertManagerInOrg(dto.managerId, organizationId);
     const branch = await prisma.branch.create({
       data: {
         organizationId,
@@ -297,6 +325,9 @@ class OrgStructureService {
     const organizationId = requireOrganizationId(actor.organizationId);
     const existing = await prisma.branch.findFirst({ where: { id } });
     requireEntity(existing, actor, "Branch");
+    if (dto.managerId !== undefined) {
+      await assertManagerInOrg(dto.managerId, organizationId);
+    }
     const branch = await prisma.branch.update({
       where: { id },
       data: {

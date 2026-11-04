@@ -28,6 +28,7 @@ import {
   SyncOutlined,
 } from "@ant-design/icons";
 import AppLayout from "@layouts/index";
+import { safeExternalUrl } from "@helpers/safeUrl";
 import PageShell from "@layouts/PageShell";
 import {
   useGetCustomerQuery,
@@ -276,11 +277,11 @@ const CustomerView = () => {
                       <Tag icon={<EnvironmentOutlined />}>{c.city}</Tag>
                     </div>
                   )}
-                  {c.gmapLink && (
+                  {safeExternalUrl(c.gmapLink) && (
                     <div style={{ marginTop: 12 }}>
                       <Button
                         type="link"
-                        href={c.gmapLink}
+                        href={safeExternalUrl(c.gmapLink)}
                         target="_blank"
                         rel="noopener noreferrer"
                         icon={<EnvironmentOutlined />}

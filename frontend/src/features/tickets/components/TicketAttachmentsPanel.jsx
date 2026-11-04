@@ -53,14 +53,11 @@ export default function TicketAttachmentsPanel({ ticketId }) {
       a.download = fileName || filename;
       a.click();
       URL.revokeObjectURL(url);
-    } catch {
-      // Fallback: open relative upload path if download endpoint fails
-      const filename = String(fileUrl || "").replace(/\\/g, "/").split("/").pop();
-      if (filename) {
-        window.open(`/api/v1/uploads/attachment/${filename}`, "_blank");
-      } else {
-        notify("error", { message: "Download failed" });
-      }
+    } catch (err) {
+      notify("error", {
+        message: "Download failed",
+        description: Helpers.errorHandler(err) || "Could not download file",
+      });
     }
   };
 

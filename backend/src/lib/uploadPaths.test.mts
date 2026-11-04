@@ -13,6 +13,14 @@ describe("sanitizeProofPhotoUrls", () => {
     ).toEqual(["tickets/proofs/2026/01/01/a.jpg"]);
   });
 
+  it("allows org-sharded proofs paths", () => {
+    expect(
+      sanitizeProofPhotoUrls([
+        "orgs/org1/tickets/proofs/2026/01/01/12/a.jpg",
+      ]),
+    ).toEqual(["orgs/org1/tickets/proofs/2026/01/01/12/a.jpg"]);
+  });
+
   it("rejects path traversal and absolute paths", () => {
     expect(
       sanitizeProofPhotoUrls([

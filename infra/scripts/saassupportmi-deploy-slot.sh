@@ -33,7 +33,7 @@ if [[ "${TARGET}" == "a" ]]; then
   FE_URL="http://127.0.0.1:3008/health"
 else
   HEALTH_URL="http://127.0.0.1:8010/api/v1/health"
-  FE_URL="http://127.0.0.1:3010/health"
+  FE_URL="http://127.0.0.1:3011/health"
 fi
 
 echo "⏳ Waiting for slot ${TARGET} backend at ${HEALTH_URL} ..."
@@ -78,7 +78,7 @@ if [[ "${TARGET}" == "a" ]]; then
   EXPECT_FRONTEND="127.0.0.1:3008"
 else
   EXPECT_BACKEND="127.0.0.1:8010"
-  EXPECT_FRONTEND="127.0.0.1:3010"
+  EXPECT_FRONTEND="127.0.0.1:3011"
 fi
 UPSTREAM_ACTIVE="${UPSTREAM_ACTIVE:-/etc/nginx/conf.d/saassupportmi-upstreams.conf}"
 if ! grep -A2 'upstream saassupportmi_backend_active' "${UPSTREAM_ACTIVE}" | grep -Fq "server ${EXPECT_BACKEND};"; then

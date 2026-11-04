@@ -11,7 +11,7 @@ Point both A records to **`43.242.226.33`**:
 
 | Host | Role |
 |------|------|
-| `supportmi.raccainfotech.com` | Production (blue/green → 3008/8008 or 3010/8010) |
+| `supportmi.raccainfotech.com` | Production (blue/green → 3008/8008 or 3011/8010) |
 | `staging.supportmi.raccainfotech.com` | Staging (→ 3009/8009) |
 
 Legacy SupportMi stays on **`igi.iravya.ai`** — do not move that site onto this hostname.
@@ -123,7 +123,7 @@ Data roots (CI): `/mnt/racca-data/saassupportmi` · staging `.../saassupportmi-s
 | Slot | Frontend | Backend |
 |------|----------|---------|
 | Prod A | 3008 | 8008 |
-| Prod B | 3010 | 8010 |
+| Prod B | 3011 | 8010 |
 | Staging | 3009 | 8009 |
 
 ## Isolation

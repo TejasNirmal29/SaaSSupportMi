@@ -5,7 +5,7 @@
 #   docker compose -f docker-compose.yml -f docker-compose.blue-green.yml up -d
 #
 # Slot A: backend 8008, frontend 3008
-# Slot B: backend 8010, frontend 3010
+# Slot B: backend 8010, frontend 3011
 # Flip: infra/scripts/saassupportmi-flip-traffic.sh
 # =============================================================================
 
@@ -171,7 +171,7 @@ services:
       - saassupportmi_frontend_net
       - saassupportmi_backend_net
     ports:
-      - "127.0.0.1:3010:80"
+      - "127.0.0.1:3011:80"
     depends_on:
       saassupportmi_backend_b:
         condition: service_healthy

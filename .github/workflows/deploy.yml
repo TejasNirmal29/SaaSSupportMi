@@ -15,7 +15,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel mid migrate/flip — aborting leaves traffic on a half-cut slot.
+  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io
@@ -127,9 +128,32 @@ jobs:
     timeout-minutes: 30
     needs: build
     if: github.ref == 'refs/heads/production'
+    permissions:
+      contents: read
+      packages: read
     environment: production
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Verify production billing credentials
+        env:
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
+          INDIA_GST_RATE_BPS: ${{ vars.INDIA_GST_RATE_BPS || secrets.INDIA_GST_RATE_BPS || '1800' }}
+        run: |
+          missing=()
+          [[ -n "$RAZORPAY_KEY_ID" ]] || missing+=(RAZORPAY_KEY_ID)
+          [[ -n "$RAZORPAY_KEY_SECRET" ]] || missing+=(RAZORPAY_KEY_SECRET)
+          [[ -n "$RAZORPAY_WEBHOOK_SECRET" ]] || missing+=(RAZORPAY_WEBHOOK_SECRET)
+          if ((${#missing[@]})); then
+            printf '::error::Missing production secrets: %s\n' "$(IFS=,; echo "${missing[*]}")"
+            exit 1
+          fi
+          if ! [[ "$INDIA_GST_RATE_BPS" =~ ^([0-9]{1,4}|10000)$ ]]; then
+            echo '::error::INDIA_GST_RATE_BPS must be an integer from 0 to 10000.'
+            exit 1
+          fi
 
       # ── Fail fast: verify all required files exist in the repo ────────────
       - name: Verify required repo files exist
@@ -196,12 +220,20 @@ jobs:
 
           HELPDESK_EMAIL="$HELPDESK_EMAIL"
 
+          RAZORPAY_KEY_ID="$RAZORPAY_KEY_ID"
+          RAZORPAY_KEY_SECRET="$RAZORPAY_KEY_SECRET"
+          RAZORPAY_WEBHOOK_SECRET="$RAZORPAY_WEBHOOK_SECRET"
+          INDIA_GST_RATE_BPS="$INDIA_GST_RATE_BPS"
+
           BACKUP_ENCRYPTION_KEY="$BACKUP_ENCRYPTION_KEY"
           BACKUP_SCHEDULE="${BACKUP_SCHEDULE:-0 3 * * *}"
           BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
           BACKUP_TZ="${BACKUP_TZ:-Asia/Kolkata}"
+          BACKUP_ALERT_WEBHOOK_URL="$ALERT_WEBHOOK_URL"
 
           ALERT_WEBHOOK_URL="$ALERT_WEBHOOK_URL"
+          UPLOAD_AV_SCAN_ENABLED="${UPLOAD_AV_SCAN_ENABLED:-false}"
+          UPLOAD_AV_FAIL_OPEN=false
 
           GITHUB_REPOSITORY_OWNER="$OWNER_LOWER"
 
@@ -228,6 +260,10 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           HELPDESK_EMAIL: ${{ secrets.HELPDESK_EMAIL }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
+          INDIA_GST_RATE_BPS: ${{ vars.INDIA_GST_RATE_BPS || secrets.INDIA_GST_RATE_BPS || '1800' }}
           BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
           BACKUP_SCHEDULE: ${{ secrets.BACKUP_SCHEDULE }}
           BACKUP_RETENTION_DAYS: ${{ secrets.BACKUP_RETENTION_DAYS }}
@@ -414,8 +450,8 @@ jobs:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
         env:
-          GHCR_PAT: ${{ secrets.GHCR_PAT }}
-          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_PAT: ${{ github.token }}
+          GHCR_USERNAME: ${{ github.actor }}
           OWNER: ${{ needs.build.outputs.owner_lower }}
           VERSION: ${{ needs.build.outputs.version }}
           FIRST_DEPLOY: ${{ github.event.inputs.first_deploy || 'false' }}
@@ -430,6 +466,28 @@ jobs:
             set -euo pipefail
             cd /opt/saassupportmi
 
+            if [ "${FIRST_DEPLOY}" = "true" ] || ! docker ps -a --format '{{.Names}}' | grep -q 'SaaSSupportMi_backend_'; then
+              TARGET_SLOT="a"
+            else
+              CURRENT_SLOT=$(tr -d '[:space:]' < active-slot 2>/dev/null || echo "a")
+              case "${CURRENT_SLOT}" in
+                a) TARGET_SLOT="b" ;;
+                b) TARGET_SLOT="a" ;;
+                *) echo "❌ Invalid active-slot value: ${CURRENT_SLOT}"; exit 1 ;;
+              esac
+            fi
+            if [ "${TARGET_SLOT}" = "a" ]; then
+              TARGET_FRONTEND_PORT=3008
+            else
+              TARGET_FRONTEND_PORT=3011
+            fi
+            PORT_LISTENERS=$(ss -H -ltn "sport = :${TARGET_FRONTEND_PORT}" 2>/dev/null || true)
+            if [ -n "${PORT_LISTENERS}" ]; then
+              echo "❌ Standby frontend port ${TARGET_FRONTEND_PORT} is already in use; aborting before backup or migrations."
+              echo "${PORT_LISTENERS}"
+              exit 1
+            fi
+
             chmod 600 .env.production 2>/dev/null || true
             chmod +x scripts/*.sh 2>/dev/null || true
 
@@ -437,6 +495,14 @@ jobs:
             BACKEND_IMG="${REGISTRY}/${OWNER}/saassupportmi-backend"
             FRONTEND_IMG="${REGISTRY}/${OWNER}/saassupportmi-frontend"
             COMPOSE="-f docker-compose.yml -f docker-compose.blue-green.yml"
+
+            DOCKER_CONFIG=$(mktemp -d)
+            export DOCKER_CONFIG
+            cleanup_docker_config() {
+              rm -f "$DOCKER_CONFIG/config.json"
+              rmdir "$DOCKER_CONFIG" 2>/dev/null || true
+            }
+            trap cleanup_docker_config EXIT
 
             echo "${GHCR_PAT}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
 
@@ -474,13 +540,18 @@ jobs:
               exit 1
             fi
 
-            LATEST_BACKUP=$(ls -t ./backups/database/saassupportmi-db-*.sql.gz.enc 2>/dev/null | head -1 || true)
+            # Host backup dirs are root:root 750 — deploy cannot ls them.
+            # Age-check via the backup container (same volume mount).
+            LATEST_BACKUP=$(docker exec SaaSSupportMi_backup sh -c \
+              'ls -t /backups/database/saassupportmi-db-*.sql.gz.enc 2>/dev/null | head -1' || true)
             if [ "${FIRST_DEPLOY}" = "true" ] || [ -z "${LATEST_BACKUP}" ]; then
               echo "ℹ️  No existing backup or first deploy — skipping pre-migration backup age check"
             else
-              BACKUP_AGE=$(($(date +%s) - $(stat -c %Y "${LATEST_BACKUP}" 2>/dev/null || echo 0)))
+              BACKUP_MTIME=$(docker exec SaaSSupportMi_backup sh -c \
+                "stat -c %Y '${LATEST_BACKUP}'" 2>/dev/null || echo 0)
+              BACKUP_AGE=$(($(date +%s) - BACKUP_MTIME))
               if [ "${BACKUP_AGE}" -gt $((86400 * 2)) ]; then
-                echo "⚠️  Warning: Latest backup is older than 2 days"
+                echo "⚠️  Warning: Latest backup is older than 2 days (${LATEST_BACKUP}, age=${BACKUP_AGE}s)"
               fi
               echo "✅ Latest backup verified: ${LATEST_BACKUP}"
             fi
@@ -525,7 +596,7 @@ jobs:
               echo "---- frontend logs ----"
               docker compose ${COMPOSE} --env-file .env.production logs --tail 50 "saassupportmi_frontend_${ACTIVE_SLOT}" 2>/dev/null || true
               echo "---- ports ----"
-              ss -ltnp 2>/dev/null | grep -E ':(3008|3010|8008|8010)' || true
+              ss -ltnp 2>/dev/null | grep -E ':(3008|3011|8008|8010)' || true
 
               docker tag "${BACKEND_IMG}:rollback"  "${BACKEND_IMG}:latest"  2>/dev/null || true
               docker tag "${FRONTEND_IMG}:rollback" "${FRONTEND_IMG}:latest" 2>/dev/null || true
@@ -539,7 +610,7 @@ jobs:
               FE_PORT=3008
             else
               BE_PORT=8010
-              FE_PORT=3010
+              FE_PORT=3011
             fi
 
             poll_health() {

@@ -126,26 +126,31 @@ router.get(
         }
       }
 
-      const rootDir = path.join(BASE_DIR, relativeDir);
-      if (!rootDir.startsWith(BASE_DIR + path.sep)) {
-        throw new AppError("Invalid file path", 400);
-      }
+      const rootCandidates = [
+        path.join(BASE_DIR, "orgs", organizationId, relativeDir),
+        path.join(BASE_DIR, relativeDir),
+      ];
 
-      let filePath = path.join(rootDir, fileName);
-      if (!filePath.startsWith(BASE_DIR + path.sep)) {
-        throw new AppError("Invalid file path", 400);
-      }
-
-      if (!fs.existsSync(filePath)) {
-        const resolved = _findFileByNameRecursive(rootDir, fileName);
-        if (!resolved) {
-          throw new AppError("File not found", 404);
+      let filePath: string | null = null;
+      for (const rootDir of rootCandidates) {
+        if (!rootDir.startsWith(BASE_DIR + path.sep)) continue;
+        const candidate = path.join(rootDir, fileName);
+        if (
+          candidate.startsWith(BASE_DIR + path.sep) &&
+          fs.existsSync(candidate)
+        ) {
+          filePath = candidate;
+          break;
         }
-        filePath = resolved;
+        const resolved = _findFileByNameRecursive(rootDir, fileName);
+        if (resolved && resolved.startsWith(BASE_DIR + path.sep)) {
+          filePath = resolved;
+          break;
+        }
       }
 
-      if (!filePath.startsWith(BASE_DIR + path.sep)) {
-        throw new AppError("Invalid file path", 400);
+      if (!filePath) {
+        throw new AppError("File not found", 404);
       }
 
       const contentType = mime.lookup(filePath) || "application/octet-stream";

@@ -88,7 +88,8 @@ printf '%s' "${BACKUP_ENCRYPTION_KEY}" > "${KEY_FILE}"
 
 mkdir -p "${BACKUP_DIR}/database" "${BACKUP_DIR}/uploads"
 # Parent ${BACKUP_DIR} must be root:root on host (cap_drop ALL) — do not chmod parent here
-chmod 750 "${BACKUP_DIR}/database" "${BACKUP_DIR}/uploads" 2>/dev/null || true
+# 751 = owner rwx, group rx, others --x so deploy CI can traverse for preflight only
+chmod 751 "${BACKUP_DIR}/database" "${BACKUP_DIR}/uploads" 2>/dev/null || true
 
 check_immutable_support
 
