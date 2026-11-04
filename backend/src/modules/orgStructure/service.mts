@@ -4,6 +4,7 @@ import type { JWTPayload } from "@/lib/jwt.mts";
 import { requireOrganizationId } from "@/lib/planLimits.mts";
 import { assertOrgOwnership } from "@/lib/orgGuard.mts";
 import { resolveTicketVisibility } from "@/lib/ticketAccess.mts";
+import { assertFeature } from "@/lib/planLimits.mts";
 import AuditService from "@/utils/audit.service.mts";
 import { ActorType, AuditAction } from "@prisma/client.ts";
 import { buildPaginatedResult } from "@/lib/pagination.mts";
@@ -292,6 +293,7 @@ class OrgStructureService {
 
   async createBranch(dto: CreateBranchDtoType, actor: JWTPayload, ip?: string) {
     const organizationId = requireOrganizationId(actor.organizationId);
+    await assertFeature(organizationId, "multiBranch");
     await assertManagerInOrg(dto.managerId, organizationId);
     const branch = await prisma.branch.create({
       data: {
@@ -323,8 +325,31 @@ class OrgStructureService {
     ip?: string,
   ) {
     const organizationId = requireOrganizationId(actor.organizationId);
-    const existing = await prisma.branch.findFirst({ where: { id } });
+    const existing = await prisma.branch.findFirst({
+      where: { id },
+      include: { _count: { select: { memberships: true, tickets: true } } },
+    });
     requireEntity(existing, actor, "Branch");
+    if (dto.isActive === false && existing.isActive) {
+      const activeBranchCount = await prisma.branch.count({
+        where: { organizationId, isActive: true },
+      });
+      if (activeBranchCount <= 1) {
+        throw new AppError(
+          "An organization must keep at least one active branch",
+          409,
+        );
+      }
+      const activeMemberships = await prisma.branchMembership.count({
+        where: { branchId: id, user: { isActive: true } },
+      });
+      if (activeMemberships > 0) {
+        throw new AppError(
+          "Move active users to another branch before deactivating this branch",
+          409,
+        );
+      }
+    }
     if (dto.managerId !== undefined) {
       await assertManagerInOrg(dto.managerId, organizationId);
     }
@@ -354,8 +379,23 @@ class OrgStructureService {
 
   async deleteBranch(id: string, actor: JWTPayload, ip?: string) {
     const organizationId = requireOrganizationId(actor.organizationId);
-    const existing = await prisma.branch.findFirst({ where: { id } });
+    const existing = await prisma.branch.findFirst({
+      where: { id },
+      include: { _count: { select: { memberships: true, tickets: true } } },
+    });
     requireEntity(existing, actor, "Branch");
+    const activeBranchCount = await prisma.branch.count({
+      where: { organizationId, isActive: true },
+    });
+    if (existing.isActive && activeBranchCount <= 1) {
+      throw new AppError("An organization must keep at least one active branch", 409);
+    }
+    if (existing._count.memberships > 0 || existing._count.tickets > 0) {
+      throw new AppError(
+        "This branch has users or tickets. Reassign them and deactivate the branch instead",
+        409,
+      );
+    }
     await prisma.branch.delete({ where: { id } });
     void AuditService.log({
       action: AuditAction.BRANCH_DELETED,

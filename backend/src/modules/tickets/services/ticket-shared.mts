@@ -9,7 +9,10 @@ import {
 import { AppError } from "@/middlewares/error.middleware.mts";
 import { prisma } from "@/lib/prisma.mts";
 import { requireOrganizationId } from "@/lib/planLimits.mts";
-import { ticketMatchesVisibility } from "@/lib/ticketAccess.mts";
+import {
+  getActorBranchIds,
+  ticketMatchesVisibility,
+} from "@/lib/ticketAccess.mts";
 import type { TicketAccessExtras } from "@/lib/ticketAccess.mts";
 import ticketRepository from "../repository.mts";
 import type { ITicket, PaginatedTickets } from "../interface.mts";
@@ -165,25 +168,28 @@ export async function fetchAndAuthorizeTicket(
 ): Promise<ITicket> {
   const ticket = await ticketRepository.findById(id);
   if (!ticket) throw new AppError("Ticket not found", 404);
-  const user = await prisma.user.findFirst({
-    where: { id: actor.id },
-    select: {
-      departmentId: true,
-      branchId: true,
-      branchMemberships: { select: { branchId: true, isPrimary: true } },
-    },
-  });
-  const membershipIds = (user?.branchMemberships ?? []).map((m) => m.branchId);
-  const branchIds = [
-    ...new Set(
-      [...membershipIds, ...(user?.branchId ? [user.branchId] : [])].filter(
-        Boolean,
-      ),
-    ),
-  ];
+  const [user, branchIds] = await Promise.all([
+    prisma.user.findFirst({
+      where: { id: actor.id, organizationId: actor.organizationId },
+      select: {
+        departmentId: true,
+        branchId: true,
+        branchMemberships: {
+          where: {
+            branch: {
+              organizationId: actor.organizationId,
+              isActive: true,
+            },
+          },
+          select: { branchId: true, isPrimary: true },
+        },
+      },
+    }),
+    getActorBranchIds(actor),
+  ]);
   const primary =
     user?.branchMemberships?.find((m) => m.isPrimary)?.branchId ??
-    user?.branchId ??
+    (user?.branchId && branchIds.includes(user.branchId) ? user.branchId : null) ??
     branchIds[0] ??
     null;
   assertTicketAccess(ticket, actor, {

@@ -146,7 +146,8 @@ export default function BranchesPage() {
       content: (
         <div>
           <p style={{ marginBottom: 8 }}>
-            Users and tickets stay. Their link to this branch is cleared.
+            This branch has no members or tickets. Deactivate branches with
+            history so existing ticket links stay intact.
           </p>
           {(memberCount > 0 || ticketCount > 0) && (
             <p style={{ margin: 0, opacity: 0.75 }}>
@@ -240,13 +241,19 @@ export default function BranchesPage() {
                       type: "link",
                       onClick: () => openEdit(row),
                     },
-                    {
-                      key: "delete",
-                      label: "Delete",
-                      type: "link",
-                      danger: true,
-                      onClick: () => onDelete(row),
-                    },
+                    ...((row._count?.memberships ?? row._count?.users ?? 0) ===
+                      0 &&
+                    (row._count?.tickets ?? 0) === 0
+                      ? [
+                          {
+                            key: "delete",
+                            label: "Delete",
+                            type: "link",
+                            danger: true,
+                            onClick: () => onDelete(row),
+                          },
+                        ]
+                      : []),
                   ]}
                 />
               ),
@@ -263,7 +270,7 @@ export default function BranchesPage() {
   return (
     <ListPageLayout
       title="Branches"
-      subtitle="Office locations for people and ticket scope"
+      subtitle="Office locations, memberships, and ticket scope"
       backPath={Constants.Paths.ADMIN_SETTINGS}
       roleTag="Org Structure"
       isLoading={loading && rows.length === 0}

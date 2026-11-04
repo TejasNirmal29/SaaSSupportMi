@@ -23,6 +23,37 @@ import type {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+type BranchScope = string | string[] | null | undefined;
+
+function branchTicketWhere(scope: BranchScope): Prisma.TicketWhereInput {
+  if (Array.isArray(scope)) return { branchId: { in: scope } };
+  return scope ? { branchId: scope } : {};
+}
+
+function branchAgentWhere(
+  scope: BranchScope,
+): Prisma.UserWhereInput {
+  if (typeof scope === "string") {
+    return {
+      OR: [
+        { branchId: scope },
+        { branchMemberships: { some: { branchId: scope } } },
+      ],
+    };
+  }
+  if (!Array.isArray(scope)) return {};
+  return {
+    OR: [
+      { branchId: { in: scope } },
+      { branchMemberships: { some: { branchId: { in: scope } } } },
+    ],
+  };
+}
+
+function branchCustomerWhere(scope: BranchScope): Prisma.CustomerWhereInput {
+  return scope ? { tickets: { some: branchTicketWhere(scope) } } : {};
+}
+
 function initials(name: string): string {
   return name
     .split(" ")
@@ -98,13 +129,13 @@ class ReportsRepository {
     from: Date,
     to: Date,
     organizationId: string,
-    branchId?: string | null,
+    branchId?: BranchScope,
   ): Promise<OverviewReport> {
     const tWhere = ticketWhere(
       from,
       to,
       organizationId,
-      branchId ? { branchId } : {},
+      branchTicketWhere(branchId),
     );
 
     // src/modules/reports/reports.repository.mts  — getOverviewReport(), Promise.all
@@ -131,9 +162,16 @@ class ReportsRepository {
         _count: { _all: true },
       }),
 
-      prisma.user.count({ where: agentWhere(organizationId, { isActive: true }) }),
+      prisma.user.count({
+        where: agentWhere(organizationId, {
+          isActive: true,
+          ...branchAgentWhere(branchId),
+        }),
+      }),
 
-      prisma.user.count({ where: agentWhere(organizationId) }),
+      prisma.user.count({
+        where: agentWhere(organizationId, branchAgentWhere(branchId)),
+      }),
 
       prisma.ticket
         .findMany({
@@ -143,7 +181,15 @@ class ReportsRepository {
         })
         .then((rows) => rows.length),
 
-      prisma.customer.count({ where: { isActive: true, organizationId } }),
+      prisma.customer.count({
+        where: {
+          isActive: true,
+          organizationId,
+          ...(branchId
+            ? { tickets: { some: branchTicketWhere(branchId) } }
+            : {}),
+        },
+      }),
 
       prisma.ticket.groupBy({
         by: ["categoryId", "status"] as any,
@@ -152,24 +198,21 @@ class ReportsRepository {
         orderBy: [],
       }),
 
-      branchId
-        ? prisma.$queryRaw<{ day: Date; status: string; cnt: bigint }[]>`
-    SELECT DATE_TRUNC('day', "createdAt") AS day, status, COUNT(*)::int AS cnt
-    FROM tickets
-    WHERE "createdAt" >= ${from} AND "createdAt" <= ${to}
-      AND "organizationId" = ${organizationId}
-      AND "branchId" = ${branchId}
-    GROUP BY 1, 2
-    ORDER BY 1
-  `
-        : prisma.$queryRaw<{ day: Date; status: string; cnt: bigint }[]>`
-    SELECT DATE_TRUNC('day', "createdAt") AS day, status, COUNT(*)::int AS cnt
-    FROM tickets
-    WHERE "createdAt" >= ${from} AND "createdAt" <= ${to}
-      AND "organizationId" = ${organizationId}
-    GROUP BY 1, 2
-    ORDER BY 1
-  `,
+      prisma.$queryRaw<{ day: Date; status: string; cnt: bigint }[]>(Prisma.sql`
+        SELECT DATE_TRUNC('day', "createdAt") AS day, status, COUNT(*)::int AS cnt
+        FROM tickets
+        WHERE "createdAt" >= ${from} AND "createdAt" <= ${to}
+          AND "organizationId" = ${organizationId}
+          ${Array.isArray(branchId)
+            ? branchId.length
+              ? Prisma.sql`AND "branchId" IN (${Prisma.join(branchId)})`
+              : Prisma.sql`AND FALSE`
+            : branchId
+              ? Prisma.sql`AND "branchId" = ${branchId}`
+              : Prisma.empty}
+        GROUP BY 1, 2
+        ORDER BY 1
+      `),
 
       prisma.ticket.groupBy({
         by: ["customerId", "status"] as any,
@@ -438,11 +481,12 @@ class ReportsRepository {
     to: Date,
     organizationId: string,
     city?: string,
-    branchId?: string | null,
+    branchId?: BranchScope,
   ): Promise<LeaderboardEntry[]> {
     const technicians = await prisma.user.findMany({
       where: agentWhere(organizationId, {
         isActive: true,
+        ...branchAgentWhere(branchId),
         ...(city && { city: { contains: city, mode: "insensitive" } }),
       }),
       select: { id: true, employeeId: true, name: true, city: true },
@@ -455,7 +499,7 @@ class ReportsRepository {
       groupTicketsByStatus(
         ticketWhere(from, to, organizationId, {
           ...ticketsForAgents(ids),
-          ...(branchId ? { branchId } : {}),
+          ...branchTicketWhere(branchId),
         }),
         "assigneeId",
       ),
@@ -526,11 +570,12 @@ class ReportsRepository {
       search?: string;
       page: number;
       limit: number;
-      branchId?: string | null;
+      branchId?: BranchScope;
     },
   ): Promise<{ data: TechnicianSummaryRow[]; total: number }> {
     const where: Prisma.UserWhereInput = agentWhere(organizationId, {
       isActive: true,
+      ...branchAgentWhere(opts.branchId),
       ...(opts.city && { city: { contains: opts.city, mode: "insensitive" } }),
       ...(opts.search && {
         OR: [
@@ -565,7 +610,7 @@ class ReportsRepository {
       groupTicketsByStatus(
         ticketWhere(from, to, organizationId, {
           ...ticketsForAgents(ids),
-          ...(opts.branchId ? { branchId: opts.branchId } : {}),
+          ...branchTicketWhere(opts.branchId),
         }),
         "assigneeId",
       ),
@@ -602,11 +647,11 @@ class ReportsRepository {
     from: Date,
     to: Date,
     organizationId: string,
-    opts: { city?: string; technicianId?: string; branchId?: string | null },
+    opts: { city?: string; technicianId?: string; branchId?: BranchScope },
   ): Promise<SiteOverviewReport> {
     const tWhere = ticketWhere(from, to, organizationId, {
       ...(opts.technicianId && ticketsForAgents([opts.technicianId])),
-      ...(opts.branchId ? { branchId: opts.branchId } : {}),
+      ...branchTicketWhere(opts.branchId),
     });
 
     const rows = await groupTicketsByStatus(tWhere, "customerId");
@@ -670,10 +715,13 @@ class ReportsRepository {
     from: Date,
     to: Date,
     organizationId: string,
-    branchId?: string | null,
+    branchId?: BranchScope,
   ): Promise<TechnicianDetailReport | null> {
     const tech = await prisma.user.findFirst({
-      where: { id: technicianId, ...agentWhere(organizationId) },
+      where: {
+        id: technicianId,
+        ...agentWhere(organizationId, branchAgentWhere(branchId)),
+      },
       select: {
         id: true,
         employeeId: true,
@@ -686,7 +734,7 @@ class ReportsRepository {
 
     const tWhere = ticketWhere(from, to, organizationId, {
       ...ticketsForAgents([technicianId]),
-      ...(branchId ? { branchId } : {}),
+      ...branchTicketWhere(branchId),
     });
 
     const [statusRows, recentTickets, clockLogs, leaderboard, catRows] =
@@ -834,7 +882,7 @@ class ReportsRepository {
       search?: string;
       page: number;
       limit: number;
-      branchId?: string | null;
+      branchId?: BranchScope;
     },
   ): Promise<{
     data: SiteOverviewRow[];
@@ -844,6 +892,7 @@ class ReportsRepository {
     const where: Prisma.CustomerWhereInput = {
       organizationId,
       isActive: true,
+      ...branchCustomerWhere(opts.branchId),
       ...(opts.city && { city: { contains: opts.city, mode: "insensitive" } }),
       ...(opts.search && {
         OR: [
@@ -874,7 +923,7 @@ class ReportsRepository {
     const rows = await groupTicketsByStatus(
       ticketWhere(from, to, organizationId, {
         customerId: { in: customers.map((c) => c.id) },
-        ...(opts.branchId ? { branchId: opts.branchId } : {}),
+      ...branchTicketWhere(opts.branchId),
       }),
       "customerId",
     );
@@ -910,10 +959,14 @@ class ReportsRepository {
     from: Date,
     to: Date,
     organizationId: string,
-    branchId?: string | null,
+    branchId?: BranchScope,
   ): Promise<CustomerDetailReport | null> {
     const customer = await prisma.customer.findFirst({
-      where: { id: customerId, organizationId },
+        where: {
+          id: customerId,
+          organizationId,
+          ...branchCustomerWhere(branchId),
+        },
       select: {
         id: true,
         companyName: true,
@@ -925,7 +978,7 @@ class ReportsRepository {
 
     const tWhere = ticketWhere(from, to, organizationId, {
       customerId,
-      ...(branchId ? { branchId } : {}),
+      ...branchTicketWhere(branchId),
     });
 
     const [statusRows, recentTickets, catRows, techRows] = await Promise.all([

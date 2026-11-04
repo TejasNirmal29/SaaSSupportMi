@@ -19,6 +19,7 @@ import { appPublicUrl } from "@/lib/appBranding.mts";
 import {
   assertCanAddAgent,
   assertCanAddOrgAdmin,
+  assertFeature,
   requireOrganizationId,
 } from "@/lib/planLimits.mts";
 import { getDefaultOrgRoleId } from "@/lib/orgRoleSeed.mts";
@@ -58,12 +59,27 @@ async function assertBranchesInOrg(
 ): Promise<void> {
   if (!branchIds.length) return;
   const found = await prisma.branch.findMany({
-    where: { organizationId, id: { in: branchIds } },
+    where: { organizationId, id: { in: branchIds }, isActive: true },
     select: { id: true },
   });
   if (found.length !== branchIds.length) {
     throw new AppError("One or more branches were not found", 404);
   }
+}
+
+async function ensureDefaultBranch(
+  organizationId: string,
+  access: ReturnType<typeof resolveBranchAccess>,
+): Promise<ReturnType<typeof resolveBranchAccess>> {
+  if (access.branchIds.length) return access;
+  const branches = await prisma.branch.findMany({
+    where: { organizationId, isActive: true },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, code: true },
+  });
+  const branch = branches.find((item) => item.code === "HQ") ?? branches[0];
+  if (!branch) throw new AppError("Create an active branch first", 409);
+  return { branchIds: [branch.id], primaryBranchId: branch.id };
 }
 
 async function syncBranchMemberships(
@@ -168,12 +184,15 @@ class UserService {
       if (!dept) throw new AppError("Department not found", 404);
     }
 
-    const branchAccess = resolveBranchAccess({
+    const branchAccess = await ensureDefaultBranch(organizationId, resolveBranchAccess({
       branchId: dto.branchId,
       primaryBranchId: dto.primaryBranchId,
       branchIds: dto.branchIds,
-    });
+    }));
     await assertBranchesInOrg(branchAccess.branchIds, organizationId);
+    if (branchAccess.branchIds.length > 1) {
+      await assertFeature(organizationId, "multiBranch");
+    }
 
     const created = await prisma.$transaction(async (tx) => {
       if (role.baseRole === Role.ORG_ADMIN) {
@@ -297,21 +316,30 @@ class UserService {
       const existingIds =
         current?.branchIds ??
         (current?.branchId ? [current.branchId] : []);
-      branchAccess = resolveBranchAccess({
-        branchIds:
-          dto.branchIds !== undefined ? dto.branchIds : existingIds,
-        primaryBranchId:
-          dto.primaryBranchId !== undefined
-            ? dto.primaryBranchId
-            : dto.branchId !== undefined
-              ? dto.branchId
-              : (current?.primaryBranchId ?? current?.branchId ?? null),
-        branchId: dto.branchId,
-      });
+      branchAccess = await ensureDefaultBranch(
+        requireOrganizationId(actor.organizationId),
+        resolveBranchAccess({
+          branchIds:
+            dto.branchIds !== undefined ? dto.branchIds : existingIds,
+          primaryBranchId:
+            dto.primaryBranchId !== undefined
+              ? dto.primaryBranchId
+              : dto.branchId !== undefined
+                ? dto.branchId
+                : (current?.primaryBranchId ?? current?.branchId ?? null),
+          branchId: dto.branchId,
+        }),
+      );
       await assertBranchesInOrg(
         branchAccess.branchIds,
         requireOrganizationId(actor.organizationId),
       );
+      if (branchAccess.branchIds.length > 1) {
+        await assertFeature(
+          requireOrganizationId(actor.organizationId),
+          "multiBranch",
+        );
+      }
     }
 
     const updateData: Prisma.UserUpdateInput = {
@@ -508,6 +536,10 @@ class UserService {
 
     const agentRoleId = await getDefaultOrgRoleId(organizationId, "agent");
 
+    const defaultBranch = await ensureDefaultBranch(organizationId, {
+      branchIds: [],
+      primaryBranchId: null,
+    });
     const result = await prisma.$transaction(async (tx) => {
       await assertCanAddAgent(organizationId, dto.technicians.length, tx);
       const counter = await tx.idCounter.upsert({
@@ -544,10 +576,22 @@ class UserService {
             dob: t.dob,
             organizationId,
             orgRoleId: agentRoleId ?? undefined,
+            branchId: defaultBranch.primaryBranchId,
           };
         }),
       );
-      return tx.user.createMany({ data: records });
+      const created = await tx.user.createManyAndReturn({
+        data: records,
+        select: { id: true },
+      });
+      await tx.branchMembership.createMany({
+        data: created.map(({ id }) => ({
+          userId: id,
+          branchId: defaultBranch.primaryBranchId!,
+          isPrimary: true,
+        })),
+      });
+      return { count: created.length };
     });
 
     void AuditService.log({

@@ -16,6 +16,38 @@ import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { requireOrganizationId } from "@/lib/planLimits.mts";
+import { getActorBranchIds, resolveTicketVisibility } from "@/lib/ticketAccess.mts";
+import { prisma } from "@/lib/prisma.mts";
+
+type ReportBranchScope = string | string[] | null;
+
+async function resolveReportBranchScope(
+  actor: JWTPayload,
+  requestedBranchId?: string,
+): Promise<ReportBranchScope> {
+  const organizationId = requireOrganizationId(actor.organizationId);
+  const visibility = resolveTicketVisibility(actor);
+  if (visibility === "BRANCH") {
+    const allowedIds = await getActorBranchIds(actor);
+    if (requestedBranchId && requestedBranchId !== "all") {
+      if (!allowedIds.includes(requestedBranchId)) {
+        throw new AppError("You do not have access to this branch", 403);
+      }
+      return requestedBranchId;
+    }
+    return allowedIds;
+  }
+
+  if (requestedBranchId && requestedBranchId !== "all") {
+    const branch = await prisma.branch.findFirst({
+      where: { id: requestedBranchId, organizationId },
+      select: { id: true },
+    });
+    if (!branch) throw new AppError("Branch not found", 404);
+    return requestedBranchId;
+  }
+  return null;
+}
 
 function resolvePeriod(query: {
   preset?: string;
@@ -44,11 +76,12 @@ class ReportsService {
   ): Promise<OverviewReportResponse> {
     const { from, to } = resolvePeriod(query);
     const organizationId = requireOrganizationId(actor.organizationId);
+    const branchScope = await resolveReportBranchScope(actor, query.branchId);
     const data = await reportsRepository.getOverviewReport(
       from,
       to,
       organizationId,
-      query.branchId && query.branchId !== "all" ? query.branchId : null,
+      branchScope,
     );
     return { type: "overview", data };
   }
@@ -60,8 +93,7 @@ class ReportsService {
   ): Promise<TechReportResponse> {
     const { from, to } = resolvePeriod(query);
     const organizationId = requireOrganizationId(actor.organizationId);
-    const branchId =
-      query.branchId && query.branchId !== "all" ? query.branchId : null;
+    const branchId = await resolveReportBranchScope(actor, query.branchId);
 
     if (query.technicianId) {
       const data = await reportsRepository.getTechnicianDetail(
@@ -114,8 +146,7 @@ class ReportsService {
   ): Promise<CustomerReportResponse> {
     const { from, to } = resolvePeriod(query);
     const organizationId = requireOrganizationId(actor.organizationId);
-    const branchId =
-      query.branchId && query.branchId !== "all" ? query.branchId : null;
+    const branchId = await resolveReportBranchScope(actor, query.branchId);
 
     if (query.customerId) {
       const data = await reportsRepository.getCustomerDetail(
@@ -162,11 +193,13 @@ class ReportsService {
   ): Promise<TechReportResponse> {
     const { from, to } = resolvePeriod(query);
     const organizationId = requireOrganizationId(actor.organizationId);
+    const branchScope = await resolveReportBranchScope(actor, query.branchId);
     const data = await reportsRepository.getTechnicianDetail(
       technicianId,
       from,
       to,
       organizationId,
+      branchScope,
     );
     if (!data) throw new AppError("Not found", 404);
     return { type: "detail", data };

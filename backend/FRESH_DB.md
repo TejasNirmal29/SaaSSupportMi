@@ -9,14 +9,16 @@ This product uses a **clean schema** — drop and recreate when upgrading from o
 | **Users** | Single `users` table: `PLATFORM_SUPER_ADMIN`, `ORG_ADMIN`, `EMPLOYEE` |
 | **Removed** | `technicians`, `tech_notifications`, warranty/expense legacy modules |
 | **Org roles** | `org_roles` with permissions + `ticketVisibility` per organization |
-| **Org structure** | `departments`, `teams`, `branches`, `team_members` |
-| **Tickets** | `assigneeId` → `users`; comments; attachments; soft delete; `slaDueAt` |
+| **Org structure** | `departments`, `branches`, multi-branch user memberships |
+| **Tickets** | Required branch + `assigneeId` → `users`; comments; attachments; soft delete; `slaDueAt` |
 | **Helpdesk** | Org `settings.tickets` (SLA hours), saved views, canned responses |
 | **Notifications** | One `notifications` table for all org members |
 | Plans | Basic / Business / Enterprise |
 | Tenancy | `organizationId` on all tenant tables |
 
 **Out of scope for now:** external customer portal, vendor assignment.
+
+Existing organizations receive a `Head Office` branch during the branch migrations. Existing users are assigned a primary membership, and legacy tickets are backfilled to their requester's/creator's branch (or the organization HQ) before `tickets.branchId` becomes required.
 
 Init migration: `backend/prisma/migrations/20260719200000_saas_tenancy/`  
 RBAC / org-structure migration: `backend/prisma/migrations/20260722120000_enterprise_rbac/`

@@ -8,6 +8,7 @@ import AuditService from "@/utils/audit.service.mts";
 import MailService from "@/utils/mailer.mts";
 import { prisma } from "@/lib/prisma.mts";
 import { requireOrganizationId, assertFeature, hasFeature } from "@/lib/planLimits.mts";
+import { assertUserBelongsToBranch } from "@/lib/ticketAccess.mts";
 import ticketRepository from "../repository.mts";
 import { mapTicketRowToApi } from "../interface.mts";
 import type { ITicket } from "../interface.mts";
@@ -61,6 +62,20 @@ export async function assignTechnician(
   });
   if (newAssignees.length !== newAssigneeIds.length) {
     throw new AppError("One or more users not found or inactive", 404);
+  }
+  if (ticket.branchId) {
+    const branch = await prisma.branch.findFirst({
+      where: { id: ticket.branchId, organizationId, isActive: true },
+      select: { id: true },
+    });
+    if (!branch) {
+      throw new AppError("Tickets in inactive branches cannot be reassigned", 409);
+    }
+    await Promise.all(
+      newAssigneeIds.map((assigneeId) =>
+        assertUserBelongsToBranch(assigneeId, organizationId, ticket.branchId!),
+      ),
+    );
   }
 
   const updated = await prisma.$transaction(async (tx) => {

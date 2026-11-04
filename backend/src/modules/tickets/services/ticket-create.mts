@@ -23,6 +23,10 @@ import {
   assertFeature,
 } from "@/lib/planLimits.mts";
 import {
+  assertActorCanUseBranch,
+  assertUserBelongsToBranch,
+} from "@/lib/ticketAccess.mts";
+import {
   computeSlaDueAt,
   parseTicketOrgSettings,
 } from "@/lib/ticket-settings.mts";
@@ -113,10 +117,11 @@ export async function createTicket(
 
   if (dto.branchId) {
     const branch = await prisma.branch.findFirst({
-      where: { id: dto.branchId, organizationId },
+      where: { id: dto.branchId, organizationId, isActive: true },
       select: { id: true },
     });
     if (!branch) throw new AppError("Branch not found", 404);
+    await assertActorCanUseBranch(actor, dto.branchId);
   }
 
   // Default new tickets to the creator's primary branch when none selected
@@ -135,6 +140,34 @@ export async function createTicket(
     });
     resolvedBranchId =
       creator?.branchMemberships?.[0]?.branchId ?? creator?.branchId ?? null;
+  }
+  if (!resolvedBranchId) {
+    const activeBranches = await prisma.branch.findMany({
+      where: { organizationId, isActive: true },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, code: true },
+    });
+    const defaultBranch =
+      activeBranches.find((branch) => branch.code === "HQ") ??
+      activeBranches[0] ??
+      null;
+    resolvedBranchId = defaultBranch?.id ?? null;
+  }
+  if (!resolvedBranchId) {
+    throw new AppError("Create an active branch before opening tickets", 409);
+  }
+  const resolvedBranch = await prisma.branch.findFirst({
+    where: { id: resolvedBranchId, organizationId, isActive: true },
+    select: { id: true },
+  });
+  if (!resolvedBranch) {
+    throw new AppError("Ticket branch is inactive or unavailable", 422);
+  }
+  if (resolvedBranchId) {
+    await assertActorCanUseBranch(actor, resolvedBranchId);
+  }
+  if (requestedByUserId && resolvedBranchId) {
+    await assertUserBelongsToBranch(requestedByUserId, organizationId, resolvedBranchId);
   }
 
   const isTech = actor.role === Role.EMPLOYEE;
@@ -163,6 +196,13 @@ export async function createTicket(
       throw new AppError(
         `Assignee(s) not found or inactive: ${missingIds.join(", ")}`,
         404,
+      );
+    }
+    if (resolvedBranchId) {
+      await Promise.all(
+        Array.from(techsToAssign).map((assigneeId) =>
+          assertUserBelongsToBranch(assigneeId, organizationId, resolvedBranchId!),
+        ),
       );
     }
   }

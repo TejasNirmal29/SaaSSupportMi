@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 const nameField = z.string().trim().min(2).max(100);
+// Branch IDs may be legacy UUIDs from the data backfill or Prisma CUIDs.
+const branchIdField = z.string().min(1).max(64);
 
 const phoneField = z
   .string()
@@ -41,9 +43,9 @@ export const CreateUserDto = z.object({
   orgRoleId: z.string().min(1, "Role & permissions assignment is required"),
   departmentId: z.string().cuid().optional().nullable(),
   /** @deprecated Prefer primaryBranchId + branchIds */
-  branchId: z.string().cuid().optional().nullable(),
-  primaryBranchId: z.string().cuid().optional().nullable(),
-  branchIds: z.array(z.string().cuid()).optional(),
+  branchId: branchIdField.optional().nullable(),
+  primaryBranchId: branchIdField.optional().nullable(),
+  branchIds: z.array(branchIdField).optional(),
 
   panNumber: panField
     .optional()
@@ -71,9 +73,9 @@ export const UpdateUserDto = z
     orgRoleId: z.string().min(1).optional(),
     departmentId: z.string().cuid().optional().nullable(),
     /** @deprecated Prefer primaryBranchId + branchIds */
-    branchId: z.string().cuid().optional().nullable(),
-    primaryBranchId: z.string().cuid().optional().nullable(),
-    branchIds: z.array(z.string().cuid()).optional(),
+    branchId: branchIdField.optional().nullable(),
+    primaryBranchId: branchIdField.optional().nullable(),
+    branchIds: z.array(branchIdField).optional(),
 
     panNumber: panField.optional().nullable(),
     address: optionalString,

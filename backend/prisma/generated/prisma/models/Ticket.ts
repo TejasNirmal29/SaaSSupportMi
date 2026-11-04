@@ -335,7 +335,7 @@ export type TicketGroupByOutputType = {
   requestedByUserId: string | null
   assignedById: string | null
   departmentId: string | null
-  branchId: string | null
+  branchId: string
   resolution: string | null
   proofPhotoUrls: string[]
   dueAt: Date | null
@@ -393,7 +393,7 @@ export type TicketWhereInput = {
   requestedByUserId?: Prisma.StringNullableFilter<"Ticket"> | string | null
   assignedById?: Prisma.StringNullableFilter<"Ticket"> | string | null
   departmentId?: Prisma.StringNullableFilter<"Ticket"> | string | null
-  branchId?: Prisma.StringNullableFilter<"Ticket"> | string | null
+  branchId?: Prisma.StringFilter<"Ticket"> | string
   resolution?: Prisma.StringNullableFilter<"Ticket"> | string | null
   proofPhotoUrls?: Prisma.StringNullableListFilter<"Ticket">
   dueAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
@@ -417,7 +417,7 @@ export type TicketWhereInput = {
   requestedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   assignedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
-  branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   deletedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   restoredByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -447,7 +447,7 @@ export type TicketOrderByWithRelationInput = {
   requestedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedById?: Prisma.SortOrderInput | Prisma.SortOrder
   departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
-  branchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   resolution?: Prisma.SortOrderInput | Prisma.SortOrder
   proofPhotoUrls?: Prisma.SortOrder
   dueAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -505,7 +505,7 @@ export type TicketWhereUniqueInput = Prisma.AtLeast<{
   requestedByUserId?: Prisma.StringNullableFilter<"Ticket"> | string | null
   assignedById?: Prisma.StringNullableFilter<"Ticket"> | string | null
   departmentId?: Prisma.StringNullableFilter<"Ticket"> | string | null
-  branchId?: Prisma.StringNullableFilter<"Ticket"> | string | null
+  branchId?: Prisma.StringFilter<"Ticket"> | string
   resolution?: Prisma.StringNullableFilter<"Ticket"> | string | null
   proofPhotoUrls?: Prisma.StringNullableListFilter<"Ticket">
   dueAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
@@ -529,7 +529,7 @@ export type TicketWhereUniqueInput = Prisma.AtLeast<{
   requestedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   assignedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
-  branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   deletedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   restoredByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -559,7 +559,7 @@ export type TicketOrderByWithAggregationInput = {
   requestedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedById?: Prisma.SortOrderInput | Prisma.SortOrder
   departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
-  branchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   resolution?: Prisma.SortOrderInput | Prisma.SortOrder
   proofPhotoUrls?: Prisma.SortOrder
   dueAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -602,7 +602,7 @@ export type TicketScalarWhereWithAggregatesInput = {
   requestedByUserId?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   assignedById?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   departmentId?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
-  branchId?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
+  branchId?: Prisma.StringWithAggregatesFilter<"Ticket"> | string
   resolution?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   proofPhotoUrls?: Prisma.StringNullableListFilter<"Ticket">
   dueAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Ticket"> | Date | string | null
@@ -652,7 +652,7 @@ export type TicketCreateInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -682,7 +682,7 @@ export type TicketUncheckedCreateInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -738,7 +738,7 @@ export type TicketUpdateInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -768,7 +768,7 @@ export type TicketUncheckedUpdateInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -811,7 +811,7 @@ export type TicketCreateManyInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -874,7 +874,7 @@ export type TicketUncheckedUpdateManyInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1634,7 +1634,7 @@ export type TicketCreateWithoutOrganizationInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -1663,7 +1663,7 @@ export type TicketUncheckedCreateWithoutOrganizationInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -1735,7 +1735,7 @@ export type TicketScalarWhereInput = {
   requestedByUserId?: Prisma.StringNullableFilter<"Ticket"> | string | null
   assignedById?: Prisma.StringNullableFilter<"Ticket"> | string | null
   departmentId?: Prisma.StringNullableFilter<"Ticket"> | string | null
-  branchId?: Prisma.StringNullableFilter<"Ticket"> | string | null
+  branchId?: Prisma.StringFilter<"Ticket"> | string
   resolution?: Prisma.StringNullableFilter<"Ticket"> | string | null
   proofPhotoUrls?: Prisma.StringNullableListFilter<"Ticket">
   dueAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
@@ -1784,7 +1784,7 @@ export type TicketCreateWithoutDepartmentInput = {
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -1813,7 +1813,7 @@ export type TicketUncheckedCreateWithoutDepartmentInput = {
   assigneeId?: string | null
   requestedByUserId?: string | null
   assignedById?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -2005,7 +2005,7 @@ export type TicketCreateWithoutCreatedByUserInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
@@ -2034,7 +2034,7 @@ export type TicketUncheckedCreateWithoutCreatedByUserInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -2098,7 +2098,7 @@ export type TicketCreateWithoutAssigneeInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -2127,7 +2127,7 @@ export type TicketUncheckedCreateWithoutAssigneeInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -2192,7 +2192,7 @@ export type TicketCreateWithoutRequestedByUserInput = {
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -2221,7 +2221,7 @@ export type TicketUncheckedCreateWithoutRequestedByUserInput = {
   assigneeId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -2286,7 +2286,7 @@ export type TicketCreateWithoutAssignedByInput = {
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTicketsInput
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -2315,7 +2315,7 @@ export type TicketUncheckedCreateWithoutAssignedByInput = {
   assigneeId?: string | null
   requestedByUserId?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -2381,7 +2381,7 @@ export type TicketCreateWithoutDeletedByUserInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
@@ -2410,7 +2410,7 @@ export type TicketUncheckedCreateWithoutDeletedByUserInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -2475,7 +2475,7 @@ export type TicketCreateWithoutRestoredByUserInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutTicketInput
@@ -2504,7 +2504,7 @@ export type TicketUncheckedCreateWithoutRestoredByUserInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -2664,7 +2664,7 @@ export type TicketCreateWithoutCustomerInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -2693,7 +2693,7 @@ export type TicketUncheckedCreateWithoutCustomerInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -2774,7 +2774,7 @@ export type TicketCreateWithoutCategoryInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -2803,7 +2803,7 @@ export type TicketUncheckedCreateWithoutCategoryInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -2885,7 +2885,7 @@ export type TicketCreateWithoutCommentsInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -2914,7 +2914,7 @@ export type TicketUncheckedCreateWithoutCommentsInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -2985,7 +2985,7 @@ export type TicketUpdateWithoutCommentsInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -3014,7 +3014,7 @@ export type TicketUncheckedUpdateWithoutCommentsInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3069,7 +3069,7 @@ export type TicketCreateWithoutAttachmentsInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -3098,7 +3098,7 @@ export type TicketUncheckedCreateWithoutAttachmentsInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -3169,7 +3169,7 @@ export type TicketUpdateWithoutAttachmentsInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -3198,7 +3198,7 @@ export type TicketUncheckedUpdateWithoutAttachmentsInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3253,7 +3253,7 @@ export type TicketCreateWithoutTicketAssignmentsInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -3282,7 +3282,7 @@ export type TicketUncheckedCreateWithoutTicketAssignmentsInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -3353,7 +3353,7 @@ export type TicketUpdateWithoutTicketAssignmentsInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -3382,7 +3382,7 @@ export type TicketUncheckedUpdateWithoutTicketAssignmentsInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3437,7 +3437,7 @@ export type TicketCreateWithoutStatusHistoryInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -3466,7 +3466,7 @@ export type TicketUncheckedCreateWithoutStatusHistoryInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -3537,7 +3537,7 @@ export type TicketUpdateWithoutStatusHistoryInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -3566,7 +3566,7 @@ export type TicketUncheckedUpdateWithoutStatusHistoryInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3621,7 +3621,7 @@ export type TicketCreateWithoutEscalationsInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -3650,7 +3650,7 @@ export type TicketUncheckedCreateWithoutEscalationsInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -3721,7 +3721,7 @@ export type TicketUpdateWithoutEscalationsInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -3750,7 +3750,7 @@ export type TicketUncheckedUpdateWithoutEscalationsInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3805,7 +3805,7 @@ export type TicketCreateWithoutAuditLogsInput = {
   requestedByUser?: Prisma.UserCreateNestedOneWithoutRequestedTicketsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutTicketsAssignedByMeInput
   department?: Prisma.DepartmentCreateNestedOneWithoutTicketsInput
-  branch?: Prisma.BranchCreateNestedOneWithoutTicketsInput
+  branch: Prisma.BranchCreateNestedOneWithoutTicketsInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedTicketsInput
   deletedByUser?: Prisma.UserCreateNestedOneWithoutDeletedTicketsInput
   restoredByUser?: Prisma.UserCreateNestedOneWithoutRestoredTicketsInput
@@ -3834,7 +3834,7 @@ export type TicketUncheckedCreateWithoutAuditLogsInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -3905,7 +3905,7 @@ export type TicketUpdateWithoutAuditLogsInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -3934,7 +3934,7 @@ export type TicketUncheckedUpdateWithoutAuditLogsInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3975,7 +3975,7 @@ export type TicketCreateManyOrganizationInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -4024,7 +4024,7 @@ export type TicketUpdateWithoutOrganizationInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -4053,7 +4053,7 @@ export type TicketUncheckedUpdateWithoutOrganizationInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4095,7 +4095,7 @@ export type TicketUncheckedUpdateManyWithoutOrganizationInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4131,7 +4131,7 @@ export type TicketCreateManyDepartmentInput = {
   assigneeId?: string | null
   requestedByUserId?: string | null
   assignedById?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -4180,7 +4180,7 @@ export type TicketUpdateWithoutDepartmentInput = {
   assignee?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -4209,7 +4209,7 @@ export type TicketUncheckedUpdateWithoutDepartmentInput = {
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4251,7 +4251,7 @@ export type TicketUncheckedUpdateManyWithoutDepartmentInput = {
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4444,7 +4444,7 @@ export type TicketCreateManyCreatedByUserInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -4479,7 +4479,7 @@ export type TicketCreateManyAssigneeInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -4515,7 +4515,7 @@ export type TicketCreateManyRequestedByUserInput = {
   assigneeId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -4551,7 +4551,7 @@ export type TicketCreateManyAssignedByInput = {
   assigneeId?: string | null
   requestedByUserId?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -4588,7 +4588,7 @@ export type TicketCreateManyDeletedByUserInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -4624,7 +4624,7 @@ export type TicketCreateManyRestoredByUserInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -4673,7 +4673,7 @@ export type TicketUpdateWithoutCreatedByUserInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
@@ -4702,7 +4702,7 @@ export type TicketUncheckedUpdateWithoutCreatedByUserInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4744,7 +4744,7 @@ export type TicketUncheckedUpdateManyWithoutCreatedByUserInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4792,7 +4792,7 @@ export type TicketUpdateWithoutAssigneeInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -4821,7 +4821,7 @@ export type TicketUncheckedUpdateWithoutAssigneeInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4863,7 +4863,7 @@ export type TicketUncheckedUpdateManyWithoutAssigneeInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4912,7 +4912,7 @@ export type TicketUpdateWithoutRequestedByUserInput = {
   assignee?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -4941,7 +4941,7 @@ export type TicketUncheckedUpdateWithoutRequestedByUserInput = {
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4983,7 +4983,7 @@ export type TicketUncheckedUpdateManyWithoutRequestedByUserInput = {
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5032,7 +5032,7 @@ export type TicketUpdateWithoutAssignedByInput = {
   assignee?: Prisma.UserUpdateOneWithoutAssignedTicketsNestedInput
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -5061,7 +5061,7 @@ export type TicketUncheckedUpdateWithoutAssignedByInput = {
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5103,7 +5103,7 @@ export type TicketUncheckedUpdateManyWithoutAssignedByInput = {
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5153,7 +5153,7 @@ export type TicketUpdateWithoutDeletedByUserInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
@@ -5182,7 +5182,7 @@ export type TicketUncheckedUpdateWithoutDeletedByUserInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5224,7 +5224,7 @@ export type TicketUncheckedUpdateManyWithoutDeletedByUserInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5273,7 +5273,7 @@ export type TicketUpdateWithoutRestoredByUserInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutTicketNestedInput
@@ -5302,7 +5302,7 @@ export type TicketUncheckedUpdateWithoutRestoredByUserInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5344,7 +5344,7 @@ export type TicketUncheckedUpdateManyWithoutRestoredByUserInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5379,7 +5379,7 @@ export type TicketCreateManyCustomerInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -5428,7 +5428,7 @@ export type TicketUpdateWithoutCustomerInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -5457,7 +5457,7 @@ export type TicketUncheckedUpdateWithoutCustomerInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5499,7 +5499,7 @@ export type TicketUncheckedUpdateManyWithoutCustomerInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5535,7 +5535,7 @@ export type TicketCreateManyCategoryInput = {
   requestedByUserId?: string | null
   assignedById?: string | null
   departmentId?: string | null
-  branchId?: string | null
+  branchId: string
   resolution?: string | null
   proofPhotoUrls?: Prisma.TicketCreateproofPhotoUrlsInput | string[]
   dueAt?: Date | string | null
@@ -5584,7 +5584,7 @@ export type TicketUpdateWithoutCategoryInput = {
   requestedByUser?: Prisma.UserUpdateOneWithoutRequestedTicketsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutTicketsAssignedByMeNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutTicketsNestedInput
-  branch?: Prisma.BranchUpdateOneWithoutTicketsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutTicketsNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedTicketsNestedInput
   deletedByUser?: Prisma.UserUpdateOneWithoutDeletedTicketsNestedInput
   restoredByUser?: Prisma.UserUpdateOneWithoutRestoredTicketsNestedInput
@@ -5613,7 +5613,7 @@ export type TicketUncheckedUpdateWithoutCategoryInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5655,7 +5655,7 @@ export type TicketUncheckedUpdateManyWithoutCategoryInput = {
   requestedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofPhotoUrls?: Prisma.TicketUpdateproofPhotoUrlsInput | string[]
   dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5792,7 +5792,7 @@ export type TicketSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   requestedByUser?: boolean | Prisma.Ticket$requestedByUserArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
   department?: boolean | Prisma.Ticket$departmentArgs<ExtArgs>
-  branch?: boolean | Prisma.Ticket$branchArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   deletedByUser?: boolean | Prisma.Ticket$deletedByUserArgs<ExtArgs>
   restoredByUser?: boolean | Prisma.Ticket$restoredByUserArgs<ExtArgs>
@@ -5847,7 +5847,7 @@ export type TicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   requestedByUser?: boolean | Prisma.Ticket$requestedByUserArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
   department?: boolean | Prisma.Ticket$departmentArgs<ExtArgs>
-  branch?: boolean | Prisma.Ticket$branchArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   deletedByUser?: boolean | Prisma.Ticket$deletedByUserArgs<ExtArgs>
   restoredByUser?: boolean | Prisma.Ticket$restoredByUserArgs<ExtArgs>
@@ -5895,7 +5895,7 @@ export type TicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   requestedByUser?: boolean | Prisma.Ticket$requestedByUserArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
   department?: boolean | Prisma.Ticket$departmentArgs<ExtArgs>
-  branch?: boolean | Prisma.Ticket$branchArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   deletedByUser?: boolean | Prisma.Ticket$deletedByUserArgs<ExtArgs>
   restoredByUser?: boolean | Prisma.Ticket$restoredByUserArgs<ExtArgs>
@@ -5947,7 +5947,7 @@ export type TicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   requestedByUser?: boolean | Prisma.Ticket$requestedByUserArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
   department?: boolean | Prisma.Ticket$departmentArgs<ExtArgs>
-  branch?: boolean | Prisma.Ticket$branchArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   deletedByUser?: boolean | Prisma.Ticket$deletedByUserArgs<ExtArgs>
   restoredByUser?: boolean | Prisma.Ticket$restoredByUserArgs<ExtArgs>
@@ -5967,7 +5967,7 @@ export type TicketIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   requestedByUser?: boolean | Prisma.Ticket$requestedByUserArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
   department?: boolean | Prisma.Ticket$departmentArgs<ExtArgs>
-  branch?: boolean | Prisma.Ticket$branchArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   deletedByUser?: boolean | Prisma.Ticket$deletedByUserArgs<ExtArgs>
   restoredByUser?: boolean | Prisma.Ticket$restoredByUserArgs<ExtArgs>
@@ -5980,7 +5980,7 @@ export type TicketIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   requestedByUser?: boolean | Prisma.Ticket$requestedByUserArgs<ExtArgs>
   assignedBy?: boolean | Prisma.Ticket$assignedByArgs<ExtArgs>
   department?: boolean | Prisma.Ticket$departmentArgs<ExtArgs>
-  branch?: boolean | Prisma.Ticket$branchArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.Ticket$createdByUserArgs<ExtArgs>
   deletedByUser?: boolean | Prisma.Ticket$deletedByUserArgs<ExtArgs>
   restoredByUser?: boolean | Prisma.Ticket$restoredByUserArgs<ExtArgs>
@@ -5996,7 +5996,7 @@ export type $TicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     requestedByUser: Prisma.$UserPayload<ExtArgs> | null
     assignedBy: Prisma.$UserPayload<ExtArgs> | null
     department: Prisma.$DepartmentPayload<ExtArgs> | null
-    branch: Prisma.$BranchPayload<ExtArgs> | null
+    branch: Prisma.$BranchPayload<ExtArgs>
     createdByUser: Prisma.$UserPayload<ExtArgs> | null
     deletedByUser: Prisma.$UserPayload<ExtArgs> | null
     restoredByUser: Prisma.$UserPayload<ExtArgs> | null
@@ -6025,7 +6025,7 @@ export type $TicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     requestedByUserId: string | null
     assignedById: string | null
     departmentId: string | null
-    branchId: string | null
+    branchId: string
     resolution: string | null
     proofPhotoUrls: string[]
     dueAt: Date | null
@@ -6446,7 +6446,7 @@ export interface Prisma__TicketClient<T, Null = never, ExtArgs extends runtime.T
   requestedByUser<T extends Prisma.Ticket$requestedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$requestedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignedBy<T extends Prisma.Ticket$assignedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$assignedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   department<T extends Prisma.Ticket$departmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$departmentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  branch<T extends Prisma.Ticket$branchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$branchArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdByUser<T extends Prisma.Ticket$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   deletedByUser<T extends Prisma.Ticket$deletedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$deletedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   restoredByUser<T extends Prisma.Ticket$restoredByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ticket$restoredByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -7031,25 +7031,6 @@ export type Ticket$departmentArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.DepartmentInclude<ExtArgs> | null
   where?: Prisma.DepartmentWhereInput
-}
-
-/**
- * Ticket.branch
- */
-export type Ticket$branchArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Branch
-   */
-  select?: Prisma.BranchSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Branch
-   */
-  omit?: Prisma.BranchOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.BranchInclude<ExtArgs> | null
-  where?: Prisma.BranchWhereInput
 }
 
 /**

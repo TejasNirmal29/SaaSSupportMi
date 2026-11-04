@@ -1,6 +1,8 @@
 import type { Prisma, TicketVisibility } from "@prisma/client.ts";
 import type { JWTPayload } from "@/lib/jwt.mts";
+import { prisma } from "@/lib/prisma.mts";
 import { requireOrganizationId } from "@/lib/planLimits.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
 import {
   defaultTicketVisibilityForRole,
   isOrgAdmin,
@@ -49,6 +51,65 @@ function resolveBranchIds(extras?: TicketAccessExtras): string[] {
   return [];
 }
 
+/** Active branch memberships for a tenant user, with the legacy primary field
+ * included during the membership-table rollout. */
+export async function getActorBranchIds(actor: JWTPayload): Promise<string[]> {
+  const organizationId = requireOrganizationId(actor.organizationId);
+  const user = await prisma.user.findFirst({
+    where: { id: actor.id, organizationId, isActive: true },
+    select: {
+      branchId: true,
+      branch: { select: { id: true, isActive: true, organizationId: true } },
+      branchMemberships: {
+        where: { branch: { organizationId, isActive: true } },
+        select: { branchId: true },
+      },
+    },
+  });
+  if (!user) return [];
+  return [
+    ...new Set([
+      ...user.branchMemberships.map((membership) => membership.branchId),
+      ...(user.branch?.isActive && user.branch.organizationId === organizationId
+        ? [user.branchId!]
+        : []),
+    ]),
+  ];
+}
+
+export async function assertActorCanUseBranch(
+  actor: JWTPayload,
+  branchId: string,
+): Promise<void> {
+  if (resolveTicketVisibility(actor) !== "BRANCH") return;
+  const branchIds = await getActorBranchIds(actor);
+  if (!branchIds.includes(branchId)) {
+    throw new AppError("You do not have access to this branch", 403);
+  }
+}
+
+export async function assertUserBelongsToBranch(
+  userId: string,
+  organizationId: string,
+  branchId: string,
+): Promise<void> {
+  const user = await prisma.user.findFirst({
+    where: {
+      id: userId,
+      organizationId,
+      isActive: true,
+      OR: [
+        { branchId },
+        { branchMemberships: { some: { branchId } } },
+      ],
+    },
+    select: { id: true },
+  });
+  if (!user) {
+    throw new AppError("User must be an active member of the ticket branch", 422);
+  }
+}
+
 /**
  * Prisma where-fragment for ticket lists/stats.
  * Always includes organizationId. Visibility further restricts rows.
@@ -79,10 +140,9 @@ export function buildTicketAccessWhere(
       const branchIds = resolveBranchIds(extras);
       return {
         ...base,
-        OR: [
-          ...mine,
-          ...(branchIds.length ? [{ branchId: { in: branchIds } }] : []),
-        ],
+        // BRANCH is a hard data boundary. Ownership or assignment must not
+        // expose a ticket from a branch the user is not a member of.
+        branchId: { in: branchIds },
       };
     }
     default:

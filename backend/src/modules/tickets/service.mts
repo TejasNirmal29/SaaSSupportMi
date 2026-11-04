@@ -20,7 +20,12 @@ import { requireOrganizationId, hasFeature, decrementStorageUsed } from "@/lib/p
 import { BASE_DIR } from "@/middlewares/upload.mts";
 import fs from "fs";
 import path from "path";
-import { buildTicketAccessWhere } from "@/lib/ticketAccess.mts";
+import {
+  assertActorCanUseBranch,
+  assertUserBelongsToBranch,
+  buildTicketAccessWhere,
+  getActorBranchIds,
+} from "@/lib/ticketAccess.mts";
 import {
   computeSlaDueAt,
   parseTicketOrgSettings,
@@ -38,25 +43,27 @@ import * as commentsModule from "./services/ticket-comments.mts";
 import * as attachmentsModule from "./services/ticket-attachments.mts";
 
 async function loadActorStructureExtras(actor: JWTPayload) {
+  const actorBranchIds = await getActorBranchIds(actor);
   const user = await prisma.user.findFirst({
-    where: { id: actor.id },
+    where: { id: actor.id, organizationId: actor.organizationId },
     select: {
       departmentId: true,
       branchId: true,
-      branchMemberships: { select: { branchId: true, isPrimary: true } },
+      branchMemberships: {
+        where: {
+          branch: {
+            organizationId: actor.organizationId,
+            isActive: true,
+          },
+        },
+        select: { branchId: true, isPrimary: true },
+      },
     },
   });
-  const membershipIds = (user?.branchMemberships ?? []).map((m) => m.branchId);
-  const branchIds = [
-    ...new Set(
-      [...membershipIds, ...(user?.branchId ? [user.branchId] : [])].filter(
-        Boolean,
-      ),
-    ),
-  ];
+  const branchIds = actorBranchIds;
   const primary =
     user?.branchMemberships?.find((m) => m.isPrimary)?.branchId ??
-    user?.branchId ??
+    (user?.branchId && branchIds.includes(user.branchId) ? user.branchId : null) ??
     branchIds[0] ??
     null;
   return {
@@ -144,10 +151,24 @@ class TicketService {
 
     if (dto.branchId) {
       const branch = await prisma.branch.findFirst({
-        where: { id: dto.branchId, organizationId },
+        where: { id: dto.branchId, organizationId, isActive: true },
         select: { id: true },
       });
       if (!branch) throw new AppError("Branch not found", 404);
+      await assertActorCanUseBranch(actor, dto.branchId);
+      if (dto.branchId !== ticket.branchId) {
+        const relatedUserIds = [
+          ticket.requestedByUserId,
+          ticket.assigneeId,
+          ...ticket.ticketAssignments.map((assignment) => assignment.assigneeId),
+        ].filter((id): id is string => Boolean(id));
+        const uniqueRelatedUserIds = [...new Set(relatedUserIds)];
+        await Promise.all(
+          uniqueRelatedUserIds.map((userId) =>
+            assertUserBelongsToBranch(userId, organizationId, dto.branchId!),
+          ),
+        );
+      }
     }
 
     const changes: Record<string, { from: unknown; to: unknown }> = {};

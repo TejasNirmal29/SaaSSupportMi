@@ -227,8 +227,8 @@ async function finalizeSignup(pendingId: string, remote: any, paymentId: string 
     });
     await seedOrgCategories(tx, organization.id);
     const roleMap = await seedOrgRoles(tx, organization.id);
-    await seedOrgStructure(tx, organization.id);
-    await tx.user.create({
+    const { branchId: mainBranchId } = await seedOrgStructure(tx, organization.id);
+    const admin = await tx.user.create({
       data: {
         name: latest.adminName,
         email: latest.adminEmail,
@@ -239,6 +239,15 @@ async function finalizeSignup(pendingId: string, remote: any, paymentId: string 
         isActive: true,
         organizationId: organization.id,
         orgRoleId: roleMap["org-owner"],
+        branchId: mainBranchId,
+      },
+      select: { id: true },
+    });
+    await tx.branchMembership.create({
+      data: {
+        userId: admin.id,
+        branchId: mainBranchId,
+        isPrimary: true,
       },
     });
     await tx.organizationSubscription.create({
