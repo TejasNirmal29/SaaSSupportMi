@@ -128,6 +128,9 @@ jobs:
     timeout-minutes: 30
     needs: build
     if: github.ref == 'refs/heads/production'
+    permissions:
+      contents: read
+      packages: read
     environment: production
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -137,7 +140,7 @@ jobs:
           RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
           RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
           RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
-          INDIA_GST_RATE_BPS: ${{ vars.INDIA_GST_RATE_BPS || '1800' }}
+          INDIA_GST_RATE_BPS: ${{ vars.INDIA_GST_RATE_BPS || secrets.INDIA_GST_RATE_BPS || '1800' }}
         run: |
           missing=()
           [[ -n "$RAZORPAY_KEY_ID" ]] || missing+=(RAZORPAY_KEY_ID)
@@ -260,7 +263,7 @@ jobs:
           RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
           RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
           RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
-          INDIA_GST_RATE_BPS: ${{ vars.INDIA_GST_RATE_BPS || '1800' }}
+          INDIA_GST_RATE_BPS: ${{ vars.INDIA_GST_RATE_BPS || secrets.INDIA_GST_RATE_BPS || '1800' }}
           BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
           BACKUP_SCHEDULE: ${{ secrets.BACKUP_SCHEDULE }}
           BACKUP_RETENTION_DAYS: ${{ secrets.BACKUP_RETENTION_DAYS }}
@@ -447,8 +450,8 @@ jobs:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262
         env:
-          GHCR_PAT: ${{ secrets.GHCR_PAT }}
-          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_PAT: ${{ github.token }}
+          GHCR_USERNAME: ${{ github.actor }}
           OWNER: ${{ needs.build.outputs.owner_lower }}
           VERSION: ${{ needs.build.outputs.version }}
           FIRST_DEPLOY: ${{ github.event.inputs.first_deploy || 'false' }}
@@ -470,6 +473,14 @@ jobs:
             BACKEND_IMG="${REGISTRY}/${OWNER}/saassupportmi-backend"
             FRONTEND_IMG="${REGISTRY}/${OWNER}/saassupportmi-frontend"
             COMPOSE="-f docker-compose.yml -f docker-compose.blue-green.yml"
+
+            DOCKER_CONFIG=$(mktemp -d)
+            export DOCKER_CONFIG
+            cleanup_docker_config() {
+              rm -f "$DOCKER_CONFIG/config.json"
+              rmdir "$DOCKER_CONFIG" 2>/dev/null || true
+            }
+            trap cleanup_docker_config EXIT
 
             echo "${GHCR_PAT}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
 
