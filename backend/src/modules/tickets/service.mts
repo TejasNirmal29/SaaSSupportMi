@@ -52,7 +52,7 @@ async function loadActorStructureExtras(actor: JWTPayload) {
       branchMemberships: {
         where: {
           branch: {
-            organizationId: actor.organizationId,
+            organizationId: actor.organizationId ?? undefined,
             isActive: true,
           },
         },

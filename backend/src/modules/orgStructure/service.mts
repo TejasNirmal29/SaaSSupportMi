@@ -20,10 +20,9 @@ function requireEntity<T extends { organizationId: string }>(
   entity: T | null,
   actor: JWTPayload,
   label: string,
-): T {
+): asserts entity is T {
   if (!entity) throw new AppError(`${label} not found`, 404);
   assertOrgOwnership(entity.organizationId, actor);
-  return entity;
 }
 
 /** Managers must belong to the same organization (prevents cross-tenant FK). */

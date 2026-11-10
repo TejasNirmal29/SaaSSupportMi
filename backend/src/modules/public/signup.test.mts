@@ -74,6 +74,7 @@ function transactionClient() {
     enterpriseQuoteRequest: { create: mocks.quoteCreate },
     notification: { createMany: mocks.notificationCreateMany },
     organizationSubscription: { create: mocks.subscriptionCreate },
+    branchMembership: { create: vi.fn().mockResolvedValue({}) },
   };
 }
 
@@ -106,7 +107,7 @@ describe("public signup billing recovery", () => {
     mocks.verifyPlan.mockResolvedValue({ id: tax.razorpayPlanId });
     mocks.seedCategories.mockResolvedValue(undefined);
     mocks.seedRoles.mockResolvedValue({ "org-owner": "role-owner" });
-    mocks.seedStructure.mockResolvedValue(undefined);
+    mocks.seedStructure.mockResolvedValue({ departmentId: "dept-1", branchId: "branch-1" });
   });
 
   it("persists the pending signup before opening a Razorpay subscription and claims its trial", async () => {

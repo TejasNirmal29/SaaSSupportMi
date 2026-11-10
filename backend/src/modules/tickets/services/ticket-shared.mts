@@ -177,7 +177,7 @@ export async function fetchAndAuthorizeTicket(
         branchMemberships: {
           where: {
             branch: {
-              organizationId: actor.organizationId,
+              organizationId: actor.organizationId ?? undefined,
               isActive: true,
             },
           },

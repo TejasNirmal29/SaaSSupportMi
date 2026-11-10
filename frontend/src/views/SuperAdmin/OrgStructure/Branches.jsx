@@ -75,9 +75,16 @@ export default function BranchesPage() {
     https
       .get("/agents/options")
       .then((res) => {
-        const list = res?.data ?? [];
+        const raw = res?.data;
+        const list = Array.isArray(raw)
+          ? raw
+          : Array.isArray(raw?.data)
+            ? raw.data
+            : Array.isArray(res)
+              ? res
+              : [];
         setUserOptions(
-          (Array.isArray(list) ? list : []).map((u) => ({
+          list.map((u) => ({
             value: u.id,
             label: u.name || u.fullName,
           })),
@@ -271,7 +278,7 @@ export default function BranchesPage() {
     <ListPageLayout
       title="Branches"
       subtitle="Office locations, memberships, and ticket scope"
-      backPath={Constants.Paths.ADMIN_SETTINGS}
+      backPath={Constants.Paths.ADMIN_HOME}
       roleTag="Org Structure"
       isLoading={loading && rows.length === 0}
       isError={Boolean(error) && rows.length === 0}
