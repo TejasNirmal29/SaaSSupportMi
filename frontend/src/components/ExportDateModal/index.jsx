@@ -41,6 +41,7 @@ const ExportDateModal = ({
   onCancel,
   showLocation = false,
   cities = [],
+  extraContent = null,
 }) => {
   const [dateMode, setDateMode] = useState("preset");
   const [preset, setPreset] = useState("this_month");
@@ -285,6 +286,8 @@ const ExportDateModal = ({
             </div>
           </div>
         )}
+
+        {extraContent}
 
         {/* Summary chip */}
         <div

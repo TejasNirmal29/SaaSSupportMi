@@ -43,6 +43,7 @@ const ExportButton = ({
   showDateModal = false,
   showLocation = false,
   cities = [],
+  extraContent = null,
   formats = Object.keys(FORMAT_COLORS),
   accentColor,
 }) => {
@@ -151,6 +152,7 @@ const ExportButton = ({
         onCancel={handleModalCancel}
         showLocation={showLocation}
         cities={cities}
+        extraContent={extraContent}
       />
     </>
   );

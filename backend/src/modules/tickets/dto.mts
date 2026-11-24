@@ -152,6 +152,7 @@ export const TicketListQueryDto = z
     search: z.string().trim().optional(),
     categoryId: z.string().optional(),
     departmentId: z.string().optional(),
+    customerId: cuidField("customerId").optional(),
     branchId: z
       .string()
       .optional()
