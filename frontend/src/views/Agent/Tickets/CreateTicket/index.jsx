@@ -93,6 +93,7 @@ export default function EmployeeCreateTicket() {
   const handleChannelChange = (val) => {
     if (val === "INTERNAL") {
       form.setFieldValue("customerId", undefined);
+      form.setFieldValue("categoryId", undefined);
       form.setFieldValue("source", "INTERNAL");
     } else {
       form.setFieldValue("source", "WEB");
@@ -105,7 +106,8 @@ export default function EmployeeCreateTicket() {
         channel: values.channel,
         subject: values.subject.trim(),
         description: values.description.trim(),
-        categoryId: values.categoryId || undefined,
+        categoryId:
+          values.channel === "EXTERNAL" ? values.categoryId || undefined : undefined,
         departmentId: values.departmentId || undefined,
         branchId: values.branchId || undefined,
         priority: values.priority,
@@ -260,14 +262,16 @@ export default function EmployeeCreateTicket() {
             {/* 3 ── Classification ───────────────────────────────────────────── */}
             <SectionLabel>Classification</SectionLabel>
             <Row gutter={16}>
-              <Col xs={24} md={12}>
-                <Form.Item name="categoryId" label="Category">
-                  <TicketCategorySelect
-                    size="large"
-                    placeholder="Select category"
-                  />
-                </Form.Item>
-              </Col>
+              {channel === "EXTERNAL" && (
+                <Col xs={24} md={12}>
+                  <Form.Item name="categoryId" label="Category">
+                    <TicketCategorySelect
+                      size="large"
+                      placeholder="Select category"
+                    />
+                  </Form.Item>
+                </Col>
+              )}
               <Col xs={24} md={12}>
                 <Form.Item name="departmentId" label="Department">
                   <Select
