@@ -483,4 +483,36 @@ describe("Reports independent PostgreSQL integrity", () => {
     expect(userWb.getWorksheet("Profile")?.getCell("A1").text).toContain("Rohan Pune");
     expect(overviewWb.worksheets.map((sheet) => sheet.name)).toContain("Overview KPIs");
   });
+
+  it("handles internal tickets without customers in Overview and technician reports", async () => {
+    await prisma.ticket.create({
+      data: {
+        id: `reports_no_customer_${suffix}`,
+        ticketNo: `RA-${suffix}-internal-no-customer`,
+        subject: "Internal report regression ticket",
+        description: "An internal ticket has no customer relationship.",
+        organizationId: orgId,
+        branchId: branchA.id,
+        assigneeId: techAId,
+        createdAt: new Date("2026-11-15T12:00:00.000Z"),
+      },
+    });
+
+    const overview = await reportsService.getOverview(
+      { from, to, branchId: branchA.id } as any,
+      branchActor,
+    );
+    expect(overview.type).toBe("overview");
+
+    const technicians = await reportsService.getTechReport(
+      { from, to, branchId: branchA.id, page: 1, limit: 20 } as any,
+      branchActor,
+    );
+    expect(technicians.type).toBe("list");
+    if (technicians.type === "list") {
+      expect(technicians.summary.data.map((user) => user.technicianId)).toContain(
+        techAId,
+      );
+    }
+  });
 });

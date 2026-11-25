@@ -109,7 +109,7 @@ function buildSummary(
 async function groupTicketsByStatus(
   where: Prisma.TicketWhereInput,
   groupField: string,
-): Promise<{ key: string; status: string; _count: number }[]> {
+): Promise<{ key: string | null; status: string; _count: number }[]> {
   const rows = await prisma.ticket.groupBy({
     by: [groupField, "status"] as any,
     where,
@@ -117,7 +117,7 @@ async function groupTicketsByStatus(
     _count: { _all: true },
   });
   return (rows as any[]).map((r) => ({
-    key: r[groupField] as string,
+    key: (r[groupField] as string | null) ?? null,
     status: r.status as string,
     _count: r._count._all as number,
   }));
@@ -448,7 +448,8 @@ class ReportsRepository {
     // ── Top Customers ────────────────────────────────────────────────────────
     const custAgg = new Map<string, { status: string; _count: number }[]>();
     for (const r of topCustomerRows as any[]) {
-      const id = r.customerId as string;
+      const id = r.customerId as string | null;
+      if (id === null) continue;
       if (!custAgg.has(id)) custAgg.set(id, []);
       custAgg
         .get(id)!
@@ -695,7 +696,13 @@ class ReportsRepository {
     });
 
     const rows = await groupTicketsByStatus(tWhere, "customerId");
-    const customerIds = [...new Set(rows.map((r) => r.key))];
+    const customerIds = [
+      ...new Set(
+        rows
+          .map((r) => r.key)
+          .filter((id): id is string => id !== null),
+      ),
+    ];
 
     const customers = await prisma.customer.findMany({
       where: {
@@ -736,7 +743,7 @@ class ReportsRepository {
       .sort((a, b) => b.tickets.total - a.tickets.total);
 
     const allRows = rows
-      .filter((r) => customerMap.has(r.key))
+      .filter((r) => r.key !== null && customerMap.has(r.key))
       .map((r) => ({ status: r.status, _count: r._count }));
     const totMap = new Map<string, number>();
     for (const r of allRows)
