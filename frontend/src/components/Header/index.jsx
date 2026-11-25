@@ -139,11 +139,7 @@ const AppHeader = ({ home = false }) => {
             {home ? (
               <>
                 <span className="app-header-home__mark" aria-hidden="true">
-                  <img
-                    src="/iravya-logo.svg"
-                    alt=""
-                    className="app-header-home__logo"
-                  />
+                  <Logo size="small" className="app-header-home__logo" />
                 </span>
                 <span className="app-header-home__brand">
                   <strong>Support MI</strong>
