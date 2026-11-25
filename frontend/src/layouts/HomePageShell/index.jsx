@@ -1,8 +1,11 @@
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Flex, Typography, Grid, Card, Tooltip, Modal } from "antd";
+import { Flex, Typography, Grid, Card, Tooltip, Modal, Input, Button, Empty } from "antd";
 import {
   ClockCircleOutlined,
   ExclamationCircleOutlined,
+  SearchOutlined,
+  QuestionCircleOutlined,
 } from "@ant-design/icons";
 import Constants from "@constants";
 
@@ -10,10 +13,22 @@ const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
 const BRAND_COLOR = "var(--primary)";
-const GOLD = "var(--gold)";
 const STATUS_GREEN = "#10b981";
 const STATUS_RED = "#ef4444";
 const CLOCK_IN_ENABLED = !!Constants.APP.FEATURES.CLOCK_IN_OUT;
+const MODULE_COLORS = {
+  "new-ticket": "#7c3aed",
+  tickets: "#07899b",
+  customers: "#d97706",
+  users: "#00876c",
+  "sla-reminders": "#b45309",
+  helpdesk: "#4338ca",
+  reports: "#c45d00",
+  branches: "#059669",
+  settings: "#7c3aed",
+  "end-of-day": "#7c3aed",
+  "my-profile": "#4338ca",
+};
 
 export function HomePageShell({
   items,
@@ -24,18 +39,25 @@ export function HomePageShell({
   role,
 }) {
   const [modal, contextHolder] = Modal.useModal();
+  const [search, setSearch] = useState("");
   const screens = useBreakpoint();
   const navigate = useNavigate();
 
-  const count = items?.length || 0;
+  const filteredItems = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    if (!query) return items ?? [];
+    return (items ?? []).filter((item) =>
+      `${item.label ?? ""} ${item.desc ?? ""}`.toLocaleLowerCase().includes(query),
+    );
+  }, [items, search]);
 
   // Mobile: always 2 columns
   // Tablet (md): up to 2 columns
   // Desktop (xl): up to 3 columns
   const cols = screens.xl
-    ? Math.min(count, 3)
+    ? Math.min(filteredItems.length, 3)
     : screens.md
-      ? Math.min(count, 2)
+      ? Math.min(filteredItems.length, 2)
       : 2; // ← mobile always 2
 
   const handleCardClick = (item) => {
@@ -71,9 +93,9 @@ export function HomePageShell({
       vertical
       align="center"
       justify="center"
-      className="full-height"
+      className="full-height home-page-shell"
       style={{
-        padding: isMobile ? "56px 16px 40px" : "",
+        padding: isMobile ? "30px 16px 78px" : "32px 24px 82px",
         position: "relative",
       }}
     >
@@ -128,43 +150,55 @@ export function HomePageShell({
           </Tooltip>
         </div>
       )}
-      {/* Card grid */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: `repeat(${cols}, ${isMobile ? "1fr" : "minmax(170px, 200px)"})`,
-          gap: isMobile ? 12 : screens.md ? 32 : 20,
-          justifyContent: "center",
-          alignContent: "center",
-          width: "100%",
-          maxWidth: isMobile ? "100%" : "unset",
-        }}
-      >
-        {items.map((item) => (
-          <MenuCard
-            key={item.key}
-            item={item}
-            clockedIn={CLOCK_IN_ENABLED && clockedIn}
-            clockFeatureEnabled={CLOCK_IN_ENABLED}
-            clockOutLoading={clockOutLoading}
-            onClick={() => handleCardClick(item)}
+      <div className="home-dashboard-content">
+        <Input
+          className="home-search-input"
+          allowClear
+          size="large"
+          prefix={<SearchOutlined />}
+          placeholder="Search dashboard..."
+          aria-label="Search dashboard modules"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+
+        {filteredItems.length ? (
+          <div
+            className="home-module-grid"
+            style={{
+              gridTemplateColumns: `repeat(${cols}, ${isMobile ? "minmax(0, 1fr)" : "minmax(170px, 1fr)"})`,
+              gap: isMobile ? 12 : screens.md ? 18 : 20,
+            }}
+          >
+            {filteredItems.map((item) => (
+              <MenuCard
+                key={item.key}
+                item={{ ...item, color: MODULE_COLORS[item.key] ?? item.color }}
+                clockedIn={CLOCK_IN_ENABLED && clockedIn}
+                clockFeatureEnabled={CLOCK_IN_ENABLED}
+                clockOutLoading={clockOutLoading}
+                onClick={() => handleCardClick(item)}
+              />
+            ))}
+          </div>
+        ) : (
+          <Empty
+            className="home-search-empty"
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={`No modules match “${search.trim()}”`}
           />
-        ))}
+        )}
       </div>
 
-      {/* Powered by */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: isMobile ? 12 : 24,
-          right: isMobile ? 12 : 24,
-        }}
-      >
-        <Text style={{ fontSize: 11, color: "rgba(255,255,255,0.65)" }}>
-          Powered by{" "}
-          <span style={{ fontWeight: 600, color: GOLD }}>Iravya</span>
-        </Text>
-      </div>
+      {role === "superadmin" && (
+        <Button
+          className="home-help-button"
+          icon={<QuestionCircleOutlined />}
+          onClick={() => navigate(Constants.Paths.ADMIN_HELP_GUIDES)}
+        >
+          Help &amp; Guidelines
+        </Button>
+      )}
     </Flex>
   );
 }
@@ -191,11 +225,11 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading, clockFeatureEnabl
         textAlign: "center",
         border: showClockChrome
           ? `2px solid ${clockedIn ? STATUS_GREEN : STATUS_RED}33`
-          : "none",
-        background: "#fff",
+          : "1px solid rgba(255,255,255,0.12)",
+        background: "rgba(255,255,255,0.11)",
         boxShadow: showClockChrome
           ? `0 10px 30px ${clockedIn ? STATUS_GREEN : STATUS_RED}22`
-          : "0 10px 30px rgba(0,0,0,0.15)",
+          : "0 18px 36px rgba(28, 4, 17, 0.18)",
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
         height: "100%",
         position: "relative",
@@ -217,13 +251,13 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading, clockFeatureEnabl
         e.currentTarget.style.transform = "translateY(-6px)";
         e.currentTarget.style.boxShadow = showClockChrome
           ? `0 15px 35px ${clockedIn ? STATUS_GREEN : STATUS_RED}33`
-          : "0 15px 35px rgba(0,0,0,0.25)";
+          : "0 20px 40px rgba(28, 4, 17, 0.30)";
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = "translateY(0)";
         e.currentTarget.style.boxShadow = showClockChrome
           ? `0 10px 30px ${clockedIn ? STATUS_GREEN : STATUS_RED}22`
-          : "0 10px 30px rgba(0,0,0,0.15)";
+          : "0 18px 36px rgba(28, 4, 17, 0.18)";
       }}
     >
       {showClockChrome && (
@@ -294,7 +328,7 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading, clockFeatureEnabl
             strong
             style={{
               fontSize: isMobile ? 12 : 15,
-              color: "#1a1a1a",
+              color: "#ffffff",
               display: "block",
               lineHeight: 1.2,
               // Prevent label overflow on small cards
@@ -318,7 +352,7 @@ function MenuCard({ item, onClick, clockedIn, clockOutLoading, clockFeatureEnabl
             </Text>
           ) : (
             item.desc && (
-              <Text style={{ fontSize: isMobile ? 10 : 12, color: "#888" }}>
+                <Text style={{ fontSize: isMobile ? 10 : 12, color: "rgba(255,255,255,0.72)" }}>
                 {item.desc}
               </Text>
             )
