@@ -105,9 +105,18 @@ async function assertAssignableMemberRole(
 }
 
 class UserService {
-  async getOptions(actor: JWTPayload) {
+  async getOptions(actor: JWTPayload, branchId?: string) {
+    const organizationId = requireOrganizationId(actor.organizationId);
+    if (branchId) {
+      const branch = await prisma.branch.findFirst({
+        where: { id: branchId, organizationId, isActive: true },
+        select: { id: true },
+      });
+      if (!branch) throw new AppError("Branch not found", 404);
+    }
     const rows = await userRepository.getOptions(
-      requireOrganizationId(actor.organizationId),
+      organizationId,
+      branchId,
     );
     return rows.map((r) => ({ id: r.id, fullName: r.name }));
   }

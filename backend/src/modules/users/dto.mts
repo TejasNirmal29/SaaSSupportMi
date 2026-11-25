@@ -95,6 +95,12 @@ export const UserListQueryDto = z.object({
 });
 export type UserListQueryDtoType = z.infer<typeof UserListQueryDto>;
 
+export const UserOptionsQueryDto = z.object({
+  // Branch IDs can be CUIDs or legacy UUIDs.
+  branchId: z.string().min(1).max(64).optional(),
+});
+export type UserOptionsQueryDtoType = z.infer<typeof UserOptionsQueryDto>;
+
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
 

@@ -14,11 +14,14 @@ export const agentApi = baseApi.injectEndpoints({
 
     // GET /agents/options
     getAgentOptions: builder.query({
-      query: () => ({
+      query: (params) => ({
         url: "/agents/options",
         method: "GET",
+        params,
       }),
-      providesTags: [{ type: "Agents", id: "OPTIONS" }],
+      providesTags: (result, error, params) => [
+        { type: "Agents", id: `OPTIONS-${params?.branchId ?? "ALL"}` },
+      ],
     }),
 
     // GET /agents/:id

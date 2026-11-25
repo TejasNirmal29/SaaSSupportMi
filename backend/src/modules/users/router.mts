@@ -12,6 +12,7 @@ import {
   UpdateUserDto,
   UpdateUserProfileDto,
   UserListQueryDto,
+  UserOptionsQueryDto,
   IdParamDto,
   BulkCreateUserDto,
   BulkSendCredentialsDto,
@@ -52,6 +53,7 @@ router.get(
   "/options",
   requireRole("ORG_ADMIN", "EMPLOYEE"),
   requirePermission(P.AGENTS_READ),
+  validate(UserOptionsQueryDto, "query"),
   asyncHandler(controller.getOptions),
 );
 

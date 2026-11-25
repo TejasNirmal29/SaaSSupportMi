@@ -97,6 +97,7 @@ export default function AdminCreateTicket() {
   const [form] = Form.useForm();
 
   const channel = Form.useWatch("channel", form) ?? "INTERNAL";
+  const selectedBranchId = Form.useWatch("branchId", form);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [departmentOptions, setDepartmentOptions] = useState([]);
   const [branchOptions, setBranchOptions] = useState([]);
@@ -104,7 +105,10 @@ export default function AdminCreateTicket() {
   const { createBranchId } = useBranch();
 
   // ── API ──────────────────────────────────────────────────────────────────────
-  const { data: techRes } = useGetAgentOptionsQuery();
+  const { currentData: techRes } = useGetAgentOptionsQuery(
+    selectedBranchId ? { branchId: selectedBranchId } : undefined,
+    { skip: !selectedBranchId },
+  );
   const [createTicket, { isLoading: isSubmitting }] = useCreateTicketMutation();
 
   useEffect(() => {
@@ -139,6 +143,10 @@ export default function AdminCreateTicket() {
       form.setFieldsValue({ branchId: createBranchId });
     }
   }, [createBranchId, form]);
+
+  useEffect(() => {
+    form.setFieldValue("technicianIds", []);
+  }, [form, selectedBranchId]);
 
   const techOptions = useMemo(
     () =>
@@ -423,7 +431,11 @@ export default function AdminCreateTicket() {
                 </Form.Item>
               </Col>
               <Col xs={24} md={8}>
-                <Form.Item name="technicianIds" label="Assign User(s)">
+                <Form.Item
+                  name="technicianIds"
+                  label="Assign User(s)"
+                  extra="Only active users assigned to this branch are listed. To add someone, update their Branch Access under Agents."
+                >
                   <Select
                     size="large"
                     showSearch

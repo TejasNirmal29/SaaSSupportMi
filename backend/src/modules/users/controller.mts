@@ -43,7 +43,10 @@ class UserController {
     res.send(`\uFEFF${buildExampleCsv()}`);
   };
   getOptions = async (req: Request, res: Response) => {
-    const data = await userService.getOptions((req as AuthRequest).user);
+    const data = await userService.getOptions(
+      (req as AuthRequest).user,
+      req.parsedQuery?.branchId,
+    );
     HttpResponse.ok(res, data, "User options fetched");
   };
   getAll = async (req: Request, res: Response) => {

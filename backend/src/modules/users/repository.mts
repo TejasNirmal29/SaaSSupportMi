@@ -58,9 +58,18 @@ function assigneeWhere(organizationId: string): Prisma.UserWhereInput {
 }
 
 class UserRepository {
-  async getOptions(organizationId: string) {
+  async getOptions(organizationId: string, branchId?: string) {
     return prisma.user.findMany({
-      where: { ...memberWhere(organizationId), isActive: true },
+      where: {
+        ...memberWhere(organizationId),
+        isActive: true,
+        ...(branchId && {
+          OR: [
+            { branchId },
+            { branchMemberships: { some: { branchId } } },
+          ],
+        }),
+      },
       select: { id: true, name: true },
       orderBy: { name: "asc" },
     });
