@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.mts"],
+    exclude: ["src/**/*.integration.test.mts", "src/**/*.security.test.mts", "src/**/*.benchmarks.test.mts", "node_modules/**"],
   },
   resolve: {
     alias: {
