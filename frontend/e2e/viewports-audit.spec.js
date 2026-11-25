@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { installSession, loginAsTestOrgUser } from "./helpers/auth.js";
 
 const viewports = [
   { name: "360px", width: 360, height: 740 },
@@ -10,34 +11,9 @@ const viewports = [
 
 test.describe("Responsive viewport tests for Departments and Settings", () => {
   for (const vp of viewports) {
-    test(`renders cleanly at ${vp.name} (${vp.width}x${vp.height})`, async ({ page }) => {
+    test(`renders cleanly at ${vp.name} (${vp.width}x${vp.height})`, async ({ page, request }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.addInitScript(() => {
-        sessionStorage.setItem(
-          "persist:root",
-          JSON.stringify({
-            auth: JSON.stringify({
-              token: "valid-e2e-admin-token",
-              user: {
-                id: "usr_admin_123",
-                name: "Super Administrator",
-                role: "ORG_ADMIN",
-                isSystemAdmin: true,
-                permissions: [
-                  "departments:read",
-                  "departments:write",
-                  "branches:read",
-                  "branches:write",
-                  "settings:read",
-                  "settings:write",
-                  "agents:read",
-                ],
-              },
-            }),
-            _persist: JSON.stringify({ version: -1, rehydrated: true }),
-          }),
-        );
-      });
+      await installSession(page, await loginAsTestOrgUser(request));
 
       await page.route("**/orgStructure/departments*", async (route) => {
         await route.fulfill({

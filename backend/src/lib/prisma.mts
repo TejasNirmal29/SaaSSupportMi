@@ -30,6 +30,8 @@ if (!databaseUrl) {
 
 const env = process.env.NODE_ENV ?? "development";
 const isRuntimeSecureEnv = env === "staging" || env === "production";
+const prismaLogLevels: ("query" | "info" | "warn" | "error")[] =
+  env === "development" ? ["query", "info", "warn", "error"] : ["warn", "error"];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Connection pool
@@ -87,9 +89,7 @@ const adapter = new PrismaPg(pool as any);
 
 export const prisma = new PrismaClient({
   adapter,
-  log: isRuntimeSecureEnv
-    ? ["warn", "error"]
-    : ["query", "info", "warn", "error"],
+  log: prismaLogLevels,
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

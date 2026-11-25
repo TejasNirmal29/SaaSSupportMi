@@ -2,18 +2,18 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient } from "@prisma/client.ts";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
-import { assertTestDatabase } from "@/lib/test-safety-guard.mts";
+import { assertTestDatabase, requireTestDatabaseUrl } from "@/lib/test-safety-guard.mts";
 import customerImportService from "./import-service.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 
-const TEST_DB_URL = "postgresql://test_admin@127.0.0.1:55435/saassupportmi_test?schema=public";
+const TEST_DB_URL = requireTestDatabaseUrl();
 
 describe("Customer Bulk Import - Real PostgreSQL Persistence Integration Tests", () => {
   let pool: pg.Pool;
   let testPrisma: PrismaClient;
 
-  const testOrgId = "test_org_persist_1";
-  const testUserId = "test_user_admin_1";
+  const testOrgId = `test_org_persist_${crypto.randomUUID()}`;
+  const testUserId = `test_user_admin_${crypto.randomUUID()}`;
   const actor = {
     id: testUserId,
     name: "Test Admin",
@@ -56,7 +56,7 @@ describe("Customer Bulk Import - Real PostgreSQL Persistence Integration Tests",
       data: {
         id: testOrgId,
         name: "Test Persistence Organization",
-        slug: "test-persist-org",
+        slug: `test-persist-${testOrgId}`,
         planId: plan.id,
         monthKey: 202611,
       },

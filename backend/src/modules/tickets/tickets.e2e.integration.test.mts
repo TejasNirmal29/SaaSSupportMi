@@ -4,7 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
 import net from "net";
 import nodemailer from "nodemailer";
-import { assertTestDatabase } from "@/lib/test-safety-guard.mts";
+import { assertTestDatabase, requireTestDatabaseUrl } from "@/lib/test-safety-guard.mts";
 import JWTService, { type JWTPayload } from "@/lib/jwt.mts";
 import { createTicket } from "./services/ticket-create.mts";
 import { assignTechnician, removeTechnician } from "./services/ticket-assignment.mts";
@@ -15,7 +15,7 @@ import ticketExportService from "./export.service.mts";
 import { trackTicket } from "../public/service.mts";
 import { prisma as globalPrisma } from "@/lib/prisma.mts";
 
-const TEST_DB_URL = "postgresql://test_admin@127.0.0.1:55435/saassupportmi_test?schema=public";
+const TEST_DB_URL = requireTestDatabaseUrl();
 
 function decodeMimeSubject(rawHeaders: string): string {
   const match = rawHeaders.match(/Subject:([^\r\n]+(?:\r?\n[ \t]+[^\r\n]+)*)/i);
@@ -48,25 +48,26 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
   const capturedMails: Array<{ raw: string; to: string; subject: string; from: string }> = [];
 
   // Tenant A identifiers
-  const orgAId = "test_org_tkt_a";
-  const branchA1Id = "test_branch_tkt_a1";
-  const branchA2Id = "test_branch_tkt_a2";
-  const deptAId = "test_dept_tkt_a";
-  const catAId = "test_cat_tkt_a";
-  const custA1Id = "test_cust_tkt_a1";
-  const custA2Id = "test_cust_tkt_a2";
+  const suffix = crypto.randomUUID();
+  const orgAId = `test_org_tkt_a_${suffix}`;
+  const branchA1Id = `test_branch_tkt_a1_${suffix}`;
+  const branchA2Id = `test_branch_tkt_a2_${suffix}`;
+  const deptAId = `test_dept_tkt_a_${suffix}`;
+  const catAId = `test_cat_tkt_a_${suffix}`;
+  const custA1Id = `test_cust_tkt_a1_${suffix}`;
+  const custA2Id = `test_cust_tkt_a2_${suffix}`;
 
   // Users in Tenant A
-  const adminAId = "test_user_admin_a";
-  const techA1Id = "test_user_tech_a1";
-  const techA2Id = "test_user_tech_a2";
-  const branchAdminA2Id = "test_user_br_admin_a2";
+  const adminAId = `test_user_admin_a_${suffix}`;
+  const techA1Id = `test_user_tech_a1_${suffix}`;
+  const techA2Id = `test_user_tech_a2_${suffix}`;
+  const branchAdminA2Id = `test_user_br_admin_a2_${suffix}`;
 
   // Tenant B (cross-tenant security isolation)
-  const orgBId = "test_org_tkt_b";
-  const branchBId = "test_branch_tkt_b";
-  const adminBId = "test_user_admin_b";
-  const custBId = "test_cust_tkt_b";
+  const orgBId = `test_org_tkt_b_${suffix}`;
+  const branchBId = `test_branch_tkt_b_${suffix}`;
+  const adminBId = `test_user_admin_b_${suffix}`;
+  const custBId = `test_cust_tkt_b_${suffix}`;
 
   // Actors
   let actorAdminA: JWTPayload;

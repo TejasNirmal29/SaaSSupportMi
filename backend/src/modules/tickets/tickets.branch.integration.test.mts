@@ -2,18 +2,18 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient } from "@prisma/client.ts";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
-import { assertTestDatabase } from "@/lib/test-safety-guard.mts";
+import { assertTestDatabase, requireTestDatabaseUrl } from "@/lib/test-safety-guard.mts";
 
-const TEST_DB_URL = "postgresql://test_admin@127.0.0.1:55435/saassupportmi_test?schema=public";
+const TEST_DB_URL = requireTestDatabaseUrl();
 
 describe("Tickets branchId Schema & Constraint Verification", () => {
   let pool: pg.Pool;
   let prisma: PrismaClient;
 
-  const testOrgId = "org_branch_test";
-  const branchHqId = "branch_hq_1";
-  const branchSecondId = "branch_second_2";
-  const userId = "user_branch_tester";
+  const testOrgId = `org_branch_test_${crypto.randomUUID()}`;
+  const branchHqId = `branch_hq_${crypto.randomUUID()}`;
+  const branchSecondId = `branch_second_${crypto.randomUUID()}`;
+  const userId = `user_branch_${crypto.randomUUID()}`;
 
   beforeAll(async () => {
     assertTestDatabase(TEST_DB_URL);
@@ -34,7 +34,7 @@ describe("Tickets branchId Schema & Constraint Verification", () => {
       data: {
         id: testOrgId,
         name: "Branch Test Org",
-        slug: "branch-test-org",
+        slug: `branch-test-${testOrgId}`,
         planId: plan!.id,
         monthKey: 202611,
       },

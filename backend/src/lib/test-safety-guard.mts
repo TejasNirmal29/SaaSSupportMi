@@ -12,15 +12,14 @@ export function assertTestDatabase(databaseUrl?: string): void {
   try {
     parsed = new URL(url);
   } catch {
-    throw new Error(`[SAFETY GUARD ERROR] Invalid DATABASE_URL format: ${url}`);
+    throw new Error("[SAFETY GUARD ERROR] Invalid test database URL format.");
   }
 
   const dbName = parsed.pathname.replace(/^\//, "");
-  const port = parsed.port;
   const host = parsed.hostname;
+  const user = decodeURIComponent(parsed.username).toLowerCase();
 
-  // Dedicated test port check and database name check
-  const isDedicatedTestPort = port === "55435";
+  // Integration suites require an explicitly named, local disposable database.
   const isTestDbName = dbName.toLowerCase().includes("test");
   const isLocalHost = host === "127.0.0.1" || host === "localhost";
 
@@ -32,16 +31,15 @@ export function assertTestDatabase(databaseUrl?: string): void {
     );
   }
 
-  // Must NOT connect to default postgres port 5432 if dbName is not explicitly a test database
-  if (port === "5432" && !isTestDbName) {
+  if (!isTestDbName) {
     throw new Error(
-      `[CRITICAL SAFETY GUARD] Attempted to connect to port 5432 with non-test database '${dbName}'. Execution aborted!`
+      `[CRITICAL SAFETY GUARD] Database '${dbName}' is not explicitly named as a test database. Execution aborted!`
     );
   }
 
-  if (!isTestDbName && !isDedicatedTestPort) {
+  if (!user.includes("test")) {
     throw new Error(
-      `[CRITICAL SAFETY GUARD] Database '${dbName}' on port ${port} is not recognized as a designated test environment. Execution aborted!`
+      "[CRITICAL SAFETY GUARD] Integration database user must be explicitly designated for testing.",
     );
   }
 
@@ -50,4 +48,15 @@ export function assertTestDatabase(databaseUrl?: string): void {
       `[CRITICAL SAFETY GUARD] Database host '${host}' is not localhost. Remote test execution blocked!`
     );
   }
+}
+
+export function requireTestDatabaseUrl(): string {
+  const url = process.env.TEST_DATABASE_URL;
+  if (!url) {
+    throw new Error(
+      "[TEST PREFLIGHT] TEST_DATABASE_URL is required; integration tests never fall back to DATABASE_URL.",
+    );
+  }
+  assertTestDatabase(url);
+  return url;
 }

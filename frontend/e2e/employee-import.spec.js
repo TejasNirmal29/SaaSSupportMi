@@ -1,14 +1,16 @@
 import { test, expect } from "@playwright/test";
+import { installSession, loginAsTestOrgUser } from "./helpers/auth.js";
 
-test("employee import upload, map, correct, confirm and show results", async ({ page }) => {
-  await page.addInitScript(() => {
-    sessionStorage.setItem("persist:root", JSON.stringify({
-      auth: JSON.stringify({ token: "isolated-e2e-token", user: { role: "ORG_ADMIN", isSystemAdmin: true, permissions: ["agents:read", "agents:write"] } }),
-      _persist: JSON.stringify({ version: -1, rehydrated: true }),
-    }));
+test("employee import upload, map, correct, confirm and show results", async ({ page, request }) => {
+  await installSession(page, await loginAsTestOrgUser(request));
+  page.on("pageerror", (error) => console.log("employee import page error", error.message));
+  page.on("response", (response) => {
+    if (response.url().includes("/api/v1/") && response.status() >= 400) {
+      console.log("employee import API error", response.status(), new URL(response.url()).pathname);
+    }
   });
   await page.route("**/agents**", async (route) => {
-    if (route.request().resourceType() === "document") return route.continue();
+    if (!["xhr", "fetch"].includes(route.request().resourceType())) return route.continue();
     const url = new URL(route.request().url());
     if (url.pathname.endsWith("/import/preview")) {
       await route.fulfill({ json: { success: true, data: { headers: ["Employee Name", "Contact Number", "Official Email"], rows: [{ rowNumber: 2, values: { "Employee Name": "Asha Mehta", "Contact Number": "bad", "Official Email": "asha@example.com" } }], warnings: [] } } });

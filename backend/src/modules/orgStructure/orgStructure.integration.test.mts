@@ -2,21 +2,22 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient } from "@prisma/client.ts";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
-import { assertTestDatabase } from "@/lib/test-safety-guard.mts";
+import { assertTestDatabase, requireTestDatabaseUrl } from "@/lib/test-safety-guard.mts";
 import orgStructureService from "./service.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 
-const TEST_DB_URL = "postgresql://test_admin@127.0.0.1:55435/saassupportmi_test?schema=public";
+const TEST_DB_URL = requireTestDatabaseUrl();
 
 describe("OrgStructure (Department & Branch Management) Real DB Integration Tests", () => {
   let pool: pg.Pool;
   let prisma: PrismaClient;
 
-  const testOrgId = "org_dept_audit_test";
-  const foreignOrgId = "org_foreign_test";
-  const adminUserId = "user_dept_admin";
-  const employeeUserId = "user_dept_employee";
-  const foreignUserId = "user_foreign_employee";
+  const suffix = crypto.randomUUID();
+  const testOrgId = `org_dept_audit_${suffix}`;
+  const foreignOrgId = `org_foreign_${suffix}`;
+  const adminUserId = `user_dept_admin_${suffix}`;
+  const employeeUserId = `user_dept_employee_${suffix}`;
+  const foreignUserId = `user_foreign_employee_${suffix}`;
 
   const adminActor = {
     id: adminUserId,
@@ -46,7 +47,7 @@ describe("OrgStructure (Department & Branch Management) Real DB Integration Test
       data: {
         id: testOrgId,
         name: "Dept Audit Test Org",
-        slug: "dept-audit-test-org",
+        slug: `dept-audit-${suffix}`,
         planId: plan!.id,
         monthKey: 202611,
       },
@@ -56,7 +57,7 @@ describe("OrgStructure (Department & Branch Management) Real DB Integration Test
       data: {
         id: foreignOrgId,
         name: "Foreign Test Org",
-        slug: "foreign-test-org",
+        slug: `foreign-test-${suffix}`,
         planId: plan!.id,
         monthKey: 202611,
       },

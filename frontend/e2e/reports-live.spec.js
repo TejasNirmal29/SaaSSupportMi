@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
-const api = process.env.REPORTS_TEST_API || "http://127.0.0.1:5000/api/v1";
+const api = process.env.REPORTS_TEST_API || process.env.PLAYWRIGHT_API_URL || "http://127.0.0.1:5000/api/v1";
 const credentials = {
   orgSlug: process.env.REPORTS_TEST_ORG,
   email: process.env.REPORTS_TEST_EMAIL,
@@ -14,12 +14,24 @@ test("live Reports filters and exports use the authenticated database results", 
   const anonymous = await request.get(`${api}/reports/overview?preset=this_month`);
   expect(anonymous.status()).toBe(401);
 
-  if (!credentials.email || !credentials.password || !credentials.orgSlug) {
-    test.skip(true, "REPORTS_TEST_EMAIL / REPORTS_TEST_PASSWORD not provided for live authenticated UI walk");
-    return;
-  }
+  expect(credentials.email, "REPORTS_TEST_EMAIL must be supplied by the isolated fixture setup").toBeTruthy();
+  expect(credentials.password, "REPORTS_TEST_PASSWORD must be supplied by the isolated fixture setup").toBeTruthy();
+  expect(credentials.orgSlug, "REPORTS_TEST_ORG must be supplied by the isolated fixture setup").toBeTruthy();
+  const login = await request.post(`${api}/auth/org/login`, {
+    data: {
+      orgSlug: credentials.orgSlug,
+      email: credentials.email,
+      password: credentials.password,
+    },
+  });
   expect(login.ok()).toBeTruthy();
   const loginBody = await login.json();
+  const directOverview = await request.get(`${api}/reports/overview?preset=this_month&branchId=${encodeURIComponent(process.env.REPORTS_TEST_BRANCH)}`, {
+    headers: { Authorization: `Bearer ${loginBody.data.token}` },
+  });
+  expect(directOverview.ok()).toBeTruthy();
+  const directOverviewBody = await directOverview.json();
+  expect(directOverviewBody.data.data.kpis.totalTickets).toBeGreaterThan(0);
   const session = {
     auth: JSON.stringify({
       token: loginBody.data.token,
@@ -29,14 +41,18 @@ test("live Reports filters and exports use the authenticated database results", 
     }),
     _persist: JSON.stringify({ version: -1, rehydrated: true }),
   };
-  await page.addInitScript((stored) => {
+  await page.addInitScript((stored, branchId) => {
     sessionStorage.setItem("persist:root", JSON.stringify(stored));
-  }, session);
+    localStorage.setItem("saassupportmi:branch", branchId);
+  }, session, process.env.REPORTS_TEST_BRANCH);
 
   const reportResponses = [];
   page.on("response", (response) => {
-    if (response.url().includes("/reports/")) reportResponses.push({ url: response.url(), status: response.status() });
+    if (response.url().includes("/reports/")) {
+      reportResponses.push({ url: response.url(), status: response.status() });
+    }
   });
+
   await page.goto("/super-admin/performance");
   await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
   await expect(page.getByText("Total Tickets", { exact: false })).toBeVisible();

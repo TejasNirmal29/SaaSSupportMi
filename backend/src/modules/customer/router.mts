@@ -1,6 +1,6 @@
 // src/modules/customer/router.mts
 import { Router, type Request, type Response, type NextFunction } from "express";
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import multer from "multer";
 import customerController from "./controller.mts";
 import authMiddleware, {
@@ -32,7 +32,12 @@ const customerPreviewLimiter = rateLimit({
   max: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => (req as any).user?.id ?? req.ip,
+  keyGenerator: (req) => {
+    const user = (req as Request & { user?: { id?: string; organizationId?: string } }).user;
+    if (user?.id) return `user:${user.organizationId ?? "platform"}:${user.id}`;
+    const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+    return `ip:${ipKeyGenerator(ip)}`;
+  },
   message: { success: false, message: "Too many file previews. Please wait a minute before uploading again." },
 });
 
@@ -41,7 +46,12 @@ const customerValidationLimiter = rateLimit({
   max: 60,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => (req as any).user?.id ?? req.ip,
+  keyGenerator: (req) => {
+    const user = (req as Request & { user?: { id?: string; organizationId?: string } }).user;
+    if (user?.id) return `user:${user.organizationId ?? "platform"}:${user.id}`;
+    const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+    return `ip:${ipKeyGenerator(ip)}`;
+  },
   message: { success: false, message: "Too many row validation requests. Please wait a moment." },
 });
 
@@ -50,7 +60,12 @@ const customerImportCommitLimiter = rateLimit({
   max: 5,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => (req as any).user?.id ?? req.ip,
+  keyGenerator: (req) => {
+    const user = (req as Request & { user?: { id?: string; organizationId?: string } }).user;
+    if (user?.id) return `user:${user.organizationId ?? "platform"}:${user.id}`;
+    const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+    return `ip:${ipKeyGenerator(ip)}`;
+  },
   message: { success: false, message: "Import limit reached. Please wait a minute before submitting another import." },
 });
 const customerImportUpload = multer({

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import ExcelJS from "exceljs";
-import { assertTestDatabase } from "@/lib/test-safety-guard.mts";
+import { assertTestDatabase, requireTestDatabaseUrl } from "@/lib/test-safety-guard.mts";
 import { prisma, pool } from "@/lib/prisma.mts";
 import reportsRepository from "./repository.mts";
 import reportsService from "./service.mts";
@@ -15,8 +15,7 @@ import {
 } from "./export.service.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 
-const TEST_DB_URL =
-  "postgresql://test_admin@127.0.0.1:55435/saassupportmi_test?schema=public";
+const TEST_DB_URL = requireTestDatabaseUrl();
 const suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const orgId = `reports_audit_${suffix}`;
 const foreignOrgId = `reports_other_${suffix}`;
@@ -42,9 +41,8 @@ describe("Reports independent PostgreSQL integrity", () => {
       "SELECT current_database() AS database, current_user AS role, inet_server_port() AS port",
     );
     expect(dbIdentity.rows[0]).toMatchObject({
-      database: "saassupportmi_test",
-      role: "test_admin",
-      port: 55435,
+      database: new URL(TEST_DB_URL!).pathname.slice(1),
+      role: decodeURIComponent(new URL(TEST_DB_URL!).username),
     });
 
     const plan = await prisma.plan.findUnique({ where: { code: "ENTERPRISE" } });

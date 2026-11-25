@@ -1,14 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { installSession, loginAsTestOrgUser } from "./helpers/auth.js";
 
-test("customer import upload, correct, confirm and show results", async ({ page }) => {
-  await page.addInitScript(() => {
-    sessionStorage.setItem("persist:root", JSON.stringify({
-      auth: JSON.stringify({ token: "isolated-e2e-token", user: { role: "ORG_ADMIN", isSystemAdmin: true, permissions: ["contacts:read", "contacts:write"] } }),
-      _persist: JSON.stringify({ version: -1, rehydrated: true }),
-    }));
-  });
+test("customer import upload, correct, confirm and show results", async ({ page, request }) => {
+  await installSession(page, await loginAsTestOrgUser(request));
   await page.route("**/customers**", async (route) => {
-    if (route.request().resourceType() === "document") return route.continue();
+    if (!["xhr", "fetch"].includes(route.request().resourceType())) return route.continue();
     const url = new URL(route.request().url());
     if (url.pathname.endsWith("/import/preview")) {
       await route.fulfill({ json: { success: true, data: {

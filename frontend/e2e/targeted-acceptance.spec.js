@@ -1,39 +1,34 @@
 import { test, expect } from "@playwright/test";
 
+const api = process.env.PLAYWRIGHT_API_URL || "http://127.0.0.1:5000/api/v1";
+
+async function installAuthenticatedAdmin(page, request) {
+  const login = await request.post(`${api}/auth/org/login`, {
+    data: {
+      orgSlug: process.env.E2E_ORG_SLUG,
+      email: process.env.E2E_ADMIN_EMAIL,
+      password: process.env.E2E_ADMIN_PASSWORD,
+    },
+  });
+  expect(login.ok(), "synthetic organization administrator must authenticate").toBeTruthy();
+  const { token, user } = (await login.json()).data;
+  await page.addInitScript(({ token: sessionToken, user: sessionUser }) => {
+    sessionStorage.setItem("persist:root", JSON.stringify({
+      auth: JSON.stringify({ token: sessionToken, user: sessionUser, clockLog: null, clockedIn: false }),
+      _persist: JSON.stringify({ version: -1, rehydrated: true }),
+    }));
+  }, { token, user });
+}
+
 test.describe("Targeted Acceptance Verification: Department, Branch & Settings", () => {
-  test("1. Full browser lifecycle: create dept, assign manager, edit, change manager, clear manager, delete", async ({ page }) => {
+  test("1. Full browser lifecycle: create dept, assign manager, edit, change manager, clear manager, delete", async ({ page, request }) => {
     let deptList = [];
     const mockUsers = [
-      { id: "usr_m1", name: "Ananya Sharma" },
-      { id: "usr_m2", name: "Vikram Malhotra" },
+      { id: process.env.E2E_MANAGER_ONE_ID, name: "Ananya Sharma" },
+      { id: process.env.E2E_MANAGER_TWO_ID, name: "Vikram Malhotra" },
     ];
 
-    await page.addInitScript(() => {
-      sessionStorage.setItem(
-        "persist:root",
-        JSON.stringify({
-          auth: JSON.stringify({
-            token: "valid-e2e-admin-token",
-            user: {
-              id: "usr_admin_123",
-              name: "Super Administrator",
-              role: "ORG_ADMIN",
-              isSystemAdmin: true,
-              permissions: [
-                "departments:read",
-                "departments:write",
-                "branches:read",
-                "branches:write",
-                "settings:read",
-                "settings:write",
-                "agents:read",
-              ],
-            },
-          }),
-          _persist: JSON.stringify({ version: -1, rehydrated: true }),
-        }),
-      );
-    });
+    await installAuthenticatedAdmin(page, request);
 
     await page.route("**/agents/options*", async (route) => {
       await route.fulfill({ json: { success: true, data: mockUsers } });
@@ -132,10 +127,10 @@ test.describe("Targeted Acceptance Verification: Department, Branch & Settings",
     await expect(page.locator("td").getByText("QA & Automation")).toHaveCount(0);
   });
 
-  test("2. Branch Manager workflow: assign, change, remove with persistence after refresh", async ({ page }) => {
+  test("2. Branch Manager workflow: assign, change, remove with persistence after refresh", async ({ page, request }) => {
     let branches = [
       {
-        id: "branch_1",
+        id: process.env.E2E_BRANCH_ID,
         name: "Pune HQ",
         code: "HQ",
         address: "SB Road",
@@ -146,28 +141,11 @@ test.describe("Targeted Acceptance Verification: Department, Branch & Settings",
       },
     ];
     const mockUsers = [
-      { id: "usr_m1", name: "Ananya Sharma" },
-      { id: "usr_m2", name: "Vikram Malhotra" },
+      { id: process.env.E2E_MANAGER_ONE_ID, name: "Ananya Sharma" },
+      { id: process.env.E2E_MANAGER_TWO_ID, name: "Vikram Malhotra" },
     ];
 
-    await page.addInitScript(() => {
-      sessionStorage.setItem(
-        "persist:root",
-        JSON.stringify({
-          auth: JSON.stringify({
-            token: "valid-e2e-admin-token",
-            user: {
-              id: "usr_admin_123",
-              name: "Super Administrator",
-              role: "ORG_ADMIN",
-              isSystemAdmin: true,
-              permissions: ["branches:read", "branches:write", "agents:read"],
-            },
-          }),
-          _persist: JSON.stringify({ version: -1, rehydrated: true }),
-        }),
-      );
-    });
+    await installAuthenticatedAdmin(page, request);
 
     await page.route("**/agents/options*", async (route) => {
       await route.fulfill({ json: { success: true, data: mockUsers } });
@@ -178,6 +156,15 @@ test.describe("Targeted Acceptance Verification: Department, Branch & Settings",
       const url = new URL(route.request().url());
 
       if (method === "GET") {
+        if (url.pathname.endsWith("/branches/me")) {
+          await route.fulfill({
+            json: {
+              success: true,
+              data: { branches, canViewAll: true, primaryBranchId: branches[0]?.id ?? null, defaultBranchId: branches[0]?.id ?? null },
+            },
+          });
+          return;
+        }
         await route.fulfill({
           json: {
             success: true,
@@ -233,35 +220,68 @@ test.describe("Targeted Acceptance Verification: Department, Branch & Settings",
     await expect(page.locator("td").filter({ hasText: "—" }).first()).toBeVisible();
   });
 
-  test("3. Security: Unauthorized employee blocked from accessing Settings URL and API", async ({ page, request }) => {
-    // 1. Direct API call with employee token should be rejected (HTTP 401 or 403)
-    const apiRes = await request.patch("http://127.0.0.1:5000/api/v1/orgStructure/departments/dept_123", {
-      headers: {
-        Authorization: "Bearer mock-employee-token-without-permissions",
+  test("3. A real employee cannot change a department; anonymous requests are unauthorized", async ({ page, request }) => {
+    const orgSlug = process.env.E2E_ORG_SLUG;
+    const departmentId = process.env.E2E_DEPARTMENT_ID;
+    expect(orgSlug, "isolated E2E organization fixture is required").toBeTruthy();
+    expect(departmentId, "isolated E2E department fixture is required").toBeTruthy();
+
+    const anonymous = await request.patch(`${api}/orgStructure/departments/${departmentId}`, {
+      data: { name: "Anonymous Rename" },
+    });
+    expect(anonymous.status()).toBe(401);
+
+    const employeeLogin = await request.post(`${api}/auth/org/login`, {
+      data: {
+        orgSlug,
+        email: process.env.E2E_EMPLOYEE_EMAIL,
+        password: process.env.E2E_EMPLOYEE_PASSWORD,
       },
+    });
+    expect(employeeLogin.ok()).toBeTruthy();
+    const employeeSession = await employeeLogin.json();
+    const employeeToken = employeeSession.data.token;
+
+    const adminLogin = await request.post(`${api}/auth/org/login`, {
+      data: {
+        orgSlug,
+        email: process.env.E2E_ADMIN_EMAIL,
+        password: process.env.E2E_ADMIN_PASSWORD,
+      },
+    });
+    expect(adminLogin.ok()).toBeTruthy();
+    const adminSession = await adminLogin.json();
+    const adminHeaders = { Authorization: `Bearer ${adminSession.data.token}` };
+    const beforeResponse = await request.get(`${api}/orgStructure/departments`, { headers: adminHeaders });
+    expect(beforeResponse.ok()).toBeTruthy();
+    const beforeRows = (await beforeResponse.json()).data.data;
+    const beforeDepartment = beforeRows.find((department) => department.id === departmentId);
+    expect(beforeDepartment).toBeTruthy();
+
+    const apiRes = await request.patch(`${api}/orgStructure/departments/${departmentId}`, {
+      headers: { Authorization: `Bearer ${employeeToken}` },
       data: { name: "Unauthorized Rename" },
     });
-    expect([401, 403]).toContain(apiRes.status());
+    expect(apiRes.status()).toBe(403);
+
+    const afterResponse = await request.get(`${api}/orgStructure/departments`, { headers: adminHeaders });
+    expect(afterResponse.ok()).toBeTruthy();
+    const afterRows = (await afterResponse.json()).data.data;
+    expect(afterRows.find((department) => department.id === departmentId).name).toBe(beforeDepartment.name);
 
     // 2. Browser navigation: employee accessing /super-admin/settings directly
-    await page.addInitScript(() => {
+    await page.addInitScript(({ token, user }) => {
       sessionStorage.setItem(
         "persist:root",
         JSON.stringify({
           auth: JSON.stringify({
-            token: "valid-e2e-employee-token",
-            user: {
-              id: "usr_emp_456",
-              name: "Standard Agent",
-              role: "EMPLOYEE",
-              isSystemAdmin: false,
-              permissions: ["tickets:read"],
-            },
+            token,
+            user,
           }),
           _persist: JSON.stringify({ version: -1, rehydrated: true }),
         }),
       );
-    });
+    }, { token: employeeToken, user: employeeSession.data.user });
 
     await page.goto("/super-admin/settings");
     await page.waitForLoadState("networkidle");

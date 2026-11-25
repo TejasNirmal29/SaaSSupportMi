@@ -2,29 +2,31 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient } from "@prisma/client.ts";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
-import { assertTestDatabase } from "@/lib/test-safety-guard.mts";
+import { assertTestDatabase, requireTestDatabaseUrl } from "@/lib/test-safety-guard.mts";
 import customerImportService from "./import-service.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 
-const TEST_DB_URL = "postgresql://test_admin@127.0.0.1:55435/saassupportmi_test?schema=public";
+const TEST_DB_URL = requireTestDatabaseUrl();
 
 describe("Customer Bulk Import - Security & Concurrency Integration Tests", () => {
   let pool: pg.Pool;
   let testPrisma: PrismaClient;
 
-  const orgA = "sec_test_org_a";
-  const orgB = "sec_test_org_b";
+  const suffix = crypto.randomUUID();
+  const orgA = `sec_test_org_a_${suffix}`;
+  const orgB = `sec_test_org_b_${suffix}`;
+  const limitedPlanId = `plan_test_limited_${suffix}`;
 
   const adminA = {
-    id: "sec_admin_a",
+    id: `sec_admin_a_${suffix}`,
     name: "Admin A",
     role: "ORG_ADMIN",
     organizationId: orgA,
   } as unknown as JWTPayload;
 
   const adminB = {
-    id: "sec_admin_b",
+    id: `sec_admin_b_${suffix}`,
     name: "Admin B",
     role: "ORG_ADMIN",
     organizationId: orgB,
@@ -43,14 +45,13 @@ describe("Customer Bulk Import - Security & Concurrency Integration Tests", () =
       await testPrisma.user.deleteMany({ where: { organizationId: org } });
       await testPrisma.organization.deleteMany({ where: { id: org } });
     }
-    await testPrisma.plan.deleteMany({ where: { id: "plan_test_limited" } });
 
     const plan = await testPrisma.plan.findFirst({ where: { code: "ENTERPRISE" } });
 
     // Create Tenant A & Tenant B
     for (const [orgId, slug, name] of [
-      [orgA, "slug-org-a", "Tenant Alpha"],
-      [orgB, "slug-org-b", "Tenant Beta"],
+      [orgA, `slug-org-a-${suffix}`, "Tenant Alpha"],
+      [orgB, `slug-org-b-${suffix}`, "Tenant Beta"],
     ]) {
       await testPrisma.organization.create({
         data: {
@@ -97,7 +98,7 @@ describe("Customer Bulk Import - Security & Concurrency Integration Tests", () =
         await testPrisma.user.deleteMany({ where: { organizationId: org } });
         await testPrisma.organization.deleteMany({ where: { id: org } });
       }
-      await testPrisma.plan.deleteMany({ where: { id: "plan_test_limited" } });
+      await testPrisma.plan.deleteMany({ where: { id: limitedPlanId } });
       await testPrisma.$disconnect();
     }
     if (pool) await pool.end();
@@ -245,7 +246,7 @@ describe("Customer Bulk Import - Security & Concurrency Integration Tests", () =
     // Create a plan with maxContacts = 2 for Tenant B
     const limitedPlan = await testPrisma.plan.create({
       data: {
-        id: "plan_test_limited",
+        id: limitedPlanId,
         code: "TEST_LIMITED",
         name: "Test Limited Plan",
         maxContacts: 2,
