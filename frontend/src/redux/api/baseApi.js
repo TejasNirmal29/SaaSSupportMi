@@ -63,6 +63,7 @@ export const baseApi = createApi({
     "Overview",
     "TechReport",
     "CustomerReport",
+    "Customers",
     "MyReport",
   ],
   endpoints: () => ({}),

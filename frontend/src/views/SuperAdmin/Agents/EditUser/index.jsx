@@ -24,10 +24,10 @@ import {
 } from "@redux/api/agentApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { toDateOnlyString, toDatePickerValue } from "@helpers/dateOnly";
 import Services from "@services";
 import BranchAccessFields from "@components/BranchAccessFields";
 import { toBranchOptions, formatBranchLabel } from "@helpers/branches";
-import dayjs from "dayjs";
 
 const { Title } = Typography;
 
@@ -108,8 +108,8 @@ export default function EditUser() {
             : []),
         primaryBranchId:
           user.primaryBranchId ?? user.branchId ?? user.branch?.id,
-        joinDate: user.joinDate ? dayjs(user.joinDate) : undefined,
-        dob: user.dob ? dayjs(user.dob) : undefined,
+        joinDate: toDatePickerValue(user.joinDate),
+        dob: toDatePickerValue(user.dob),
       });
 
       // Keep currently assigned (possibly inactive) branches visible in the picker
@@ -154,8 +154,8 @@ export default function EditUser() {
         branchIds: values.branchIds ?? [],
         primaryBranchId: values.primaryBranchId || null,
         // Coerce date for backend
-        joinDate: values.joinDate ? dayjs(values.joinDate) : undefined,
-        dob: values.dob ? dayjs(values.dob) : undefined,
+        joinDate: toDateOnlyString(values.joinDate),
+        dob: toDateOnlyString(values.dob),
       };
 
       // Remove undefined keys so we don't send empty fields to the partial update DTO

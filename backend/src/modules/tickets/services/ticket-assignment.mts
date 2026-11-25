@@ -87,7 +87,8 @@ export async function assignTechnician(
       })),
     });
 
-    const primaryAssigneeId = ticket.assigneeId ?? newAssigneeIds[0] ?? null;
+    // When a single new assignee is explicitly provided, update primary assigneeId to them
+    const primaryAssigneeId = newAssigneeIds.length === 1 ? newAssigneeIds[0] : (ticket.assigneeId ?? newAssigneeIds[0] ?? null);
 
     const result = await tx.ticket.update({
       where: { id },
@@ -148,6 +149,7 @@ export async function assignTechnician(
       where: { id: organizationId },
       select: { slug: true },
     });
+    const isReassignment = existingAssigneeIds.size > 0 || !!ticket.assigneeId;
     if (ticket.customer) {
       void MailService.sendUserAssigned([ticket.customer.pocEmail], {
         ticketNo: ticket.ticketNo,
@@ -155,7 +157,7 @@ export async function assignTechnician(
         companyName: ticket.customer.companyName,
         serviceName: ticket.category?.name ?? null,
         technicianName: assigneeNames,
-        isReassignment: false,
+        isReassignment,
         orgSlug: org?.slug,
       }).catch((err) =>
         console.error("[mail] assignTechnician customer failed:", err),
@@ -170,7 +172,7 @@ export async function assignTechnician(
         companyName: ticket.customer?.companyName ?? null,
         serviceName: ticket.category?.name ?? null,
         technicianName: "You",
-        isReassignment: false,
+        isReassignment,
         orgSlug: org?.slug,
       }).catch((err) =>
         console.error("[mail] assignTechnician technician failed:", err),

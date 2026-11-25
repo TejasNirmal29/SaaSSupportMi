@@ -8,7 +8,6 @@ import {
   Divider,
   Space,
   Flex,
-  Switch,
 } from "antd";
 import {
   PlusOutlined,
@@ -22,6 +21,7 @@ import PageShell from "@layouts/PageShell";
 import { useCreateCustomerMutation } from "@redux/api/customerApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { isGoogleMapsUrl, normalizeCustomerIndianMobile } from "@helpers/customerValidation";
 
 const PRIMARY_COLOR = "#701a40";
 
@@ -43,7 +43,6 @@ export default function CreateCustomer() {
       city: values.city.trim(),
       ...(values.address?.trim() && { address: values.address.trim() }),
       ...(values.gmapLink?.trim() && { gmapLink: values.gmapLink.trim() }),
-      portalEnabled: Boolean(values.portalEnabled),
     };
 
     try {
@@ -88,27 +87,26 @@ export default function CreateCustomer() {
                       <Form.Item
                         name="companyName"
                         label="Company Name"
-                        rules={[
-                          { required: true, message: "Enter company name" },
-                        ]}
+                        rules={[{ required: true, whitespace: true, min: 2, max: 100, message: "Enter a company name between 2 and 100 characters" }]}
                       >
-                        <Input placeholder="e.g. Acme Corp" />
+                        <Input maxLength={100} placeholder="e.g. Acme Corp" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
                         name="city"
                         label="City"
-                        rules={[{ required: true, message: "Enter city" }]}
+                        rules={[{ required: true, whitespace: true, min: 2, max: 100, message: "Enter a city between 2 and 100 characters" }]}
                       >
-                        <Input placeholder="e.g. Pune" />
+                        <Input maxLength={100} placeholder="e.g. Pune" />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item name="address" label="Office Address">
+                      <Form.Item name="address" label="Office Address" rules={[{ validator: (_, value) => !value?.trim() || (value.trim().length >= 2 && value.length <= 300) ? Promise.resolve() : Promise.reject(new Error(value.trim().length < 2 ? "Address must be at least 2 characters" : "Address must be 300 characters or fewer")) }]}>
                         <Input.TextArea
                           placeholder="Full physical address"
                           rows={2}
+                          maxLength={300}
                         />
                       </Form.Item>
                     </Col>
@@ -116,11 +114,12 @@ export default function CreateCustomer() {
                       <Form.Item
                         name="gmapLink"
                         label="Google Maps Link"
-                        rules={[{ type: "url", message: "Enter a valid URL" }]}
+                        rules={[{ validator: (_, value) => !value || isGoogleMapsUrl(value) ? Promise.resolve() : Promise.reject(new Error("Use a secure Google Maps link")) }]}
                       >
                         <Input
                           prefix={<EnvironmentOutlined />}
-                          placeholder="https://goo.gl/maps/..."
+                          maxLength={2048}
+                          placeholder="https://maps.app.goo.gl/..."
                         />
                       </Form.Item>
                     </Col>
@@ -142,9 +141,9 @@ export default function CreateCustomer() {
                       <Form.Item
                         name="pocName"
                         label="Contact Person Name"
-                        rules={[{ required: true, message: "Enter POC name" }]}
+                        rules={[{ required: true, whitespace: true, min: 2, max: 100, message: "Enter a contact name between 2 and 100 characters" }]}
                       >
-                        <Input placeholder="e.g. John Doe" />
+                        <Input maxLength={100} placeholder="e.g. John Doe" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -153,13 +152,10 @@ export default function CreateCustomer() {
                         label="Mobile Number"
                         rules={[
                           { required: true, message: "Required" },
-                          {
-                            pattern: /^[6-9]\d{9}$/,
-                            message: "Invalid Indian mobile number",
-                          },
+                          { validator: (_, value) => !value || normalizeCustomerIndianMobile(value) ? Promise.resolve() : Promise.reject(new Error("Enter a valid Indian mobile number")) },
                         ]}
                       >
-                        <Input addonBefore="+91" placeholder="9876543210" />
+                        <Input maxLength={18} placeholder="+91 98765 43210" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -169,25 +165,15 @@ export default function CreateCustomer() {
                         rules={[
                           { required: true, message: "Required" },
                           { type: "email", message: "Invalid email" },
+                          { max: 254, message: "Email address must be 254 characters or fewer" },
                         ]}
                       >
-                        <Input placeholder="poc@company.com" />
+                        <Input maxLength={254} placeholder="poc@company.com" />
                       </Form.Item>
                     </Col>
                   </Row>
                 </Card>
 
-                <Card title="Portal access" bordered={false} style={{ borderRadius: 12 }}>
-                  <Form.Item
-                    name="portalEnabled"
-                    label="Allow portal access"
-                    valuePropName="checked"
-                    extra="Some customers can access a customer portal; others cannot"
-                    initialValue={false}
-                  >
-                    <Switch checkedChildren="Can access" unCheckedChildren="Cannot" />
-                  </Form.Item>
-                </Card>
               </Flex>
             </Col>
           </Row>

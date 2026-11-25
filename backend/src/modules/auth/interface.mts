@@ -10,6 +10,7 @@ export interface IAuthUserWithPassword {
   isSystemAdmin: boolean;
   isActive: boolean;
   tokenVersion: number;
+  mustSetPassword: boolean;
   organizationId: string | null;
   employeeId: string | null;
   city: string | null;

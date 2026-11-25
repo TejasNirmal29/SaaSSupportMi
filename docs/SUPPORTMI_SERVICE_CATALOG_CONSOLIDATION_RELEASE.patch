@@ -1,0 +1,847 @@
+diff --git a/frontend/src/components/CustomerSearchSelect/index.jsx b/frontend/src/components/CustomerSearchSelect/index.jsx
+index 429eb52..286c615 100644
+--- a/frontend/src/components/CustomerSearchSelect/index.jsx
++++ b/frontend/src/components/CustomerSearchSelect/index.jsx
+@@ -2,7 +2,7 @@
+ //
+ // A smart customer search select that:
+ //   - Debounces 400ms before querying
+-//   - Shows rich option cards: company, POC, phone, city, category, product categories
++//   - Shows company, contact, phone, and city details
+ //   - Highlights what matched (phone / email / GST / name) with a subtle badge
+ //   - Min 2 chars before querying (matches backend limit check)
+ //   - Works as a controlled or uncontrolled Form.Item child
+diff --git a/frontend/src/features/tickets/components/TicketPartyCard.jsx b/frontend/src/features/tickets/components/TicketPartyCard.jsx
+index 0887c39..f8fd09e 100644
+--- a/frontend/src/features/tickets/components/TicketPartyCard.jsx
++++ b/frontend/src/features/tickets/components/TicketPartyCard.jsx
+@@ -1,4 +1,4 @@
+-import { Flex, Typography, Tag, Avatar, Space } from "antd";
++import { Flex, Typography, Avatar, Space } from "antd";
+ import {
+   UserOutlined,
+   PhoneOutlined,
+@@ -89,14 +89,6 @@ export default function TicketPartyCard({
+               {customer.companyName}
+             </Text>
+           )}
+-          {customer?.category && (
+-            <Tag
+-              color="blue"
+-              style={{ borderRadius: 20, fontSize: 10, marginTop: 4 }}
+-            >
+-              {customer.category.name}
+-            </Tag>
+-          )}
+           <div style={{ marginTop: 6 }}>
+             <TicketChannelTag channel="EXTERNAL" />
+           </div>
+diff --git a/frontend/src/navigation/routes/SuperAdmin/service.js b/frontend/src/navigation/routes/SuperAdmin/service.js
+index d1044f4..bac5367 100644
+--- a/frontend/src/navigation/routes/SuperAdmin/service.js
++++ b/frontend/src/navigation/routes/SuperAdmin/service.js
+@@ -1,4 +1,5 @@
+-import { lazy } from "react";
++import { createElement, lazy } from "react";
++import { Navigate } from "react-router-dom";
+ 
+ import Constants from "@constants";
+ 
+@@ -12,12 +13,22 @@ const superAdminServiceRoutes = [
+ 
+     path: "/super-admin/categories",
+ 
+-    component: lazy(() => import("@views/SuperAdmin/Services")),
++    component: () =>
++      createElement(Navigate, {
++        to: Constants.Paths.ADMIN_SETTINGS,
++        replace: true,
++      }),
+ 
+     protected: true,
+ 
+     role: Constants.Role.ORG_ADMIN,
+ 
++  },
++  {
++    path: "/super-admin/ticket-categories",
++    component: lazy(() => import("@views/SuperAdmin/TicketCategories")),
++    protected: true,
++    role: Constants.Role.ORG_ADMIN,
+     permissionKey: P.CATALOG_READ,
+ 
+   },
+diff --git a/frontend/src/views/SuperAdmin/HelpGuides/index.jsx b/frontend/src/views/SuperAdmin/HelpGuides/index.jsx
+index ed57dbb..edbda66 100644
+--- a/frontend/src/views/SuperAdmin/HelpGuides/index.jsx
++++ b/frontend/src/views/SuperAdmin/HelpGuides/index.jsx
+@@ -490,10 +490,8 @@ function buildGuides(navigate) {
+               <Term>My branch tickets</Term> see work in any assigned office.
+             </>,
+             <>
+-              <Term>Categories</Term> (Settings) — this opens the{" "}
+-              <Term>Service Catalog</Term> (product categories, issue types, job types,
+-              customer categories/types). Ticket <Term>Category</Term> on the create
+-              form is a separate list (IT, HR, Facilities, and so on).
++              <Term>Ticket Categories</Term> (Settings) — manage the categories used
++              by ticket forms and canned responses.
+             </>,
+             <>
+               Add <Term>Users</Term> (department + Branch Access), then{" "}
+@@ -511,7 +509,7 @@ function buildGuides(navigate) {
+             { to: "/super-admin/roles", label: "Roles" },
+             { to: "/super-admin/departments", label: "Departments" },
+             { to: "/super-admin/branches", label: "Branches" },
+-            { to: "/super-admin/categories", label: "Service Catalog" },
++            { to: "/super-admin/ticket-categories", label: "Ticket Categories" },
+             { to: Constants.Paths.ADMIN_SETTINGS, label: "Settings hub" },
+           ]}
+           onNavigate={navigate}
+diff --git a/frontend/src/views/SuperAdmin/Services/components/CatalogTable/index.jsx b/frontend/src/views/SuperAdmin/Services/components/CatalogTable/index.jsx
+index 0ddafc5..0602439 100644
+--- a/frontend/src/views/SuperAdmin/Services/components/CatalogTable/index.jsx
++++ b/frontend/src/views/SuperAdmin/Services/components/CatalogTable/index.jsx
+@@ -38,6 +38,7 @@ export default function CatalogTable({
+   addLabel = "Add",
+   searchPlaceholder = "Search by name...",
+   toolbarExtra = null,
++  canWrite = true,
+ }) {
+   const notify = useNotifier();
+   const [search, setSearch] = useState("");
+@@ -63,7 +64,7 @@ export default function CatalogTable({
+     }
+   }, [deleteRecord, notify]);
+ 
+-  const actionColumn = useMemo(() => ({
++  const actionColumn = useMemo(() => canWrite ? ({
+     title:  "Actions",
+     key:    "actions",
+     align:  "right",
+@@ -79,7 +80,7 @@ export default function CatalogTable({
+         </Tooltip>
+ 
+         {row.isDefault || row.isOther ? (
+-          <Tooltip title="System records cannot be deleted">
++          <Tooltip title="Default or system records cannot be deleted">
+             <Button type="text" disabled icon={<DeleteOutlined />} />
+           </Tooltip>
+         ) : (
+@@ -95,10 +96,10 @@ export default function CatalogTable({
+         )}
+       </Space>
+     ),
+-  }), [onEdit, handleDelete, isDeleting]);
++  }) : null, [canWrite, onEdit, handleDelete, isDeleting]);
+ 
+   const allColumns = useMemo(
+-    () => [...columns, actionColumn],
++    () => actionColumn ? [...columns, actionColumn] : columns,
+     [columns, actionColumn],
+   );
+ 
+@@ -121,9 +122,11 @@ export default function CatalogTable({
+           </Space>
+ 
+           {/* Right side: add button */}
+-          <Button type="primary" icon={<PlusOutlined />} onClick={onAdd} style={{ borderRadius: 8 }}>
+-            {addLabel}
+-          </Button>
++          {canWrite && (
++            <Button type="primary" icon={<PlusOutlined />} onClick={onAdd} style={{ borderRadius: 8 }}>
++              {addLabel}
++            </Button>
++          )}
+         </div>
+       </Card>
+ 
+@@ -137,4 +140,4 @@ export default function CatalogTable({
+       />
+     </>
+   );
+-}
+\ No newline at end of file
++}
+diff --git a/frontend/src/views/SuperAdmin/Settings/index.jsx b/frontend/src/views/SuperAdmin/Settings/index.jsx
+index c4fd4bf..333225b 100644
+--- a/frontend/src/views/SuperAdmin/Settings/index.jsx
++++ b/frontend/src/views/SuperAdmin/Settings/index.jsx
+@@ -44,11 +44,11 @@ const ORG_LINKS = [
+     permissionKey: P.ROLES_MANAGE,
+   },
+   {
+-    key: "categories",
+-    label: "Categories",
+-    description: "Ticket and catalog categories",
++    key: "ticket-categories",
++    label: "Ticket Categories",
++    description: "Manage the categories used on tickets and canned responses",
+     icon: <AppstoreOutlined />,
+-    path: "/super-admin/categories",
++    path: "/super-admin/ticket-categories",
+     color: "#312e81",
+     permissionKey: P.CATALOG_READ,
+   },
+diff --git a/backend/src/modules/services/repository.mts b/backend/src/modules/services/repository.mts
+index 3999423..e1359fa 100644
+--- a/backend/src/modules/services/repository.mts
++++ b/backend/src/modules/services/repository.mts
+@@ -178,18 +178,32 @@ class ProductCategoryRepository {
+     }) as Promise<IProductCategory>;
+   }
+ 
+-  async delete(id: string): Promise<void> {
+-    await prisma.productCategory.delete({ where: { id } });
+-  }
+-
+-  async countLinkedTickets(_id: string): Promise<number> {
+-    // Tickets no longer link directly to ProductCategory (CRMMI-style TicketCategory is used instead).
+-    return 0;
+-  }
+-
+-  async countLinkedWarranties(_id: string): Promise<number> {
+-    // Warranty module removed from tickets-only schema
+-    return 0;
++  async deleteIfUnused(id: string) {
++    return prisma.$transaction(async (tx) => {
++      const rows = await tx.$queryRaw<
++        { id: string; isDefault: boolean; isOther: boolean }[]
++      >(Prisma.sql`
++        SELECT id, "isDefault", "isOther"
++        FROM product_categories
++        WHERE id = ${id}
++        FOR UPDATE
++      `);
++      const category = rows[0];
++      if (!category) return { exists: false, protected: false, issueTypeCount: 0 };
++      if (category.isDefault || category.isOther) {
++        return { exists: true, protected: true, issueTypeCount: 0 };
++      }
++
++      const issueTypeCount = await tx.issueType.count({
++        where: { productCategoryId: id },
++      });
++      if (issueTypeCount > 0) {
++        return { exists: true, protected: false, issueTypeCount };
++      }
++
++      await tx.productCategory.delete({ where: { id } });
++      return { exists: true, protected: false, issueTypeCount: 0 };
++    });
+   }
+ }
+ 
+@@ -287,10 +301,6 @@ class IssueTypeRepository {
+     await prisma.issueType.delete({ where: { id } });
+   }
+ 
+-  async countLinkedTickets(_id: string): Promise<number> {
+-    // Tickets no longer link directly to IssueType (CRMMI-style TicketCategory is used instead).
+-    return 0;
+-  }
+ }
+ 
+ // ══════════════════════════════════════════════════════════════════════════════
+@@ -371,10 +381,6 @@ class JobTypeRepository {
+     await prisma.jobType.delete({ where: { id } });
+   }
+ 
+-  async countLinkedTickets(_id: string): Promise<number> {
+-    // Tickets no longer link directly to JobType (CRMMI-style TicketCategory is used instead).
+-    return 0;
+-  }
+ }
+ 
+ // ══════════════════════════════════════════════════════════════════════════════
+@@ -644,12 +650,55 @@ class TicketCategoryRepository {
+     }) as Promise<ITicketCategory>;
+   }
+ 
+-  async delete(id: string): Promise<void> {
+-    await prisma.ticketCategory.delete({ where: { id } });
+-  }
+-
+-  async countLinkedTickets(id: string): Promise<number> {
+-    return prisma.ticket.count({ where: { categoryId: id } });
++  async deleteIfUnused(id: string) {
++    return prisma.$transaction(async (tx) => {
++      const rows = await tx.$queryRaw<
++        { id: string; isDefault: boolean }[]
++      >(Prisma.sql`
++        SELECT id, "isDefault"
++        FROM ticket_categories
++        WHERE id = ${id}
++        FOR UPDATE
++      `);
++      const category = rows[0];
++      if (!category) {
++        return {
++          exists: false,
++          isDefault: false,
++          ticketCount: 0,
++          cannedResponseCount: 0,
++        };
++      }
++      if (category.isDefault) {
++        return {
++          exists: true,
++          isDefault: true,
++          ticketCount: 0,
++          cannedResponseCount: 0,
++        };
++      }
++
++      const [ticketCount, cannedResponseCount] = await Promise.all([
++        tx.ticket.count({ where: { categoryId: id } }),
++        tx.cannedResponse.count({ where: { categoryId: id } }),
++      ]);
++      if (ticketCount > 0 || cannedResponseCount > 0) {
++        return {
++          exists: true,
++          isDefault: false,
++          ticketCount,
++          cannedResponseCount,
++        };
++      }
++
++      await tx.ticketCategory.delete({ where: { id } });
++      return {
++        exists: true,
++        isDefault: false,
++        ticketCount: 0,
++        cannedResponseCount: 0,
++      };
++    });
+   }
+ }
+ 
+diff --git a/backend/src/modules/services/service.mts b/backend/src/modules/services/service.mts
+index 3208c45..96b9251 100644
+--- a/backend/src/modules/services/service.mts
++++ b/backend/src/modules/services/service.mts
+@@ -217,31 +217,18 @@ class ProductCategoryService {
+     if (!existing) throw new AppError("Product category not found", 404);
+     assertOrgOwnership(existing.organizationId, actor);
+ 
+-    if (existing.isDefault || existing.isOther) {
++    const deletion = await productCategoryRepository.deleteIfUnused(id);
++    if (!deletion.exists) throw new AppError("Product category not found", 404);
++    if (deletion.protected) {
+       throw new AppError("System categories cannot be deleted", 400);
+     }
+-
+-    // Guard: check both tickets and warranties (schema uses Restrict)
+-    const [ticketCount, warrantyCount] = await Promise.all([
+-      productCategoryRepository.countLinkedTickets(id),
+-      productCategoryRepository.countLinkedWarranties(id),
+-    ]);
+-
+-    if (ticketCount > 0) {
+-      throw new AppError(
+-        `Cannot delete — ${ticketCount} ticket(s) are linked to this category`,
+-        409,
+-      );
+-    }
+-    if (warrantyCount > 0) {
++    if (deletion.issueTypeCount > 0) {
+       throw new AppError(
+-        `Cannot delete — ${warrantyCount} warranty/warranties are linked to this category`,
++        `Cannot delete — ${deletion.issueTypeCount} issue type(s) are linked to this product category`,
+         409,
+       );
+     }
+ 
+-    await productCategoryRepository.delete(id);
+-
+     void AuditService.log({
+       action: AuditAction.PRODUCT_CATEGORY_DELETED,
+       entityType: "ProductCategory",
+@@ -403,14 +390,6 @@ class IssueTypeService {
+       throw new AppError("System issue types cannot be deleted", 400);
+     }
+ 
+-    const ticketCount = await issueTypeRepository.countLinkedTickets(id);
+-    if (ticketCount > 0) {
+-      throw new AppError(
+-        `Cannot delete — ${ticketCount} ticket(s) are linked to this issue type`,
+-        409,
+-      );
+-    }
+-
+     await issueTypeRepository.delete(id);
+ 
+     void AuditService.log({
+@@ -550,15 +529,6 @@ class JobTypeService {
+       throw new AppError("Default job types cannot be deleted", 400);
+     }
+ 
+-    // jobType on Ticket uses Restrict — pre-check to give a clear error
+-    const ticketCount = await jobTypeRepository.countLinkedTickets(id);
+-    if (ticketCount > 0) {
+-      throw new AppError(
+-        `Cannot delete — ${ticketCount} ticket(s) are linked to this job type`,
+-        409,
+-      );
+-    }
+-
+     await jobTypeRepository.delete(id);
+ 
+     void AuditService.log({
+@@ -1040,19 +1010,23 @@ class TicketCategoryService {
+     if (!existing) throw new AppError("Ticket category not found", 404);
+     assertOrgOwnership(existing.organizationId, actor);
+ 
+-    if (existing.isDefault) {
++    const deletion = await ticketCategoryRepository.deleteIfUnused(id);
++    if (!deletion.exists) throw new AppError("Ticket category not found", 404);
++    if (deletion.isDefault) {
+       throw new AppError("Default ticket categories cannot be deleted", 400);
+     }
+-
+-    const ticketCount = await ticketCategoryRepository.countLinkedTickets(id);
+-    if (ticketCount > 0) {
++    if (deletion.ticketCount > 0) {
+       throw new AppError(
+-        `Cannot delete — ${ticketCount} ticket(s) are linked to this category`,
++        `Cannot delete — ${deletion.ticketCount} ticket(s) are linked to this category`,
++        409,
++      );
++    }
++    if (deletion.cannedResponseCount > 0) {
++      throw new AppError(
++        `Cannot delete — ${deletion.cannedResponseCount} canned response(s) are linked to this category`,
+         409,
+       );
+     }
+-
+-    await ticketCategoryRepository.delete(id);
+ 
+     void AuditService.log({
+       action: AuditAction.TICKET_CATEGORY_DELETED,
+diff --git a/backend/src/modules/reports/interface.mts b/backend/src/modules/reports/interface.mts
+index 6325b22..3899242 100644
+--- a/backend/src/modules/reports/interface.mts
++++ b/backend/src/modules/reports/interface.mts
+@@ -89,7 +89,7 @@ export interface TechnicianDetailReport {
+   initials: string;
+   period: PeriodFilter;
+   tickets: TicketSummary & { recentTickets: RecentTicketRow[] };
+-  /** Ticket breakdown by product category */
++  /** Ticket breakdown by Ticket Category */
+   ticketsByCategory: { category: string; total: number; done: number }[];
+   timesheet: ClockLogEntry[];
+   timesheetSummary: {
+diff --git a/backend/src/modules/reports/repository.mts b/backend/src/modules/reports/repository.mts
+index c701305..fcb20de 100644
+--- a/backend/src/modules/reports/repository.mts
++++ b/backend/src/modules/reports/repository.mts
+@@ -149,7 +154,7 @@ class ReportsRepository {
+       totalTechCount,
+       activeCustomerCount,
+       totalCustomerCount,
+-      productCategories,
++      ticketCategoryBreakdownRows,
+       dailyRaw,
+       topCustomerRows,
+       priorityRows,
+@@ -329,7 +336,7 @@ class ReportsRepository {
+     // ── By Category ─────────────────────────────────────────────────────────
+     const catIds = [
+       ...new Set(
+-        (productCategories as any[])
++        (ticketCategoryBreakdownRows as any[])
+           .map((r: any) => r.categoryId as string | null)
+           .filter((id): id is string => Boolean(id)),
+       ),
+@@ -344,7 +351,7 @@ class ReportsRepository {
+       string,
+       { total: number; done: number; pending: number }
+     >();
+-    for (const r of productCategories as any[]) {
++    for (const r of ticketCategoryBreakdownRows as any[]) {
+       const id = (r.categoryId as string | null) ?? "uncategorized";
+       if (!catAgg.has(id)) catAgg.set(id, { total: 0, done: 0, pending: 0 });
+       const entry = catAgg.get(id)!;
+diff --git a/frontend/src/views/Agent/ProfileUpdate/index.jsx b/frontend/src/views/Agent/ProfileUpdate/index.jsx
+index 66f4c0c..b6ae65d 100644
+--- a/frontend/src/views/Agent/ProfileUpdate/index.jsx
++++ b/frontend/src/views/Agent/ProfileUpdate/index.jsx
+@@ -22,3 +22,5 @@ import {
+   SaveOutlined,
+   SafetyCertificateOutlined,
++  SettingOutlined,
++  RightOutlined,
+ } from "@ant-design/icons";
+@@ -202,6 +202,67 @@ export default function EmployeeProfileUpdate() {
+           </Descriptions>
+         </Card>
+ 
++        {user?.role === "ORG_ADMIN" && (
++          <Card
++            hoverable
++            style={{
++              marginBottom: 24,
++              border: `1px solid ${BRAND}25`,
++              background: "#fafafa",
++              cursor: "pointer",
++            }}
++            onClick={() => navigate("/super-admin/settings")}
++          >
++            <div
++              style={{
++                display: "flex",
++                alignItems: "center",
++                justifyContent: "space-between",
++              }}
++            >
++              <Space size="middle">
++                <div
++                  style={{
++                    width: 44,
++                    height: 44,
++                    borderRadius: 8,
++                    background: `${BRAND}15`,
++                    color: BRAND,
++                    display: "flex",
++                    alignItems: "center",
++                    justifyContent: "center",
++                    fontSize: 22,
++                  }}
++                >
++                  <SettingOutlined />
++                </div>
++                <div>
++                  <div
++                    style={{
++                      fontSize: 16,
++                      fontWeight: 600,
++                      color: "#1f2937",
++                      marginBottom: 2,
++                    }}
++                  >
++                    Organization Settings
++                  </div>
++                  <Text type="secondary" style={{ fontSize: 13 }}>
++                    Manage workspace billing, roles, Ticket Categories, departments, branches, and audit logs
++                  </Text>
++                </div>
++              </Space>
++              <Button
++                type="link"
++                icon={<RightOutlined />}
++                style={{ color: BRAND, fontWeight: 500 }}
++              >
++                Open Settings
++              </Button>
++            </div>
++          </Card>
++        )}
++
+         <Form form={form} layout="vertical" onFinish={handleSubmit}>
+           <Divider style={{ margin: "12px 0 16px 0" }} />
+ 
+diff --git a/backend/src/modules/services/repository-deletion.test.mts b/backend/src/modules/services/repository-deletion.test.mts
+new file mode 100644
+index 0000000..d77046d
+--- /dev/null
++++ b/backend/src/modules/services/repository-deletion.test.mts
+@@ -0,0 +1,93 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++const { prisma, tx } = vi.hoisted(() => {
++  const tx = {
++    $queryRaw: vi.fn(),
++    issueType: { count: vi.fn() },
++    productCategory: { delete: vi.fn() },
++    ticket: { count: vi.fn() },
++    cannedResponse: { count: vi.fn() },
++    ticketCategory: { delete: vi.fn() },
++  };
++  return { tx, prisma: { $transaction: vi.fn() } };
++});
++
++vi.mock("@/lib/prisma.mts", () => ({ prisma }));
++
++import {
++  productCategoryRepository,
++  ticketCategoryRepository,
++} from "./repository.mts";
++
++describe("catalog repository deletion safeguards", () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    prisma.$transaction.mockImplementation((callback) => callback(tx));
++    tx.$queryRaw.mockResolvedValue([{ id: "category-1", isDefault: false, isOther: false }]);
++    tx.issueType.count.mockResolvedValue(0);
++    tx.ticket.count.mockResolvedValue(0);
++    tx.cannedResponse.count.mockResolvedValue(0);
++  });
++
++  it("blocks Product Category deletion while Issue Types depend on it", async () => {
++    tx.issueType.count.mockResolvedValue(2);
++
++    await expect(productCategoryRepository.deleteIfUnused("category-1")).resolves.toMatchObject({
++      exists: true,
++      issueTypeCount: 2,
++    });
++
++    expect(tx.productCategory.delete).not.toHaveBeenCalled();
++  });
++
++  it("allows deleting a non-default Product Category only after its Issue Types are gone", async () => {
++    await expect(productCategoryRepository.deleteIfUnused("category-1")).resolves.toMatchObject({
++      exists: true,
++      issueTypeCount: 0,
++    });
++
++    expect(tx.productCategory.delete).toHaveBeenCalledWith({ where: { id: "category-1" } });
++  });
++
++  it("blocks Ticket Category deletion while tickets reference it", async () => {
++    tx.ticket.count.mockResolvedValue(1);
++
++    await expect(ticketCategoryRepository.deleteIfUnused("category-1")).resolves.toMatchObject({
++      exists: true,
++      ticketCount: 1,
++      cannedResponseCount: 0,
++    });
++
++    expect(tx.ticketCategory.delete).not.toHaveBeenCalled();
++  });
++
++  it("blocks Ticket Category deletion while canned responses reference it", async () => {
++    tx.cannedResponse.count.mockResolvedValue(1);
++
++    await expect(ticketCategoryRepository.deleteIfUnused("category-1")).resolves.toMatchObject({
++      exists: true,
++      ticketCount: 0,
++      cannedResponseCount: 1,
++    });
++
++    expect(tx.ticketCategory.delete).not.toHaveBeenCalled();
++  });
++
++  it("preserves default Ticket Categories and permits only unused, non-default deletion", async () => {
++    tx.$queryRaw.mockResolvedValueOnce([{ id: "category-1", isDefault: true }]);
++    await expect(ticketCategoryRepository.deleteIfUnused("category-1")).resolves.toMatchObject({
++      exists: true,
++      isDefault: true,
++    });
++    expect(tx.ticketCategory.delete).not.toHaveBeenCalled();
++
++    tx.$queryRaw.mockResolvedValueOnce([{ id: "category-2", isDefault: false }]);
++    await expect(ticketCategoryRepository.deleteIfUnused("category-2")).resolves.toMatchObject({
++      exists: true,
++      isDefault: false,
++      ticketCount: 0,
++      cannedResponseCount: 0,
++    });
++    expect(tx.ticketCategory.delete).toHaveBeenCalledWith({ where: { id: "category-2" } });
++  });
++});
+diff --git a/frontend/src/views/SuperAdmin/TicketCategories/index.jsx b/frontend/src/views/SuperAdmin/TicketCategories/index.jsx
+new file mode 100644
+index 0000000..0d98870
+--- /dev/null
++++ b/frontend/src/views/SuperAdmin/TicketCategories/index.jsx
+@@ -0,0 +1,133 @@
++import { useCallback, useMemo, useState } from "react";
++import { Tag, Typography } from "antd";
++import { useSelector } from "react-redux";
++import AppLayout from "@layouts/index";
++import PageShell from "@layouts/PageShell";
++import CatalogTable from "@views/SuperAdmin/Services/components/CatalogTable";
++import CatalogDrawer from "@views/SuperAdmin/Services/components/CatalogDrawer";
++import {
++  useCreateTicketCategoryMutation,
++  useDeleteTicketCategoryMutation,
++  useListTicketCategoriesQuery,
++  useUpdateTicketCategoryMutation,
++} from "@redux/api/serviceApi";
++import { hasPermission, P } from "@helpers/permissions";
++
++const { Text } = Typography;
++
++const FIELDS = [
++  {
++    name: "name",
++    label: "Category Name",
++    rules: [
++      { required: true, message: "Name is required" },
++      { min: 2, message: "At least 2 characters" },
++      { max: 100, message: "Max 100 characters" },
++    ],
++    props: { placeholder: "e.g., Hardware Support" },
++  },
++  {
++    name: "sortOrder",
++    label: "Display Order",
++    type: "number",
++    tooltip: "Lower number appears first in ticket category selectors.",
++    props: { min: 0, placeholder: "0" },
++  },
++];
++
++export default function TicketCategoriesPage() {
++  const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
++  const canWrite = hasPermission(user, P.CATALOG_WRITE);
++  const [drawerOpen, setDrawerOpen] = useState(false);
++  const [editRecord, setEditRecord] = useState(null);
++  const [search, setSearch] = useState(undefined);
++  const [page, setPage] = useState(1);
++  const [limit, setLimit] = useState(10);
++
++  const { data: response, isFetching } = useListTicketCategoriesQuery({
++    search,
++    page,
++    limit,
++  });
++
++  const handlePageChange = useCallback((nextPage, nextLimit) => {
++    setPage(nextPage);
++    setLimit(nextLimit);
++  }, []);
++
++  const handleSearch = useCallback((value) => {
++    setSearch(value);
++    setPage(1);
++  }, []);
++
++  const columns = useMemo(
++    () => [
++      {
++        title: "Order",
++        dataIndex: "sortOrder",
++        key: "sortOrder",
++        width: 90,
++        render: (value) => <Tag color="geekblue">{value ?? 0}</Tag>,
++      },
++      {
++        title: "Category Name",
++        dataIndex: "name",
++        key: "name",
++        render: (name) => <Text strong>{name}</Text>,
++      },
++      {
++        title: "Default",
++        dataIndex: "isDefault",
++        key: "isDefault",
++        width: 120,
++        render: (isDefault) =>
++          isDefault ? (
++            <Tag color="blue">Default</Tag>
++          ) : (
++            <Text type="secondary">—</Text>
++          ),
++      },
++    ],
++    [],
++  );
++
++  return (
++    <AppLayout>
++      <PageShell
++        title="Ticket Categories"
++        subtitle="Manage categories used by tickets and canned responses. Default categories cannot be renamed or removed; categories in use by tickets or canned responses are protected."
++        backPath="/super-admin/settings"
++      >
++        <CatalogTable
++          data={response?.data?.data}
++          meta={response?.data?.meta}
++          isLoading={isFetching}
++          onSearch={handleSearch}
++          onPageChange={handlePageChange}
++          useDeleteMutation={useDeleteTicketCategoryMutation}
++          columns={columns}
++          addLabel="Add Ticket Category"
++          searchPlaceholder="Search ticket categories..."
++          canWrite={canWrite}
++          onAdd={() => {
++            setEditRecord(null);
++            setDrawerOpen(true);
++          }}
++          onEdit={(record) => {
++            setEditRecord(record);
++            setDrawerOpen(true);
++          }}
++        />
++        <CatalogDrawer
++          open={drawerOpen}
++          onClose={() => setDrawerOpen(false)}
++          editRecord={editRecord}
++          title="Ticket Category"
++          fields={FIELDS}
++          useCreateMutation={useCreateTicketCategoryMutation}
++          useUpdateMutation={useUpdateTicketCategoryMutation}
++        />
++      </PageShell>
++    </AppLayout>
++  );
++}
+diff --git a/frontend/e2e/service-catalog-consolidation.spec.js b/frontend/e2e/service-catalog-consolidation.spec.js
+new file mode 100644
+index 0000000..2b6d1f1
+--- /dev/null
++++ b/frontend/e2e/service-catalog-consolidation.spec.js
+@@ -0,0 +1,61 @@
++import { expect, test } from "@playwright/test";
++
++const orgSlug = process.env.CATALOG_TEST_ORG_SLUG;
++const email = process.env.CATALOG_TEST_EMAIL;
++const password = process.env.CATALOG_TEST_PASSWORD;
++
++test("organization settings exposes Ticket Categories without the legacy catalog", async ({ page }) => {
++  test.skip(!orgSlug || !email || !password, "Isolated catalog test account is not configured");
++
++  await page.route("**/*", async (route) => {
++    const requestUrl = new URL(route.request().url());
++    if (requestUrl.hostname === "localhost" && requestUrl.port === "5000") {
++      requestUrl.hostname = "127.0.0.1";
++      requestUrl.port = "5501";
++      await route.continue({ url: requestUrl.toString() });
++      return;
++    }
++    await route.continue();
++  });
++
++  await page.goto(`/auth/org/${orgSlug}`);
++  await page.getByPlaceholder("Work Email").fill(email);
++  await page.getByPlaceholder("Password").fill(password);
++  await page.getByRole("button", { name: "Sign In" }).click();
++  await expect(page).toHaveURL(/\/super-admin\/home/);
++
++  await page.goto("/super-admin/settings");
++  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
++  await expect(page.getByText("Service Catalog", { exact: true })).toHaveCount(0);
++  await expect(page.getByText("Ticket Categories", { exact: true })).toBeVisible();
++  await page.screenshot({ path: "e2e/screenshots/service-catalog-consolidation-settings.png", fullPage: true });
++
++  await page.goto("/super-admin/categories");
++  await expect(page).toHaveURL(/\/super-admin\/settings$/);
++
++  await page.getByText("Ticket Categories", { exact: true }).click();
++  await expect(page.getByRole("heading", { name: "Ticket Categories" })).toBeVisible();
++  await page.setViewportSize({ width: 390, height: 844 });
++  await page.locator(".app-header .ant-avatar").click();
++  await page.getByRole("menuitem", { name: "Settings" }).click();
++  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
++  await page.getByText("Ticket Categories", { exact: true }).click();
++  await expect(page.getByRole("heading", { name: "Ticket Categories" })).toBeVisible();
++  await page.screenshot({ path: "e2e/screenshots/service-catalog-consolidation-mobile.png", fullPage: true });
++
++  await page.setViewportSize({ width: 1440, height: 1000 });
++  const categoryName = `Browser catalog ${Date.now()}`;
++  await page.getByRole("button", { name: "Add Ticket Category" }).click();
++  await page.getByPlaceholder("e.g., Hardware Support").fill(categoryName);
++  await page.getByRole("button", { name: "Create", exact: true }).click();
++  await expect(page.getByText(categoryName, { exact: true })).toBeVisible();
++  const categoryRow = page.getByRole("row").filter({ hasText: categoryName });
++  await categoryRow.getByRole("button").first().click();
++  await page.getByPlaceholder("e.g., Hardware Support").fill(`${categoryName} Edited`);
++  await page.getByRole("button", { name: "Save Changes" }).click();
++  await expect(page.getByText(`${categoryName} Edited`, { exact: true })).toBeVisible();
++  await page.screenshot({ path: "e2e/screenshots/service-catalog-consolidation-management.png", fullPage: true });
++  await page.getByRole("row").filter({ hasText: `${categoryName} Edited` }).getByRole("button").last().click();
++  await page.getByRole("button", { name: "Delete", exact: true }).click();
++  await expect(page.getByText(`${categoryName} Edited`, { exact: true })).toHaveCount(0);
++});

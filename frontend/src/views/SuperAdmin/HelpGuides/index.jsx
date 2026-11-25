@@ -490,10 +490,8 @@ function buildGuides(navigate) {
               <Term>My branch tickets</Term> see work in any assigned office.
             </>,
             <>
-              <Term>Categories</Term> (Settings) — this opens the{" "}
-              <Term>Service Catalog</Term> (product categories, issue types, job types,
-              customer categories/types). Ticket <Term>Category</Term> on the create
-              form is a separate list (IT, HR, Facilities, and so on).
+              <Term>Ticket Categories</Term> (Settings) — manage the categories used
+              by ticket forms and canned responses.
             </>,
             <>
               Add <Term>Users</Term> (department + Branch Access), then{" "}
@@ -511,7 +509,7 @@ function buildGuides(navigate) {
             { to: "/super-admin/roles", label: "Roles" },
             { to: "/super-admin/departments", label: "Departments" },
             { to: "/super-admin/branches", label: "Branches" },
-            { to: "/super-admin/categories", label: "Service Catalog" },
+            { to: "/super-admin/ticket-categories", label: "Ticket Categories" },
             { to: Constants.Paths.ADMIN_SETTINGS, label: "Settings hub" },
           ]}
           onNavigate={navigate}

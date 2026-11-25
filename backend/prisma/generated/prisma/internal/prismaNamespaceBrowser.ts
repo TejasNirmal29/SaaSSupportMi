@@ -72,6 +72,7 @@ export const ModelName = {
   CustomerType: 'CustomerType',
   CustomerCategory: 'CustomerCategory',
   Customer: 'Customer',
+  CustomerImportBatch: 'CustomerImportBatch',
   ProductCategory: 'ProductCategory',
   IssueType: 'IssueType',
   JobType: 'JobType',
@@ -464,6 +465,7 @@ export const UserScalarFieldEnum = {
   dob: 'dob',
   isActive: 'isActive',
   tokenVersion: 'tokenVersion',
+  mustSetPassword: 'mustSetPassword',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   organizationId: 'organizationId',
@@ -522,6 +524,19 @@ export const CustomerScalarFieldEnum = {
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
+
+
+export const CustomerImportBatchScalarFieldEnum = {
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  payloadHash: 'payloadHash',
+  result: 'result',
+  createdAt: 'createdAt',
+  organizationId: 'organizationId',
+  actorUserId: 'actorUserId'
+} as const
+
+export type CustomerImportBatchScalarFieldEnum = (typeof CustomerImportBatchScalarFieldEnum)[keyof typeof CustomerImportBatchScalarFieldEnum]
 
 
 export const ProductCategoryScalarFieldEnum = {

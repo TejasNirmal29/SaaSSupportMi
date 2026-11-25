@@ -14,17 +14,15 @@ import type {
 } from "./dto.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import type { IOrgUser, OrgUserFilters } from "./interface.mts";
-import MailService from "@/utils/mailer.mts";
-import { appPublicUrl } from "@/lib/appBranding.mts";
 import {
   assertCanAddAgent,
   assertCanAddOrgAdmin,
-  assertFeature,
   requireOrganizationId,
 } from "@/lib/planLimits.mts";
 import { getDefaultOrgRoleId } from "@/lib/orgRoleSeed.mts";
 import { assertOrgOwnership } from "@/lib/orgGuard.mts";
 import crypto from "crypto";
+import employeeImportService from "./import-service.mts";
 
 type BranchAccessInput = {
   branchId?: string | null;
@@ -59,27 +57,12 @@ async function assertBranchesInOrg(
 ): Promise<void> {
   if (!branchIds.length) return;
   const found = await prisma.branch.findMany({
-    where: { organizationId, id: { in: branchIds }, isActive: true },
+    where: { organizationId, id: { in: branchIds } },
     select: { id: true },
   });
   if (found.length !== branchIds.length) {
     throw new AppError("One or more branches were not found", 404);
   }
-}
-
-async function ensureDefaultBranch(
-  organizationId: string,
-  access: ReturnType<typeof resolveBranchAccess>,
-): Promise<ReturnType<typeof resolveBranchAccess>> {
-  if (access.branchIds.length) return access;
-  const branches = await prisma.branch.findMany({
-    where: { organizationId, isActive: true },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, code: true },
-  });
-  const branch = branches.find((item) => item.code === "HQ") ?? branches[0];
-  if (!branch) throw new AppError("Create an active branch first", 409);
-  return { branchIds: [branch.id], primaryBranchId: branch.id };
 }
 
 async function syncBranchMemberships(
@@ -184,15 +167,12 @@ class UserService {
       if (!dept) throw new AppError("Department not found", 404);
     }
 
-    const branchAccess = await ensureDefaultBranch(organizationId, resolveBranchAccess({
+    const branchAccess = resolveBranchAccess({
       branchId: dto.branchId,
       primaryBranchId: dto.primaryBranchId,
       branchIds: dto.branchIds,
-    }));
+    });
     await assertBranchesInOrg(branchAccess.branchIds, organizationId);
-    if (branchAccess.branchIds.length > 1) {
-      await assertFeature(organizationId, "multiBranch");
-    }
 
     const created = await prisma.$transaction(async (tx) => {
       if (role.baseRole === Role.ORG_ADMIN) {
@@ -316,30 +296,21 @@ class UserService {
       const existingIds =
         current?.branchIds ??
         (current?.branchId ? [current.branchId] : []);
-      branchAccess = await ensureDefaultBranch(
-        requireOrganizationId(actor.organizationId),
-        resolveBranchAccess({
-          branchIds:
-            dto.branchIds !== undefined ? dto.branchIds : existingIds,
-          primaryBranchId:
-            dto.primaryBranchId !== undefined
-              ? dto.primaryBranchId
-              : dto.branchId !== undefined
-                ? dto.branchId
-                : (current?.primaryBranchId ?? current?.branchId ?? null),
-          branchId: dto.branchId,
-        }),
-      );
+      branchAccess = resolveBranchAccess({
+        branchIds:
+          dto.branchIds !== undefined ? dto.branchIds : existingIds,
+        primaryBranchId:
+          dto.primaryBranchId !== undefined
+            ? dto.primaryBranchId
+            : dto.branchId !== undefined
+              ? dto.branchId
+              : (current?.primaryBranchId ?? current?.branchId ?? null),
+        branchId: dto.branchId,
+      });
       await assertBranchesInOrg(
         branchAccess.branchIds,
         requireOrganizationId(actor.organizationId),
       );
-      if (branchAccess.branchIds.length > 1) {
-        await assertFeature(
-          requireOrganizationId(actor.organizationId),
-          "multiBranch",
-        );
-      }
     }
 
     const updateData: Prisma.UserUpdateInput = {
@@ -497,116 +468,9 @@ class UserService {
     actor: JWTPayload,
     ip?: string,
   ) {
-    const organizationId = requireOrganizationId(actor.organizationId);
-    const emails = dto.technicians.map((t) => t.email);
-    const phones = dto.technicians.map((t) => t.phone);
-
-    const uniqueEmails = new Set(emails);
-    const uniquePhones = new Set(phones);
-    if (uniqueEmails.size !== emails.length) {
-      throw new AppError(
-        "Duplicate emails found within the upload payload",
-        422,
-      );
-    }
-    if (uniquePhones.size !== phones.length) {
-      throw new AppError(
-        "Duplicate phones found within the upload payload",
-        422,
-      );
-    }
-
-    const conflicts = await userRepository.findAllByEmailsOrPhones(
-      emails,
-      phones,
-      organizationId,
+    return employeeImportService.legacyCreate(
+      dto.technicians as unknown as Record<string, unknown>[], actor, ip,
     );
-    if (conflicts.length > 0) {
-      const conflictingEmails = conflicts
-        .filter((c) => emails.includes(c.email))
-        .map((c) => c.email);
-      const conflictingPhones = conflicts
-        .filter((c) => phones.includes(c.phone))
-        .map((c) => c.phone);
-      throw new AppError(
-        `Conflicts with existing records — emails: [${conflictingEmails.join(", ")}], phones: [${conflictingPhones.join(", ")}]`,
-        409,
-      );
-    }
-
-    const agentRoleId = await getDefaultOrgRoleId(organizationId, "agent");
-
-    const defaultBranch = await ensureDefaultBranch(organizationId, {
-      branchIds: [],
-      primaryBranchId: null,
-    });
-    const result = await prisma.$transaction(async (tx) => {
-      await assertCanAddAgent(organizationId, dto.technicians.length, tx);
-      const counter = await tx.idCounter.upsert({
-        where: {
-          organizationId_prefix: { organizationId, prefix: "EMP" },
-        },
-        update: { lastValue: { increment: dto.technicians.length } },
-        create: {
-          organizationId,
-          prefix: "EMP",
-          lastValue: dto.technicians.length,
-        },
-        select: { lastValue: true },
-      });
-
-      const lastValue = counter.lastValue;
-      const firstValue = lastValue - dto.technicians.length + 1;
-
-      const records = await Promise.all(
-        dto.technicians.map(async (t, i) => {
-          const plain =
-            t.password?.trim() || crypto.randomBytes(32).toString("hex");
-          const passwordHash = await BcryptService.hashPassword(plain);
-          const employeeId = `EMP-${String(firstValue + i).padStart(4, "0")}`;
-          return {
-            employeeId,
-            name: t.fullName,
-            phone: t.phone,
-            email: t.email,
-            city: t.city,
-            address: t.address,
-            passwordHash,
-            joinDate: t.joinDate ?? new Date(),
-            dob: t.dob,
-            organizationId,
-            orgRoleId: agentRoleId ?? undefined,
-            branchId: defaultBranch.primaryBranchId,
-          };
-        }),
-      );
-      const created = await tx.user.createManyAndReturn({
-        data: records,
-        select: { id: true },
-      });
-      await tx.branchMembership.createMany({
-        data: created.map(({ id }) => ({
-          userId: id,
-          branchId: defaultBranch.primaryBranchId!,
-          isPrimary: true,
-        })),
-      });
-      return { count: created.length };
-    });
-
-    void AuditService.log({
-      action: AuditAction.USER_CREATED,
-      entityType: "User",
-      entityId: "BULK",
-      actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      organizationId,
-      detail: { count: result.count },
-      ipAddress: ip,
-    }).catch(console.error);
-
-    return result;
   }
 
   async bulkSendCredentials(
@@ -614,64 +478,9 @@ class UserService {
     actor: JWTPayload,
     ip?: string,
   ) {
-    const users = await Promise.all(
-      dto.entries.map(async ({ technicianId, password }) => {
-        const user = await userRepository.findById(technicianId);
-        if (!user) throw new AppError(`User ${technicianId} not found`, 404);
-        assertOrgOwnership(user.organizationId, actor);
-        return { user, password };
-      }),
+    return employeeImportService.resendInvitations(
+      dto.entries.map((e) => e.technicianId), actor, ip,
     );
-
-    const organizationId = requireOrganizationId(actor.organizationId);
-    const org = await prisma.organization.findUnique({
-      where: { id: organizationId },
-      select: { slug: true },
-    });
-    const loginUrl = appPublicUrl(
-      org?.slug ? `/auth/org/${encodeURIComponent(org.slug)}` : "/auth/org",
-    );
-
-    const results = await Promise.allSettled(
-      users.map(({ user, password }) =>
-        MailService.sendUserCredentials(user.email, {
-          technicianName: user.fullName,
-          email: user.email,
-          password,
-          loginUrl,
-        }),
-      ),
-    );
-
-    const failed: string[] = [];
-    results.forEach((r, i) => {
-      if (r.status === "rejected") {
-        failed.push(users[i].user.email);
-        console.error(
-          `Failed to send credentials to ${users[i].user.email}:`,
-          r.reason,
-        );
-      }
-    });
-
-    void AuditService.log({
-      action: AuditAction.USER_UPDATED,
-      entityType: "User",
-      entityId: "BULK_EMAIL",
-      actorName: actor.name,
-      actorType: ActorType.USER,
-      performedByUserId: actor.id,
-      detail: {
-        sent: users.length - failed.length,
-        failed,
-      },
-      ipAddress: ip,
-    }).catch(console.error);
-
-    return {
-      sent: users.length - failed.length,
-      failed,
-    };
   }
 
   async exportAllUsers(

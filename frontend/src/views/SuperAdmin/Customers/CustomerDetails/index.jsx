@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Card,
@@ -115,12 +116,21 @@ const CustomerView = () => {
   const [deleteCustomer, { isLoading: isDeleting }] =
     useDeleteCustomerMutation();
 
-  const { data: reportRes, isFetching: isTicketsLoading } =
-    useGetCustomerReportQuery(
-      { customerId: id, from: HISTORY_FROM, to: new Date().toISOString() },
-      { skip: !id },
-    );
-  const recentTickets = reportRes?.data?.tickets?.recentTickets ?? [];
+  const ticketHistoryQuery = useMemo(
+    () => ({
+      customerId: id,
+      from: HISTORY_FROM,
+      to: new Date().toISOString(),
+    }),
+    [id],
+  );
+  const {
+    data: reportRes,
+    isFetching: isTicketsLoading,
+    isError: isTicketsError,
+    refetch: refetchTickets,
+  } = useGetCustomerReportQuery(ticketHistoryQuery, { skip: !id });
+  const recentTickets = reportRes?.data?.data?.tickets?.recentTickets ?? [];
 
   const c = response?.data;
 
@@ -304,9 +314,19 @@ const CustomerView = () => {
                     locale={{
                       emptyText: (
                         <Empty
-                          description="No tickets raised yet"
+                          description={
+                            isTicketsError
+                              ? "Could not load related tickets"
+                              : "No tickets raised yet"
+                          }
                           image={Empty.PRESENTED_IMAGE_SIMPLE}
-                        />
+                        >
+                          {isTicketsError && (
+                            <Button size="small" onClick={refetchTickets}>
+                              Retry
+                            </Button>
+                          )}
+                        </Empty>
                       ),
                     }}
                     onRow={(row) => ({

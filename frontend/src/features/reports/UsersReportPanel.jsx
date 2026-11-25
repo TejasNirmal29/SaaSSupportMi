@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useDebounce } from "use-debounce";
 import dayjs from "dayjs";
 import {
   Row,
@@ -37,6 +38,7 @@ import {
 import DataTable from "@components/DataTable";
 import QueryStateBoundary from "@components/ui/QueryStateBoundary";
 import EmptyState from "@components/ui/EmptyState";
+import ReportsExportButton from "@views/SuperAdmin/ReportsAndPerformance/ExportButton";
 import { useGetTechReportQuery } from "@redux/api/reportApi.js";
 import Constants from "@constants";
 import { useBranch } from "@contexts/BranchContext";
@@ -290,12 +292,13 @@ const recentTicketCols = [
   },
 ];
 
-function UserDetailPanel({ data, isFetching }) {
+function UserDetailPanel({ data, isFetching, filters = {} }) {
   if (!data) return <EmptyState title="User not found" />;
   const t = data.tickets;
   const inProgress = t.inProgress ?? t.partialDone ?? 0;
   const waiting = t.waiting ?? 0;
   const ts = data.timesheetSummary;
+
   const catChartData = (data.ticketsByCategory ?? []).slice(0, 8).map((c) => ({
     name: c.category.length > 12 ? `${c.category.slice(0, 12)}…` : c.category,
     Total: c.total,
@@ -308,36 +311,44 @@ function UserDetailPanel({ data, isFetching }) {
         size="small"
         style={{ ...CARD_STYLE, borderLeft: `4px solid ${C.brand}` }}
       >
-        <Flex gap={14} align="center" wrap="wrap">
-          <div
-            style={{
-              width: 52,
-              height: 52,
-              borderRadius: 12,
-              background: `${C.brand}18`,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontWeight: 800,
-              fontSize: 18,
-              color: C.brand,
-            }}
-          >
-            {data.initials}
-          </div>
-          <div>
-            <Flex gap={8} align="center">
-              <Text strong style={{ fontSize: 18 }}>
-                {data.fullName}
+        <Flex justify="space-between" align="center" gap={14} wrap="wrap">
+          <Flex gap={14} align="center" wrap="wrap">
+            <div
+              style={{
+                width: 52,
+                height: 52,
+                borderRadius: 12,
+                background: `${C.brand}18`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontWeight: 800,
+                fontSize: 18,
+                color: C.brand,
+              }}
+            >
+              {data.initials}
+            </div>
+            <div>
+              <Flex gap={8} align="center">
+                <Text strong style={{ fontSize: 18 }}>
+                  {data.fullName}
+                </Text>
+                <Tag color={data.isActive ? "success" : "error"}>
+                  {data.isActive ? "Active" : "Inactive"}
+                </Tag>
+              </Flex>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                {data.employeeId ?? data.techId} · {data.city}
               </Text>
-              <Tag color={data.isActive ? "success" : "error"}>
-                {data.isActive ? "Active" : "Inactive"}
-              </Tag>
-            </Flex>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              {data.employeeId ?? data.techId} · {data.city}
-            </Text>
-          </div>
+            </div>
+          </Flex>
+          <ReportsExportButton
+            reportType="technician-detail"
+            filters={{ ...filters, technicianId: data.technicianId }}
+            buttonLabel="Export User Report"
+            resourceName={data.fullName ?? "user"}
+          />
         </Flex>
       </Card>
 
@@ -485,16 +496,16 @@ function UserDetailPanel({ data, isFetching }) {
   );
 }
 
-export default function TechReportPanel({ preset, from, to }) {
-  const [search, setSearch] = useState("");
+export default function TechReportPanel({ preset, from, to, search = "", onSearchChange }) {
   const [page, setPage] = useState(1);
   const [drillId, setDrillId] = useState(null);
+  const [debouncedSearch] = useDebounce(search, 300);
   const { branchQueryParam, hydrated } = useBranch();
 
   const params = useMemo(() => {
     const base = {
       ...(from && to ? { from, to } : { preset }),
-      ...(search && { search }),
+      ...(debouncedSearch && { search: debouncedSearch }),
       page,
       limit: 20,
       ...(drillId && { technicianId: drillId }),
@@ -503,7 +514,7 @@ export default function TechReportPanel({ preset, from, to }) {
       return { ...base, branchId: branchQueryParam };
     }
     return base;
-  }, [preset, from, to, search, page, drillId, branchQueryParam]);
+  }, [preset, from, to, debouncedSearch, page, drillId, branchQueryParam]);
   const { data: res, isLoading, isFetching, isError, error, refetch } =
     useGetTechReportQuery(params, {
       skip: !hydrated || branchQueryParam === undefined,
@@ -519,7 +530,7 @@ export default function TechReportPanel({ preset, from, to }) {
             placeholder="Name / city / ID"
             value={search}
             onChange={(e) => {
-              setSearch(e.target.value);
+              onSearchChange?.(e.target.value);
               setPage(1);
             }}
             allowClear
@@ -541,14 +552,23 @@ export default function TechReportPanel({ preset, from, to }) {
       </Flex>
 
       <QueryStateBoundary
-        isLoading={isLoading}
+        isLoading={isLoading || isFetching}
         isError={isError}
         error={error}
         onRetry={refetch}
         errorTitle="Failed to load user report"
       >
         {result?.type === "detail" ? (
-          <UserDetailPanel data={result.data} isFetching={isFetching} />
+          <UserDetailPanel
+            data={result.data}
+            isFetching={isFetching}
+            filters={{
+              ...(from && to ? { from, to } : { preset }),
+              ...(branchQueryParam && branchQueryParam !== "all"
+                ? { branchId: branchQueryParam }
+                : {}),
+            }}
+          />
         ) : result?.type === "list" ? (
           <Tabs
             type="card"

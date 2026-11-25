@@ -25,6 +25,7 @@ export default function ResetPassword() {
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const tokenFromUrl = searchParams.get("token") || "";
+  const isInvitation = searchParams.get("flow") === "invite";
 
   const onFinish = async (values) => {
     if (!tokenFromUrl) {
@@ -39,7 +40,7 @@ export default function ResetPassword() {
     try {
       await Services.resetPassword({ ...values, token: tokenFromUrl });
       notify("success", {
-        message: "Password reset successful",
+        message: isInvitation ? "Account activated" : "Password reset successful",
         description: "You can now sign in with your new password.",
       });
       navigate(Constants.AuthPaths.LOGIN_HUB);
@@ -56,8 +57,8 @@ export default function ResetPassword() {
   return (
     <AuthPage maxWidth={420}>
       <AuthHeader
-        title="Reset Password"
-        subtitle="Open the link from your email and choose a new strong password."
+        title={isInvitation ? "Activate your account" : "Reset Password"}
+        subtitle={isInvitation ? "Choose a password to activate your SupportMI account." : "Open the link from your email and choose a new strong password."}
       />
 
       {!!tokenFromUrl && (
@@ -131,7 +132,7 @@ export default function ResetPassword() {
           loading={loading}
           disabled={!tokenFromUrl}
         >
-          Reset Password
+          {isInvitation ? "Set password and activate" : "Reset Password"}
         </Button>
       </Form>
 

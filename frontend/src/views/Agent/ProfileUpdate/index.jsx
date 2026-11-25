@@ -19,6 +19,8 @@ import {
   EnvironmentOutlined,
   SaveOutlined,
   SafetyCertificateOutlined,
+  SettingOutlined,
+  RightOutlined,
 } from "@ant-design/icons";
 import { useSelector } from "react-redux";
 import {
@@ -27,7 +29,7 @@ import {
 } from "@redux/api/agentApi";
 import { useNotifier } from "@components/NotificationProvider";
 import AppLayout from "@layouts/index";
-import dayjs from "dayjs";
+import { toDateOnlyString, toDatePickerValue } from "@helpers/dateOnly";
 import PageShell from "@layouts/PageShell";
 import { homePathForRole } from "@helpers/permissions";
 
@@ -42,26 +44,12 @@ const TICKET_VISIBILITY_LABELS = {
   ORGANIZATION: "All organization tickets",
 };
 
-// Helper to safely convert date values to dayjs
+// Helper to parse API date-only values without shifting the calendar day.
 const toDateObject = (value) => {
-  if (!value) return null;
-  if (dayjs.isDayjs(value)) return value;
-
-  // Handle ISO strings and various date formats
-  const parsed = dayjs(value);
-  return parsed.isValid() ? parsed : null;
+  return toDatePickerValue(value) ?? null;
 };
 
-// Helper to convert dayjs to ISO string for API submission (preserve date, avoid timezone shift)
-const toISOString = (dayjsValue) => {
-  if (!dayjsValue) return undefined;
-  if (dayjs.isDayjs(dayjsValue)) {
-    // Format as YYYY-MM-DD then append UTC time to avoid timezone shifts
-    const dateStr = dayjsValue.format("YYYY-MM-DD");
-    return `${dateStr}T00:00:00.000Z`;
-  }
-  return dayjsValue;
-};
+const toDateOnly = (value) => toDateOnlyString(value);
 
 export default function EmployeeProfileUpdate() {
   const notify = useNotifier();
@@ -107,13 +95,13 @@ export default function EmployeeProfileUpdate() {
       if (values.panNumber && values.panNumber !== user?.panNumber)
         payload.panNumber = values.panNumber;
 
-      // Properly convert dayjs dates to ISO strings
+      // Send dates without timezone-bearing timestamps.
       if (values.dob) {
-        const dobIso = toISOString(values.dob);
+        const dobIso = toDateOnly(values.dob);
         if (dobIso && dobIso !== user?.dob) payload.dob = dobIso;
       }
       if (values.joinDate) {
-        const joinDateIso = toISOString(values.joinDate);
+        const joinDateIso = toDateOnly(values.joinDate);
         if (joinDateIso && joinDateIso !== user?.joinDate)
           payload.joinDate = joinDateIso;
       }
@@ -201,6 +189,67 @@ export default function EmployeeProfileUpdate() {
             </Descriptions.Item>
           </Descriptions>
         </Card>
+
+        {user?.role === "ORG_ADMIN" && (
+          <Card
+            hoverable
+            style={{
+              marginBottom: 24,
+              border: `1px solid ${BRAND}25`,
+              background: "#fafafa",
+              cursor: "pointer",
+            }}
+            onClick={() => navigate("/super-admin/settings")}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <Space size="middle">
+                <div
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 8,
+                    background: `${BRAND}15`,
+                    color: BRAND,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 22,
+                  }}
+                >
+                  <SettingOutlined />
+                </div>
+                <div>
+                  <div
+                    style={{
+                      fontSize: 16,
+                      fontWeight: 600,
+                      color: "#1f2937",
+                      marginBottom: 2,
+                    }}
+                  >
+                    Organization Settings
+                  </div>
+                  <Text type="secondary" style={{ fontSize: 13 }}>
+                    Manage workspace billing, roles, Ticket Categories, departments, branches, and audit logs
+                  </Text>
+                </div>
+              </Space>
+              <Button
+                type="link"
+                icon={<RightOutlined />}
+                style={{ color: BRAND, fontWeight: 500 }}
+              >
+                Open Settings
+              </Button>
+            </div>
+          </Card>
+        )}
 
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Divider style={{ margin: "12px 0 16px 0" }} />

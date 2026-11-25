@@ -217,30 +217,17 @@ class ProductCategoryService {
     if (!existing) throw new AppError("Product category not found", 404);
     assertOrgOwnership(existing.organizationId, actor);
 
-    if (existing.isDefault || existing.isOther) {
+    const deletion = await productCategoryRepository.deleteIfUnused(id);
+    if (!deletion.exists) throw new AppError("Product category not found", 404);
+    if (deletion.protected) {
       throw new AppError("System categories cannot be deleted", 400);
     }
-
-    // Guard: check both tickets and warranties (schema uses Restrict)
-    const [ticketCount, warrantyCount] = await Promise.all([
-      productCategoryRepository.countLinkedTickets(id),
-      productCategoryRepository.countLinkedWarranties(id),
-    ]);
-
-    if (ticketCount > 0) {
+    if (deletion.issueTypeCount > 0) {
       throw new AppError(
-        `Cannot delete — ${ticketCount} ticket(s) are linked to this category`,
+        `Cannot delete — ${deletion.issueTypeCount} issue type(s) are linked to this product category`,
         409,
       );
     }
-    if (warrantyCount > 0) {
-      throw new AppError(
-        `Cannot delete — ${warrantyCount} warranty/warranties are linked to this category`,
-        409,
-      );
-    }
-
-    await productCategoryRepository.delete(id);
 
     void AuditService.log({
       action: AuditAction.PRODUCT_CATEGORY_DELETED,
@@ -403,14 +390,6 @@ class IssueTypeService {
       throw new AppError("System issue types cannot be deleted", 400);
     }
 
-    const ticketCount = await issueTypeRepository.countLinkedTickets(id);
-    if (ticketCount > 0) {
-      throw new AppError(
-        `Cannot delete — ${ticketCount} ticket(s) are linked to this issue type`,
-        409,
-      );
-    }
-
     await issueTypeRepository.delete(id);
 
     void AuditService.log({
@@ -548,15 +527,6 @@ class JobTypeService {
 
     if (existing.isDefault) {
       throw new AppError("Default job types cannot be deleted", 400);
-    }
-
-    // jobType on Ticket uses Restrict — pre-check to give a clear error
-    const ticketCount = await jobTypeRepository.countLinkedTickets(id);
-    if (ticketCount > 0) {
-      throw new AppError(
-        `Cannot delete — ${ticketCount} ticket(s) are linked to this job type`,
-        409,
-      );
     }
 
     await jobTypeRepository.delete(id);
@@ -1040,19 +1010,23 @@ class TicketCategoryService {
     if (!existing) throw new AppError("Ticket category not found", 404);
     assertOrgOwnership(existing.organizationId, actor);
 
-    if (existing.isDefault) {
+    const deletion = await ticketCategoryRepository.deleteIfUnused(id);
+    if (!deletion.exists) throw new AppError("Ticket category not found", 404);
+    if (deletion.isDefault) {
       throw new AppError("Default ticket categories cannot be deleted", 400);
     }
-
-    const ticketCount = await ticketCategoryRepository.countLinkedTickets(id);
-    if (ticketCount > 0) {
+    if (deletion.ticketCount > 0) {
       throw new AppError(
-        `Cannot delete — ${ticketCount} ticket(s) are linked to this category`,
+        `Cannot delete — ${deletion.ticketCount} ticket(s) are linked to this category`,
         409,
       );
     }
-
-    await ticketCategoryRepository.delete(id);
+    if (deletion.cannedResponseCount > 0) {
+      throw new AppError(
+        `Cannot delete — ${deletion.cannedResponseCount} canned response(s) are linked to this category`,
+        409,
+      );
+    }
 
     void AuditService.log({
       action: AuditAction.TICKET_CATEGORY_DELETED,

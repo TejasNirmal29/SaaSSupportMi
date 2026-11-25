@@ -15,14 +15,23 @@ import {
 } from "@features/reports/panels";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
+import { useBranch } from "@contexts/BranchContext";
 
 export default function SuperAdminReports() {
   const [preset, setPreset] = useState("this_month");
   const [activeTab, setActiveTab] = useState("overview");
   const [dateRange, setDateRange] = useState(null);
+  const [userSearch, setUserSearch] = useState("");
+  const [customerSearch, setCustomerSearch] = useState("");
+  const { branchQueryParam } = useBranch();
 
   const from = dateRange?.[0]?.startOf("day").toISOString();
   const to = dateRange?.[1]?.endOf("day").toISOString();
+
+  const branchScope =
+    branchQueryParam && branchQueryParam !== "all"
+      ? branchQueryParam
+      : undefined;
 
   const periodLabel = useMemo(() => {
     if (dateRange?.[0] && dateRange?.[1]) {
@@ -50,7 +59,15 @@ export default function SuperAdminReports() {
           Users
         </Space>
       ),
-      children: <TechReportPanel preset={preset} from={from} to={to} />,
+      children: (
+        <TechReportPanel
+          preset={preset}
+          from={from}
+          to={to}
+          search={userSearch}
+          onSearchChange={setUserSearch}
+        />
+      ),
     },
     {
       key: "customers",
@@ -60,7 +77,15 @@ export default function SuperAdminReports() {
           Customers
         </Space>
       ),
-      children: <CustomerReportPanel preset={preset} from={from} to={to} />,
+      children: (
+        <CustomerReportPanel
+          preset={preset}
+          from={from}
+          to={to}
+          search={customerSearch}
+          onSearchChange={setCustomerSearch}
+        />
+      ),
     },
   ];
 
@@ -113,9 +138,22 @@ export default function SuperAdminReports() {
                     ? "leaderboard"
                     : "site-overview"
               }
-              filters={{ preset, from, to }}
+              filters={{
+                ...(from && to ? { from, to } : { preset }),
+                branchId: branchScope,
+                ...(activeTab === "users" && userSearch
+                  ? { search: userSearch }
+                  : {}),
+                ...(activeTab === "customers" && customerSearch
+                  ? { search: customerSearch }
+                  : {}),
+              }}
               buttonLabel={
-                activeTab === "overview" ? "Export" : undefined
+                activeTab === "overview"
+                  ? "Export Overview"
+                  : activeTab === "users"
+                    ? "Export User Performance"
+                    : "Export Customer Performance"
               }
             />
           </Flex>

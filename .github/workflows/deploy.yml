@@ -215,7 +215,7 @@ jobs:
           SMTP_USER="$SMTP_USER"
           SMTP_PASS="$SMTP_PASS"
 
-          RATE_LIMIT_MAX=500
+          RATE_LIMIT_MAX=1000
           AUTH_RATE_LIMIT_MAX=250
 
           HELPDESK_EMAIL="$HELPDESK_EMAIL"

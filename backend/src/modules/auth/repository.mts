@@ -13,6 +13,7 @@ const authUserSelect = {
   isActive: true,
   isSystemAdmin: true,
   tokenVersion: true,
+  mustSetPassword: true,
   passwordHash: true,
   organizationId: true,
   employeeId: true,
@@ -137,6 +138,22 @@ class AuthRepository {
       where: { id: userId },
       data: { passwordHash, tokenVersion: { increment: 1 } },
     });
+  }
+
+  async consumePasswordSetupToken(
+    userId: string,
+    tokenVersion: number,
+    passwordHash: string,
+  ): Promise<boolean> {
+    const updated = await prisma.user.updateMany({
+      where: { id: userId, tokenVersion, isActive: true },
+      data: {
+        passwordHash,
+        mustSetPassword: false,
+        tokenVersion: { increment: 1 },
+      },
+    });
+    return updated.count === 1;
   }
 
   async findTechnicianByEmail(

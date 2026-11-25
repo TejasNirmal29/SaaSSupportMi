@@ -38,7 +38,7 @@ const { useBreakpoint } = Grid;
 const BRAND = "#701a40";
 const GOLD = "#f5b041";
 
-const AppHeader = () => {
+const AppHeader = ({ home = false }) => {
   const { user } = useSelector((state) => state.auth);
   const screens = useBreakpoint();
   const navigate = useNavigate();
@@ -46,7 +46,7 @@ const AppHeader = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isMobile = !screens.md;
-  const headerHeight = isMobile ? 72 : 64;
+  const headerHeight = home ? (isMobile ? 72 : 68) : isMobile ? 72 : 64;
 
   // Nav section follows authenticated role — never the URL alone
   const role =
@@ -120,10 +120,10 @@ const AppHeader = () => {
   return (
     <>
       <Header
-        className="app-header"
+        className={`app-header${home ? " app-header--home" : ""}`}
         style={{
-          backgroundColor: "#ffffff",
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
+          backgroundColor: home ? BRAND : "#ffffff",
+          boxShadow: home ? "0 8px 24px rgba(35, 4, 20, 0.16)" : "0 2px 8px rgba(0, 0, 0, 0.08)",
           padding: "0 24px",
           height: headerHeight,
           lineHeight: `${headerHeight}px`,
@@ -136,13 +136,26 @@ const AppHeader = () => {
             style={{ cursor: "pointer", flexShrink: 0 }}
             onClick={() => navigate(config?.homePath || "/")}
           >
-            <Logo
-              size={isMobile ? "large" : "large"}
-              variant={isMobile ? "icon" : "full"}
-            />
+            {home ? (
+              <>
+                <span className="app-header-home__mark" aria-hidden="true">
+                  <img
+                    src="/iravya-logo.svg"
+                    alt=""
+                    className="app-header-home__logo"
+                  />
+                </span>
+                <span className="app-header-home__brand">
+                  <strong>Support MI</strong>
+                  <small>Powered by <b>Iravya</b></small>
+                </span>
+              </>
+            ) : (
+              <Logo size="large" />
+            )}
           </Flex>
 
-          {showBranchSwitcher ? (
+          {showBranchSwitcher && (!home || !isMobile) ? (
             <BranchSwitcher
               style={
                 isMobile
@@ -157,24 +170,11 @@ const AppHeader = () => {
         <Flex align="center" gap={isMobile ? 10 : 16}>
           <NotificationBell />
 
-          {isSuperAdmin && (
-            <Button
-              type="text"
-              aria-label="Settings"
-              icon={
-                <SettingOutlined
-                  style={{ fontSize: isMobile ? 18 : 20, color: BRAND }}
-                />
-              }
-              onClick={() => navigate(Constants.Paths.ADMIN_SETTINGS)}
-            />
-          )}
-
           {screens.md && (
             <Flex vertical align="flex-end" style={{ marginRight: 8 }}>
               <Text
                 style={{
-                  color: BRAND,
+                  color: home ? "#ffffff" : BRAND,
                   fontWeight: 600,
                   fontSize: 14,
                   fontFamily: "Times New Roman, serif",
@@ -182,6 +182,11 @@ const AppHeader = () => {
               >
                 {displayName}
               </Text>
+              {home && (
+                <Text className="app-header-home__org">
+                  {user?.organization?.name || user?.organizationName || displayRole}
+                </Text>
+              )}
             </Flex>
           )}
 
@@ -189,14 +194,16 @@ const AppHeader = () => {
             <Avatar
               size={isMobile ? 34 : 40}
               style={{
-                background: GOLD,
+                background: home ? "#f59e0b" : GOLD,
                 color: BRAND,
                 fontWeight: 800,
                 cursor: "pointer",
-                border: `2px solid ${BRAND}`,
+                border: `2px solid ${home ? "#fbbf24" : BRAND}`,
               }}
             >
-              {displayName[0].toUpperCase()}
+              {home
+                ? displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase()
+                : displayName[0].toUpperCase()}
             </Avatar>
           </Dropdown>
 

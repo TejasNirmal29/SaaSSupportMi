@@ -78,6 +78,31 @@ class CustomerService {
     return `CUS-${String(counter.lastValue).padStart(4, "0")}`;
   }
 
+  /** Shared customer creation logic for the manual and bulk paths. */
+  async createCustomerInTransaction(
+    dto: CreateCustomerInputType,
+    organizationId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<ICustomer> {
+    await assertCanAddContact(organizationId, tx);
+    const customerId = await this.generateCustomerId(organizationId, tx);
+    return customerRepository.create(
+      {
+        customerId,
+        organizationId,
+        companyName: dto.companyName,
+        pocName: dto.pocName,
+        pocPhone: dto.pocPhone,
+        pocEmail: dto.pocEmail,
+        city: dto.city,
+        address: dto.address,
+        gmapLink: dto.gmapLink,
+        portalEnabled: dto.portalEnabled,
+      },
+      tx,
+    );
+  }
+
   // ─── List ─────────────────────────────────────────────────────────────────
   async getAllCustomers(
     query: CustomerListQueryDtoType,
@@ -112,25 +137,9 @@ class CustomerService {
     ip?: string,
   ): Promise<ICustomer> {
     const organizationId = requireOrganizationId(actor.organizationId);
-    const customer = await prisma.$transaction(async (tx) => {
-      await assertCanAddContact(organizationId, tx);
-      const customerId = await this.generateCustomerId(organizationId, tx);
-      return customerRepository.create(
-        {
-          customerId,
-          organizationId,
-          companyName: dto.companyName,
-          pocName: dto.pocName,
-          pocPhone: dto.pocPhone,
-          pocEmail: dto.pocEmail,
-          city: dto.city,
-          address: dto.address,
-          gmapLink: dto.gmapLink,
-          portalEnabled: dto.portalEnabled,
-        },
-        tx,
-      );
-    });
+    const customer = await prisma.$transaction((tx) =>
+      this.createCustomerInTransaction(dto, organizationId, tx),
+    );
 
     void AuditService.log({
       action: AuditAction.CUSTOMER_CREATED,

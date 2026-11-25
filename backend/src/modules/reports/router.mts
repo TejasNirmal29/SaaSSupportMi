@@ -70,7 +70,7 @@ router.get(
   "/export/site-overview/excel",
   requireRole("ORG_ADMIN"),
   requirePermission(P.REPORTS_EXPORT),
-  validate(TechReportQueryDto, "query"),
+  validate(CustomerReportQueryDto, "query"),
   asyncHandler(reportsController.exportSiteOverviewExcel),
 );
 
@@ -78,7 +78,7 @@ router.get(
   "/export/site-overview/csv",
   requireRole("ORG_ADMIN"),
   requirePermission(P.REPORTS_EXPORT),
-  validate(TechReportQueryDto, "query"),
+  validate(CustomerReportQueryDto, "query"),
   asyncHandler(reportsController.exportSiteOverviewCsv),
 );
 
@@ -96,6 +96,22 @@ router.get(
   requirePermission(P.REPORTS_EXPORT),
   validate(TechReportQueryDto, "query"),
   asyncHandler(reportsController.exportTechnicianDetailCsv),
+);
+
+router.get(
+  "/export/customer-detail/excel",
+  requireRole("ORG_ADMIN"),
+  requirePermission(P.REPORTS_EXPORT),
+  validate(CustomerReportQueryDto, "query"),
+  asyncHandler(reportsController.exportCustomerDetailExcel),
+);
+
+router.get(
+  "/export/customer-detail/csv",
+  requireRole("ORG_ADMIN"),
+  requirePermission(P.REPORTS_EXPORT),
+  validate(CustomerReportQueryDto, "query"),
+  asyncHandler(reportsController.exportCustomerDetailCsv),
 );
 
 router.get(

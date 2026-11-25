@@ -95,6 +95,17 @@ export const customerApi = baseApi.injectEndpoints({
         responseType: "blob",
       }),
     }),
+
+    previewCustomerImport: builder.mutation({
+      query: (formData) => ({ url: "/customers/import/preview", method: "POST", body: formData }),
+    }),
+    validateCustomerImport: builder.mutation({
+      query: (body) => ({ url: "/customers/import/validate", method: "POST", body }),
+    }),
+    importCustomers: builder.mutation({
+      query: (body) => ({ url: "/customers/import", method: "POST", body }),
+      invalidatesTags: ["Customers"],
+    }),
   }),
 });
 
@@ -109,4 +120,7 @@ export const {
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
   useRestoreCustomerMutation,
+  usePreviewCustomerImportMutation,
+  useValidateCustomerImportMutation,
+  useImportCustomersMutation,
 } = customerApi;

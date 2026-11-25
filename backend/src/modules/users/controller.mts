@@ -6,8 +6,42 @@ import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import { OrgUserFilters } from "./interface.mts";
 import { AppError } from "@/middlewares/error.middleware.mjs";
 import type { UpdateUserProfileDtoType } from "./dto.mts";
+import userImportService from "./import-service.mts";
+import { buildEmployeeTemplate, buildCsvTemplate, buildExampleCsv, parseEmployeeFile } from "./import-utils.mts";
 
 class UserController {
+  previewEmployeeImport = async (req: Request, res: Response) => {
+    if (!req.file) throw new AppError("Choose a CSV or Excel file", 422);
+    HttpResponse.ok(res, await parseEmployeeFile(req.file), "File ready to review");
+  };
+  validateEmployeeImport = async (req: Request, res: Response) => {
+    const data = await userImportService.validate(req.body, (req as AuthRequest).user);
+    HttpResponse.ok(res, data, "Import checked");
+  };
+  importEmployees = async (req: Request, res: Response) => {
+    const data = await userImportService.import(req.body, (req as AuthRequest).user, req.ip);
+    HttpResponse.ok(res, data, "Employee import completed");
+  };
+  resendInvitations = async (req: Request, res: Response) => {
+    const data = await userImportService.resendInvitations(req.body.userIds, (req as AuthRequest).user, req.ip);
+    HttpResponse.ok(res, data, "Invitations processed");
+  };
+  downloadImportTemplate = async (_req: Request, res: Response) => {
+    const buffer = await buildEmployeeTemplate();
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", 'attachment; filename="supportmi-users-template.xlsx"');
+    res.send(buffer);
+  };
+  downloadImportCsv = async (_req: Request, res: Response) => {
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="supportmi-users-template.csv"');
+    res.send(`\uFEFF${buildCsvTemplate()}`);
+  };
+  downloadImportExampleCsv = async (_req: Request, res: Response) => {
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="supportmi-users-example.csv"');
+    res.send(`\uFEFF${buildExampleCsv()}`);
+  };
   getOptions = async (req: Request, res: Response) => {
     const data = await userService.getOptions((req as AuthRequest).user);
     HttpResponse.ok(res, data, "User options fetched");
@@ -94,7 +128,7 @@ class UserController {
     HttpResponse.ok(
       res,
       data,
-      `Credentials sent to ${data.sent} user(s)${data.failed.length ? `, ${data.failed.length} failed` : ""}`,
+      `Invitations sent to ${data.sent} user(s)${data.failed.length ? `, ${data.failed.length} failed` : ""}`,
     );
   };
 

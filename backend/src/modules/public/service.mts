@@ -13,6 +13,12 @@ export type PublicTicketTrackResult = {
   updatedAt: Date;
   closedAt: Date | null;
   organizationName: string;
+  description: string;
+  comments: Array<{
+    body: string;
+    authorName: string | null;
+    createdAt: Date;
+  }>;
   timeline: Array<{
     fromStatus: string | null;
     toStatus: string;
@@ -43,9 +49,15 @@ export async function trackTicket(
       status: true,
       priority: true,
       subject: true,
+      description: true,
       createdAt: true,
       updatedAt: true,
       closedAt: true,
+      comments: {
+        where: { isInternal: false },
+        orderBy: { createdAt: "asc" },
+        select: { body: true, authorName: true, createdAt: true },
+      },
       statusHistory: {
         orderBy: { changedAt: "asc" },
         select: {
@@ -66,10 +78,12 @@ export async function trackTicket(
     status: ticket.status,
     priority: ticket.priority,
     subject: ticket.subject,
+    description: ticket.description,
     createdAt: ticket.createdAt,
     updatedAt: ticket.updatedAt,
     closedAt: ticket.closedAt,
     organizationName: org.name,
+    comments: ticket.comments,
     timeline: ticket.statusHistory.map((h) => ({
       fromStatus: h.fromStatus,
       toStatus: h.toStatus,

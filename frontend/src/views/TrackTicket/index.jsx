@@ -13,6 +13,7 @@ import {
 } from "antd";
 import {
   ArrowLeftOutlined,
+  MessageOutlined,
   SearchOutlined,
   SafetyCertificateOutlined,
 } from "@ant-design/icons";
@@ -260,6 +261,71 @@ export default function TrackTicketPage() {
                 ? ` · Closed ${new Date(ticket.closedAt).toLocaleString()}`
                 : ""}
             </Text>
+          </Card>
+
+          <Card
+            title={
+              <Space>
+                <MessageOutlined />
+                <span>Conversation</span>
+              </Space>
+            }
+            style={{ marginBottom: 16, borderRadius: 14 }}
+          >
+            <div
+              style={{
+                maxWidth: 680,
+                marginRight: "auto",
+                padding: 14,
+                background: "#f5f6f8",
+                borderRadius: 12,
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+              }}
+            >
+              <Flex justify="space-between" wrap="wrap" gap={8}>
+                <Text strong>Your request</Text>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {new Date(ticket.createdAt).toLocaleString()}
+                </Text>
+              </Flex>
+              <Text style={{ display: "block", marginTop: 8, whiteSpace: "pre-wrap" }}>
+                {ticket.description}
+              </Text>
+            </div>
+
+            {(ticket.comments ?? []).map((comment) => (
+              <div
+                key={`${comment.createdAt}-${comment.authorName}-${comment.body}`}
+                style={{
+                  maxWidth: 680,
+                  marginTop: 12,
+                  marginLeft: "auto",
+                  padding: 14,
+                  background: `${BRAND}0d`,
+                  border: `1px solid ${BRAND}20`,
+                  borderRadius: 12,
+                  whiteSpace: "pre-wrap",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                <Flex justify="space-between" wrap="wrap" gap={8}>
+                  <Text strong>{comment.authorName || "Support team"}</Text>
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    {new Date(comment.createdAt).toLocaleString()}
+                  </Text>
+                </Flex>
+                <Text style={{ display: "block", marginTop: 8, whiteSpace: "pre-wrap" }}>
+                  {comment.body}
+                </Text>
+              </div>
+            ))}
+
+            {(ticket.comments ?? []).length === 0 && (
+              <Text type="secondary" style={{ display: "block", marginTop: 12 }}>
+                No support replies yet.
+              </Text>
+            )}
           </Card>
 
           <Card title="Activity" style={{ borderRadius: 14 }}>

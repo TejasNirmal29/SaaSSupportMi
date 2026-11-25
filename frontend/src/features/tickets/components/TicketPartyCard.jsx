@@ -1,4 +1,4 @@
-import { Flex, Typography, Tag, Avatar, Space } from "antd";
+import { Flex, Typography, Avatar, Space } from "antd";
 import {
   UserOutlined,
   PhoneOutlined,
@@ -88,14 +88,6 @@ export default function TicketPartyCard({
             <Text type="secondary" style={{ fontSize: 12 }}>
               {customer.companyName}
             </Text>
-          )}
-          {customer?.category && (
-            <Tag
-              color="blue"
-              style={{ borderRadius: 20, fontSize: 10, marginTop: 4 }}
-            >
-              {customer.category.name}
-            </Tag>
           )}
           <div style={{ marginTop: 6 }}>
             <TicketChannelTag channel="EXTERNAL" />

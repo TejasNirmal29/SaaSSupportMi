@@ -405,6 +405,7 @@ export const ModelName = {
   CustomerType: 'CustomerType',
   CustomerCategory: 'CustomerCategory',
   Customer: 'Customer',
+  CustomerImportBatch: 'CustomerImportBatch',
   ProductCategory: 'ProductCategory',
   IssueType: 'IssueType',
   JobType: 'JobType',
@@ -435,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "customerType" | "customerCategory" | "customer" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification"
+    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "customerType" | "customerCategory" | "customer" | "customerImportBatch" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1993,6 +1994,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CustomerImportBatch: {
+      payload: Prisma.$CustomerImportBatchPayload<ExtArgs>
+      fields: Prisma.CustomerImportBatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CustomerImportBatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CustomerImportBatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload>
+        }
+        findFirst: {
+          args: Prisma.CustomerImportBatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CustomerImportBatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload>
+        }
+        findMany: {
+          args: Prisma.CustomerImportBatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload>[]
+        }
+        create: {
+          args: Prisma.CustomerImportBatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload>
+        }
+        createMany: {
+          args: Prisma.CustomerImportBatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CustomerImportBatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload>[]
+        }
+        delete: {
+          args: Prisma.CustomerImportBatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload>
+        }
+        update: {
+          args: Prisma.CustomerImportBatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.CustomerImportBatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CustomerImportBatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CustomerImportBatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.CustomerImportBatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerImportBatchPayload>
+        }
+        aggregate: {
+          args: Prisma.CustomerImportBatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCustomerImportBatch>
+        }
+        groupBy: {
+          args: Prisma.CustomerImportBatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomerImportBatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CustomerImportBatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomerImportBatchCountAggregateOutputType> | number
+        }
+      }
+    }
     ProductCategory: {
       payload: Prisma.$ProductCategoryPayload<ExtArgs>
       fields: Prisma.ProductCategoryFieldRefs
@@ -3501,6 +3576,7 @@ export const UserScalarFieldEnum = {
   dob: 'dob',
   isActive: 'isActive',
   tokenVersion: 'tokenVersion',
+  mustSetPassword: 'mustSetPassword',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   organizationId: 'organizationId',
@@ -3559,6 +3635,19 @@ export const CustomerScalarFieldEnum = {
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
+
+
+export const CustomerImportBatchScalarFieldEnum = {
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  payloadHash: 'payloadHash',
+  result: 'result',
+  createdAt: 'createdAt',
+  organizationId: 'organizationId',
+  actorUserId: 'actorUserId'
+} as const
+
+export type CustomerImportBatchScalarFieldEnum = (typeof CustomerImportBatchScalarFieldEnum)[keyof typeof CustomerImportBatchScalarFieldEnum]
 
 
 export const ProductCategoryScalarFieldEnum = {
@@ -4216,6 +4305,7 @@ export type GlobalOmitConfig = {
   customerType?: Prisma.CustomerTypeOmit
   customerCategory?: Prisma.CustomerCategoryOmit
   customer?: Prisma.CustomerOmit
+  customerImportBatch?: Prisma.CustomerImportBatchOmit
   productCategory?: Prisma.ProductCategoryOmit
   issueType?: Prisma.IssueTypeOmit
   jobType?: Prisma.JobTypeOmit

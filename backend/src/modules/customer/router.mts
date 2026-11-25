@@ -1,5 +1,7 @@
 // src/modules/customer/router.mts
-import { Router } from "express";
+import { Router, type Request, type Response, type NextFunction } from "express";
+import rateLimit from "express-rate-limit";
+import multer from "multer";
 import customerController from "./controller.mts";
 import authMiddleware, {
   requireRole,
@@ -16,10 +18,67 @@ import {
   IdParamDto,
   CustomerSearchQueryDto,
   SoftDeleteCustomerDto,
+  CustomerImportRowsDto,
+  CustomerImportCommitDto,
 } from "./dto.mts";
+import { CUSTOMER_IMPORT_MAX_BYTES } from "./import-utils.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
 
 const router = Router();
+
+// Granular per-authenticated-user/IP rate limiters for customer import
+const customerPreviewLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => (req as any).user?.id ?? req.ip,
+  message: { success: false, message: "Too many file previews. Please wait a minute before uploading again." },
+});
+
+const customerValidationLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => (req as any).user?.id ?? req.ip,
+  message: { success: false, message: "Too many row validation requests. Please wait a moment." },
+});
+
+const customerImportCommitLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => (req as any).user?.id ?? req.ip,
+  message: { success: false, message: "Import limit reached. Please wait a minute before submitting another import." },
+});
+const customerImportUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: CUSTOMER_IMPORT_MAX_BYTES, files: 1 },
+  fileFilter: (_req, file, callback) => {
+    if (/\.(csv|xlsx)$/i.test(file.originalname)) callback(null, true);
+    else callback(new AppError("Choose a .csv or .xlsx file.", 415));
+  },
+});
+const parseCustomerImportUpload = (req: Request, res: Response, next: NextFunction) => {
+  customerImportUpload.single("file")(req, res, (error) => {
+    if (!error) { next(); return; }
+    if ((error as { code?: string }).code === "LIMIT_FILE_SIZE") {
+      next(new AppError("Choose a file smaller than 3 MB.", 413));
+      return;
+    }
+    next(error);
+  });
+};
 router.use(authMiddleware);
+
+router.get("/import/template.xlsx", requireRole("ORG_ADMIN"), requirePermission(P.CONTACTS_WRITE), asyncHandler(customerController.downloadCustomerImportTemplate));
+router.get("/import/template.csv", requireRole("ORG_ADMIN"), requirePermission(P.CONTACTS_WRITE), asyncHandler(customerController.downloadCustomerImportCsv));
+router.get("/import/example.csv", requireRole("ORG_ADMIN"), requirePermission(P.CONTACTS_WRITE), asyncHandler(customerController.downloadCustomerImportExampleCsv));
+router.post("/import/preview", requireRole("ORG_ADMIN"), requirePermission(P.CONTACTS_WRITE), customerPreviewLimiter, parseCustomerImportUpload, asyncHandler(customerController.previewCustomerImport));
+router.post("/import/validate", requireRole("ORG_ADMIN"), requirePermission(P.CONTACTS_WRITE), customerValidationLimiter, validate(CustomerImportRowsDto), asyncHandler(customerController.validateCustomerImport));
+router.post("/import", requireRole("ORG_ADMIN"), requirePermission(P.CONTACTS_WRITE), customerImportCommitLimiter, validate(CustomerImportCommitDto), asyncHandler(customerController.importCustomers));
 
 router.get(
   "/search",
