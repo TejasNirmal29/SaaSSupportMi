@@ -13,6 +13,8 @@ The validation branch provisions isolated PostgreSQL and Mailpit services, migra
 
 Hosted GitHub Actions run [45562373513](https://github.com/TejasNirmal29/SaaSSupportMi/actions/runs/45562373513) completed successfully on commit `9d23bf83a1317c6ff4fcdf60a2c1815d877ad98b`: backend unit (118), backend integration (58), frontend unit (14), Playwright (21), typecheck, builds, migrations and Docker image packaging all passed. The backend image check confirmed all 20 repository migrations. Browser evidence uploaded as artifact `playwright-evidence-45562373513`. The run emitted a non-failing annotation that pinned v4 actions are running under Node.js 24 due to the runner's Node.js 20 deprecation.
 
+The exact final source/documentation head `604181482694f7962bcad254fd923ab39a31df00` also passed [CI run 45562939390](https://github.com/TejasNirmal29/SaaSSupportMi/actions/runs/45562939390). The deploy workflow was manually dispatched on that validation branch in [run 45562951945](https://github.com/TejasNirmal29/SaaSSupportMi/actions/runs/45562951945): its required test job passed, while production image-build and deploy jobs were skipped because the ref was not `production`.
+
 Local verification also passed: 118 backend unit tests, 58 backend integration tests, 14 frontend unit tests, all 21 Playwright tests, type checks, builds, and a fresh 20-migration database.
 
 **Production recommendation: NO-GO for a release from this branch.** First obtain a successful hosted validation run, operator-authorized sanitized Nginx effective configuration and proxy-chain review, and complete the outstanding broader acceptance items below. No production files, database, containers, or configuration were changed by this work.
