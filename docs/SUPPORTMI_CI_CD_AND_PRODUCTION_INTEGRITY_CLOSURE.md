@@ -11,7 +11,9 @@ The confirmed CI failures were environment failures: backend integration jobs ha
 
 The validation branch provisions isolated PostgreSQL and Mailpit services, migrates and seeds them, runs backend unit/integration tests, builds and starts the API, runs frontend tests/build and browser tests, verifies the migration tree inside a Docker-built backend image, and requires the test job before production deployment. Workflow runs are scoped to the triggering commit. A production-branch-head check prevents an older queued release from deploying after a newer production commit.
 
-Local verification is green: 118 backend unit tests, 58 backend integration tests, 14 frontend unit tests, all 21 Playwright tests, type checks, builds, and a fresh 20-migration database. The updated GitHub Actions pipeline has not yet been observed running on the validation branch; these local results do not substitute for that hosted CI run.
+Hosted GitHub Actions run [45562373513](https://github.com/TejasNirmal29/SaaSSupportMi/actions/runs/45562373513) completed successfully on commit `9d23bf83a1317c6ff4fcdf60a2c1815d877ad98b`: backend unit (118), backend integration (58), frontend unit (14), Playwright (21), typecheck, builds, migrations and Docker image packaging all passed. The backend image check confirmed all 20 repository migrations. Browser evidence uploaded as artifact `playwright-evidence-45562373513`. The run emitted a non-failing annotation that pinned v4 actions are running under Node.js 24 due to the runner's Node.js 20 deprecation.
+
+Local verification also passed: 118 backend unit tests, 58 backend integration tests, 14 frontend unit tests, all 21 Playwright tests, type checks, builds, and a fresh 20-migration database.
 
 **Production recommendation: NO-GO for a release from this branch.** First obtain a successful hosted validation run, operator-authorized sanitized Nginx effective configuration and proxy-chain review, and complete the outstanding broader acceptance items below. No production files, database, containers, or configuration were changed by this work.
 
