@@ -49,7 +49,6 @@ export default function SignupPage() {
   const [complete, setComplete] = useState(null);
   const plans = useMemo(() => plansResponse?.data ?? [], [plansResponse]);
   const standardPlans = plans;
-  const enterprisePlan = plans.find((plan) => plan.code === "ENTERPRISE");
   const availableCurrencies = [...new Set(standardPlans.flatMap((plan) => (plan.prices ?? []).filter((p) => p.billingInterval === billingInterval).map((p) => p.currency)))];
   const activePlans = standardPlans;
 

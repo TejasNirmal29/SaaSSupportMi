@@ -58,6 +58,16 @@ export const reportsApi = baseApi.injectEndpoints({
         responseType: "blob",
       }),
     }),
+
+    // GET /reports/export/customer-detail/{excel|csv}
+    exportCustomerDetail: builder.query({
+      query: ({ format, ...params }) => ({
+        url: `/reports/export/customer-detail/${format}`,
+        method: "GET",
+        params,
+        responseType: "blob",
+      }),
+    }),
   }),
 });
 
@@ -69,4 +79,5 @@ export const {
   useExportLeaderboardQuery,
   useExportSiteOverviewQuery,
   useExportTechnicianDetailQuery,
+  useExportCustomerDetailQuery,
 } = reportsApi;

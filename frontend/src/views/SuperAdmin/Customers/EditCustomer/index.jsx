@@ -28,6 +28,7 @@ import {
 } from "@redux/api/customerApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { isGoogleMapsUrl, normalizeCustomerIndianMobile } from "@helpers/customerValidation";
 
 const PRIMARY_COLOR = "#701a40";
 
@@ -57,7 +58,6 @@ export default function EditCustomer() {
       address: customerData.address,
       gmapLink: customerData.gmapLink,
       isActive: !!customerData.isActive,
-      portalEnabled: !!customerData.portalEnabled,
     });
   }, [customerData, form]);
 
@@ -69,10 +69,9 @@ export default function EditCustomer() {
       pocPhone: values.pocPhone,
       pocEmail: values.pocEmail.toLowerCase().trim(),
       city: values.city,
-      ...(values.address?.trim() && { address: values.address.trim() }),
-      ...(values.gmapLink?.trim() && { gmapLink: values.gmapLink.trim() }),
+      address: values.address?.trim() || null,
+      gmapLink: values.gmapLink?.trim() || null,
       isActive: !!values.isActive,
-      portalEnabled: !!values.portalEnabled,
     };
 
     try {
@@ -127,30 +126,31 @@ export default function EditCustomer() {
                       <Form.Item
                         name="companyName"
                         label="Company Name"
-                        rules={[{ required: true }]}
+                        rules={[{ required: true, whitespace: true, min: 2, max: 100 }]}
                       >
-                        <Input />
+                        <Input maxLength={100} />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
                         name="city"
                         label="City"
-                        rules={[{ required: true }]}
+                        rules={[{ required: true, whitespace: true, min: 2, max: 100 }]}
                       >
-                        <Input />
+                        <Input maxLength={100} />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item name="address" label="Office Address">
-                        <Input.TextArea rows={2} />
+                      <Form.Item name="address" label="Office Address" rules={[{ validator: (_, value) => !value?.trim() || (value.trim().length >= 2 && value.length <= 300) ? Promise.resolve() : Promise.reject(new Error(value.trim().length < 2 ? "Address must be at least 2 characters" : "Address must be 300 characters or fewer")) }]}>
+                        <Input.TextArea rows={2} maxLength={300} />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item name="gmapLink" label="Google Maps Link">
+                      <Form.Item name="gmapLink" label="Google Maps Link" rules={[{ validator: (_, value) => !value || isGoogleMapsUrl(value) ? Promise.resolve() : Promise.reject(new Error("Use a secure Google Maps link")) }]}>
                         <Input
                           prefix={<GlobalOutlined />}
-                          placeholder="https://maps.google.com/…"
+                          maxLength={2048}
+                          placeholder="https://maps.app.goo.gl/…"
                         />
                       </Form.Item>
                     </Col>
@@ -172,27 +172,27 @@ export default function EditCustomer() {
                       <Form.Item
                         name="pocName"
                         label="POC Name"
-                        rules={[{ required: true }]}
+                        rules={[{ required: true, whitespace: true, min: 2, max: 100 }]}
                       >
-                        <Input />
+                        <Input maxLength={100} />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
                         name="pocPhone"
-                        label="Phone Number"
-                        rules={[{ required: true }]}
+                        label="Mobile Number"
+                        rules={[{ required: true }, { validator: (_, value) => !value || normalizeCustomerIndianMobile(value) ? Promise.resolve() : Promise.reject(new Error("Enter a valid Indian mobile number")) }]}
                       >
-                        <Input addonBefore="+91" />
+                        <Input maxLength={18} placeholder="+91 98765 43210" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
                         name="pocEmail"
                         label="Email Address"
-                        rules={[{ required: true, type: "email" }]}
+                        rules={[{ required: true, type: "email" }, { max: 254 }]}
                       >
-                        <Input />
+                        <Input maxLength={254} />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -218,14 +218,6 @@ export default function EditCustomer() {
                     valuePropName="checked"
                   >
                     <Switch />
-                  </Form.Item>
-                  <Form.Item
-                    name="portalEnabled"
-                    label="Portal access"
-                    valuePropName="checked"
-                    extra="Allow this customer to use the customer portal when enabled"
-                  >
-                    <Switch checkedChildren="Can access" unCheckedChildren="Cannot" />
                   </Form.Item>
                 </Card>
               </Flex>

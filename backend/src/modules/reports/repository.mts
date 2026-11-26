@@ -80,7 +80,12 @@ function ticketWhere(
   organizationId: string,
   extra: Prisma.TicketWhereInput = {},
 ): Prisma.TicketWhereInput {
-  return { createdAt: { gte: from, lte: to }, organizationId, ...extra };
+  return {
+    createdAt: { gte: from, lte: to },
+    organizationId,
+    deletedAt: null,
+    ...extra,
+  };
 }
 
 function buildSummary(
@@ -104,7 +109,7 @@ function buildSummary(
 async function groupTicketsByStatus(
   where: Prisma.TicketWhereInput,
   groupField: string,
-): Promise<{ key: string; status: string; _count: number }[]> {
+): Promise<{ key: string | null; status: string; _count: number }[]> {
   const rows = await prisma.ticket.groupBy({
     by: [groupField, "status"] as any,
     where,
@@ -112,7 +117,7 @@ async function groupTicketsByStatus(
     _count: { _all: true },
   });
   return (rows as any[]).map((r) => ({
-    key: r[groupField] as string,
+    key: (r[groupField] as string | null) ?? null,
     status: r.status as string,
     _count: r._count._all as number,
   }));
@@ -149,7 +154,7 @@ class ReportsRepository {
       totalTechCount,
       activeCustomerCount,
       totalCustomerCount,
-      productCategories,
+      ticketCategoryBreakdownRows,
       dailyRaw,
       topCustomerRows,
       priorityRows,
@@ -185,6 +190,7 @@ class ReportsRepository {
         where: {
           isActive: true,
           organizationId,
+          deletedAt: null,
           ...(branchId
             ? { tickets: { some: branchTicketWhere(branchId) } }
             : {}),
@@ -203,6 +209,7 @@ class ReportsRepository {
         FROM tickets
         WHERE "createdAt" >= ${from} AND "createdAt" <= ${to}
           AND "organizationId" = ${organizationId}
+          AND "deletedAt" IS NULL
           ${Array.isArray(branchId)
             ? branchId.length
               ? Prisma.sql`AND "branchId" IN (${Prisma.join(branchId)})`
@@ -329,7 +336,7 @@ class ReportsRepository {
     // ── By Category ─────────────────────────────────────────────────────────
     const catIds = [
       ...new Set(
-        (productCategories as any[])
+        (ticketCategoryBreakdownRows as any[])
           .map((r: any) => r.categoryId as string | null)
           .filter((id): id is string => Boolean(id)),
       ),
@@ -344,7 +351,7 @@ class ReportsRepository {
       string,
       { total: number; done: number; pending: number }
     >();
-    for (const r of productCategories as any[]) {
+    for (const r of ticketCategoryBreakdownRows as any[]) {
       const id = (r.categoryId as string | null) ?? "uncategorized";
       if (!catAgg.has(id)) catAgg.set(id, { total: 0, done: 0, pending: 0 });
       const entry = catAgg.get(id)!;
@@ -368,7 +375,10 @@ class ReportsRepository {
     // ── By City ─────────────────────────────────────────────────────────────
     const techsByCity = await prisma.user.groupBy({
       by: ["city"] as any,
-      where: agentWhere(organizationId, { isActive: true }),
+      where: agentWhere(organizationId, {
+        isActive: true,
+        ...branchAgentWhere(branchId),
+      }),
       _count: { _all: true },
     });
 
@@ -380,7 +390,16 @@ class ReportsRepository {
       JOIN users u ON t."assigneeId" = u.id AND u.role = 'EMPLOYEE'
       WHERE t."createdAt" >= ${from} AND t."createdAt" <= ${to}
         AND t."organizationId" = ${organizationId}
+        AND t."deletedAt" IS NULL
+        AND u."organizationId" = ${organizationId}
         AND t."assigneeId" IS NOT NULL
+        ${Array.isArray(branchId)
+          ? branchId.length
+            ? Prisma.sql`AND t."branchId" IN (${Prisma.join(branchId)})`
+            : Prisma.sql`AND FALSE`
+          : branchId
+            ? Prisma.sql`AND t."branchId" = ${branchId}`
+            : Prisma.empty}
       GROUP BY 1, 2
     `;
 
@@ -418,12 +437,19 @@ class ReportsRepository {
       .slice(0, 10);
 
     // ── Top Technicians (leaderboard top 5) ─────────────────────────────────
-    const topTechnicians = await this.getLeaderboard(from, to, organizationId);
+    const topTechnicians = await this.getLeaderboard(
+      from,
+      to,
+      organizationId,
+      undefined,
+      branchId,
+    );
 
     // ── Top Customers ────────────────────────────────────────────────────────
     const custAgg = new Map<string, { status: string; _count: number }[]>();
     for (const r of topCustomerRows as any[]) {
-      const id = r.customerId as string;
+      const id = r.customerId as string | null;
+      if (id === null) continue;
       if (!custAgg.has(id)) custAgg.set(id, []);
       custAgg
         .get(id)!
@@ -482,12 +508,21 @@ class ReportsRepository {
     organizationId: string,
     city?: string,
     branchId?: BranchScope,
+    search?: string,
   ): Promise<LeaderboardEntry[]> {
+    const branchScope = branchAgentWhere(branchId);
     const technicians = await prisma.user.findMany({
       where: agentWhere(organizationId, {
         isActive: true,
-        ...branchAgentWhere(branchId),
+        ...(Object.keys(branchScope).length > 0 ? { AND: [branchScope] } : {}),
         ...(city && { city: { contains: city, mode: "insensitive" } }),
+        ...(search && {
+          OR: [
+            { name: { contains: search, mode: "insensitive" } },
+            { city: { contains: search, mode: "insensitive" } },
+            { employeeId: { contains: search, mode: "insensitive" } },
+          ],
+        }),
       }),
       select: { id: true, employeeId: true, name: true, city: true },
       orderBy: { name: "asc" },
@@ -573,9 +608,10 @@ class ReportsRepository {
       branchId?: BranchScope;
     },
   ): Promise<{ data: TechnicianSummaryRow[]; total: number }> {
+    const branchScope = branchAgentWhere(opts.branchId);
     const where: Prisma.UserWhereInput = agentWhere(organizationId, {
       isActive: true,
-      ...branchAgentWhere(opts.branchId),
+      ...(Object.keys(branchScope).length > 0 ? { AND: [branchScope] } : {}),
       ...(opts.city && { city: { contains: opts.city, mode: "insensitive" } }),
       ...(opts.search && {
         OR: [
@@ -647,7 +683,12 @@ class ReportsRepository {
     from: Date,
     to: Date,
     organizationId: string,
-    opts: { city?: string; technicianId?: string; branchId?: BranchScope },
+    opts: {
+      city?: string;
+      search?: string;
+      technicianId?: string;
+      branchId?: BranchScope;
+    },
   ): Promise<SiteOverviewReport> {
     const tWhere = ticketWhere(from, to, organizationId, {
       ...(opts.technicianId && ticketsForAgents([opts.technicianId])),
@@ -655,14 +696,28 @@ class ReportsRepository {
     });
 
     const rows = await groupTicketsByStatus(tWhere, "customerId");
-    const customerIds = [...new Set(rows.map((r) => r.key))];
+    const customerIds = [
+      ...new Set(
+        rows
+          .map((r) => r.key)
+          .filter((id): id is string => id !== null),
+      ),
+    ];
 
     const customers = await prisma.customer.findMany({
       where: {
         organizationId,
         id: { in: customerIds },
+        isActive: true,
+        deletedAt: null,
         ...(opts.city && {
           city: { contains: opts.city, mode: "insensitive" },
+        }),
+        ...(opts.search && {
+          OR: [
+            { companyName: { contains: opts.search, mode: "insensitive" } },
+            { city: { contains: opts.search, mode: "insensitive" } },
+          ],
         }),
       },
       select: {
@@ -688,7 +743,7 @@ class ReportsRepository {
       .sort((a, b) => b.tickets.total - a.tickets.total);
 
     const allRows = rows
-      .filter((r) => customerMap.has(r.key))
+      .filter((r) => r.key !== null && customerMap.has(r.key))
       .map((r) => ({ status: r.status, _count: r._count }));
     const totMap = new Map<string, number>();
     for (const r of allRows)
@@ -892,6 +947,7 @@ class ReportsRepository {
     const where: Prisma.CustomerWhereInput = {
       organizationId,
       isActive: true,
+      deletedAt: null,
       ...branchCustomerWhere(opts.branchId),
       ...(opts.city && { city: { contains: opts.city, mode: "insensitive" } }),
       ...(opts.search && {
@@ -965,6 +1021,7 @@ class ReportsRepository {
         where: {
           id: customerId,
           organizationId,
+          deletedAt: null,
           ...branchCustomerWhere(branchId),
         },
       select: {

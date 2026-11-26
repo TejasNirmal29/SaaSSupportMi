@@ -10,6 +10,7 @@ import {
   ClearOutlined,
   PhoneOutlined,
   UserOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
@@ -18,6 +19,8 @@ import { useSelector } from "react-redux";
 import ListPageLayout from "@components/ui/ListPageLayout";
 import DataTable from "@components/DataTable";
 import ExportButton from "./ExportButton";
+import CustomerImportModal from "./CustomerImportModal";
+import { hasPermission, P } from "@helpers/permissions";
 import {
   useListCustomersQuery,
   useDeleteCustomerMutation,
@@ -33,11 +36,13 @@ export default function CustomerList() {
   const notify = useNotifier();
   const { user } = useSelector((state) => state.auth);
   const isAdmin = user?.role === "ORG_ADMIN";
+  const canImport = isAdmin && hasPermission(user, P.CONTACTS_WRITE);
 
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
+  const [importOpen, setImportOpen] = useState(false);
 
   const { data: response, isLoading, isFetching, isError, error, refetch } =
     useListCustomersQuery({
@@ -243,10 +248,16 @@ export default function CustomerList() {
               Reset
             </Button>
           )}
+          {canImport && (
+            <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>
+              Import Customers
+            </Button>
+          )}
           <ExportButton filters={{ search: debouncedSearch || undefined }} />
         </>
       }
     >
+      {canImport && <CustomerImportModal open={importOpen} onClose={() => setImportOpen(false)} />}
       <DataTable
         dataSource={response?.data?.data ?? []}
         columns={columns}

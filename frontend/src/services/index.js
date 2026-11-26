@@ -5,6 +5,8 @@ class Services {
   static loginAsOrgMember = (payload) => https.post("/auth/org/login", payload);
 
   static listOrgRoles = (params) => https.get("/orgRoles", { params });
+  static downloadEmployeeImportFile = (path) => https.get(path, { responseType: "blob" });
+  static downloadImportFile = (path) => https.get(path, { responseType: "blob" });
   static getPermissionsCatalog = () => https.get("/orgRoles/permissions");
   static createOrgRole = (payload) => https.post("/orgRoles", payload);
   static updateOrgRole = (id, payload) => https.patch(`/orgRoles/${id}`, payload);

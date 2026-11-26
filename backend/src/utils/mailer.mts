@@ -280,13 +280,6 @@ export interface EscalationPayload {
   level: string;
 }
 
-export interface TechnicianCredentialsPayload {
-  technicianName: string;
-  email: string;
-  password: string;
-  loginUrl: string;
-}
-
 export interface TechnicianReminderPayload {
   ticketNo: string;
   subject: string;
@@ -420,6 +413,35 @@ class MailService {
     );
   }
 
+  async sendTicketComment(
+    recipients: string[],
+    payload: {
+      ticketNo: string;
+      subject: string;
+      comment: string;
+      authorName: string;
+      organizationSlug?: string | null;
+    },
+  ): Promise<void> {
+    const safeComment = escape(payload.comment).replace(/\r?\n/g, "<br/>");
+    const body = `
+      <p style="font-size:15px;line-height:1.75;color:${BRAND.textMuted};">
+        ${escape(payload.authorName)} from the support team replied to your ticket.
+      </p>
+      ${infoTable({ "Ticket No": payload.ticketNo, Subject: payload.subject })}
+      <div style="padding:16px;background:#f7f9fc;border:1px solid ${BRAND.borderLight};border-radius:8px;color:${BRAND.textMain};line-height:1.7;">
+        ${safeComment}
+      </div>
+      ${trackTicketCta(payload.organizationSlug, payload.ticketNo)}
+    `;
+
+    await sendMail(
+      recipients,
+      `New reply on ticket ${payload.ticketNo} | ${APP_NAME}`,
+      layout("A reply was added to your support ticket", body),
+    );
+  }
+
   // ── Escalation reminder ───────────────────────────────────────────────────
   // Recipients: Super Admin(s) at the matching level
   // Triggered by: escalation cron job
@@ -470,43 +492,9 @@ class MailService {
       layout("Ticket Escalation Alert", body, urgencyColor),
     );
   }
-  async sendUserCredentials(
-    recipient: string,
-    payload: TechnicianCredentialsPayload,
-  ): Promise<void> {
-    const body = `
-    <p style="font-size:15px;line-height:1.75;margin:0 0 8px;color:${BRAND.textMain};">
-      Dear <strong>${escape(payload.technicianName)}</strong>,
-    </p>
-    <p style="font-size:15px;line-height:1.75;margin:0 0 4px;color:${BRAND.textMuted};">
-      Welcome to <strong>${APP_NAME}</strong>! Your user account has been created.
-      Below are your login credentials — please keep them secure and change your password after your first login.
-    </p>
-    ${divider()}
-    ${infoTable({
-      "Portal URL": payload.loginUrl,
-      Email: payload.email,
-      Password: payload.password,
-    })}
-    <p style="font-size:13px;line-height:1.7;color:${BRAND.textMuted};margin:8px 0 0;">
-      For security reasons, please change your password immediately after logging in.
-    </p>
-    ${ctaButton("Login to SupportMI", payload.loginUrl)}
-  `;
-
-    await sendMail(
-      recipient,
-      `Your ${APP_NAME} Login Credentials`,
-      layout(`Welcome to ${APP_NAME}`, body),
-    );
-  }
-
-  /** @deprecated Use sendUserCredentials */
-  async sendTechnicianCredentials(
-    recipient: string,
-    payload: TechnicianCredentialsPayload,
-  ): Promise<void> {
-    return this.sendUserCredentials(recipient, payload);
+  async sendUserInvitation(recipient: string, name: string, setupUrl: string): Promise<void> {
+    const body = `<p style="font-size:15px;line-height:1.75;color:${BRAND.textMain};">Dear <strong>${escape(name)}</strong>, an account has been created for you in ${APP_NAME}. Set a password using the secure link below. The link expires and can only be used once.</p>${ctaButton("Set your password", setupUrl)}<p style="font-size:13px;color:${BRAND.textMuted};">If you did not expect this invitation, you can ignore this email.</p>`;
+    await sendMail(recipient, `Set up your ${APP_NAME} account`, layout("Your SupportMI invitation", body));
   }
 
   async sendUserReminder(

@@ -4,9 +4,34 @@ import type {
   LeaderboardEntry,
   SiteOverviewReport,
   TechnicianDetailReport,
+  CustomerDetailReport,
   OverviewReport,
 } from "./interface.mts";
-import { BRAND, XL, buildCsv, fmtDate, pct } from "@/utils/exportTheme.mts";
+import { BRAND, XL, fmtDate, pct } from "@/utils/exportTheme.mts";
+
+export function escapeReportCsvCell(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  let text = String(value);
+  if (
+    typeof value === "string" &&
+    /^[\s\uFEFF]*[=+\-@]/.test(text)
+  ) {
+    text = `'${text}`;
+  }
+  return /[\r\n,"]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function buildReportCsv(
+  headers: string[],
+  rows: Record<string, unknown>[],
+  keys: string[] = headers,
+): string {
+  const head = headers.map(escapeReportCsvCell).join(",");
+  const body = rows.map((row) =>
+    keys.map((key) => escapeReportCsvCell(row[key])).join(","),
+  );
+  return `\uFEFF${[head, ...body].join("\r\n")}`;
+}
 
 function createWorkbook(): ExcelJS.Workbook {
   const wb = new ExcelJS.Workbook();
@@ -100,7 +125,7 @@ export async function exportOverviewToExcel(
     { metric: "Closed", value: report.kpis.done },
     { metric: "Completion Rate", value: pct(report.kpis.completionRate) },
     { metric: "SLA At Risk", value: report.sla?.atRisk ?? 0 },
-    { metric: "SLA Breached", value: report.sla?.breached ?? 0 },
+    { metric: "Currently Overdue", value: report.sla?.breached ?? 0 },
     { metric: "Active Users", value: report.kpis.activeTechnicians },
     { metric: "Total Users", value: report.kpis.totalTechnicians },
     { metric: "Active Customers", value: report.kpis.activeCustomers },
@@ -267,14 +292,14 @@ export function exportOverviewToCsv(report: OverviewReport): string {
     { Metric: "Closed", Value: report.kpis.done },
     { Metric: "Completion Rate", Value: pct(report.kpis.completionRate) },
     { Metric: "SLA At Risk", Value: report.sla?.atRisk ?? 0 },
-    { Metric: "SLA Breached", Value: report.sla?.breached ?? 0 },
+    { Metric: "Currently Overdue", Value: report.sla?.breached ?? 0 },
     { Metric: "Active Users", Value: report.kpis.activeTechnicians },
     { Metric: "Total Users", Value: report.kpis.totalTechnicians },
     { Metric: "Active Customers", Value: report.kpis.activeCustomers },
     { Metric: "Total Customers", Value: report.kpis.totalCustomers },
     { Metric: "Generated", Value: new Date().toLocaleString("en-IN") },
   ];
-  return buildCsv(["Metric", "Value"], rows as Record<string, unknown>[]);
+  return buildReportCsv(["Metric", "Value"], rows as Record<string, unknown>[]);
 }
 
 export const LB_COLS = [
@@ -362,9 +387,10 @@ export async function exportLeaderboardToExcel(
 }
 
 export function exportLeaderboardToCsv(data: LeaderboardEntry[]): string {
-  return buildCsv(
+  return buildReportCsv(
     LB_COLS.map((c) => c.header),
     data.map(flattenLeaderboardEntry) as unknown as Record<string, unknown>[],
+    LB_COLS.map((c) => c.key),
   );
 }
 
@@ -467,9 +493,190 @@ export async function exportSiteOverviewToExcel(
 }
 
 export function exportSiteOverviewToCsv(report: SiteOverviewReport): string {
-  return buildCsv(
+  return buildReportCsv(
     SO_COLS.map((c) => c.header),
     report.sites.map(flattenSiteEntry) as unknown as Record<string, unknown>[],
+    SO_COLS.map((c) => c.key),
+  );
+}
+
+export async function exportCustomerDetailToExcel(
+  report: CustomerDetailReport,
+): Promise<Buffer> {
+  const wb = createWorkbook();
+
+  // 1. Customer Summary sheet
+  const cs = wb.addWorksheet("Customer Summary", {
+    properties: { tabColor: { argb: BRAND.primary } },
+  });
+  cs.columns = [
+    { header: "Field", key: "field", width: 28 },
+    { header: "Value", key: "value", width: 36 },
+  ];
+  addTitleRow(
+    cs,
+    `Customer Report  ·  ${report.companyName}  ·  ${new Date().toLocaleDateString("en-IN")}`,
+    2,
+  );
+  addHeaderRow(cs, ["Field", "Value"], 2);
+
+  const summaryRows: { field: string; value: string | number }[] = [
+    { field: "Customer ID", value: report.customerId },
+    { field: "Company Name", value: report.companyName },
+    { field: "City", value: report.city },
+    { field: "Status", value: report.isActive ? "Active" : "Inactive" },
+    { field: "", value: "" },
+    { field: "── Ticket Summary ──", value: "" },
+    { field: "Total Tickets", value: report.tickets.total },
+    { field: "Closed (Done)", value: report.tickets.done },
+    { field: "Open (Pending)", value: report.tickets.pending },
+    { field: "In Progress", value: report.tickets.partialDone },
+    { field: "Completion Rate", value: pct(report.tickets.completionRate) },
+  ];
+
+  summaryRows.forEach((row, i) => {
+    const r = cs.addRow(row);
+    const isSection = String(row.field).startsWith("──");
+    r.getCell(1).font = {
+      name: "Calibri",
+      size: 10,
+      bold: isSection || i === 0,
+      color: { argb: isSection ? BRAND.primary : "FF334155" },
+    };
+    r.getCell(2).font = { name: "Calibri", size: 10, bold: isSection };
+    r.height = 18;
+  });
+
+  // 2. Tickets by Category
+  if (report.ticketsByCategory?.length) {
+    const wsCat = wb.addWorksheet("Categories");
+    wsCat.columns = [
+      { header: "Category", key: "category", width: 24 },
+      { header: "Total", key: "total", width: 12 },
+      { header: "Done", key: "done", width: 12 },
+      { header: "Pending", key: "pending", width: 12 },
+      { header: "Completion Rate", key: "completionRate", width: 16 },
+    ];
+    addTitleRow(wsCat, "Tickets by Category", 5);
+    addHeaderRow(wsCat, ["Category", "Total", "Done", "Pending", "Rate"], 2);
+    report.ticketsByCategory.forEach((row, i) => {
+      const pending = (row.total ?? 0) - (row.done ?? 0);
+      const completionRate = row.total
+        ? Math.round((row.done / row.total) * 100)
+        : 0;
+      const r = wsCat.addRow({
+        category: row.category,
+        total: row.total,
+        done: row.done,
+        pending,
+        completionRate: pct(completionRate),
+      });
+      r.eachCell((c) => XL.applyDataCell(c, i % 2 === 1));
+      r.height = 18;
+    });
+  }
+
+  // 3. Assigned User Breakdown
+  if (report.technicianBreakdown?.length) {
+    const wsTech = wb.addWorksheet("Assigned Users");
+    wsTech.columns = [
+      { header: "User", key: "fullName", width: 24 },
+      { header: "Employee ID", key: "techId", width: 16 },
+      { header: "Total", key: "total", width: 12 },
+      { header: "Done", key: "done", width: 12 },
+      { header: "Rate", key: "completionRate", width: 16 },
+    ];
+    addTitleRow(wsTech, "Assigned User Performance", 5);
+    addHeaderRow(wsTech, ["User", "Employee ID", "Total", "Done", "Rate"], 2);
+    report.technicianBreakdown.forEach((row, i) => {
+      const r = wsTech.addRow({
+        fullName: row.fullName,
+        techId: row.techId || "—",
+        total: row.total,
+        done: row.done,
+        completionRate: pct(row.completionRate),
+      });
+      r.eachCell((c) => XL.applyDataCell(c, i % 2 === 1));
+      r.height = 18;
+    });
+  }
+
+  // 4. Ticket History
+  if (report.tickets.recentTickets?.length) {
+    const rts = wb.addWorksheet("Ticket History");
+    rts.columns = [
+      { header: "Ticket #", key: "ticketNo", width: 16 },
+      { header: "Subject", key: "subject", width: 32 },
+      { header: "Category", key: "category", width: 18 },
+      { header: "Status", key: "status", width: 14 },
+      { header: "Priority", key: "priority", width: 12 },
+      { header: "Created", key: "createdAt", width: 18 },
+      { header: "Closed", key: "closedAt", width: 18 },
+    ];
+    addTitleRow(rts, "Ticket History", 7);
+    addHeaderRow(
+      rts,
+      [
+        "Ticket #",
+        "Subject",
+        "Category",
+        "Status",
+        "Priority",
+        "Created",
+        "Closed",
+      ],
+      2,
+    );
+    report.tickets.recentTickets.forEach((row, i) => {
+      const r = rts.addRow({
+        ticketNo: row.ticketNo,
+        subject: row.subject,
+        category: row.category,
+        status: row.status,
+        priority: row.priority,
+        createdAt: fmtDate(row.createdAt),
+        closedAt: row.closedAt ? fmtDate(row.closedAt) : "—",
+      });
+      r.eachCell((c, col) => {
+        XL.applyDataCell(c, i % 2 === 1);
+        if (col === 4) {
+          c.font = {
+            ...c.font,
+            bold: true,
+            color: { argb: XL.statusColor(row.status) },
+          };
+        }
+      });
+      r.height = 18;
+    });
+  }
+
+  return workbookToBuffer(wb);
+}
+
+export function exportCustomerDetailToCsv(
+  report: CustomerDetailReport,
+): string {
+  const catBreakdown = (report.ticketsByCategory ?? [])
+    .map((c) => `${c.category}(${c.done}/${c.total})`)
+    .join("; ");
+  const rows = [
+    {
+      "Customer ID": report.customerId,
+      "Company Name": report.companyName,
+      City: report.city,
+      "Is Active": report.isActive ? "Yes" : "No",
+      "Total Tickets": report.tickets.total,
+      Done: report.tickets.done,
+      Pending: report.tickets.pending,
+      "In Progress": report.tickets.partialDone,
+      "Completion Rate": pct(report.tickets.completionRate),
+      "By Category": catBreakdown,
+    },
+  ];
+  return buildReportCsv(
+    Object.keys(rows[0]),
+    rows as unknown as Record<string, unknown>[],
   );
 }
 
@@ -668,7 +875,7 @@ export function exportTechnicianDetailToCsv(
       "Avg Hours/Day": report.timesheetSummary.avgHoursPerDay ?? "—",
     },
   ];
-  return buildCsv(
+  return buildReportCsv(
     Object.keys(rows[0]),
     rows as unknown as Record<string, unknown>[],
   );

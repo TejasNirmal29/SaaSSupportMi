@@ -167,6 +167,9 @@ class AuthService {
       tech.passwordHash,
     );
     if (!valid) throw new AppError("Invalid credentials", 401);
+    if (tech.mustSetPassword) {
+      throw new AppError("Set your password using the invitation link before signing in", 403);
+    }
 
     const orgCtx = await resolveOrgPlanContext(tech.organizationId!);
     const tokenVersion = await authRepository.incrementUserTokenVersion(
@@ -645,7 +648,12 @@ class AuthService {
       );
 
     const newHash = await BcryptService.hashPassword(dto.password);
-    await authRepository.updateUserPasswordAndRotateToken(user.id, newHash);
+    const updated = await authRepository.consumePasswordSetupToken(
+      user.id,
+      payload.tokenVersion,
+      newHash,
+    );
+    if (!updated) throw new AppError("Invalid or expired reset token", 401);
 
     return { message: "Password reset successful" };
   }

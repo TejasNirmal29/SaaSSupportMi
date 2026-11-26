@@ -106,7 +106,10 @@ export async function assertUserBelongsToBranch(
     select: { id: true },
   });
   if (!user) {
-    throw new AppError("User must be an active member of the ticket branch", 422);
+    throw new AppError(
+      "Assignee must be active and assigned to the selected ticket branch. Update Branch Access under Agents.",
+      422,
+    );
   }
 }
 

@@ -158,7 +158,7 @@ export default function OverviewPanel({ preset, from, to }) {
     }
     return base;
   }, [preset, from, to, branchQueryParam]);
-  const { data: res, isLoading, isError, error, refetch } =
+  const { data: res, isLoading, isFetching, isError, error, refetch } =
     useGetOverviewQuery(params, {
       skip: !hydrated || branchQueryParam === undefined,
     });
@@ -166,7 +166,7 @@ export default function OverviewPanel({ preset, from, to }) {
 
   return (
     <QueryStateBoundary
-      isLoading={isLoading}
+      isLoading={isLoading || isFetching}
       isError={isError}
       error={error}
       onRetry={refetch}
@@ -275,10 +275,10 @@ function OverviewBody({ report, showSla }) {
           <Col xs={12} sm={8} md={6}>
             <KpiCard
               icon={<AlertOutlined />}
-              label="SLA breached"
+              label="Currently overdue"
               value={fmt(sla.breached)}
               color={C.danger}
-              sub="Past due, still open"
+              sub="Past due and not closed"
             />
           </Col>
         </Row>

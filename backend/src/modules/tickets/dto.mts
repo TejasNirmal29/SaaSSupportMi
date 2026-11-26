@@ -37,6 +37,7 @@ export const CreateTicketDto = z
     serviceLocation: z.string().max(200).trim().optional(),
     // Assignee (User) aliases — technicianId/technicianIds retained for API/frontend compat
     assigneeId: cuidField("assigneeId").optional(),
+    assigneeIds: z.array(cuidField("assigneeId")).optional(),
     technicianId: cuidField("technicianId").optional(),
     technicianIds: z.array(cuidField("technicianId")).optional(),
   })

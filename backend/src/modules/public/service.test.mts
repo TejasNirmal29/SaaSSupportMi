@@ -29,9 +29,11 @@ describe("trackTicket", () => {
       status: "OPEN",
       priority: "HIGH",
       subject: "Printer down",
+      description: "Main AC chiller unit failure",
       createdAt: new Date("2026-07-23T10:00:00Z"),
       updatedAt: new Date("2026-07-23T10:00:00Z"),
       closedAt: null,
+      comments: [],
       statusHistory: [
         {
           fromStatus: null,
@@ -48,12 +50,12 @@ describe("trackTicket", () => {
 
     expect(result.organizationName).toBe("Acme");
     expect(result.ticketNo).toBe("TKT-20260723-001");
+    expect(result.description).toBe("Main AC chiller unit failure");
     expect(result.timeline[0]).toEqual({
       fromStatus: null,
       toStatus: "OPEN",
       createdAt: new Date("2026-07-23T10:00:00Z"),
     });
-    expect(result).not.toHaveProperty("description");
     expect(result).not.toHaveProperty("assignee");
     expect(result).not.toHaveProperty("workNotes");
     expect(JSON.stringify(result)).not.toMatch(/actor|note/i);

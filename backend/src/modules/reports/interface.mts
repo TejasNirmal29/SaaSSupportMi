@@ -89,7 +89,7 @@ export interface TechnicianDetailReport {
   initials: string;
   period: PeriodFilter;
   tickets: TicketSummary & { recentTickets: RecentTicketRow[] };
-  /** Ticket breakdown by product category */
+  /** Ticket breakdown by Ticket Category */
   ticketsByCategory: { category: string; total: number; done: number }[];
   timesheet: ClockLogEntry[];
   timesheetSummary: {
@@ -149,7 +149,7 @@ export interface PriorityBreakdown {
 export interface OverviewSla {
   /** Due within ~2h (warning window), not yet breached */
   atRisk: number;
-  /** Past slaDueAt, still open */
+  /** Selected creation cohort: currently past due and not CLOSED; not historical breach events. */
   breached: number;
 }
 

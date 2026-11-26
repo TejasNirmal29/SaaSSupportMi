@@ -1,6 +1,13 @@
 // src/pages/super-admin/catalog/CatalogPage.jsx
 import { lazy, Suspense, useState } from "react";
 import { Tabs, Spin } from "antd";
+import {
+  AppstoreOutlined,
+  BugOutlined,
+  ToolOutlined,
+  TeamOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 
@@ -32,12 +39,12 @@ function LazyTab({ children }) {
 const TAB_ITEMS = [
   {
     key: "productCategories",
-    label: <span>Product Categories</span>,
+    label: <span><AppstoreOutlined /> Product Categories</span>,
     children: <ProductCategoriesTab />,
   },
   {
     key: "issueTypes",
-    label: <span>Issue Types</span>,
+    label: <span><BugOutlined /> Issue Types</span>,
     children: (
       <LazyTab>
         <IssueTypesTab />
@@ -46,7 +53,7 @@ const TAB_ITEMS = [
   },
   {
     key: "jobTypes",
-    label: <span>Job Types</span>,
+    label: <span><ToolOutlined /> Job Types</span>,
     children: (
       <LazyTab>
         <JobTypesTab />
@@ -55,7 +62,7 @@ const TAB_ITEMS = [
   },
   {
     key: "customerCategories",
-    label: <span>Customer Categories</span>,
+    label: <span><TeamOutlined /> Customer Categories</span>,
     children: (
       <LazyTab>
         <CustomerCategoriesTab />
@@ -64,7 +71,7 @@ const TAB_ITEMS = [
   },
   {
     key: "customerTypes",
-    label: <span>Customer Types</span>,
+    label: <span><UserOutlined /> Customer Types</span>,
     children: (
       <LazyTab>
         <CustomerTypesTab />
@@ -80,14 +87,15 @@ export default function CatalogPage() {
     <AppLayout>
       <PageShell
         title="Service Catalog"
-        subtitle="Manage product categories, issue types, job types, and customer categories"
+        subtitle="Manage product categories, issue types, job types, customer categories, and customer types."
         backPath="/super-admin/settings"
       >
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
-          type="line"
-          size="middle"
+          type="card"
+          size="large"
+          tabBarGutter={8}
           items={TAB_ITEMS}
           destroyInactiveTabPane={false}
           style={{
@@ -95,7 +103,13 @@ export default function CatalogPage() {
             borderRadius: 12,
             padding: "0 16px 16px",
           }}
-          tabBarStyle={{ marginBottom: 20, paddingTop: 4 }}
+          tabBarStyle={{
+            marginBottom: 20,
+            padding: 8,
+            paddingBottom: 0,
+            borderRadius: 12,
+            background: "#f8fafc",
+          }}
         />
       </PageShell>
     </AppLayout>

@@ -19,7 +19,7 @@ import {
   HomeOutlined,
 } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
-import dayjs from "dayjs";
+import { toDatePickerValue } from "@helpers/dateOnly";
 
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -116,13 +116,13 @@ export default function UserDetails() {
       key: "8",
       label: "Joined Date",
       children: user?.joinDate
-        ? dayjs(user.joinDate).format("DD MMMM YYYY")
+        ? toDatePickerValue(user.joinDate)?.format("DD MMMM YYYY")
         : "—",
     },
     {
       key: "9",
       label: "Date of Birth",
-      children: user?.dob ? dayjs(user.dob).format("DD MMMM YYYY") : "—",
+      children: user?.dob ? toDatePickerValue(user.dob)?.format("DD MMMM YYYY") : "—",
     },
     {
       key: "10",

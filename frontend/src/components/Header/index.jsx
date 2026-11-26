@@ -166,19 +166,6 @@ const AppHeader = ({ home = false }) => {
         <Flex align="center" gap={isMobile ? 10 : 16}>
           <NotificationBell />
 
-          {isSuperAdmin && !home && (
-            <Button
-              type="text"
-              aria-label="Settings"
-              icon={
-                <SettingOutlined
-                  style={{ fontSize: isMobile ? 18 : 20, color: BRAND }}
-                />
-              }
-              onClick={() => navigate(Constants.Paths.ADMIN_SETTINGS)}
-            />
-          )}
-
           {screens.md && (
             <Flex vertical align="flex-end" style={{ marginRight: 8 }}>
               <Text

@@ -14,11 +14,14 @@ export const agentApi = baseApi.injectEndpoints({
 
     // GET /agents/options
     getAgentOptions: builder.query({
-      query: () => ({
+      query: (params) => ({
         url: "/agents/options",
         method: "GET",
+        params,
       }),
-      providesTags: [{ type: "Agents", id: "OPTIONS" }],
+      providesTags: (result, error, params) => [
+        { type: "Agents", id: `OPTIONS-${params?.branchId ?? "ALL"}` },
+      ],
     }),
 
     // GET /agents/:id
@@ -88,6 +91,20 @@ export const agentApi = baseApi.injectEndpoints({
         responseType: "blob",
       }),
     }),
+
+    previewEmployeeImport: builder.mutation({
+      query: (formData) => ({ url: "/agents/import/preview", method: "POST", body: formData }),
+    }),
+    validateEmployeeImport: builder.mutation({
+      query: (body) => ({ url: "/agents/import/validate", method: "POST", body }),
+    }),
+    importEmployees: builder.mutation({
+      query: (body) => ({ url: "/agents/import", method: "POST", body }),
+      invalidatesTags: ["Agents"],
+    }),
+    resendEmployeeInvitations: builder.mutation({
+      query: (body) => ({ url: "/agents/import/invitations/resend", method: "POST", body }),
+    }),
   }),
 });
 
@@ -101,4 +118,8 @@ export const {
   useDeleteAgentMutation,
   useUpdateAgentProfileMutation,
   useExportAgentsQuery,
+  usePreviewEmployeeImportMutation,
+  useValidateEmployeeImportMutation,
+  useImportEmployeesMutation,
+  useResendEmployeeInvitationsMutation,
 } = agentApi;

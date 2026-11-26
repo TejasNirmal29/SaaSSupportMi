@@ -231,8 +231,6 @@ class CustomerRepository implements ICustomerRepository {
       where: { id },
       data: {
         ...data,
-        // Ensure customer remains active when not explicitly changed
-        isActive: data.isActive !== undefined ? data.isActive : true,
       },
       select: customerSelect,
     });

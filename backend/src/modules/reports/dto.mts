@@ -8,6 +8,10 @@ import {
   endOfWeek,
   startOfMonth,
   endOfMonth,
+  startOfQuarter,
+  endOfQuarter,
+  startOfYear,
+  endOfYear,
 } from "date-fns";
 
 // ─── Preset resolver ──────────────────────────────────────────────────────────
@@ -39,6 +43,12 @@ export function resolvePreset(preset: string): { from: Date; to: Date } {
       const d = subDays(startOfMonth(now), 1);
       return { from: startOfMonth(d), to: endOfMonth(d) };
     }
+    case "this_quarter":
+      return { from: startOfQuarter(now), to: endOfQuarter(now) };
+    case "this_year":
+      return { from: startOfYear(now), to: endOfYear(now) };
+    case "all_time":
+      return { from: new Date(0), to: endOfDay(now) };
     default:
       // FIX: throw instead of silently falling back to "today" — an unknown
       // preset reaching here means validation failed to catch it, which is a
@@ -85,6 +95,9 @@ export const PresetEnum = z
     "last_week",
     "this_month",
     "last_month",
+    "this_quarter",
+    "this_year",
+    "all_time",
   ])
   .optional();
 
@@ -105,23 +118,42 @@ export const TechReportQueryDto = z
   .refine((d) => !(d.from && d.to && d.from > d.to), {
     message: "'from' must be before 'to'",
     path: ["from"],
+  })
+  .refine((d) => Boolean(d.from) === Boolean(d.to), {
+    message: "'from' and 'to' must be provided together",
+    path: ["from"],
+  })
+  .refine((d) => !(d.preset && (d.from || d.to)), {
+    message: "Use either a preset or a custom date range, not both",
+    path: ["preset"],
   });
 
 export type TechReportQueryDtoType = z.infer<typeof TechReportQueryDto>;
 
 // ─── Overview Query ───────────────────────────────────────────────────────────
 
-   export const OverviewQueryDto = z.object({
-    preset: z.string().optional(),
+export const OverviewQueryDto = z.object({
+    preset: PresetEnum,
     from:   z.coerce.date().optional(),
     to:     z.coerce.date().optional(),
-    date:   z.string().optional(),
-    city:   z.string().optional(),   // ← ADD THIS — enables location filter
+    date:   z.iso.date().optional(),
     branchId: z.string().optional(),
   })
   .refine((d) => !(d.from && d.to && d.from > d.to), {
     message: "'from' must be before 'to'",
     path: ["from"],
+  })
+  .refine((d) => Boolean(d.from) === Boolean(d.to), {
+    message: "'from' and 'to' must be provided together",
+    path: ["from"],
+  })
+  .refine((d) => !(d.preset && (d.from || d.to)), {
+    message: "Use either a preset or a custom date range, not both",
+    path: ["preset"],
+  })
+  .refine((d) => !(d.date && (d.preset || d.from || d.to)), {
+    message: "Use either a single date, a preset, or a custom date range",
+    path: ["date"],
   });
 
 export type OverviewQueryDtoType = z.infer<typeof OverviewQueryDto>;
@@ -143,6 +175,14 @@ export const CustomerReportQueryDto = z
   .refine((d) => !(d.from && d.to && d.from > d.to), {
     message: "'from' must be before 'to'",
     path: ["from"],
+  })
+  .refine((d) => Boolean(d.from) === Boolean(d.to), {
+    message: "'from' and 'to' must be provided together",
+    path: ["from"],
+  })
+  .refine((d) => !(d.preset && (d.from || d.to)), {
+    message: "Use either a preset or a custom date range, not both",
+    path: ["preset"],
   });
 
 export type CustomerReportQueryDtoType = z.infer<typeof CustomerReportQueryDto>;

@@ -178,18 +178,32 @@ class ProductCategoryRepository {
     }) as Promise<IProductCategory>;
   }
 
-  async delete(id: string): Promise<void> {
-    await prisma.productCategory.delete({ where: { id } });
-  }
+  async deleteIfUnused(id: string) {
+    return prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<
+        { id: string; isDefault: boolean; isOther: boolean }[]
+      >(Prisma.sql`
+        SELECT id, "isDefault", "isOther"
+        FROM product_categories
+        WHERE id = ${id}
+        FOR UPDATE
+      `);
+      const category = rows[0];
+      if (!category) return { exists: false, protected: false, issueTypeCount: 0 };
+      if (category.isDefault || category.isOther) {
+        return { exists: true, protected: true, issueTypeCount: 0 };
+      }
 
-  async countLinkedTickets(_id: string): Promise<number> {
-    // Tickets no longer link directly to ProductCategory (CRMMI-style TicketCategory is used instead).
-    return 0;
-  }
+      const issueTypeCount = await tx.issueType.count({
+        where: { productCategoryId: id },
+      });
+      if (issueTypeCount > 0) {
+        return { exists: true, protected: false, issueTypeCount };
+      }
 
-  async countLinkedWarranties(_id: string): Promise<number> {
-    // Warranty module removed from tickets-only schema
-    return 0;
+      await tx.productCategory.delete({ where: { id } });
+      return { exists: true, protected: false, issueTypeCount: 0 };
+    });
   }
 }
 
@@ -287,10 +301,6 @@ class IssueTypeRepository {
     await prisma.issueType.delete({ where: { id } });
   }
 
-  async countLinkedTickets(_id: string): Promise<number> {
-    // Tickets no longer link directly to IssueType (CRMMI-style TicketCategory is used instead).
-    return 0;
-  }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -371,10 +381,6 @@ class JobTypeRepository {
     await prisma.jobType.delete({ where: { id } });
   }
 
-  async countLinkedTickets(_id: string): Promise<number> {
-    // Tickets no longer link directly to JobType (CRMMI-style TicketCategory is used instead).
-    return 0;
-  }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -644,12 +650,55 @@ class TicketCategoryRepository {
     }) as Promise<ITicketCategory>;
   }
 
-  async delete(id: string): Promise<void> {
-    await prisma.ticketCategory.delete({ where: { id } });
-  }
+  async deleteIfUnused(id: string) {
+    return prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<
+        { id: string; isDefault: boolean }[]
+      >(Prisma.sql`
+        SELECT id, "isDefault"
+        FROM ticket_categories
+        WHERE id = ${id}
+        FOR UPDATE
+      `);
+      const category = rows[0];
+      if (!category) {
+        return {
+          exists: false,
+          isDefault: false,
+          ticketCount: 0,
+          cannedResponseCount: 0,
+        };
+      }
+      if (category.isDefault) {
+        return {
+          exists: true,
+          isDefault: true,
+          ticketCount: 0,
+          cannedResponseCount: 0,
+        };
+      }
 
-  async countLinkedTickets(id: string): Promise<number> {
-    return prisma.ticket.count({ where: { categoryId: id } });
+      const [ticketCount, cannedResponseCount] = await Promise.all([
+        tx.ticket.count({ where: { categoryId: id } }),
+        tx.cannedResponse.count({ where: { categoryId: id } }),
+      ]);
+      if (ticketCount > 0 || cannedResponseCount > 0) {
+        return {
+          exists: true,
+          isDefault: false,
+          ticketCount,
+          cannedResponseCount,
+        };
+      }
+
+      await tx.ticketCategory.delete({ where: { id } });
+      return {
+        exists: true,
+        isDefault: false,
+        ticketCount: 0,
+        cannedResponseCount: 0,
+      };
+    });
   }
 }
 

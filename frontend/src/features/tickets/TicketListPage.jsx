@@ -693,45 +693,47 @@ export default function TicketListPage({ variant = "admin" }) {
               </Button>
             )}
           </Flex>
-          <Flex gap={8} wrap="wrap">
-            {listPresets.map((p) => (
-              <Button
-                key={p.label}
-                type={presetFilter === p.value ? "primary" : "default"}
-                size="small"
-                style={
-                  presetFilter === p.value
-                    ? { background: BRAND, borderColor: BRAND }
-                    : undefined
-                }
-                onClick={() => {
-                  setActiveViewId(null);
-                  setPresetFilter(p.value);
-                  setPage(1);
-                }}
-              >
-                {p.label}
-              </Button>
-            ))}
-            {savedViews.map((view) => (
-              <Tag
-                key={view.id}
-                closable
-                color={activeViewId === view.id ? "purple" : "default"}
-                style={{ cursor: "pointer", margin: 0, padding: "2px 10px" }}
-                onClick={() => applySavedView(view)}
-                onClose={(e) => {
-                  e.preventDefault();
-                  deleteSavedView(view.id);
-                  if (activeViewId === view.id) resetFilters();
-                }}
-              >
-                {view.name}
-                {view.isDefault ? " ★" : ""}
-              </Tag>
-            ))}
+          <Flex justify="space-between" align="center" gap={8} wrap="wrap">
+            <Flex gap={8} wrap="wrap" align="center">
+              {listPresets.map((p) => (
+                <Button
+                  key={p.label}
+                  type={presetFilter === p.value ? "primary" : "default"}
+                  size="small"
+                  style={
+                    presetFilter === p.value
+                      ? { background: BRAND, borderColor: BRAND }
+                      : undefined
+                  }
+                  onClick={() => {
+                    setActiveViewId(null);
+                    setPresetFilter(p.value);
+                    setPage(1);
+                  }}
+                >
+                  {p.label}
+                </Button>
+              ))}
+              {savedViews.map((view) => (
+                <Tag
+                  key={view.id}
+                  closable
+                  color={activeViewId === view.id ? "purple" : "default"}
+                  style={{ cursor: "pointer", margin: 0, padding: "2px 10px" }}
+                  onClick={() => applySavedView(view)}
+                  onClose={(e) => {
+                    e.preventDefault();
+                    deleteSavedView(view.id);
+                    if (activeViewId === view.id) resetFilters();
+                  }}
+                >
+                  {view.name}
+                  {view.isDefault ? " ★" : ""}
+                </Tag>
+              ))}
+            </Flex>
             <Button size="small" onClick={() => setSaveViewOpen(true)}>
-              Save view
+              Save New View
             </Button>
           </Flex>
         </Flex>
