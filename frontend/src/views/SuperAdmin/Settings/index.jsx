@@ -13,6 +13,8 @@ import {
   CloudOutlined,
   CreditCardOutlined,
   QuestionCircleOutlined,
+  BellOutlined,
+  MessageOutlined,
 } from "@ant-design/icons";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -51,6 +53,25 @@ const ORG_LINKS = [
     path: "/super-admin/ticket-categories",
     color: "#312e81",
     permissionKey: P.CATALOG_READ,
+  },
+  {
+    key: "sla-settings",
+    label: "SLA settings",
+    description: "Configure resolution targets and escalation reminders",
+    icon: <BellOutlined />,
+    path: "/super-admin/settings/sla",
+    color: "#ef4444",
+    permissionKey: P.SETTINGS_READ,
+    featureKey: "sla",
+  },
+  {
+    key: "canned-responses",
+    label: "Canned responses",
+    description: "Manage reusable ticket reply templates",
+    icon: <MessageOutlined />,
+    path: "/super-admin/settings/canned-responses",
+    color: "#0891b2",
+    permissionKey: P.SETTINGS_READ,
   },
   {
     key: "departments",

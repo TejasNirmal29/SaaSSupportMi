@@ -8,9 +8,9 @@ import JWTService, {
   type PasswordResetTokenPayload,
   type PlanFeatures,
 } from "@/lib/jwt.mts";
-import MailerService from "@/lib/nodeMailerService.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
+import MailService from "@/utils/mailer.mts";
 import authRepository from "./repository.mts";
 import { buildGreeting } from "./greeting.mts";
 import type {
@@ -31,18 +31,10 @@ import type {
 } from "./dto.mts";
 import { AuditAction, ActorType } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
-import { appPublicUrl, APP_NAME, mailFromHeader } from "@/lib/appBranding.mts";
+import { appPublicUrl } from "@/lib/appBranding.mts";
 import { resolveOrgPlanContext } from "@/lib/orgContext.mts";
 import { resolvePermissionsFromOrgRole } from "@/lib/permissions.mts";
 import type { Role, SuperAdminLevel } from "@prisma/client.ts";
-function escapeHtml(value: string): string {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 async function resolveOrganizationIdFromSlug(
   orgSlug: string | undefined,
   required: boolean,
@@ -554,8 +546,6 @@ class AuthService {
     dto: ForgotPasswordDtoType,
   ): Promise<ForgotPasswordResult> {
     const SAFE_MSG = "If that email exists, a reset link has been sent.";
-    const transporter = await MailerService.createTransporter();
-
     const organizationId = await authRepository.findOrganizationIdBySlug(
       dto.orgSlug,
     );
@@ -573,34 +563,13 @@ class AuthService {
       });
 
       const link = `${getResetBaseUrl()}?token=${token}`;
-      const name = escapeHtml(actor.name);
       const expiresIn = passwordResetExpiryLabel();
 
-      void transporter
-        .sendMail({
-          from: mailFromHeader(process.env.SMTP_USER),
-          to: actor.email,
-          subject: `Password Reset Request — ${APP_NAME}`,
-          html: `<p>Hello <strong>${name}</strong>,</p>
-<p>You requested a password reset. Click the link below to proceed:</p>
-<p><a href="${link}">${link}</a></p>
-<p>This link expires in ${expiresIn} and can be used only once. If you did not request this, please ignore this email.</p>
-<p>Best regards,<br/>${APP_NAME} Support Team</p>`,
-          text:
-            `Hello ${actor.name},\n\n` +
-            `You can reset your password using the following link:\n${link}\n\n` +
-            `This link expires in ${expiresIn} and can be used only once. If you did not request this, please ignore this email.\n\n` +
-            `Best regards,\n${APP_NAME} Support Team`,
-        })
+      void MailService.sendPasswordReset(actor.email, actor.name, link, expiresIn)
         .then(() => {
-          console.log(`[MAIL]  Password reset email sent to ${actor.email}`);
+          console.info("[mail] Password reset message accepted by SMTP.");
         })
-        .catch((err) =>
-          console.error(
-            `[MAIL]  Failed to send password reset email to ${actor.email}:`,
-            err.message,
-          ),
-        );
+        .catch((err) => console.error("[mail] Password reset send failed:", err.message));
     }
     // Do not email unknown addresses (spam relay / enumeration via SMTP volume)
 

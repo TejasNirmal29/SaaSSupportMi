@@ -16,6 +16,9 @@ import {
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { useBranch } from "@contexts/BranchContext";
+import SlaPerformancePanel from "@features/reports/panels/SlaPerformancePanel";
+import { useSelector } from "react-redux";
+import { hasPlanFeature } from "@helpers/permissions";
 
 export default function SuperAdminReports() {
   const [preset, setPreset] = useState("this_month");
@@ -24,6 +27,7 @@ export default function SuperAdminReports() {
   const [userSearch, setUserSearch] = useState("");
   const [customerSearch, setCustomerSearch] = useState("");
   const { branchQueryParam } = useBranch();
+  const user = useSelector((state) => state.auth?.user);
 
   const from = dateRange?.[0]?.startOf("day").toISOString();
   const to = dateRange?.[1]?.endOf("day").toISOString();
@@ -87,15 +91,18 @@ export default function SuperAdminReports() {
         />
       ),
     },
+    ...(hasPlanFeature(user, "sla")
+      ? [{ key: "sla", label: "SLA Performance", children: <SlaPerformancePanel /> }]
+      : []),
   ];
 
   return (
     <AppLayout>
       <PageShell
         title="Reports"
-        subtitle={`Ops snapshot · ${periodLabel}`}
+        subtitle={activeTab === "sla" ? "SLA performance snapshot" : `Ops snapshot · ${periodLabel}`}
         backPath="/super-admin/home"
-        extra={
+        extra={activeTab !== "sla" ? (
           <Flex
             align="center"
             gap={10}
@@ -136,7 +143,9 @@ export default function SuperAdminReports() {
                   ? "overview"
                   : activeTab === "users"
                     ? "leaderboard"
-                    : "site-overview"
+                    : activeTab === "customers"
+                      ? "site-overview"
+                      : "overview"
               }
               filters={{
                 ...(from && to ? { from, to } : { preset }),
@@ -153,11 +162,13 @@ export default function SuperAdminReports() {
                   ? "Export Overview"
                   : activeTab === "users"
                     ? "Export User Performance"
-                    : "Export Customer Performance"
+                    : activeTab === "customers"
+                      ? "Export Customer Performance"
+                      : "Export Overview"
               }
             />
           </Flex>
-        }
+        ) : null}
       >
         <Tabs
           activeKey={activeTab}

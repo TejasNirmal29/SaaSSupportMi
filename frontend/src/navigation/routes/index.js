@@ -12,7 +12,6 @@ import superAdminAgentRoutes from "./SuperAdmin/agents";
 import superAdminCustomerRoutes from "./SuperAdmin/customer";
 import superAdminTicketsRoutes from "./SuperAdmin/tickets";
 import superAdminReminderRoutes from "./SuperAdmin/reminder";
-import superAdminHelpdeskRoutes from "./SuperAdmin/helpdesk";
 import superAdminReportRoutes from "./SuperAdmin/report";
 import superAdminAuditRoutes from "./SuperAdmin/audit";
 import superAdminRoleRoutes from "./SuperAdmin/roles";
@@ -56,7 +55,6 @@ export const orgAdminRoutes = [
   ...superAdminCustomerRoutes,
   ...superAdminTicketsRoutes,
   ...superAdminReminderRoutes,
-  ...superAdminHelpdeskRoutes,
   ...superAdminReportRoutes,
   ...superAdminAuditRoutes,
   ...superAdminRoleRoutes,

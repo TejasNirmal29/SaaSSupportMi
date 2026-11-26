@@ -20,14 +20,21 @@ let _transporter: Transporter | null = null;
 function getTransporter(): Transporter {
   if (_transporter) return _transporter;
 
+  const host = process.env.SMTP_HOST?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS;
+  const port = Number(process.env.SMTP_PORT || 587);
+  if (!host || !user || !pass || !Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("[mail] SMTP_HOST, SMTP_USER, SMTP_PASS, and a valid SMTP_PORT are required.");
+  }
+
   _transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT ?? 587),
-    secure: process.env.SMTP_SECURE === "true",
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
+    host,
+    port,
+    secure: process.env.SMTP_SECURE
+      ? process.env.SMTP_SECURE.toLowerCase() === "true"
+      : port === 465,
+    auth: { user, pass },
   });
 
   return _transporter;
@@ -40,29 +47,53 @@ async function sendMail(
   html: string,
 ): Promise<void> {
   await getTransporter().sendMail({
-    from: mailFromHeader(process.env.SMTP_USER),
+    from: mailFromHeader(process.env.SMTP_USER?.trim()),
     to: Array.isArray(to) ? to.join(", ") : to,
     subject,
     html,
+    text: htmlToText(html),
   });
 }
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
 const BRAND = {
-  primary: "#004a99", // brand blue (matches theme-color in index.html)
-  primaryDark: "#003070", // darker shade for hover/accents
-  accent: "#0072d6", // lighter CTA blue
-  bg: "#f0f4f8",
+  primary: "#701a40",
+  primaryDark: "#2d0a1a",
+  accent: "#f5b041",
+  bg: "#f4f5f7",
   cardBg: "#ffffff",
-  textMain: "#1a1a2e",
-  textMuted: "#5a6a7e",
-  borderLight: "#dce6f0",
-  successGreen: "#1b7f4a",
-  warningOrange: "#c45c00",
+  textMain: "#171717",
+  textMuted: "#5b6472",
+  borderLight: "#e5e7eb",
+  successGreen: "#047857",
+  warningOrange: "#b45309",
   dangerRed: "#b91c1c",
-  logoUrl:
-    "https://static.wixstatic.com/media/474ff4_238fcb37b31f436bb6e48f71175358f2~mv2.png/v1/fill/w_350,h_175,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo.png",
+  logoUrl: appPublicUrl("/logo.png"),
 } as const;
+
+function htmlToText(html: string): string {
+  return html
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, "$2 ($1)")
+    .replace(/<img\b[^>]*alt=["']([^"']*)["'][^>]*>/gi, "$1")
+    .replace(/<\/(?:p|div|tr|h[1-6]|li|table)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&copy;/gi, "©")
+    .replace(/&mdash;/gi, "—")
+    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/\n\s*\n\s*\n/g, "\n\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n[ \t]+/g, "\n")
+    .trim();
+}
 
 // ─── Layout wrapper ───────────────────────────────────────────────────────────
 function layout(
@@ -78,40 +109,39 @@ function layout(
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>${title}</title>
 </head>
-<body style="margin:0;padding:0;background:${BRAND.bg};font-family:'Times New Roman',Times,serif;color:${BRAND.textMain};">
+<body style="margin:0;padding:0;background:${BRAND.bg};font-family:Arial,Helvetica,sans-serif;color:${BRAND.textMain};">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.bg};padding:32px 16px;">
     <tr>
       <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:${BRAND.cardBg};border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,74,153,0.10);">
+        <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:${BRAND.cardBg};border:1px solid ${BRAND.borderLight};border-radius:12px;overflow:hidden;">
 
           <!-- Header -->
           <tr>
-            <td style="padding:32px 32px 20px;text-align:center;">
+            <td style="padding:28px 32px 20px;text-align:center;">
               <img
-                src="${BRAND.logoUrl}"
+                src="${escape(BRAND.logoUrl)}"
                 alt="${APP_NAME}"
                 width="180"
-                height="100"
-                style="display:block;margin:0 auto 10px;border-radius:10px;object-fit:contain;"
+                style="display:block;width:180px;height:auto;max-width:100%;margin:0 auto 10px;background:#ffffff;"
               />
-              <span style="display:block;font-size:22px;font-weight:700;letter-spacing:0.5px;font-family:'Times New Roman',Times,serif;">
+              <span style="display:block;font-size:22px;font-weight:700;letter-spacing:0.2px;font-family:Arial,Helvetica,sans-serif;">
                 ${APP_NAME}
               </span>
-              <span style="display:block;margin-top:4px;font-size:13px;letter-spacing:0.3px;font-family:'Times New Roman',Times,serif;">
-                Integrated Ticketing &amp; Client Support Platform
+              <span style="display:block;margin-top:4px;font-size:13px;letter-spacing:0.2px;font-family:Arial,Helvetica,sans-serif;color:${BRAND.textMuted};">
+                Integrated ticketing and client support
               </span>
             </td>
           </tr>
 
           <!-- Accent bar -->
           <tr>
-            <td style="height:3px;background:linear-gradient(90deg,${BRAND.accent},${BRAND.primaryDark});"></td>
+            <td style="height:4px;background:${BRAND.accent};font-size:0;line-height:0;">&nbsp;</td>
           </tr>
 
           <!-- Body -->
           <tr>
-            <td style="padding:32px 32px 24px;font-family:'Times New Roman',Times,serif;">
-              <h2 style="margin:0 0 16px;font-size:20px;font-weight:700;color:${accentColor};font-family:'Times New Roman',Times,serif;">${title}</h2>
+            <td style="padding:32px 32px 24px;font-family:Arial,Helvetica,sans-serif;">
+              <h2 style="margin:0 0 16px;font-size:20px;font-weight:700;color:${accentColor};font-family:Arial,Helvetica,sans-serif;">${escape(title)}</h2>
               ${body}
             </td>
           </tr>
@@ -119,10 +149,10 @@ function layout(
           <!-- Footer -->
           <tr>
             <td style="background:#f7f9fc;border-top:1px solid ${BRAND.borderLight};padding:18px 32px;text-align:center;">
-              <p style="margin:0 0 4px;font-size:12px;color:${BRAND.textMuted};font-family:'Times New Roman',Times,serif;">
+              <p style="margin:0 0 4px;font-size:12px;color:${BRAND.textMuted};font-family:Arial,Helvetica,sans-serif;">
                 This is an automated message from ${APP_NAME} — please do not reply directly.
               </p>
-              <p style="margin:0;font-size:12px;color:${BRAND.textMuted};font-family:'Times New Roman',Times,serif;">
+              <p style="margin:0;font-size:12px;color:${BRAND.textMuted};font-family:Arial,Helvetica,sans-serif;">
                 &copy; ${new Date().getFullYear()} ${APP_COMPANY}. All rights reserved. &nbsp;|&nbsp;
               </p>
             </td>
@@ -211,14 +241,15 @@ function divider(): string {
 
 // ─── Call-to-action button ────────────────────────────────────────────────────
 function ctaButton(label: string, url: string): string {
+  const safeUrl = escape(url);
   return `
     <table cellpadding="0" cellspacing="0" style="margin:24px auto 0;">
       <tr>
         <td style="background:${BRAND.primary};border-radius:8px;">
-          <a href="${url}" target="_blank"
+          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer"
             style="display:inline-block;padding:12px 28px;font-size:14px;font-weight:600;
                    color:#ffffff;text-decoration:none;letter-spacing:0.3px;">
-            ${label}
+            ${escape(label)}
           </a>
         </td>
       </tr>
@@ -292,6 +323,31 @@ export interface TechnicianReminderPayload {
 // ══════════════════════════════════════════════════════════════════════════════
 
 class MailService {
+  async sendPasswordReset(
+    recipient: string,
+    name: string,
+    resetUrl: string,
+    expiresIn: string,
+  ): Promise<void> {
+    const body = `
+      <p style="font-size:15px;line-height:1.75;margin:0 0 8px;color:${BRAND.textMain};">
+        Hello <strong>${escape(name)}</strong>,
+      </p>
+      <p style="font-size:15px;line-height:1.75;margin:0;color:${BRAND.textMuted};">
+        You requested a password reset for your ${APP_NAME} account. Use the secure link below to choose a new password.
+      </p>
+      ${ctaButton("Reset your password", resetUrl)}
+      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:${BRAND.textMuted};">
+        This link expires in ${escape(expiresIn)} and can only be used once. If you did not request this, you can ignore this email.
+      </p>
+      <p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:${BRAND.textMuted};">
+        If the button does not work, copy this address into your browser:<br/>
+        <a href="${escape(resetUrl)}" style="color:${BRAND.primary};word-break:break-all;">${escape(resetUrl)}</a>
+      </p>`;
+
+    await sendMail(recipient, `Password reset request | ${APP_NAME}`, layout("Reset your password", body));
+  }
+
   // ── Ticket created ────────────────────────────────────────────────────────
   // Recipients: customer POC
   // Triggered by: TicketService.createTicket
@@ -494,7 +550,7 @@ class MailService {
   }
   async sendUserInvitation(recipient: string, name: string, setupUrl: string): Promise<void> {
     const body = `<p style="font-size:15px;line-height:1.75;color:${BRAND.textMain};">Dear <strong>${escape(name)}</strong>, an account has been created for you in ${APP_NAME}. Set a password using the secure link below. The link expires and can only be used once.</p>${ctaButton("Set your password", setupUrl)}<p style="font-size:13px;color:${BRAND.textMuted};">If you did not expect this invitation, you can ignore this email.</p>`;
-    await sendMail(recipient, `Set up your ${APP_NAME} account`, layout("Your SupportMI invitation", body));
+    await sendMail(recipient, `Set up your ${APP_NAME} account`, layout(`Your ${APP_NAME} invitation`, body));
   }
 
   async sendUserReminder(

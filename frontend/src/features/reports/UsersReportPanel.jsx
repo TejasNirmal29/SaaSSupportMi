@@ -523,7 +523,7 @@ export default function TechReportPanel({ preset, from, to, search = "", onSearc
 
   return (
     <Space direction="vertical" size={16} style={{ width: "100%" }}>
-      <Flex align="center" gap={12} wrap="wrap">
+      <Flex align="center" gap={12} wrap="wrap" style={{ paddingTop: 8 }}>
         {!drillId && (
           <Input
             prefix={<SearchOutlined style={{ color: "#cbd5e1" }} />}

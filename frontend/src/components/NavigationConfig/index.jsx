@@ -7,7 +7,6 @@ import {
   BellOutlined,
   AuditOutlined,
   BankOutlined,
-  CustomerServiceOutlined,
   CloudOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
@@ -107,15 +106,6 @@ export const NAV_CONFIG = {
         icon: <BellOutlined />,
         path: "/super-admin/reminders",
         color: "#ef4444",
-        featureKey: "sla",
-        permissionKey: P.SLA_READ,
-      },
-      {
-        key: "helpdesk",
-        label: "Helpdesk",
-        icon: <CustomerServiceOutlined />,
-        path: "/super-admin/helpdesk",
-        color: "#701a40",
         featureKey: "sla",
         permissionKey: P.SLA_READ,
       },

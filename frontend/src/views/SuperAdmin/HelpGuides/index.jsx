@@ -190,8 +190,8 @@ function buildGuides(navigate) {
                 <Term>Users</Term> — people who sign in (admins and employees).
               </>,
               <>
-                <Term>SLA Alerts</Term> / <Term>Helpdesk</Term> — only if your plan
-                includes SLA.
+              <Term>SLA Alerts</Term> and <Term>Reports → SLA Performance</Term> —
+                available when your plan includes SLA.
               </>,
               <>
                 <Term>Reports</Term> — only if your plan includes reports.
@@ -221,7 +221,7 @@ function buildGuides(navigate) {
                 <Term>SLA Alerts</Term> — at-risk or breached work (plan feature).
               </>,
             ]}
-            tip="Employees do not get Customers, Users, Helpdesk, Reports, or Settings on home. Ask an Org Admin for setup changes."
+            tip="Employees do not get Customers, Users, Reports, or Settings on home. Ask an Org Admin for setup changes."
             onNavigate={navigate}
           />
         </Flex>
@@ -498,7 +498,7 @@ function buildGuides(navigate) {
               <Term>Customers</Term> as needed.
             </>,
             <>
-              If your plan includes SLA: configure <Term>Helpdesk → SLA settings</Term>.
+              If your plan includes SLA: configure <Term>Settings → SLA settings</Term>.
             </>,
             <>
               Raise one test ticket with a branch selected, assign it, comment, and close
@@ -518,23 +518,23 @@ function buildGuides(navigate) {
     },
     {
       key: "sla",
-      label: "How to configure SLA & Helpdesk",
+      label: "How to configure SLA",
       children: (
         <HowTo
           icon={<CustomerServiceOutlined />}
           color="#701a40"
-          title="Helpdesk and SLA alerts"
+          title="SLA performance and settings"
           intro={
             <>
-              Available when plan feature <Term>SLA</Term> is on. Path:{" "}
-              <Term>/super-admin/helpdesk</Term>.
+              Available when plan feature <Term>SLA</Term> is on. Performance is under{" "}
+              <Term>Reports</Term>; SLA targets and canned responses are under{" "}
+              <Term>Settings</Term>.
             </>
           }
           steps={[
             <>
-              Open <Term>Helpdesk</Term>. Tabs: <Term>Dashboard</Term>,{" "}
-              <Term>SLA settings</Term>, <Term>Saved views</Term>,{" "}
-              <Term>Canned responses</Term>.
+              Open <Term>Reports → SLA Performance</Term> to review compliance, breach,
+              first response, and resolution metrics.
             </>,
             <>
               In <Term>SLA settings</Term>, set <Term>resolution hours by priority</Term>{" "}
@@ -546,13 +546,15 @@ function buildGuides(navigate) {
               breached tickets. Assign or escalate before breach when you can.
             </>,
             <>
-              Use <Term>Saved views</Term> and <Term>Canned responses</Term> to speed up
-              repeated work.
+              Manage reusable reply templates in <Term>Settings → Canned responses</Term>.
+              Saved ticket views remain available from the ticket list.
             </>,
           ]}
           tip="SLA clocks apply on create and when priority changes. Reminder and escalation emails follow the Email guide and need email notifications on the plan."
           links={[
-            { to: "/super-admin/helpdesk", label: "Helpdesk" },
+            { to: "/super-admin/performance", label: "Reports" },
+            { to: "/super-admin/settings/sla", label: "SLA settings" },
+            { to: "/super-admin/settings/canned-responses", label: "Canned responses" },
             { to: "/super-admin/reminders", label: "SLA Alerts" },
           ]}
           onNavigate={navigate}
