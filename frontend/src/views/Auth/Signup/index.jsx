@@ -262,8 +262,8 @@ export default function SignupPage() {
                   </Form.Item>
                 </Col>
                 <Col xs={24} md={12}>
-                  <Form.Item name="organizationSlug" label="Workspace address" rules={[{ required: true }, { pattern: SLUG_PATTERN, message: "Use lowercase letters, numbers, and hyphens" }]}>
-                    <Input size="large" addonBefore="supportmi /" onChange={(event) => form.setFieldValue("organizationSlug", normalizeSlugInput(event.target.value))} />
+                  <Form.Item name="organizationSlug" label="Slug" rules={[{ required: true }, { pattern: SLUG_PATTERN, message: "Use lowercase letters, numbers, and hyphens" }]}>
+                    <Input size="large"  onChange={(event) => form.setFieldValue("organizationSlug", normalizeSlugInput(event.target.value))} />
                   </Form.Item>
                 </Col>
               </Row>

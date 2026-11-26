@@ -89,8 +89,9 @@ const AgentList = () => {
         key: "employeeId",
         fixed: "left",
         width: 100,
-        render: (_, row) => (
-          <Text strong>{row.employeeId ?? row.techId}</Text>
+        render: (_, row) => (<>
+          <Text strong>{row.employeeId ?? row.techId}</Text><br/>
+          <Text>{row.branch.name}</Text></>
         ),
       },
       {
