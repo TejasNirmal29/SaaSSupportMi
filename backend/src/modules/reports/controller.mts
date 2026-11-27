@@ -2,7 +2,7 @@
 import { Request, Response } from "express";
 import reportsService from "./service.mts";
 import * as reportsExportService from "./export.service.mts";
-import { escapeCsv } from "@/utils/exportTheme.mts";
+import { escapeReportCsvCell } from "./export.service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type {
   TechReportQueryDtoType,
@@ -101,7 +101,7 @@ class ReportsController {
       `attachment; filename="overview_${timestamp}.csv"`,
     );
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
-    res.setHeader("Content-Length", csv.length);
+    res.setHeader("Content-Length", Buffer.byteLength(csv, "utf8"));
     res.send(csv);
   };
 
@@ -165,39 +165,29 @@ class ReportsController {
     const headers = (reportsExportService as any).LB_COLS.map(
       (c: any) => c.header,
     );
-    res.write("\uFEFF" + headers.map(escapeCsv).join(",") + "\n");
+    res.write("\uFEFF" + headers.map(escapeReportCsvCell).join(",") + "\n");
     for (const entry of result.leaderboard) {
       const row = (reportsExportService as any).flattenLb(entry);
       const line =
         (reportsExportService as any).LB_COLS.map((c: any) =>
-          escapeCsv(row[c.key]),
+          escapeReportCsvCell(row[c.key]),
         ).join(",") + "\n";
       res.write(line);
     }
     res.end();
   };
 
-  // Site Overview export endpoints - uses /technicians endpoint with list mode
+  // Customer performance export matches the customer report filter and population.
   exportSiteOverviewExcel = async (
     req: Request,
     res: Response,
   ): Promise<void> => {
-    const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(
+    const query = parsedQuery<CustomerReportQueryDtoType>(req);
+    const report = await reportsService.getCustomerPerformanceExport(
       query,
       (req as AuthRequest).user,
     );
-
-    if (result.type !== "list") {
-      res
-        .status(400)
-        .json({ message: "Invalid report type for site overview export" });
-      return;
-    }
-
-    const buffer = await reportsExportService.exportSiteOverviewToExcel(
-      result.siteOverview,
-    );
+    const buffer = await reportsExportService.exportSiteOverviewToExcel(report);
 
     const timestamp = new Date().toISOString().split("T")[0];
     res.setHeader(
@@ -216,18 +206,11 @@ class ReportsController {
     req: Request,
     res: Response,
   ): Promise<void> => {
-    const query = parsedQuery<TechReportQueryDtoType>(req);
-    const result = await reportsService.getTechReport(
+    const query = parsedQuery<CustomerReportQueryDtoType>(req);
+    const report = await reportsService.getCustomerPerformanceExport(
       query,
       (req as AuthRequest).user,
     );
-
-    if (result.type !== "list") {
-      res
-        .status(400)
-        .json({ message: "Invalid report type for site overview export" });
-      return;
-    }
 
     // Stream CSV to avoid building large string in memory
     const timestamp = new Date().toISOString().split("T")[0];
@@ -239,12 +222,12 @@ class ReportsController {
     const headers = (reportsExportService as any).SO_COLS.map(
       (c: any) => c.header,
     );
-    res.write("\uFEFF" + headers.map(escapeCsv).join(",") + "\n");
-    for (const s of result.siteOverview.sites) {
+    res.write("\uFEFF" + headers.map(escapeReportCsvCell).join(",") + "\n");
+    for (const s of report.sites) {
       const row = (reportsExportService as any).flattenSo(s);
       const line =
         (reportsExportService as any).SO_COLS.map((c: any) =>
-          escapeCsv(row[c.key]),
+          escapeReportCsvCell(row[c.key]),
         ).join(",") + "\n";
       res.write(line);
     }
@@ -311,7 +294,70 @@ class ReportsController {
       `attachment; filename="user_detail_${timestamp}.csv"`,
     );
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
-    res.setHeader("Content-Length", csv.length);
+    res.setHeader("Content-Length", Buffer.byteLength(csv, "utf8"));
+    res.send(csv);
+  };
+
+  exportCustomerDetailExcel = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const query = parsedQuery<CustomerReportQueryDtoType>(req);
+    const result = await reportsService.getCustomerReport(
+      query,
+      (req as AuthRequest).user,
+    );
+
+    if (result.type !== "detail") {
+      res
+        .status(400)
+        .json({ message: "Invalid report type for customer detail export" });
+      return;
+    }
+
+    const buffer = await reportsExportService.exportCustomerDetailToExcel(
+      result.data,
+    );
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="CustomerDetail_${timestamp}.xlsx"`,
+    );
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  exportCustomerDetailCsv = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const query = parsedQuery<CustomerReportQueryDtoType>(req);
+    const result = await reportsService.getCustomerReport(
+      query,
+      (req as AuthRequest).user,
+    );
+
+    if (result.type !== "detail") {
+      res
+        .status(400)
+        .json({ message: "Invalid report type for customer detail export" });
+      return;
+    }
+
+    const csv = reportsExportService.exportCustomerDetailToCsv(result.data);
+
+    const timestamp = new Date().toISOString().split("T")[0];
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="customer_detail_${timestamp}.csv"`,
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", Buffer.byteLength(csv, "utf8"));
     res.send(csv);
   };
 }

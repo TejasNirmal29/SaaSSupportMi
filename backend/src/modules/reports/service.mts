@@ -11,6 +11,7 @@ import type {
   TechReportResponse,
   OverviewReportResponse,
   CustomerReportResponse,
+  SiteOverviewReport,
 } from "./interface.mts";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
@@ -117,9 +118,17 @@ class ReportsService {
       }),
       reportsRepository.getSiteOverview(from, to, organizationId, {
         city: query.city,
+        search: query.search,
         branchId,
       }),
-      reportsRepository.getLeaderboard(from, to, organizationId, query.city, branchId),
+      reportsRepository.getLeaderboard(
+        from,
+        to,
+        organizationId,
+        query.city,
+        branchId,
+        query.search,
+      ),
     ]);
 
     return {
@@ -183,6 +192,41 @@ class ReportsService {
         limit: query.limit,
         totalPages: Math.ceil(total / query.limit),
       },
+    };
+  }
+
+  async getCustomerPerformanceExport(
+    query: CustomerReportQueryDtoType,
+    actor: JWTPayload,
+  ): Promise<SiteOverviewReport> {
+    const { from, to } = resolvePeriod(query);
+    const organizationId = requireOrganizationId(actor.organizationId);
+    const branchId = await resolveReportBranchScope(actor, query.branchId);
+    const { data, totals, total } = await reportsRepository.getCustomerList(
+      from,
+      to,
+      organizationId,
+      {
+        city: query.city,
+        search: query.search,
+        page: 1,
+        limit: 10_000,
+        branchId,
+      },
+    );
+
+    if (total > data.length) {
+      throw new AppError(
+        "This report exceeds the 10,000-customer export limit. Narrow the filters and try again.",
+        413,
+      );
+    }
+
+    return {
+      period: { from, to },
+      filters: { city: query.city },
+      sites: data,
+      totals,
     };
   }
 

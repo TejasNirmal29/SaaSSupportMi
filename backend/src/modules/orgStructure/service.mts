@@ -77,7 +77,7 @@ class OrgStructureService {
         where,
         include: {
           manager: { select: { id: true, name: true, email: true } },
-          _count: { select: { users: true } },
+          _count: { select: { users: true, tickets: true } },
         },
         orderBy: { name: "asc" },
         skip,
@@ -156,8 +156,19 @@ class OrgStructureService {
 
   async deleteDepartment(id: string, actor: JWTPayload, ip?: string) {
     const organizationId = requireOrganizationId(actor.organizationId);
-    const existing = await prisma.department.findFirst({ where: { id } });
+    const existing = await prisma.department.findFirst({
+      where: { id },
+      include: { _count: { select: { users: true, tickets: true } } },
+    });
     requireEntity(existing, actor, "Department");
+
+    if (existing._count.users > 0 || existing._count.tickets > 0) {
+      throw new AppError(
+        "This department has members or tickets. Reassign them and deactivate the department instead",
+        409,
+      );
+    }
+
     await prisma.department.delete({ where: { id } });
     void AuditService.log({
       action: AuditAction.DEPARTMENT_DELETED,

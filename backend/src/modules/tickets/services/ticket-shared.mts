@@ -76,6 +76,9 @@ export function collectAssigneeIdsFromCreateDto(dto: CreateTicketDtoType): strin
   const ids = new Set<string>();
   const single = dto.assigneeId ?? dto.technicianId;
   if (single) ids.add(single);
+  if (dto.assigneeIds?.length) {
+    dto.assigneeIds.forEach((id) => ids.add(id));
+  }
   if (dto.technicianIds?.length) {
     dto.technicianIds.forEach((id) => ids.add(id));
   }

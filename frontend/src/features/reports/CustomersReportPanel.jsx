@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useDebounce } from "use-debounce";
 import dayjs from "dayjs";
 import {
   Row,
@@ -24,6 +25,7 @@ import {
 import DataTable from "@components/DataTable";
 import QueryStateBoundary from "@components/ui/QueryStateBoundary";
 import EmptyState from "@components/ui/EmptyState";
+import ReportsExportButton from "@views/SuperAdmin/ReportsAndPerformance/ExportButton";
 import { useGetCustomerReportQuery } from "@redux/api/reportApi.js";
 import { useBranch } from "@contexts/BranchContext";
 import {
@@ -148,7 +150,7 @@ const recentTicketCols = [
   },
 ];
 
-function CustomerDetailPanel({ data, isFetching }) {
+function CustomerDetailPanel({ data, isFetching, filters = {} }) {
   if (!data) return <EmptyState title="Customer not found" />;
   const t = data.tickets;
   const inProgress = t.inProgress ?? t.partialDone ?? 0;
@@ -157,7 +159,7 @@ function CustomerDetailPanel({ data, isFetching }) {
   return (
     <Space direction="vertical" size={16} style={{ width: "100%" }}>
       <Card size="small" style={CARD_STYLE}>
-        <Flex justify="space-between" align="start" gap={16} wrap="wrap">
+        <Flex justify="space-between" align="center" gap={16} wrap="wrap">
           <div>
             <Text strong style={{ fontSize: 18, display: "block" }}>
               {data.companyName}
@@ -167,9 +169,17 @@ function CustomerDetailPanel({ data, isFetching }) {
               {data.category ? ` · ${data.category}` : ""}
             </Text>
           </div>
-          <Tag color={data.isActive ? "green" : "red"}>
-            {data.isActive ? "Active" : "Inactive"}
-          </Tag>
+          <Flex align="center" gap={12}>
+            <Tag color={data.isActive ? "green" : "red"}>
+              {data.isActive ? "Active" : "Inactive"}
+            </Tag>
+            <ReportsExportButton
+              reportType="customer-detail"
+              filters={{ ...filters, customerId: data.customerId }}
+              buttonLabel="Export Customer Report"
+              resourceName={data.companyName ?? "customer"}
+            />
+          </Flex>
         </Flex>
       </Card>
 
@@ -267,16 +277,16 @@ function CustomerDetailPanel({ data, isFetching }) {
   );
 }
 
-export default function CustomerReportPanel({ preset, from, to }) {
-  const [search, setSearch] = useState("");
+export default function CustomerReportPanel({ preset, from, to, search = "", onSearchChange }) {
   const [page, setPage] = useState(1);
   const [drillId, setDrillId] = useState(null);
+  const [debouncedSearch] = useDebounce(search, 300);
   const { branchQueryParam, hydrated } = useBranch();
 
   const params = useMemo(() => {
     const base = {
       ...(from && to ? { from, to } : { preset }),
-      ...(search && { search }),
+      ...(debouncedSearch && { search: debouncedSearch }),
       page,
       limit: 20,
       ...(drillId && { customerId: drillId }),
@@ -285,7 +295,7 @@ export default function CustomerReportPanel({ preset, from, to }) {
       return { ...base, branchId: branchQueryParam };
     }
     return base;
-  }, [preset, from, to, search, page, drillId, branchQueryParam]);
+  }, [preset, from, to, debouncedSearch, page, drillId, branchQueryParam]);
   const {
     data: res,
     isLoading,
@@ -300,14 +310,14 @@ export default function CustomerReportPanel({ preset, from, to }) {
 
   return (
     <Space direction="vertical" size={16} style={{ width: "100%" }}>
-      <Flex align="center" gap={12} wrap="wrap">
+      <Flex align="center" gap={12} wrap="wrap" style={{ paddingTop: 8 }}>
         {!drillId && (
           <Input
             prefix={<SearchOutlined style={{ color: "#cbd5e1" }} />}
             placeholder="Company name / city"
             value={search}
             onChange={(e) => {
-              setSearch(e.target.value);
+              onSearchChange?.(e.target.value);
               setPage(1);
             }}
             allowClear
@@ -329,14 +339,23 @@ export default function CustomerReportPanel({ preset, from, to }) {
       </Flex>
 
       <QueryStateBoundary
-        isLoading={isLoading}
+        isLoading={isLoading || isFetching}
         isError={isError}
         error={error}
         onRetry={refetch}
         errorTitle="Failed to load customer report"
       >
         {result?.type === "detail" ? (
-          <CustomerDetailPanel data={result.data} isFetching={isFetching} />
+          <CustomerDetailPanel
+            data={result.data}
+            isFetching={isFetching}
+            filters={{
+              ...(from && to ? { from, to } : { preset }),
+              ...(branchQueryParam && branchQueryParam !== "all"
+                ? { branchId: branchQueryParam }
+                : {}),
+            }}
+          />
         ) : result?.type === "list" ? (
           <>
             <Row gutter={[12, 12]}>

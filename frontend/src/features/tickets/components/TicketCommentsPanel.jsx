@@ -82,11 +82,14 @@ export default function TicketCommentsPanel({ ticketId, categoryId }) {
         <Flex align="center" gap={8}>
           <MessageOutlined style={{ color: BRAND }} />
           <Text style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>
-            Comments ({comments.length})
+            Conversation ({comments.length})
           </Text>
         </Flex>
       }
     >
+      <Text type="secondary" style={{ display: "block", marginBottom: 12, fontSize: 12 }}>
+        Public replies appear on the ticket tracking page. Internal notes stay private.
+      </Text>
       {isLoading ? (
         <Flex justify="center" style={{ padding: 24 }}>
           <Spin />
@@ -103,42 +106,48 @@ export default function TicketCommentsPanel({ ticketId, categoryId }) {
           dataSource={comments}
           style={{ marginBottom: 16 }}
           renderItem={(item) => (
-            <List.Item
-              style={{
-                display: "block",
-                padding: "12px 0",
-                borderBottom: "1px solid #f3f4f6",
-              }}
-            >
-              <Flex justify="space-between" align="center" gap={8}>
-                <Flex align="center" gap={8}>
-                  <Text strong style={{ fontSize: 13 }}>
-                    {item.authorName || item.author?.name || "User"}
-                  </Text>
-                  {item.isInternal && (
-                    <Tag
-                      icon={<LockOutlined />}
-                      color="orange"
-                      style={{ margin: 0 }}
-                    >
-                      Internal
-                    </Tag>
-                  )}
-                </Flex>
-                <Text type="secondary" style={{ fontSize: 11 }}>
-                  {new Date(item.createdAt).toLocaleString()}
-                </Text>
-              </Flex>
-              <Text
+            <List.Item style={{ display: "block", padding: "8px 0", border: 0 }}>
+              <div
                 style={{
-                  display: "block",
-                  marginTop: 6,
-                  color: "#374151",
-                  whiteSpace: "pre-wrap",
+                  maxWidth: "92%",
+                  marginLeft: item.isInternal ? 0 : "auto",
+                  padding: 12,
+                  borderRadius: 12,
+                  background: item.isInternal ? "#fff8e8" : `${BRAND}0d`,
+                  border: `1px solid ${item.isInternal ? "#f3d28a" : `${BRAND}22`}`,
+                  overflowWrap: "anywhere",
                 }}
               >
-                {item.body}
-              </Text>
+                <Flex justify="space-between" align="center" gap={8} wrap="wrap">
+                  <Flex align="center" gap={8}>
+                    <Text strong style={{ fontSize: 13 }}>
+                      {item.authorName || item.author?.name || "User"}
+                    </Text>
+                    {item.isInternal ? (
+                      <Tag icon={<LockOutlined />} color="orange" style={{ margin: 0 }}>
+                        Internal note
+                      </Tag>
+                    ) : (
+                      <Tag color="purple" style={{ margin: 0 }}>
+                        Public reply
+                      </Tag>
+                    )}
+                  </Flex>
+                  <Text type="secondary" style={{ fontSize: 11 }}>
+                    {new Date(item.createdAt).toLocaleString()}
+                  </Text>
+                </Flex>
+                <Text
+                  style={{
+                    display: "block",
+                    marginTop: 6,
+                    color: "#374151",
+                    whiteSpace: "pre-wrap",
+                  }}
+                >
+                  {item.body}
+                </Text>
+              </div>
             </List.Item>
           )}
         />

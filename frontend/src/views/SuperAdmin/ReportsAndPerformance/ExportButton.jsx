@@ -1,10 +1,6 @@
+import { useRef, useState } from "react";
 import ExportButton from "@components/ExportButton";
 import { useExportData } from "@hooks/useExportData";
-import { dateRangeToParams } from "@utils/exportUtils";
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-
-dayjs.extend(utc);
 
 /**
  * ReportsExportButton
@@ -28,37 +24,28 @@ const ReportsExportButton = ({
     resourceName ?? reportType,
     (format) => `/reports/export/${reportType}/${format}`,
   );
+  const busyRef = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleExport = async (format, dateRange) => {
-    const dateParams = dateRange ? dateRangeToParams(dateRange) : {};
+  const handleExport = async (format) => {
+    if (busyRef.current) return false;
+    busyRef.current = true;
+    setSubmitting(true);
     const mapped = { ...filters };
-
-    // Map date range to API params
-    if (dateParams.fromDate || dateParams.toDate) {
-      delete mapped.preset;
-      if (dateParams.fromDate)
-        mapped.from = dayjs(dateParams.fromDate)
-          .utc()
-          .startOf("day")
-          .toISOString();
-      if (dateParams.toDate)
-        mapped.to = dayjs(dateParams.toDate).utc().endOf("day").toISOString();
-    } else if (dateParams.preset) {
-      delete mapped.from;
-      delete mapped.to;
-      mapped.preset = dateParams.preset;
+    try {
+      return await exportData(format, mapped);
+    } finally {
+      busyRef.current = false;
+      setSubmitting(false);
     }
-
-    await exportData(format, mapped);
   };
 
   return (
     <ExportButton
       label={displayLabel}
       onExport={handleExport}
-      loading={loading}
+      loading={loading || submitting}
       error={error}
-      showDateModal
       formats={["excel", "csv"]}
     />
   );

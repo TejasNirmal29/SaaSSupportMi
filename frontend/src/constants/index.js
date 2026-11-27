@@ -118,8 +118,8 @@ class Constants {
     AGENT_REMINDERS: "/agent/reminders",
   };
 
-  static LOGO_MAIN = "/logo.png";
-  static LOGO_ALT = "Iravya";
+  static LOGO_MAIN = "/iravya-logo.svg";
+  static LOGO_ALT = "Support MI logo mark";
 }
 
 export default Constants;

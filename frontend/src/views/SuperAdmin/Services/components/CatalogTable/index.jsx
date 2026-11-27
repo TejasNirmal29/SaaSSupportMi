@@ -38,6 +38,7 @@ export default function CatalogTable({
   addLabel = "Add",
   searchPlaceholder = "Search by name...",
   toolbarExtra = null,
+  canWrite = true,
 }) {
   const notify = useNotifier();
   const [search, setSearch] = useState("");
@@ -63,7 +64,7 @@ export default function CatalogTable({
     }
   }, [deleteRecord, notify]);
 
-  const actionColumn = useMemo(() => ({
+  const actionColumn = useMemo(() => canWrite ? ({
     title:  "Actions",
     key:    "actions",
     align:  "right",
@@ -79,7 +80,7 @@ export default function CatalogTable({
         </Tooltip>
 
         {row.isDefault || row.isOther ? (
-          <Tooltip title="System records cannot be deleted">
+          <Tooltip title="Default or system records cannot be deleted">
             <Button type="text" disabled icon={<DeleteOutlined />} />
           </Tooltip>
         ) : (
@@ -95,10 +96,10 @@ export default function CatalogTable({
         )}
       </Space>
     ),
-  }), [onEdit, handleDelete, isDeleting]);
+  }) : null, [canWrite, onEdit, handleDelete, isDeleting]);
 
   const allColumns = useMemo(
-    () => [...columns, actionColumn],
+    () => actionColumn ? [...columns, actionColumn] : columns,
     [columns, actionColumn],
   );
 
@@ -121,9 +122,11 @@ export default function CatalogTable({
           </Space>
 
           {/* Right side: add button */}
-          <Button type="primary" icon={<PlusOutlined />} onClick={onAdd} style={{ borderRadius: 8 }}>
-            {addLabel}
-          </Button>
+          {canWrite && (
+            <Button type="primary" icon={<PlusOutlined />} onClick={onAdd} style={{ borderRadius: 8 }}>
+              {addLabel}
+            </Button>
+          )}
         </div>
       </Card>
 

@@ -147,7 +147,7 @@ jobs:
               "SMTP_SECURE": os.environ.get("SMTP_SECURE", ""),
               "SMTP_USER": os.environ.get("STAGING_SMTP_USER", ""),
               "SMTP_PASS": os.environ.get("STAGING_SMTP_PASS", ""),
-              "RATE_LIMIT_MAX": "500",
+              "RATE_LIMIT_MAX": "1000",
               "AUTH_RATE_LIMIT_MAX": "250",
               "HELPDESK_EMAIL": "tejasnirmal252@gmail.com",
               "SA_L1_EMAIL": os.environ["SA_L1_EMAIL"].strip().strip('"').strip("'"),

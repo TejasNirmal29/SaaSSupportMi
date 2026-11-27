@@ -22,7 +22,6 @@ const MODULE_COLORS = {
   customers: "#d97706",
   users: "#00876c",
   "sla-reminders": "#b45309",
-  helpdesk: "#4338ca",
   reports: "#c45d00",
   branches: "#059669",
   settings: "#7c3aed",
@@ -92,10 +91,9 @@ export function HomePageShell({
     <Flex
       vertical
       align="center"
-      justify="center"
+      justify="flex-start"
       className="full-height home-page-shell"
       style={{
-        padding: isMobile ? "30px 16px 78px" : "32px 24px 82px",
         position: "relative",
       }}
     >

@@ -1,6 +1,8 @@
 // src/modules/customer/controller.mts
 import { Request, Response } from "express";
 import customerService from "./service.mts";
+import customerImportService from "./import-service.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
 import * as customerExportService from "./export.service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
@@ -12,6 +14,8 @@ import type {
   IdParamDtoType,
   CustomerSearchQueryDtoType,
   SoftDeleteCustomerDtoType,
+  CustomerImportCommitDtoType,
+  CustomerImportRowsDtoType,
 } from "./dto.mts";
 
 class CustomerController {
@@ -130,6 +134,55 @@ class CustomerController {
     );
     HttpResponse.ok(res, customer, "Customer restored successfully");
   };
+
+  downloadCustomerImportTemplate = async (_req: Request, res: Response): Promise<void> => {
+    const buffer = await customerImportService.template();
+    res.setHeader("Content-Disposition", 'attachment; filename="supportmi-customers-template.xlsx"');
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Length", buffer.length);
+    res.send(buffer);
+  };
+
+  downloadCustomerImportCsv = async (_req: Request, res: Response): Promise<void> => {
+    const csv = customerImportService.csvTemplate(false);
+    res.setHeader("Content-Disposition", 'attachment; filename="supportmi-customers-template.csv"');
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", Buffer.byteLength(csv));
+    res.send(csv);
+  };
+
+  downloadCustomerImportExampleCsv = async (_req: Request, res: Response): Promise<void> => {
+    const csv = customerImportService.csvTemplate(true);
+    res.setHeader("Content-Disposition", 'attachment; filename="supportmi-customers-example.csv"');
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Length", Buffer.byteLength(csv));
+    res.send(csv);
+  };
+
+  previewCustomerImport = async (req: Request, res: Response): Promise<void> => {
+    if (!req.file) throw new AppError("Choose a CSV or Excel file to preview.", 422);
+    const preview = await customerImportService.previewFile(
+      { buffer: req.file.buffer, originalname: req.file.originalname },
+      (req as AuthRequest).user,
+    );
+    HttpResponse.ok(res, preview, "Customer import preview");
+  };
+
+  validateCustomerImport = async (req: Request, res: Response): Promise<void> => {
+    const { rows } = this.body<CustomerImportRowsDtoType>(req);
+    const preview = await customerImportService.previewFromRows(rows, (req as AuthRequest).user);
+    HttpResponse.ok(res, preview, "Customer rows validated");
+  };
+
+  importCustomers = async (req: Request, res: Response): Promise<void> => {
+    const result = await customerImportService.commit(
+      this.body<CustomerImportCommitDtoType>(req),
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    HttpResponse.ok(res, result, "Customer import completed");
+  };
+
 
   exportCustomersExcel = async (req: Request, res: Response): Promise<void> => {
     const customers = await customerService.exportAllCustomers(

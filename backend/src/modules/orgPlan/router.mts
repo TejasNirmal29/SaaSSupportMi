@@ -51,6 +51,8 @@ router.get("/billing/enterprise-offers", requireRole("ORG_ADMIN"), asyncHandler(
 
 router.get("/billing", asyncHandler(async (req, res) => {
   const orgId = requireOrganizationId((req as AuthRequest).user.organizationId);
+  console.log("it log                               ",await getOrganizationBilling(orgId));
+  
   HttpResponse.ok(res, await getOrganizationBilling(orgId), "Organization billing");
 }));
 

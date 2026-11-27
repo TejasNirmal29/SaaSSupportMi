@@ -2,7 +2,7 @@
 //
 // A smart customer search select that:
 //   - Debounces 400ms before querying
-//   - Shows rich option cards: company, POC, phone, city, category, product categories
+//   - Shows company, contact, phone, and city details
 //   - Highlights what matched (phone / email / GST / name) with a subtle badge
 //   - Min 2 chars before querying (matches backend limit check)
 //   - Works as a controlled or uncontrolled Form.Item child

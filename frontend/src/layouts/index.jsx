@@ -5,7 +5,7 @@ import AppHeader from "@components/Header";
 const AppLayout = ({ children, home = false }) => {
   return (
     <Fragment>
-      <AppHeader home={home} />
+      <AppHeader />
       <Layout className={home ? "app-container app-container--home" : "app-container"}>
         {children}
       </Layout>

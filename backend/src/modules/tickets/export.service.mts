@@ -131,7 +131,7 @@ class TicketExportService {
       Description: this.str(ticket.description),
       "Service Location": this.str(ticket.serviceLocation),
       Resolution: this.str(ticket.resolution),
-      "Proof Photos": ticket.proofPhotoUrls.length,
+      "Proof Photos": ticket.proofPhotoUrls?.length ?? 0,
       "Requested By": this.str(ticket.requestedByUser?.name),
       "Assigned To": this.str(ticket.technician?.fullName),
       "Additional Assignees": additionalAssignees || "None",

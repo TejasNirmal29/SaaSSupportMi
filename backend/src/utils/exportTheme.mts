@@ -19,9 +19,12 @@ export const BRAND = {
   borderColor: "B0C4DE",
 
   // Status colours (Excel ARGB, no alpha prefix needed for fills)
-  done: "16A34A", // green-700
+  open: "D97706", // amber-600 (Open / Pending)
   pending: "D97706", // amber-600
+  inProgress: "2563EB", // blue-600 (In Progress)
   partial: "7C3AED", // violet-600
+  closed: "16A34A", // green-700 (Closed)
+  done: "16A34A", // green-700
   danger: "DC2626", // red-600
 
   // PDF hex with #
@@ -99,9 +102,10 @@ export const XL = {
 
   statusColor(status: string): string {
     const s = status?.toLowerCase();
-    if (s === "done") return BRAND.done;
+    if (s === "closed" || s === "done") return BRAND.closed;
+    if (s === "open") return BRAND.open;
     if (s === "pending") return BRAND.pending;
-    if (s === "partial_done" || s === "partial done") return BRAND.partial;
+    if (s === "in_progress" || s === "in progress" || s === "partial_done" || s === "partial done") return BRAND.inProgress;
     return BRAND.borderColor;
   },
 } as const;

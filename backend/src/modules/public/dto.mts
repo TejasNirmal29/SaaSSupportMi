@@ -8,7 +8,7 @@ export const PublicSignupDto = z.object({
   adminEmail: z.email().toLowerCase().trim(),
   adminPhone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
   password: z.string().min(8).max(72),
-  planCode: z.string().min(2).max(40).regex(/^[A-Za-z][A-Za-z0-9_]*$/).trim(),
+  planCode: z.string().min(2).max(40).regex(/^[A-Za-z][A-Za-z0-9_]*$/).trim().optional(),
   billingInterval: z.enum(["monthly", "yearly"]),
   currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY"]),
   billingCountry: z.string().trim().transform((value) => value.toUpperCase()).refine((value) => value === "IN" || /^[A-Z]{2}$/.test(value), "Enter a two-letter billing country code (for example, IN or US)"),

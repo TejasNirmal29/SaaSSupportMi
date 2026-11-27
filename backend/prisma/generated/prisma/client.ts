@@ -147,6 +147,11 @@ export type CustomerCategory = Prisma.CustomerCategoryModel
  */
 export type Customer = Prisma.CustomerModel
 /**
+ * Model CustomerImportBatch
+ * Minimal import history and idempotency ledger; customer PII/files are not retained.
+ */
+export type CustomerImportBatch = Prisma.CustomerImportBatchModel
+/**
  * Model ProductCategory
  * 
  */

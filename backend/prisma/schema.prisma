@@ -196,6 +196,8 @@ model Organization {
   billingState   String?
   gstin           String?
 
+  isNew     Boolean      @default(false)
+
   plan   Plan   @relation(fields: [planId], references: [id], onDelete: Restrict)
   planId String
 
@@ -214,6 +216,7 @@ model Organization {
   departments        Department[]
   branches           Branch[]
   customers          Customer[]
+  customerImportBatches CustomerImportBatch[]
   customerTypes      CustomerType[]
   customerCategories CustomerCategory[]
   productCategories  ProductCategory[]
@@ -588,10 +591,11 @@ model User {
   employeeId      String?
   city            String?
   address         String?
-  joinDate        DateTime?
+  joinDate        DateTime?        @db.Date
   dob             DateTime?        @db.Date
   isActive        Boolean          @default(true)
   tokenVersion    Int              @default(0)
+  mustSetPassword Boolean          @default(false)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -624,6 +628,7 @@ model User {
   restoredTickets     Ticket[]           @relation("TicketRestoredBy")
   deletedCustomers    Customer[]         @relation("CustomerDeletedBy")
   restoredCustomers   Customer[]         @relation("CustomerRestoredBy")
+  customerImportBatches CustomerImportBatch[]
   savedViews          TicketSavedView[]
   managedDepartments  Department[]       @relation("DepartmentManager")
   managedBranches     Branch[]           @relation("BranchManager")
@@ -713,6 +718,24 @@ model Customer {
   @@index([organizationId])
   @@index([organizationId, deletedAt])
   @@map("customers")
+}
+
+/// Minimal import history and idempotency ledger; customer PII/files are not retained.
+model CustomerImportBatch {
+  idempotencyKey String
+  requestHash    String
+  payloadHash    String
+  result         Json
+  createdAt      DateTime     @default(now())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actorUserId    String?
+  actor          User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@id([organizationId, idempotencyKey])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, payloadHash])
+  @@map("customer_import_batches")
 }
 
 model ProductCategory {

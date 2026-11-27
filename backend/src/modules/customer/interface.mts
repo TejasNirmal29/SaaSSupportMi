@@ -50,8 +50,8 @@ export interface CreateCustomerData {
   pocPhone: string;
   pocEmail: string;
   city: string;
-  address?: string;
-  gmapLink?: string;
+  address?: string | null;
+  gmapLink?: string | null;
   organizationId: string;
   portalEnabled?: boolean;
 }
@@ -62,8 +62,8 @@ export interface UpdateCustomerData {
   pocPhone?: string;
   pocEmail?: string;
   city?: string;
-  address?: string;
-  gmapLink?: string;
+  address?: string | null;
+  gmapLink?: string | null;
   isActive?: boolean;
   portalEnabled?: boolean;
 }

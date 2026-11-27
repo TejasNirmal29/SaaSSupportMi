@@ -39,8 +39,7 @@
   position: relative;
   max-width: none;
   margin: 0;
-  padding-top: var(--home-header-height);
-  min-height: 100dvh !important;
+  min-height: calc(100dvh - var(--home-header-height)) !important;
   background:
     radial-gradient(ellipse at 50% 18%, rgba(151, 40, 91, 0.52), transparent 52%),
     linear-gradient(145deg, #5c1537 0%, #4b102d 54%, #31091e 100%);
@@ -131,7 +130,7 @@
 .app-container--home .home-page-shell {
   max-width: none;
   min-height: calc(100dvh - var(--home-header-height));
-  padding: 32px 24px 84px !important;
+  padding: 88px 24px 84px !important;
 }
 
 .home-dashboard-content {
@@ -140,6 +139,29 @@
   flex-direction: column;
   align-items: center;
   gap: 24px;
+  animation: home-dashboard-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes home-dashboard-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes home-card-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .app-container--home .home-search-input {
@@ -195,6 +217,27 @@
   box-shadow: 0 18px 36px rgba(28, 4, 17, 0.18) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  animation: home-card-enter 360ms ease-out both;
+}
+
+.app-container--home .home-menu-card:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.app-container--home .home-menu-card:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.app-container--home .home-menu-card:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.app-container--home .home-menu-card:nth-child(5) {
+  animation-delay: 180ms;
+}
+
+.app-container--home .home-menu-card:nth-child(6) {
+  animation-delay: 225ms;
 }
 
 .app-container--home .home-menu-card .ant-card-body {
@@ -234,7 +277,7 @@
   }
 
   .app-container--home .home-page-shell {
-    padding: 24px 16px 82px !important;
+    padding: 64px 16px 82px !important;
   }
 
   .home-dashboard-content {
@@ -623,6 +666,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home-dashboard-content,
+  .app-container--home .home-menu-card {
+    animation: none !important;
+  }
+
   .home-menu-card,
   .glass-card {
     transition: none !important;

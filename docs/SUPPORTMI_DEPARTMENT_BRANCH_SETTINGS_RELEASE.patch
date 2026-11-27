@@ -1,0 +1,562 @@
+diff --git a/backend/src/modules/orgStructure/service.mts b/backend/src/modules/orgStructure/service.mts
+index ef84a32..faa6543 100644
+--- a/backend/src/modules/orgStructure/service.mts
++++ b/backend/src/modules/orgStructure/service.mts
+@@ -77,7 +77,7 @@ class OrgStructureService {
+         where,
+         include: {
+           manager: { select: { id: true, name: true, email: true } },
+-          _count: { select: { users: true } },
++          _count: { select: { users: true, tickets: true } },
+         },
+         orderBy: { name: "asc" },
+         skip,
+@@ -156,8 +156,19 @@ class OrgStructureService {
+ 
+   async deleteDepartment(id: string, actor: JWTPayload, ip?: string) {
+     const organizationId = requireOrganizationId(actor.organizationId);
+-    const existing = await prisma.department.findFirst({ where: { id } });
++    const existing = await prisma.department.findFirst({
++      where: { id },
++      include: { _count: { select: { users: true, tickets: true } } },
++    });
+     requireEntity(existing, actor, "Department");
++
++    if (existing._count.users > 0 || existing._count.tickets > 0) {
++      throw new AppError(
++        "This department has members or tickets. Reassign them and deactivate the department instead",
++        409,
++      );
++    }
++
+     await prisma.department.delete({ where: { id } });
+     void AuditService.log({
+       action: AuditAction.DEPARTMENT_DELETED,
+diff --git a/frontend/src/components/Header/index.jsx b/frontend/src/components/Header/index.jsx
+index 99c94ce..be145fd 100644
+--- a/frontend/src/components/Header/index.jsx
++++ b/frontend/src/components/Header/index.jsx
+@@ -157,19 +157,6 @@ const AppHeader = () => {
+         <Flex align="center" gap={isMobile ? 10 : 16}>
+           <NotificationBell />
+ 
+-          {isSuperAdmin && (
+-            <Button
+-              type="text"
+-              aria-label="Settings"
+-              icon={
+-                <SettingOutlined
+-                  style={{ fontSize: isMobile ? 18 : 20, color: BRAND }}
+-                />
+-              }
+-              onClick={() => navigate(Constants.Paths.ADMIN_SETTINGS)}
+-            />
+-          )}
+-
+           {screens.md && (
+             <Flex vertical align="flex-end" style={{ marginRight: 8 }}>
+               <Text
+diff --git a/frontend/src/components/NavigationConfig/index.jsx b/frontend/src/components/NavigationConfig/index.jsx
+index b82eefe..3dd66b2 100644
+--- a/frontend/src/components/NavigationConfig/index.jsx
++++ b/frontend/src/components/NavigationConfig/index.jsx
+@@ -136,13 +136,6 @@ export const NAV_CONFIG = {
+         color: "#1a3a70",
+         permissionKey: P.BRANCHES_READ,
+       },
+-      {
+-        key: "settings",
+-        label: "Settings",
+-        icon: <SettingOutlined />,
+-        path: Constants.Paths.ADMIN_SETTINGS,
+-        color: "#64748b",
+-      },
+     ],
+   },
+ 
+diff --git a/frontend/src/views/Agent/ProfileUpdate/index.jsx b/frontend/src/views/Agent/ProfileUpdate/index.jsx
+index 66f4c0c..2ac78d8 100644
+--- a/frontend/src/views/Agent/ProfileUpdate/index.jsx
++++ b/frontend/src/views/Agent/ProfileUpdate/index.jsx
+@@ -19,6 +19,8 @@ import {
+   EnvironmentOutlined,
+   SaveOutlined,
+   SafetyCertificateOutlined,
++  SettingOutlined,
++  RightOutlined,
+ } from "@ant-design/icons";
+ import { useSelector } from "react-redux";
+ import {
+@@ -27,7 +29,7 @@ import {
+ } from "@redux/api/agentApi";
+ import { useNotifier } from "@components/NotificationProvider";
+ import AppLayout from "@layouts/index";
+-import dayjs from "dayjs";
++import { toDateOnlyString, toDatePickerValue } from "@helpers/dateOnly";
+ import PageShell from "@layouts/PageShell";
+ import { homePathForRole } from "@helpers/permissions";
+ 
+@@ -42,26 +44,12 @@ const TICKET_VISIBILITY_LABELS = {
+   ORGANIZATION: "All organization tickets",
+ };
+ 
+-// Helper to safely convert date values to dayjs
++// Helper to parse API date-only values without shifting the calendar day.
+ const toDateObject = (value) => {
+-  if (!value) return null;
+-  if (dayjs.isDayjs(value)) return value;
+-
+-  // Handle ISO strings and various date formats
+-  const parsed = dayjs(value);
+-  return parsed.isValid() ? parsed : null;
++  return toDatePickerValue(value) ?? null;
+ };
+ 
+-// Helper to convert dayjs to ISO string for API submission (preserve date, avoid timezone shift)
+-const toISOString = (dayjsValue) => {
+-  if (!dayjsValue) return undefined;
+-  if (dayjs.isDayjs(dayjsValue)) {
+-    // Format as YYYY-MM-DD then append UTC time to avoid timezone shifts
+-    const dateStr = dayjsValue.format("YYYY-MM-DD");
+-    return `${dateStr}T00:00:00.000Z`;
+-  }
+-  return dayjsValue;
+-};
++const toDateOnly = (value) => toDateOnlyString(value);
+ 
+ export default function EmployeeProfileUpdate() {
+   const notify = useNotifier();
+@@ -107,13 +95,13 @@ export default function EmployeeProfileUpdate() {
+       if (values.panNumber && values.panNumber !== user?.panNumber)
+         payload.panNumber = values.panNumber;
+ 
+-      // Properly convert dayjs dates to ISO strings
++      // Send dates without timezone-bearing timestamps.
+       if (values.dob) {
+-        const dobIso = toISOString(values.dob);
++        const dobIso = toDateOnly(values.dob);
+         if (dobIso && dobIso !== user?.dob) payload.dob = dobIso;
+       }
+       if (values.joinDate) {
+-        const joinDateIso = toISOString(values.joinDate);
++        const joinDateIso = toDateOnly(values.joinDate);
+         if (joinDateIso && joinDateIso !== user?.joinDate)
+           payload.joinDate = joinDateIso;
+       }
+@@ -202,6 +190,67 @@ export default function EmployeeProfileUpdate() {
+           </Descriptions>
+         </Card>
+ 
++        {user?.role === "ORG_ADMIN" && (
++          <Card
++            hoverable
++            style={{
++              marginBottom: 24,
++              border: `1px solid ${BRAND}25`,
++              background: "#fafafa",
++              cursor: "pointer",
++            }}
++            onClick={() => navigate("/super-admin/settings")}
++          >
++            <div
++              style={{
++                display: "flex",
++                alignItems: "center",
++                justifyContent: "space-between",
++              }}
++            >
++              <Space size="middle">
++                <div
++                  style={{
++                    width: 44,
++                    height: 44,
++                    borderRadius: 8,
++                    background: `${BRAND}15`,
++                    color: BRAND,
++                    display: "flex",
++                    alignItems: "center",
++                    justifyContent: "center",
++                    fontSize: 22,
++                  }}
++                >
++                  <SettingOutlined />
++                </div>
++                <div>
++                  <div
++                    style={{
++                      fontSize: 16,
++                      fontWeight: 600,
++                      color: "#1f2937",
++                      marginBottom: 2,
++                    }}
++                  >
++                    Organization Settings
++                  </div>
++                  <Text type="secondary" style={{ fontSize: 13 }}>
++                    Manage workspace billing, roles, categories, departments, branches, and audit logs
++                  </Text>
++                </div>
++              </Space>
++              <Button
++                type="link"
++                icon={<RightOutlined />}
++                style={{ color: BRAND, fontWeight: 500 }}
++              >
++                Open Settings
++              </Button>
++            </div>
++          </Card>
++        )}
++
+         <Form form={form} layout="vertical" onFinish={handleSubmit}>
+           <Divider style={{ margin: "12px 0 16px 0" }} />
+ 
+diff --git a/frontend/src/views/SuperAdmin/OrgStructure/Departments.jsx b/frontend/src/views/SuperAdmin/OrgStructure/Departments.jsx
+index 32cad40..005ec6d 100644
+--- a/frontend/src/views/SuperAdmin/OrgStructure/Departments.jsx
++++ b/frontend/src/views/SuperAdmin/OrgStructure/Departments.jsx
+@@ -1,16 +1,31 @@
+ import { useCallback, useEffect, useMemo, useState } from "react";
+-import { Input, Tag } from "antd";
+-import { SearchOutlined } from "@ant-design/icons";
++import {
++  Button,
++  Form,
++  Input,
++  Modal,
++  Select,
++  Switch,
++  Tag,
++} from "antd";
++import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
+ import ListPageLayout from "@components/ui/ListPageLayout";
+ import DataTable from "@components/DataTable";
++import EmptyState from "@components/ui/EmptyState";
++import RowActions from "@components/ui/RowActions";
+ import Services from "@services";
++import https from "@services/https";
+ import { useNotifier } from "@components/NotificationProvider";
+ import Helpers from "@helpers/common";
+ import { useListPageState } from "@hooks/useListPageState";
+ import Constants from "@constants";
++import { hasPermission, P } from "@helpers/permissions";
++import { useSelector } from "react-redux";
+ 
+ export default function DepartmentsPage() {
+   const notify = useNotifier();
++  const user = useSelector((state) => state.auth.user);
++  const canWrite = hasPermission(user, P.DEPARTMENTS_WRITE);
+   const {
+     page,
+     limit,
+@@ -23,6 +38,11 @@ export default function DepartmentsPage() {
+   const [meta, setMeta] = useState(null);
+   const [loading, setLoading] = useState(true);
+   const [error, setError] = useState(null);
++  const [modalOpen, setModalOpen] = useState(false);
++  const [editing, setEditing] = useState(null);
++  const [saving, setSaving] = useState(false);
++  const [userOptions, setUserOptions] = useState([]);
++  const [form] = Form.useForm();
+ 
+   const load = useCallback(async () => {
+     setLoading(true);
+@@ -50,9 +70,132 @@ export default function DepartmentsPage() {
+     load();
+   }, [load]);
+ 
++  useEffect(() => {
++    if (!modalOpen) return;
++    https
++      .get("/agents/options")
++      .then((res) => {
++        const raw = res?.data;
++        const list = Array.isArray(raw)
++          ? raw
++          : Array.isArray(raw?.data)
++            ? raw.data
++            : Array.isArray(res)
++              ? res
++              : [];
++        setUserOptions(
++          list.map((u) => ({
++            value: u.id,
++            label: u.name || u.fullName,
++          })),
++        );
++      })
++      .catch(() => setUserOptions([]));
++  }, [modalOpen]);
++
++  const openCreate = () => {
++    setEditing(null);
++    form.resetFields();
++    form.setFieldsValue({ isActive: true });
++    setModalOpen(true);
++  };
++
++  const openEdit = (row) => {
++    setEditing(row);
++    form.setFieldsValue({
++      name: row.name,
++      code: row.code ?? "",
++      email: row.email ?? "",
++      managerId: row.managerId ?? row.manager?.id ?? undefined,
++      isActive: row.isActive !== false,
++    });
++    setModalOpen(true);
++  };
++
++  const onSave = async () => {
++    try {
++      const values = await form.validateFields();
++      setSaving(true);
++      const payload = {
++        name: values.name.trim(),
++        code: values.code?.trim() || undefined,
++        email: values.email?.trim() || undefined,
++        managerId: values.managerId || null,
++      };
++      if (editing) {
++        await Services.updateDepartment(editing.id, {
++          ...payload,
++          isActive: values.isActive,
++        });
++        notify("success", { message: "Department updated" });
++      } else {
++        await Services.createDepartment(payload);
++        notify("success", { message: "Department created" });
++      }
++      setModalOpen(false);
++      load();
++    } catch (err) {
++      if (err?.errorFields) return;
++      notify("error", {
++        message: editing ? "Update failed" : "Create failed",
++        description: Helpers.errorHandler(err),
++      });
++    } finally {
++      setSaving(false);
++    }
++  };
++
++  const onDelete = (row) => {
++    const memberCount = row._count?.users ?? 0;
++    const ticketCount = row._count?.tickets ?? 0;
++    Modal.confirm({
++      title: `Delete “${row.name}”?`,
++      content: (
++        <div>
++          <p style={{ marginBottom: 8 }}>
++            Are you sure you want to delete this department?
++          </p>
++          {(memberCount > 0 || ticketCount > 0) && (
++            <p style={{ margin: 0, opacity: 0.75 }}>
++              Currently linked: {memberCount} member
++              {memberCount === 1 ? "" : "s"}, {ticketCount} ticket
++              {ticketCount === 1 ? "" : "s"}.
++            </p>
++          )}
++        </div>
++      ),
++      okText: "Delete department",
++      okType: "danger",
++      onOk: async () => {
++        try {
++          await Services.deleteDepartment(row.id);
++          notify("success", { message: "Department deleted" });
++          load();
++        } catch (err) {
++          notify("error", {
++            message: "Delete failed",
++            description: Helpers.errorHandler(err),
++          });
++        }
++      },
++    });
++  };
++
+   const columns = useMemo(
+     () => [
+-      { title: "Name", dataIndex: "name", key: "name" },
++      {
++        title: "Name",
++        dataIndex: "name",
++        key: "name",
++        render: (name, row) => (
++          <div>
++            <div style={{ fontWeight: 600 }}>{name}</div>
++            {row.email ? (
++              <div style={{ fontSize: 12, opacity: 0.65 }}>{row.email}</div>
++            ) : null}
++          </div>
++        ),
++      },
+       {
+         title: "Code",
+         dataIndex: "code",
+@@ -67,12 +210,14 @@ export default function DepartmentsPage() {
+       {
+         title: "Members",
+         key: "members",
++        width: 100,
+         render: (_, row) => row._count?.users ?? 0,
+       },
+       {
+         title: "Status",
+         dataIndex: "isActive",
+         key: "isActive",
++        width: 110,
+         render: (active) =>
+           active === false ? (
+             <Tag color="default">Inactive</Tag>
+@@ -80,21 +225,59 @@ export default function DepartmentsPage() {
+             <Tag color="green">Active</Tag>
+           ),
+       },
++      ...(canWrite
++        ? [
++            {
++              title: "Actions",
++              key: "actions",
++              width: 160,
++              render: (_, row) => (
++                <RowActions
++                  actions={[
++                    {
++                      key: "edit",
++                      label: "Edit",
++                      type: "link",
++                      onClick: () => openEdit(row),
++                    },
++                    {
++                      key: "delete",
++                      label: "Delete",
++                      type: "link",
++                      danger: true,
++                      onClick: () => onDelete(row),
++                    },
++                  ]}
++                />
++              ),
++            },
++          ]
++        : []),
+     ],
+-    [],
++    [canWrite],
+   );
+ 
++  const showEmpty =
++    !loading && !error && rows.length === 0 && !debouncedSearch;
++
+   return (
+     <ListPageLayout
+       title="Departments"
+       subtitle="Organization departments and reporting structure"
+-      backPath={Constants.Paths.ADMIN_SETTINGS}
++      backPath={Constants.Paths.ADMIN_HOME}
+       roleTag="Org Structure"
+       isLoading={loading && rows.length === 0}
+       isError={Boolean(error) && rows.length === 0}
+       error={error}
+       onRetry={load}
+       errorTitle="Failed to load departments"
++      extra={
++        canWrite ? (
++          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
++            Add department
++          </Button>
++        ) : null
++      }
+       filters={
+         <Input
+           allowClear
+@@ -107,14 +290,79 @@ export default function DepartmentsPage() {
+         />
+       }
+     >
+-      <DataTable
+-        rowKey="id"
+-        columns={columns}
+-        dataSource={rows}
+-        meta={meta}
+-        loading={loading && rows.length > 0}
+-        onChange={onTableChange}
+-      />
++      {showEmpty ? (
++        <EmptyState
++          title="No departments yet"
++          description="Create departments like IT, HR, or Customer Support to organize your team."
++          actionLabel={canWrite ? "Add department" : undefined}
++          onAction={canWrite ? openCreate : undefined}
++        />
++      ) : (
++        <DataTable
++          rowKey="id"
++          columns={columns}
++          dataSource={rows}
++          meta={meta}
++          loading={loading && rows.length > 0}
++          onChange={onTableChange}
++        />
++      )}
++
++      <Modal
++        title={editing ? "Edit department" : "Add department"}
++        open={modalOpen}
++        onCancel={() => setModalOpen(false)}
++        onOk={onSave}
++        confirmLoading={saving}
++        destroyOnClose
++        okText={editing ? "Save" : "Create"}
++      >
++        <Form form={form} layout="vertical" requiredMark="optional">
++          <Form.Item
++            name="name"
++            label="Department name"
++            rules={[
++              { required: true, message: "Name is required" },
++              { max: 128 },
++            ]}
++          >
++            <Input placeholder="e.g. IT, Operations, Customer Support" />
++          </Form.Item>
++          <Form.Item name="code" label="Short code" rules={[{ max: 32 }]}>
++            <Input placeholder="e.g. IT, OPS, CS" />
++          </Form.Item>
++          <Form.Item
++            name="email"
++            label="Department email"
++            rules={[{ type: "email", message: "Please enter a valid email" }]}
++          >
++            <Input placeholder="e.g. support@example.com (optional)" />
++          </Form.Item>
++          <Form.Item
++            name="managerId"
++            label="Department manager"
++            extra="Select manager for this department"
++          >
++            <Select
++              allowClear
++              showSearch
++              optionFilterProp="label"
++              placeholder="Select manager"
++              options={userOptions}
++            />
++          </Form.Item>
++          {editing && (
++            <Form.Item
++              name="isActive"
++              label="Active"
++              valuePropName="checked"
++              extra="Inactive departments stay on history but are hidden from new assignments"
++            >
++              <Switch checkedChildren="On" unCheckedChildren="Off" />
++            </Form.Item>
++          )}
++        </Form>
++      </Modal>
+     </ListPageLayout>
+   );
+ }

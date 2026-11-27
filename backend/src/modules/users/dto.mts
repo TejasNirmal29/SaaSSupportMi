@@ -1,8 +1,6 @@
 import { z } from "zod";
 
 const nameField = z.string().trim().min(2).max(100);
-// Branch IDs may be legacy UUIDs from the data backfill or Prisma CUIDs.
-const branchIdField = z.string().min(1).max(64);
 
 const phoneField = z
   .string()
@@ -43,9 +41,9 @@ export const CreateUserDto = z.object({
   orgRoleId: z.string().min(1, "Role & permissions assignment is required"),
   departmentId: z.string().cuid().optional().nullable(),
   /** @deprecated Prefer primaryBranchId + branchIds */
-  branchId: branchIdField.optional().nullable(),
-  primaryBranchId: branchIdField.optional().nullable(),
-  branchIds: z.array(branchIdField).optional(),
+  branchId: z.string().cuid().optional().nullable(),
+  primaryBranchId: z.string().cuid().optional().nullable(),
+  branchIds: z.array(z.string().cuid()).optional(),
 
   panNumber: panField
     .optional()
@@ -73,9 +71,9 @@ export const UpdateUserDto = z
     orgRoleId: z.string().min(1).optional(),
     departmentId: z.string().cuid().optional().nullable(),
     /** @deprecated Prefer primaryBranchId + branchIds */
-    branchId: branchIdField.optional().nullable(),
-    primaryBranchId: branchIdField.optional().nullable(),
-    branchIds: z.array(branchIdField).optional(),
+    branchId: z.string().cuid().optional().nullable(),
+    primaryBranchId: z.string().cuid().optional().nullable(),
+    branchIds: z.array(z.string().cuid()).optional(),
 
     panNumber: panField.optional().nullable(),
     address: optionalString,
@@ -97,6 +95,12 @@ export const UserListQueryDto = z.object({
 });
 export type UserListQueryDtoType = z.infer<typeof UserListQueryDto>;
 
+export const UserOptionsQueryDto = z.object({
+  // Branch IDs can be CUIDs or legacy UUIDs.
+  branchId: z.string().min(1).max(64).optional(),
+});
+export type UserOptionsQueryDtoType = z.infer<typeof UserOptionsQueryDto>;
+
 export const IdParamDto = z.object({ id: z.string().cuid("Invalid ID") });
 export type IdParamDtoType = z.infer<typeof IdParamDto>;
 
@@ -116,7 +120,7 @@ export const BulkSendCredentialsDto = z.object({
     .array(
       z.object({
         technicianId: z.string().cuid("Invalid user ID"),
-        password: z.string().min(1, "Password is required"),
+        password: z.string().optional(), // ignored for compatibility; invitation links are used instead
       }),
     )
     .min(1, "At least one entry required")
@@ -124,6 +128,19 @@ export const BulkSendCredentialsDto = z.object({
 });
 
 export type BulkSendCredentialsDtoType = z.infer<typeof BulkSendCredentialsDto>;
+
+export const EmployeeImportRequestDto = z.object({
+  records: z.array(z.record(z.string(), z.unknown())).min(1).max(100),
+  defaultOrgRoleId: z.string().min(1),
+  defaultBranchId: z.string().min(1).optional().nullable(),
+  confirmSkipped: z.boolean().default(false),
+});
+export type EmployeeImportRequestDtoType = z.infer<typeof EmployeeImportRequestDto>;
+
+export const ResendEmployeeInvitationsDto = z.object({
+  userIds: z.array(z.string().cuid()).min(1).max(100),
+});
+export type ResendEmployeeInvitationsDtoType = z.infer<typeof ResendEmployeeInvitationsDto>;
 
 // ─── Self-profile update (EMPLOYEE / ORG_ADMIN) ──────────────────────────────
 export const UpdateUserProfileDto = z

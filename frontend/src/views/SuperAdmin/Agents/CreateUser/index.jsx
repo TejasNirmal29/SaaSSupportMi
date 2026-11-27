@@ -18,6 +18,7 @@ import PageShell from "@layouts/PageShell";
 import { useCreateAgentMutation } from "@redux/api/agentApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { toDateOnlyString } from "@helpers/dateOnly";
 import Services from "@services";
 import BranchAccessFields from "@components/BranchAccessFields";
 import { toBranchOptions } from "@helpers/branches";
@@ -94,8 +95,8 @@ export default function CreateUser() {
         primaryBranchId: values.primaryBranchId || null,
         panNumber: values.panNumber?.trim().toUpperCase() || undefined,
         address: values.address?.trim() || undefined,
-        joinDate: values.joinDate ? dayjs(values.joinDate) : undefined,
-        dob: values.dob ? dayjs(values.dob) : undefined,
+        joinDate: toDateOnlyString(values.joinDate),
+        dob: toDateOnlyString(values.dob),
         ...(needsPassword
           ? { password: values.password }
           : values.password

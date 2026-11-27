@@ -20,6 +20,7 @@ import { useDebounce } from "use-debounce";
 import ListPageLayout from "@components/ui/ListPageLayout";
 import DataTable from "@components/DataTable";
 import AgentsExportButton from "./ExportButton";
+import ImportUsersModal from "./ImportUsersModal";
 import {
   useListAgentsQuery,
   useDeleteAgentMutation,
@@ -27,6 +28,8 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import Helper from "@helpers/common.js";
 import Constants from "@constants";
+import { useSelector } from "react-redux";
+import { hasPermission, P } from "@helpers/permissions";
 
 const { Text } = Typography;
 
@@ -40,11 +43,14 @@ const THEME = {
 const AgentList = () => {
   const navigate = useNavigate();
   const notify = useNotifier();
+  const currentUser = useSelector((state) => state.auth.user);
+  const canImport = hasPermission(currentUser, P.AGENTS_WRITE);
 
   // State
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 600);
   const [pagination, setPagination] = useState({ page: 1, limit: 10 });
+  const [importOpen, setImportOpen] = useState(false);
 
   // API Hooks
   const { data: response, isLoading, isFetching, isError, error, refetch } =
@@ -89,8 +95,9 @@ const AgentList = () => {
         key: "employeeId",
         fixed: "left",
         width: 100,
-        render: (_, row) => (
-          <Text strong>{row.employeeId ?? row.techId}</Text>
+        render: (_, row) => (<>
+          <Text strong>{row.employeeId ?? row.techId}</Text><br/>
+          <Text>{row.branch.name}</Text></>
         ),
       },
       {
@@ -224,6 +231,7 @@ const AgentList = () => {
             allowClear
           />
           <AgentsExportButton />
+          {canImport && <Button onClick={() => setImportOpen(true)}>Import employees</Button>}
         </>
       }
     >
@@ -243,6 +251,7 @@ const AgentList = () => {
           style: { cursor: "pointer" },
         })}
       />
+      {canImport && <ImportUsersModal open={importOpen} onClose={() => setImportOpen(false)} />}
     </ListPageLayout>
   );
 };
