@@ -131,8 +131,13 @@ export default function BillingPage() {
     isLoading: loadingBilling,
     refetch,
   } = useGetBillingQuery();
+  console.log("billingResponse", billingResponse);
+  
   const { data: plansResponse, isLoading: loadingPlans } =
     useGetBillingPlansQuery();
+
+  console.log("plansResponse", plansResponse);
+  
   const { data: publicPlansResponse } = useGetPublicPlansQuery();
   const { data: enterpriseOfferResponse } = useGetEnterpriseOffersQuery();
   const [startCheckout, { isLoading: starting }] =

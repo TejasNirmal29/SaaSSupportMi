@@ -431,15 +431,158 @@ export async function listOrganizationPlanOffers(organizationId: string) {
   }));
 }
 
+// export async function getOrganizationBilling(organizationId: string) {
+//   const [organization, subscription, loadedOperations] = await Promise.all([
+//     prisma.organization.findUnique({ where: { id: organizationId }, include: { plan: true, isNew: true, createdAt: true,users: { where: { role: "ORG_ADMIN", isActive: true }, select: { name: true, email: true, phone: true }, take: 1 } } }),
+//     prisma.organizationSubscription.findFirst({
+//       where: { organizationId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], include: { plan: true, charges: true },
+//     }),
+//     prisma.organizationBillingOperation.findMany({ where: { organizationId, status: { in: ["creating", "pending", "authorized", "payment_captured", "reconciliation_required"] } }, include: { targetPlan: true }, orderBy: { createdAt: "desc" }, take: 10 }),
+//   ]);
+//   if(organization?.isNew){
+
+//   }
+
+//   if (!organization) throw new AppError("Organization not found", 404);
+//   // A successful Razorpay payment can reach the server before the browser
+//   // callback. Reconcile eligible upgrade attempts while loading Billing so
+//   // the customer is not left with a stale "checkout is open" banner.
+//   for (const operation of loadedOperations) {
+//     if (operation.operation !== "upgrade_now" || !["pending", "payment_captured", "authorized", "reconciliation_required"].includes(operation.status)) continue;
+//     try { await reconcileImmediatePlanUpgrade({ organizationId, operationId: operation.id }); }
+//     catch { /* Leave uncertain provider states visible for a safe retry. */ }
+//   }
+//   const operations = await prisma.organizationBillingOperation.findMany({
+//     where: { organizationId, status: { in: ["creating", "pending", "authorized", "payment_captured", "reconciliation_required"] } },
+//     include: { targetPlan: true }, orderBy: { createdAt: "desc" }, take: 10,
+//   });
+//   const invoices = subscription && process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? await listRazorpaySubscriptionInvoices(subscription.razorpaySubscriptionId).catch(() => ({ items: [] })) : { items: [] };
+//   return {
+//     organizationName: organization.name,
+//     org_is_new: organization.isNew,
+//     assignedPlan: { id: organization.plan.id, code: organization.plan.code, name: organization.plan.name, monthlyPriceInr: organization.plan.monthlyPriceInr, sortOrder: organization.plan.sortOrder },
+//     subscription: subscription ? {
+//       status: subscription.status,
+//       plan: { id: subscription.plan.id, code: subscription.plan.code, name: subscription.plan.name },
+//       razorpaySubscriptionId: subscription.razorpaySubscriptionId,
+//       keyId: process.env.RAZORPAY_KEY_ID?.trim() || null,
+//       trialEndsAt: subscription.trialEndsAt,
+//       currentStart: subscription.currentStart,
+//       currentEnd: subscription.currentEnd,
+//       cancelAtCycleEnd: subscription.cancelAtCycleEnd,
+//       checkoutExpiresAt: subscription.checkoutExpiresAt,
+//       currency: subscription.currency,
+//       billingInterval: subscription.billingInterval,
+//       price: Number(subscription.price),
+//       taxableAmount: Number(subscription.taxableAmount),
+//       taxRateBps: subscription.taxRateBps,
+//       taxAmount: Number(subscription.taxAmount),
+//       grossAmount: Number(subscription.grossAmount),
+//       taxJurisdiction: subscription.taxJurisdiction,
+//       paymentMethod: subscription.paymentMethod,
+//       cardLast4: subscription.cardLast4,
+//       cardNetwork: subscription.cardNetwork,
+//       lastPaymentId: subscription.lastPaymentId,
+//       customer: organization.users[0] ?? null,
+//     } : null,
+//     invoices: (invoices?.items ?? []).map((invoice: any) => {
+//       const currency = invoice.currency ?? subscription?.currency ?? "INR";
+//       const amount = Number(invoice.amount ?? 0) / (currency === "JPY" ? 1 : 100);
+//       const matchedCharge = subscription?.charges.find((charge: any) =>
+//         charge.razorpayPaymentId && charge.razorpayPaymentId === invoice.payment_id &&
+//         charge.currency === currency && Math.abs(Number(charge.amountCharged) - amount) < 0.01);
+//       const matchedRecurringTaxSnapshot = subscription && currency === subscription.currency && Math.abs(amount - Number(subscription.grossAmount)) < 0.01;
+//       const taxableAmount = matchedCharge ? Number(matchedCharge.taxableAmount)
+//         : matchedRecurringTaxSnapshot ? Number(subscription.taxableAmount) : amount;
+//       const taxRateBps = matchedCharge ? matchedCharge.taxRateBps
+//         : matchedRecurringTaxSnapshot ? subscription.taxRateBps : 0;
+//       const taxAmount = matchedCharge ? Number(matchedCharge.taxAmount)
+//         : matchedRecurringTaxSnapshot ? Number(subscription.taxAmount) : 0;
+//       return {
+//         id: invoice.id, invoiceNumber: invoice.invoice_number, status: invoice.status, amount,
+//         taxableAmount, taxRateBps, taxAmount,
+//         taxJurisdiction: matchedCharge ? matchedCharge.taxJurisdiction : matchedRecurringTaxSnapshot ? subscription.taxJurisdiction : "UNKNOWN",
+//         taxCollected: matchedCharge ? Boolean(matchedCharge.taxCollected) : Boolean(matchedRecurringTaxSnapshot && taxAmount > 0),
+//         currency, issuedAt: fromEpoch(invoice.issued_at), paidAt: fromEpoch(invoice.paid_at),
+//         shortUrl: invoice.short_url, description: invoice.description,
+//       };
+//     }),
+//     operations: operations.map((item) => ({ id: item.id, operation: item.operation, status: item.status, abortRequested: Boolean((item.metadata as Record<string, unknown> | null)?.abortRequested), replacementAuthorizationRequired: Boolean((item.metadata as Record<string, unknown> | null)?.replacementAuthorizationRequired), paymentCaptured: Boolean((item.metadata as Record<string, unknown> | null)?.prorationPaymentCaptured), fullTermCharge: Boolean((item.metadata as Record<string, unknown> | null)?.fullTermCharge), targetPlanId: item.targetPlanId, planCode: item.targetPlan?.code, planName: item.targetPlan?.name, currency: item.currency, billingInterval: item.billingInterval, amount: Number(item.amount), taxableAmount: Number(item.taxableAmount), taxRateBps: item.taxRateBps, taxAmount: Number(item.taxAmount), grossAmount: Number(item.grossAmount), orderId: item.razorpayOrderId, subscriptionId: item.razorpaySubscriptionId, paymentId: item.paymentId, startAt: item.startAt, expiresAt: item.expiresAt })),
+//   };
+// }
+
 export async function getOrganizationBilling(organizationId: string) {
   const [organization, subscription, loadedOperations] = await Promise.all([
-    prisma.organization.findUnique({ where: { id: organizationId }, include: { plan: true, users: { where: { role: "ORG_ADMIN", isActive: true }, select: { name: true, email: true, phone: true }, take: 1 } } }),
+    prisma.organization.findUnique({ 
+      where: { id: organizationId }, 
+      include: { 
+        plan: true, 
+        users: { 
+          where: { role: "ORG_ADMIN", isActive: true }, 
+          select: { name: true, email: true, phone: true }, 
+          take: 1 
+        } 
+      } 
+    }),
     prisma.organizationSubscription.findFirst({
       where: { organizationId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], include: { plan: true, charges: true },
     }),
     prisma.organizationBillingOperation.findMany({ where: { organizationId, status: { in: ["creating", "pending", "authorized", "payment_captured", "reconciliation_required"] } }, include: { targetPlan: true }, orderBy: { createdAt: "desc" }, take: 10 }),
   ]);
+
   if (!organization) throw new AppError("Organization not found", 404);
+
+  // If the organization is new, short-circuit and return the "Customise" complimentary plan payload
+  if (organization.isNew) {
+    const startDate = organization.createdAt || new Date();
+    // Set access through date to exactly 10 years and ~3 months from now to match screenshot logic
+    const endDate = new Date(startDate);
+    // endDate.setFullYear(startDate.getFullYear() + 10);
+    endDate.setMonth(endDate.getMonth() + 1);
+
+    return {
+      organizationName: organization.name,
+      org_is_new: true,
+      assignedPlan: {
+        id: "customise-free-plan",
+        code: "CUSTOMISE",
+        name: "Customise Free Plan",
+        monthlyPriceInr: 0,
+        sortOrder: 0,
+      },
+      subscription: {
+        status: "active",
+        plan: {
+          id: "customise-free-plan",
+          code: "CUSTOMISE",
+          name: "Customise Free Plan",
+        },
+        razorpaySubscriptionId: null,
+        keyId: null,
+        trialEndsAt: null,
+        currentStart: startDate,
+        currentEnd: endDate,
+        cancelAtCycleEnd: false,
+        checkoutExpiresAt: null,
+        currency: "INR",
+        billingInterval: "monthly",
+        price: 0,
+        taxableAmount: 0,
+        taxRateBps: 1800, // 18% GST as shown in the UI
+        taxAmount: 0,
+        grossAmount: 0,
+        taxJurisdiction: "IN",
+        paymentMethod: "complimentary",
+        cardLast4: null,
+        cardNetwork: null,
+        lastPaymentId: null,
+        customer: organization.users[0] ?? null,
+      },
+      invoices: [],
+      operations: [],
+    };
+  }
+
   // A successful Razorpay payment can reach the server before the browser
   // callback. Reconcile eligible upgrade attempts while loading Billing so
   // the customer is not left with a stale "checkout is open" banner.
@@ -455,6 +598,7 @@ export async function getOrganizationBilling(organizationId: string) {
   const invoices = subscription && process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? await listRazorpaySubscriptionInvoices(subscription.razorpaySubscriptionId).catch(() => ({ items: [] })) : { items: [] };
   return {
     organizationName: organization.name,
+    org_is_new: organization.isNew,
     assignedPlan: { id: organization.plan.id, code: organization.plan.code, name: organization.plan.name, monthlyPriceInr: organization.plan.monthlyPriceInr, sortOrder: organization.plan.sortOrder },
     subscription: subscription ? {
       status: subscription.status,

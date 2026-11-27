@@ -224,8 +224,8 @@ export async function startPublicSignup(input: {
       data: {
         organizationName: input.organizationName.trim(), organizationSlug: slug,
         adminName: input.adminName.trim(), adminEmail: email, adminPhone: phone, passwordHash,
-        planId: plan.id,
-        currency,
+        planId: plan.id, 
+        currency, 
         razorpayPlanId: "",
         billingInterval, price: price.amount,
         billingCountry: tax.taxJurisdiction, billingState: input.billingState?.trim() || null,
@@ -311,7 +311,7 @@ async function finalizeSignup(pendingId: string) {
     if (user || orgBySlug) throw new AppError("The signup details are already in use. Contact SupportMi support.", 409);
 
     const organization = await tx.organization.create({
-      data: { name: latest.organizationName, slug: latest.organizationSlug, status: "ACTIVE", planId: latest.planId, monthKey, ticketCountMonth: 0, billingCountry: latest.billingCountry, billingState: latest.billingState, gstin: latest.gstin },
+      data: { name: latest.organizationName,isNew:true, slug: latest.organizationSlug, status: "ACTIVE", planId: latest.planId, monthKey, ticketCountMonth: 0, billingCountry: latest.billingCountry, billingState: latest.billingState, gstin: latest.gstin },
     });
     await seedOrgCategories(tx, organization.id);
     const roleMap = await seedOrgRoles(tx, organization.id);

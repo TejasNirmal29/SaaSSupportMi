@@ -477,9 +477,9 @@ export default function SignupPage() {
               onFinish={onFinish}
               initialValues={{ billingCountry: "IN" }}
             >
-              <Title level={4} style={{ marginTop: 0, marginBottom: 16 }}>
+              {/* <Title level={4} style={{ marginTop: 0, marginBottom: 16 }}>
                 Create your workspace
-              </Title>
+              </Title> */}
 
               <Title level={4} style={{ marginTop: 22 }}>
                 Organization details

@@ -196,6 +196,8 @@ model Organization {
   billingState   String?
   gstin           String?
 
+  isNew     Boolean      @default(false)
+
   plan   Plan   @relation(fields: [planId], references: [id], onDelete: Restrict)
   planId String
 

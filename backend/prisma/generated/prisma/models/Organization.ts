@@ -46,6 +46,7 @@ export type OrganizationMinAggregateOutputType = {
   billingCountry: string | null
   billingState: string | null
   gstin: string | null
+  isNew: boolean | null
   planId: string | null
   storageUsedBytes: bigint | null
   ticketCountMonth: number | null
@@ -62,6 +63,7 @@ export type OrganizationMaxAggregateOutputType = {
   billingCountry: string | null
   billingState: string | null
   gstin: string | null
+  isNew: boolean | null
   planId: string | null
   storageUsedBytes: bigint | null
   ticketCountMonth: number | null
@@ -78,6 +80,7 @@ export type OrganizationCountAggregateOutputType = {
   billingCountry: number
   billingState: number
   gstin: number
+  isNew: number
   planId: number
   storageUsedBytes: number
   ticketCountMonth: number
@@ -109,6 +112,7 @@ export type OrganizationMinAggregateInputType = {
   billingCountry?: true
   billingState?: true
   gstin?: true
+  isNew?: true
   planId?: true
   storageUsedBytes?: true
   ticketCountMonth?: true
@@ -125,6 +129,7 @@ export type OrganizationMaxAggregateInputType = {
   billingCountry?: true
   billingState?: true
   gstin?: true
+  isNew?: true
   planId?: true
   storageUsedBytes?: true
   ticketCountMonth?: true
@@ -141,6 +146,7 @@ export type OrganizationCountAggregateInputType = {
   billingCountry?: true
   billingState?: true
   gstin?: true
+  isNew?: true
   planId?: true
   storageUsedBytes?: true
   ticketCountMonth?: true
@@ -245,6 +251,7 @@ export type OrganizationGroupByOutputType = {
   billingCountry: string
   billingState: string | null
   gstin: string | null
+  isNew: boolean
   planId: string
   storageUsedBytes: bigint
   ticketCountMonth: number
@@ -285,6 +292,7 @@ export type OrganizationWhereInput = {
   billingCountry?: Prisma.StringFilter<"Organization"> | string
   billingState?: Prisma.StringNullableFilter<"Organization"> | string | null
   gstin?: Prisma.StringNullableFilter<"Organization"> | string | null
+  isNew?: Prisma.BoolFilter<"Organization"> | boolean
   planId?: Prisma.StringFilter<"Organization"> | string
   storageUsedBytes?: Prisma.BigIntFilter<"Organization"> | bigint | number
   ticketCountMonth?: Prisma.IntFilter<"Organization"> | number
@@ -326,6 +334,7 @@ export type OrganizationOrderByWithRelationInput = {
   billingCountry?: Prisma.SortOrder
   billingState?: Prisma.SortOrderInput | Prisma.SortOrder
   gstin?: Prisma.SortOrderInput | Prisma.SortOrder
+  isNew?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
   ticketCountMonth?: Prisma.SortOrder
@@ -370,6 +379,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   billingCountry?: Prisma.StringFilter<"Organization"> | string
   billingState?: Prisma.StringNullableFilter<"Organization"> | string | null
   gstin?: Prisma.StringNullableFilter<"Organization"> | string | null
+  isNew?: Prisma.BoolFilter<"Organization"> | boolean
   planId?: Prisma.StringFilter<"Organization"> | string
   storageUsedBytes?: Prisma.BigIntFilter<"Organization"> | bigint | number
   ticketCountMonth?: Prisma.IntFilter<"Organization"> | number
@@ -411,6 +421,7 @@ export type OrganizationOrderByWithAggregationInput = {
   billingCountry?: Prisma.SortOrder
   billingState?: Prisma.SortOrderInput | Prisma.SortOrder
   gstin?: Prisma.SortOrderInput | Prisma.SortOrder
+  isNew?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
   ticketCountMonth?: Prisma.SortOrder
@@ -436,6 +447,7 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   billingCountry?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   billingState?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   gstin?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  isNew?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
   planId?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   storageUsedBytes?: Prisma.BigIntWithAggregatesFilter<"Organization"> | bigint | number
   ticketCountMonth?: Prisma.IntWithAggregatesFilter<"Organization"> | number
@@ -453,6 +465,7 @@ export type OrganizationCreateInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -493,6 +506,7 @@ export type OrganizationUncheckedCreateInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -533,6 +547,7 @@ export type OrganizationUpdateInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -573,6 +588,7 @@ export type OrganizationUncheckedUpdateInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -613,6 +629,7 @@ export type OrganizationCreateManyInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -630,6 +647,7 @@ export type OrganizationUpdateManyMutationInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -646,6 +664,7 @@ export type OrganizationUncheckedUpdateManyInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -673,6 +692,7 @@ export type OrganizationCountOrderByAggregateInput = {
   billingCountry?: Prisma.SortOrder
   billingState?: Prisma.SortOrder
   gstin?: Prisma.SortOrder
+  isNew?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
   ticketCountMonth?: Prisma.SortOrder
@@ -696,6 +716,7 @@ export type OrganizationMaxOrderByAggregateInput = {
   billingCountry?: Prisma.SortOrder
   billingState?: Prisma.SortOrder
   gstin?: Prisma.SortOrder
+  isNew?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
   ticketCountMonth?: Prisma.SortOrder
@@ -712,6 +733,7 @@ export type OrganizationMinOrderByAggregateInput = {
   billingCountry?: Prisma.SortOrder
   billingState?: Prisma.SortOrder
   gstin?: Prisma.SortOrder
+  isNew?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
   ticketCountMonth?: Prisma.SortOrder
@@ -1126,6 +1148,7 @@ export type OrganizationCreateWithoutPlanInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -1165,6 +1188,7 @@ export type OrganizationUncheckedCreateWithoutPlanInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -1233,6 +1257,7 @@ export type OrganizationScalarWhereInput = {
   billingCountry?: Prisma.StringFilter<"Organization"> | string
   billingState?: Prisma.StringNullableFilter<"Organization"> | string | null
   gstin?: Prisma.StringNullableFilter<"Organization"> | string | null
+  isNew?: Prisma.BoolFilter<"Organization"> | boolean
   planId?: Prisma.StringFilter<"Organization"> | string
   storageUsedBytes?: Prisma.BigIntFilter<"Organization"> | bigint | number
   ticketCountMonth?: Prisma.IntFilter<"Organization"> | number
@@ -1250,6 +1275,7 @@ export type OrganizationCreateWithoutSubscriptionsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -1289,6 +1315,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -1344,6 +1371,7 @@ export type OrganizationUpdateWithoutSubscriptionsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1383,6 +1411,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1422,6 +1451,7 @@ export type OrganizationCreateWithoutBillingOperationsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -1461,6 +1491,7 @@ export type OrganizationUncheckedCreateWithoutBillingOperationsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -1516,6 +1547,7 @@ export type OrganizationUpdateWithoutBillingOperationsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1555,6 +1587,7 @@ export type OrganizationUncheckedUpdateWithoutBillingOperationsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1594,6 +1627,7 @@ export type OrganizationCreateWithoutSubscriptionEmailsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -1633,6 +1667,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionEmailsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -1688,6 +1723,7 @@ export type OrganizationUpdateWithoutSubscriptionEmailsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1727,6 +1763,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionEmailsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1766,6 +1803,7 @@ export type OrganizationCreateWithoutSubscriptionChargesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -1805,6 +1843,7 @@ export type OrganizationUncheckedCreateWithoutSubscriptionChargesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -1860,6 +1899,7 @@ export type OrganizationUpdateWithoutSubscriptionChargesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1899,6 +1939,7 @@ export type OrganizationUncheckedUpdateWithoutSubscriptionChargesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1938,6 +1979,7 @@ export type OrganizationCreateWithoutEnterprisePlanOffersInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -1977,6 +2019,7 @@ export type OrganizationUncheckedCreateWithoutEnterprisePlanOffersInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -2032,6 +2075,7 @@ export type OrganizationUpdateWithoutEnterprisePlanOffersInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2071,6 +2115,7 @@ export type OrganizationUncheckedUpdateWithoutEnterprisePlanOffersInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2110,6 +2155,7 @@ export type OrganizationCreateWithoutIdCountersInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -2149,6 +2195,7 @@ export type OrganizationUncheckedCreateWithoutIdCountersInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -2204,6 +2251,7 @@ export type OrganizationUpdateWithoutIdCountersInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2243,6 +2291,7 @@ export type OrganizationUncheckedUpdateWithoutIdCountersInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2282,6 +2331,7 @@ export type OrganizationCreateWithoutOrgRolesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -2321,6 +2371,7 @@ export type OrganizationUncheckedCreateWithoutOrgRolesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -2376,6 +2427,7 @@ export type OrganizationUpdateWithoutOrgRolesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2415,6 +2467,7 @@ export type OrganizationUncheckedUpdateWithoutOrgRolesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2454,6 +2507,7 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -2493,6 +2547,7 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -2548,6 +2603,7 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2587,6 +2643,7 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2626,6 +2683,7 @@ export type OrganizationCreateWithoutBranchesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -2665,6 +2723,7 @@ export type OrganizationUncheckedCreateWithoutBranchesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -2720,6 +2779,7 @@ export type OrganizationUpdateWithoutBranchesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2759,6 +2819,7 @@ export type OrganizationUncheckedUpdateWithoutBranchesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2798,6 +2859,7 @@ export type OrganizationCreateWithoutUsersInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -2837,6 +2899,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -2892,6 +2955,7 @@ export type OrganizationUpdateWithoutUsersInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2931,6 +2995,7 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2970,6 +3035,7 @@ export type OrganizationCreateWithoutCustomerTypesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -3009,6 +3075,7 @@ export type OrganizationUncheckedCreateWithoutCustomerTypesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -3064,6 +3131,7 @@ export type OrganizationUpdateWithoutCustomerTypesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3103,6 +3171,7 @@ export type OrganizationUncheckedUpdateWithoutCustomerTypesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3142,6 +3211,7 @@ export type OrganizationCreateWithoutCustomerCategoriesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -3181,6 +3251,7 @@ export type OrganizationUncheckedCreateWithoutCustomerCategoriesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -3236,6 +3307,7 @@ export type OrganizationUpdateWithoutCustomerCategoriesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3275,6 +3347,7 @@ export type OrganizationUncheckedUpdateWithoutCustomerCategoriesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3314,6 +3387,7 @@ export type OrganizationCreateWithoutCustomersInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -3353,6 +3427,7 @@ export type OrganizationUncheckedCreateWithoutCustomersInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -3408,6 +3483,7 @@ export type OrganizationUpdateWithoutCustomersInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3447,6 +3523,7 @@ export type OrganizationUncheckedUpdateWithoutCustomersInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3486,6 +3563,7 @@ export type OrganizationCreateWithoutCustomerImportBatchesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -3525,6 +3603,7 @@ export type OrganizationUncheckedCreateWithoutCustomerImportBatchesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -3580,6 +3659,7 @@ export type OrganizationUpdateWithoutCustomerImportBatchesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3619,6 +3699,7 @@ export type OrganizationUncheckedUpdateWithoutCustomerImportBatchesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3658,6 +3739,7 @@ export type OrganizationCreateWithoutProductCategoriesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -3697,6 +3779,7 @@ export type OrganizationUncheckedCreateWithoutProductCategoriesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -3752,6 +3835,7 @@ export type OrganizationUpdateWithoutProductCategoriesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3791,6 +3875,7 @@ export type OrganizationUncheckedUpdateWithoutProductCategoriesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3830,6 +3915,7 @@ export type OrganizationCreateWithoutJobTypesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -3869,6 +3955,7 @@ export type OrganizationUncheckedCreateWithoutJobTypesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -3924,6 +4011,7 @@ export type OrganizationUpdateWithoutJobTypesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3963,6 +4051,7 @@ export type OrganizationUncheckedUpdateWithoutJobTypesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4002,6 +4091,7 @@ export type OrganizationCreateWithoutTicketCategoriesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -4041,6 +4131,7 @@ export type OrganizationUncheckedCreateWithoutTicketCategoriesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -4096,6 +4187,7 @@ export type OrganizationUpdateWithoutTicketCategoriesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4135,6 +4227,7 @@ export type OrganizationUncheckedUpdateWithoutTicketCategoriesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4174,6 +4267,7 @@ export type OrganizationCreateWithoutHelpArticlesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -4213,6 +4307,7 @@ export type OrganizationUncheckedCreateWithoutHelpArticlesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -4268,6 +4363,7 @@ export type OrganizationUpdateWithoutHelpArticlesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4307,6 +4403,7 @@ export type OrganizationUncheckedUpdateWithoutHelpArticlesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4346,6 +4443,7 @@ export type OrganizationCreateWithoutTicketsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -4385,6 +4483,7 @@ export type OrganizationUncheckedCreateWithoutTicketsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -4440,6 +4539,7 @@ export type OrganizationUpdateWithoutTicketsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4479,6 +4579,7 @@ export type OrganizationUncheckedUpdateWithoutTicketsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4518,6 +4619,7 @@ export type OrganizationCreateWithoutSavedViewsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -4557,6 +4659,7 @@ export type OrganizationUncheckedCreateWithoutSavedViewsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -4612,6 +4715,7 @@ export type OrganizationUpdateWithoutSavedViewsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4651,6 +4755,7 @@ export type OrganizationUncheckedUpdateWithoutSavedViewsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4690,6 +4795,7 @@ export type OrganizationCreateWithoutCannedResponsesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -4729,6 +4835,7 @@ export type OrganizationUncheckedCreateWithoutCannedResponsesInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -4784,6 +4891,7 @@ export type OrganizationUpdateWithoutCannedResponsesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4823,6 +4931,7 @@ export type OrganizationUncheckedUpdateWithoutCannedResponsesInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4862,6 +4971,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -4901,6 +5011,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -4956,6 +5067,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4995,6 +5107,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5034,6 +5147,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -5073,6 +5187,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   planId: string
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
@@ -5128,6 +5243,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5167,6 +5283,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5206,6 +5323,7 @@ export type OrganizationCreateManyPlanInput = {
   billingCountry?: string
   billingState?: string | null
   gstin?: string | null
+  isNew?: boolean
   storageUsedBytes?: bigint | number
   ticketCountMonth?: number
   monthKey: number
@@ -5222,6 +5340,7 @@ export type OrganizationUpdateWithoutPlanInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5261,6 +5380,7 @@ export type OrganizationUncheckedUpdateWithoutPlanInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5300,6 +5420,7 @@ export type OrganizationUncheckedUpdateManyWithoutPlanInput = {
   billingCountry?: Prisma.StringFieldUpdateOperationsInput | string
   billingState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gstin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isNew?: Prisma.BoolFieldUpdateOperationsInput | boolean
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   ticketCountMonth?: Prisma.IntFieldUpdateOperationsInput | number
   monthKey?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5545,6 +5666,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   billingCountry?: boolean
   billingState?: boolean
   gstin?: boolean
+  isNew?: boolean
   planId?: boolean
   storageUsedBytes?: boolean
   ticketCountMonth?: boolean
@@ -5587,6 +5709,7 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   billingCountry?: boolean
   billingState?: boolean
   gstin?: boolean
+  isNew?: boolean
   planId?: boolean
   storageUsedBytes?: boolean
   ticketCountMonth?: boolean
@@ -5605,6 +5728,7 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   billingCountry?: boolean
   billingState?: boolean
   gstin?: boolean
+  isNew?: boolean
   planId?: boolean
   storageUsedBytes?: boolean
   ticketCountMonth?: boolean
@@ -5623,6 +5747,7 @@ export type OrganizationSelectScalar = {
   billingCountry?: boolean
   billingState?: boolean
   gstin?: boolean
+  isNew?: boolean
   planId?: boolean
   storageUsedBytes?: boolean
   ticketCountMonth?: boolean
@@ -5632,7 +5757,7 @@ export type OrganizationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "status" | "billingCountry" | "billingState" | "gstin" | "planId" | "storageUsedBytes" | "ticketCountMonth" | "monthKey" | "settings" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "status" | "billingCountry" | "billingState" | "gstin" | "isNew" | "planId" | "storageUsedBytes" | "ticketCountMonth" | "monthKey" | "settings" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
@@ -5703,6 +5828,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     billingCountry: string
     billingState: string | null
     gstin: string | null
+    isNew: boolean
     planId: string
     storageUsedBytes: bigint
     ticketCountMonth: number
@@ -6167,6 +6293,7 @@ export interface OrganizationFieldRefs {
   readonly billingCountry: Prisma.FieldRef<"Organization", 'String'>
   readonly billingState: Prisma.FieldRef<"Organization", 'String'>
   readonly gstin: Prisma.FieldRef<"Organization", 'String'>
+  readonly isNew: Prisma.FieldRef<"Organization", 'Boolean'>
   readonly planId: Prisma.FieldRef<"Organization", 'String'>
   readonly storageUsedBytes: Prisma.FieldRef<"Organization", 'BigInt'>
   readonly ticketCountMonth: Prisma.FieldRef<"Organization", 'Int'>
