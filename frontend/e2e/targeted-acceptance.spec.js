@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 
+const apiBase = process.env.PLAYWRIGHT_API_URL || process.env.VITE_BASE_URL ||
+  (!process.env.CI ? "http://127.0.0.1:5000/api/v1" : null);
+
 test.describe("Targeted Acceptance Verification: Department, Branch & Settings", () => {
   test("1. Full browser lifecycle: create dept, assign manager, edit, change manager, clear manager, delete", async ({ page }) => {
     let deptList = [];
@@ -233,17 +236,19 @@ test.describe("Targeted Acceptance Verification: Department, Branch & Settings",
     await expect(page.locator("td").filter({ hasText: "—" }).first()).toBeVisible();
   });
 
-  test("3. Security: Unauthorized employee blocked from accessing Settings URL and API", async ({ page, request }) => {
-    // 1. Direct API call with employee token should be rejected (HTTP 401 or 403)
-    const apiRes = await request.patch("http://127.0.0.1:5000/api/v1/orgStructure/departments/dept_123", {
+  test("3. Security: Unauthorized employee blocked from accessing Settings API", async ({ request }) => {
+    test.skip(!apiBase, "Configure PLAYWRIGHT_API_URL or VITE_BASE_URL to run live API security checks");
+
+    const apiRes = await request.patch(`${apiBase.replace(/\/$/, "")}/orgStructure/departments/dept_123`, {
       headers: {
         Authorization: "Bearer mock-employee-token-without-permissions",
       },
       data: { name: "Unauthorized Rename" },
     });
     expect([401, 403]).toContain(apiRes.status());
+  });
 
-    // 2. Browser navigation: employee accessing /super-admin/settings directly
+  test("4. Security: Unauthorized employee blocked from accessing Settings URL", async ({ page }) => {
     await page.addInitScript(() => {
       sessionStorage.setItem(
         "persist:root",
