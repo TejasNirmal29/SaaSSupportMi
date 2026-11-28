@@ -13,7 +13,6 @@ import {
 import {
   MenuOutlined,
   LogoutOutlined,
-  UserOutlined,
   SettingOutlined,
   HomeOutlined,
 } from "@ant-design/icons";
@@ -68,27 +67,12 @@ const AppHeader = () => {
   const isSuperAdmin = role === "superadmin";
   const isPlatform = role === "platform";
   const showBranchSwitcher = !isPlatform;
-  const profilePath = isPlatform
-    ? null
-    : isSuperAdmin
-      ? "/super-admin/profile"
-      : "/agent/profile";
   const settingsPath = isSuperAdmin
     ? Constants.Paths.ADMIN_SETTINGS
     : null;
 
   const userDropdown = {
     items: [
-      ...(profilePath
-        ? [
-            {
-              key: "profile",
-              icon: <UserOutlined />,
-              label: "My Profile",
-              onClick: () => navigate(profilePath),
-            },
-          ]
-        : []),
       ...(settingsPath
         ? [
             {

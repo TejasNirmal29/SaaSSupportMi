@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Card,
   Form,
@@ -55,10 +55,14 @@ export default function EmployeeProfileUpdate() {
   const notify = useNotifier();
   const [form] = Form.useForm();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useSelector((state) => state.auth);
   const { data: profileData } = useGetAgentProfileQuery();
   const [updateProfile, { isLoading }] = useUpdateAgentProfileMutation();
   const [updatedDetails, setUpdatedDetails] = useState(null);
+  const homePath = location.pathname === "/super-admin/profile"
+    ? "/super-admin/settings"
+    : homePathForRole(user?.role) || "/agent/home";
 
   React.useEffect(() => {
     const data = profileData || user;
@@ -131,7 +135,7 @@ export default function EmployeeProfileUpdate() {
       });
 
       // navigate after success
-      navigate(homePathForRole(user?.role) || "/agent/home");
+      navigate(homePath);
     } catch (err) {
       notify("error", {
         message: "Failed to update profile",
@@ -145,7 +149,7 @@ export default function EmployeeProfileUpdate() {
       <PageShell
         title="Update Profile"
         subtitle="Update your profile information"
-        backPath={homePathForRole(user?.role) || "/"}
+        backPath={homePath}
       >
         <Card
           title={

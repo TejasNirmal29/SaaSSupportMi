@@ -7,12 +7,15 @@ import {
   ArrowLeftOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import Logo from "@components/Logo";
 import { useNotifier } from "@components/NotificationProvider";
 import Services from "@services";
 import Helpers from "@helpers/common";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
+import Constants from "@constants";
+import { homePathForRole } from "@helpers/permissions";
 
 const { Text, Title } = Typography;
 
@@ -20,8 +23,12 @@ const BRAND = "#701a40";
 
 export default function ChangePassword() {
   const navigate = useNavigate();
+  const user = useSelector((state) => state.auth.user);
   const notify = useNotifier();
   const [loading, setLoading] = useState(false);
+  const returnPath = user?.role === "ORG_ADMIN"
+    ? Constants.Paths.ADMIN_SETTINGS
+    : homePathForRole(user?.role) || "/";
 
   const onFinish = async (values) => {
     setLoading(true);
@@ -31,7 +38,7 @@ export default function ChangePassword() {
         message: "Password changed",
         description: "Your password has been updated successfully.",
       });
-      navigate(-1);
+      navigate(returnPath);
     } catch (err) {
       notify("error", {
         message: "Change failed",
@@ -47,7 +54,7 @@ export default function ChangePassword() {
       <PageShell
         title="Change Password"
         subtitle="Update your account password"
-        backPath="/"
+        backPath={returnPath}
       >
         <Flex align="center" justify="center" style={{ padding: "16px" }}>
           <Card
