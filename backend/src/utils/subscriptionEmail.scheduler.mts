@@ -1,8 +1,38 @@
 import cron from "node-cron";
 import { prisma } from "@/lib/prisma.mts";
 import mailService from "@/utils/mailer.mts";
+import { NotificationType } from "@prisma/client.ts";
 
 let task: cron.ScheduledTask | null = null;
+
+export async function queueSubscriptionExpiryReminders() {
+  const now = new Date();
+  const subscriptions = await prisma.organizationSubscription.findMany({
+    where: { status: { in: ["active", "authenticated", "trialing", "pending", "halted"] } },
+    include: { plan: { select: { name: true } }, organization: { include: { users: { where: { role: "ORG_ADMIN", isActive: true }, select: { id: true, email: true } } } } },
+  });
+  for (const subscription of subscriptions) {
+    const end = subscription.trialEndsAt ?? subscription.currentEnd;
+    if (!end || end <= now) continue;
+    const days = Math.ceil((end.getTime() - now.getTime()) / 86_400_000);
+    const windowDays = days <= 3 ? 3 : days <= 10 ? 10 : null;
+    if (!windowDays || !subscription.organization.users.length) continue;
+    const title = `${subscription.plan.name} plan ends in ${windowDays} days`;
+    const detail = `Your ${subscription.plan.name} access ends on ${end.toLocaleDateString("en-IN")}. Review Billing to upgrade or renew before access is interrupted.`;
+    const notificationKey = `${subscription.id}:expiry:${windowDays}`;
+    const existing = await prisma.notification.findFirst({ where: { entityType: "OrganizationSubscription", entityId: notificationKey, type: NotificationType.SUBSCRIPTION_EXPIRING } });
+    if (!existing) {
+      await prisma.notification.createMany({ data: subscription.organization.users.map((user) => ({ type: NotificationType.SUBSCRIPTION_EXPIRING, title, body: detail, entityType: "OrganizationSubscription", entityId: notificationKey, organizationId: subscription.organizationId, recipientId: user.id })) });
+    }
+    if (windowDays === 3) {
+      await prisma.subscriptionEmailOutbox.upsert({
+        where: { dedupeKey: notificationKey },
+        create: { dedupeKey: notificationKey, organizationId: subscription.organizationId, emailType: "subscription_expiring_3_days", payload: { recipients: subscription.organization.users.map((user) => user.email), subject: title, heading: "Action needed: review your SupportMi plan", detail } },
+        update: {},
+      });
+    }
+  }
+}
 
 export async function processSubscriptionEmailOutbox(limit = 25) {
   const rows = await prisma.subscriptionEmailOutbox.findMany({
@@ -29,8 +59,11 @@ export async function processSubscriptionEmailOutbox(limit = 25) {
 
 export function startSubscriptionEmailScheduler() {
   if (task) return;
+  void queueSubscriptionExpiryReminders().catch((error) => console.error("[subscription-email] expiry reminder failed", error));
   task = cron.schedule("*/2 * * * *", () => {
     void processSubscriptionEmailOutbox().catch((error) => console.error("[subscription-email] outbox processing failed", error));
+    const now = new Date();
+    if (now.getHours() === 9 && now.getMinutes() < 2) void queueSubscriptionExpiryReminders().catch((error) => console.error("[subscription-email] expiry reminder failed", error));
   });
 }
 

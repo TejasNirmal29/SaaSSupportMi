@@ -647,7 +647,9 @@
   z-index: 10;
   display: flex;
   width: min(320px, calc(100vw - 40px));
-  max-height: min(72vh, 560px);
+  /* Keep the flyout inside the viewport so every option remains reachable. */
+  height: auto;
+  max-height: min(72vh, calc(100vh - 120px), 560px);
   flex-direction: column;
   gap: 4px;
   padding: 10px;
@@ -657,7 +659,18 @@
   box-shadow: 0 16px 38px rgba(15, 23, 42, 0.18);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary) 45%, transparent) transparent;
   animation: settings-submenu-enter 140ms ease-out both;
+}
+
+.settings-hub__submenu::-webkit-scrollbar {
+  width: 7px;
+}
+
+.settings-hub__submenu::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 45%, transparent);
 }
 
 @keyframes settings-submenu-enter {

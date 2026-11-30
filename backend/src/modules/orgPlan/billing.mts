@@ -512,11 +512,11 @@ export async function listOrganizationPlanOffers(organizationId: string) {
 // }
 
 export async function getOrganizationBilling(organizationId: string) {
-  const [organization, subscription, loadedOperations] = await Promise.all([
+  const [organization, subscription, loadedOperations, subscriptionHistory] = await Promise.all([
     prisma.organization.findUnique({ 
       where: { id: organizationId }, 
       include: { 
-        plan: true, 
+        plan: { include: { prices: { where: { currency: "INR", billingInterval: "monthly" }, take: 1 } } }, 
         users: { 
           where: { role: "ORG_ADMIN", isActive: true }, 
           select: { name: true, email: true, phone: true }, 
@@ -528,12 +528,46 @@ export async function getOrganizationBilling(organizationId: string) {
       where: { organizationId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], include: { plan: true, charges: true },
     }),
     prisma.organizationBillingOperation.findMany({ where: { organizationId, status: { in: ["creating", "pending", "authorized", "payment_captured", "reconciliation_required"] } }, include: { targetPlan: true }, orderBy: { createdAt: "desc" }, take: 10 }),
+    prisma.organizationSubscription.findMany({ where: { organizationId }, orderBy: { createdAt: "desc" }, include: { plan: true, charges: true } }),
   ]);
 
   if (!organization) throw new AppError("Organization not found", 404);
 
+  // Accounts created through the complimentary Basic-trial signup have an
+  // assigned plan but no provider subscription. Materialize that trial locally
+  // so Billing, cancellation, and plan-change flows have a consistent source
+  // subscription to work with. The synthetic provider ids are never sent to
+  // Razorpay; the UI routes these accounts through deferred upgrade checkout.
+  if (!subscription && organization.plan.code === "BASIC" && organization.plan.trialDays > 0) {
+    const trialEndsAt = new Date(organization.createdAt.getTime() + organization.plan.trialDays * 86_400_000);
+    const price = organization.plan.prices?.find((item: any) => item.currency === "INR" && item.billingInterval === "monthly");
+    const createdTrial = await prisma.organizationSubscription.create({
+      data: {
+        organizationId,
+        planId: organization.plan.id,
+        razorpaySubscriptionId: `trial_${organizationId}`,
+        razorpayPlanId: "trial_basic",
+        currency: "INR",
+        billingInterval: "monthly",
+        price: price?.amount ?? 0,
+        taxableAmount: price?.amount ?? 0,
+        taxRateBps: 0,
+        taxAmount: 0,
+        grossAmount: price?.amount ?? 0,
+        taxJurisdiction: organization.billingCountry ?? "IN",
+        status: trialEndsAt > new Date() ? "trialing" : "active",
+        trialEndsAt,
+        currentStart: organization.createdAt,
+        currentEnd: trialEndsAt,
+        paymentMethod: "complimentary_trial",
+      },
+      include: { plan: true, charges: true },
+    });
+    return getOrganizationBilling(organizationId);
+  }
+
   // If the organization is new, short-circuit and return the "Customise" complimentary plan payload
-  if (organization.isNew) {
+  if (organization.isNew && !subscription) {
     const startDate = organization.createdAt || new Date();
     // Set access through date to exactly 10 years and ~3 months from now to match screenshot logic
     const endDate = new Date(startDate);
@@ -595,7 +629,22 @@ export async function getOrganizationBilling(organizationId: string) {
     where: { organizationId, status: { in: ["creating", "pending", "authorized", "payment_captured", "reconciliation_required"] } },
     include: { targetPlan: true }, orderBy: { createdAt: "desc" }, take: 10,
   });
-  const invoices = subscription && process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? await listRazorpaySubscriptionInvoices(subscription.razorpaySubscriptionId).catch(() => ({ items: [] })) : { items: [] };
+  const invoices = subscription && !subscription.razorpaySubscriptionId.startsWith("trial_") && process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? await listRazorpaySubscriptionInvoices(subscription.razorpaySubscriptionId).catch(() => ({ items: [] })) : { items: [] };
+  const recordedPayments = subscriptionHistory.flatMap((item) => item.charges.map((charge) => ({
+    id: `charge:${charge.id}`,
+    invoiceNumber: charge.razorpayPaymentId ?? charge.razorpayEventId,
+    status: "paid",
+    amount: Number(charge.amountCharged),
+    taxableAmount: Number(charge.taxableAmount),
+    taxRateBps: charge.taxRateBps,
+    taxAmount: Number(charge.taxAmount),
+    taxCollected: charge.taxCollected,
+    currency: charge.currency,
+    issuedAt: charge.chargedAt,
+    paidAt: charge.chargedAt,
+    description: `${item.plan.name} subscription payment`,
+    shortUrl: null,
+  })));
   return {
     organizationName: organization.name,
     org_is_new: organization.isNew,
@@ -624,7 +673,7 @@ export async function getOrganizationBilling(organizationId: string) {
       lastPaymentId: subscription.lastPaymentId,
       customer: organization.users[0] ?? null,
     } : null,
-    invoices: (invoices?.items ?? []).map((invoice: any) => {
+    invoices: [...recordedPayments, ...(invoices?.items ?? []).map((invoice: any) => {
       const currency = invoice.currency ?? subscription?.currency ?? "INR";
       const amount = Number(invoice.amount ?? 0) / (currency === "JPY" ? 1 : 100);
       const matchedCharge = subscription?.charges.find((charge: any) =>
@@ -645,7 +694,7 @@ export async function getOrganizationBilling(organizationId: string) {
         currency, issuedAt: fromEpoch(invoice.issued_at), paidAt: fromEpoch(invoice.paid_at),
         shortUrl: invoice.short_url, description: invoice.description,
       };
-    }),
+    })],
     operations: operations.map((item) => ({ id: item.id, operation: item.operation, status: item.status, abortRequested: Boolean((item.metadata as Record<string, unknown> | null)?.abortRequested), replacementAuthorizationRequired: Boolean((item.metadata as Record<string, unknown> | null)?.replacementAuthorizationRequired), paymentCaptured: Boolean((item.metadata as Record<string, unknown> | null)?.prorationPaymentCaptured), fullTermCharge: Boolean((item.metadata as Record<string, unknown> | null)?.fullTermCharge), targetPlanId: item.targetPlanId, planCode: item.targetPlan?.code, planName: item.targetPlan?.name, currency: item.currency, billingInterval: item.billingInterval, amount: Number(item.amount), taxableAmount: Number(item.taxableAmount), taxRateBps: item.taxRateBps, taxAmount: Number(item.taxAmount), grossAmount: Number(item.grossAmount), orderId: item.razorpayOrderId, subscriptionId: item.razorpaySubscriptionId, paymentId: item.paymentId, startAt: item.startAt, expiresAt: item.expiresAt })),
   };
 }
@@ -691,10 +740,15 @@ export async function startOrganizationCheckout(organizationId: string, actorId:
   if (latest?.status === "created" && latest.checkoutExpiresAt && latest.checkoutExpiresAt <= new Date()) await prisma.organizationSubscription.update({ where: { id: latest.id }, data: { status: "expired" } });
 
   const now = new Date();
+  const isComplimentaryAccess = latest?.paymentMethod === "complimentary" || latest?.paymentMethod === "complimentary_trial";
+  const isBasicTrialAccess = Boolean(
+    latest?.trialEndsAt && latest.trialEndsAt > now &&
+    ["trialing", "active", "authenticated", "pending", "halted"].includes(latest.status),
+  );
   const hasAccessThroughCurrentSubscription = latest &&
     ["authenticated", "active", "trialing", "pending", "halted", "paused", "cancelled", "completed"].includes(latest.status) &&
     ((latest.trialEndsAt && latest.trialEndsAt > now) || (latest.currentEnd && latest.currentEnd > now));
-  if (hasAccessThroughCurrentSubscription) {
+  if (hasAccessThroughCurrentSubscription && !isComplimentaryAccess && !isBasicTrialAccess) {
     throw new AppError("Your current subscription is still active. You can start a new plan after its access period ends.", 409);
   }
   const pendingBillingOperation = await prisma.organizationBillingOperation.findFirst({ where: {
@@ -784,19 +838,69 @@ export async function verifyOrganizationCheckout(input: {
         checkoutExpiresAt: null,
       },
     }),
-    prisma.organization.update({ where: { id: input.organizationId }, data: { planId: local.planId } }),
+    prisma.organization.update({ where: { id: input.organizationId }, data: { planId: local.planId, isNew: false } }),
   ]);
   return { status: trialing ? "trialing" : String(remote.status), planName: local.plan.name, trialEndsAt: local.trialEndsAt };
 }
 
 export async function cancelOrganizationSubscription(organizationId: string) {
-  const local = await prisma.organizationSubscription.findFirst({
-    where: { organizationId, status: { in: ["active", "authenticated", "trialing", "pending", "halted"] } },
+  let local = await prisma.organizationSubscription.findFirst({
+    where: { organizationId },
     orderBy: { createdAt: "desc" },
   });
+  if (local?.status === "cancelled") {
+    throw new AppError("Auto-renewal is already cancelled for this subscription.", 409);
+  }
+  if (local && !["active", "authenticated", "trialing", "pending", "halted"].includes(local.status)) {
+    local = null;
+  }
+  if (!local) {
+    const organization = await prisma.organization.findUnique({
+      where: { id: organizationId },
+      include: { plan: { include: { prices: { where: { currency: "INR", billingInterval: "monthly" }, take: 1 } } } },
+    });
+    if (organization?.plan.code === "BASIC" && organization.plan.trialDays > 0) {
+      const trialEndsAt = new Date(organization.createdAt.getTime() + organization.plan.trialDays * 86_400_000);
+      local = await prisma.organizationSubscription.create({
+        data: {
+          organizationId,
+          planId: organization.plan.id,
+          razorpaySubscriptionId: `trial_${organizationId}`,
+          razorpayPlanId: "trial_basic",
+          currency: "INR",
+          billingInterval: "monthly",
+          price: organization.plan.prices[0]?.amount ?? 0,
+          taxableAmount: organization.plan.prices[0]?.amount ?? 0,
+          taxRateBps: 0,
+          taxAmount: 0,
+          grossAmount: organization.plan.prices[0]?.amount ?? 0,
+          taxJurisdiction: organization.billingCountry ?? "IN",
+          status: trialEndsAt > new Date() ? "trialing" : "active",
+          trialEndsAt,
+          currentStart: organization.createdAt,
+          currentEnd: trialEndsAt,
+          paymentMethod: "complimentary_trial",
+        },
+      });
+    }
+  }
   if (!local) throw new AppError("No active subscription was found.", 404);
   const now = new Date();
   const cancellingDuringTrial = Boolean(local.trialEndsAt && local.trialEndsAt > now);
+  if (local.razorpaySubscriptionId.startsWith("trial_")) {
+    const updated = await prisma.organizationSubscription.update({
+      where: { id: local.id },
+      data: { status: "cancelled", cancelAtCycleEnd: false },
+    });
+    return {
+      status: updated.status,
+      cancelAtCycleEnd: false,
+      currentEnd: updated.currentEnd,
+      cancelledDuringTrial: cancellingDuringTrial,
+      cancelledBeforeFirstCycle: false,
+      trialAccessUntil: cancellingDuringTrial ? local.trialEndsAt : null,
+    };
+  }
   const cancellingBeforeFirstCycle = !cancellingDuringTrial
     && local.status === "authenticated"
     && (!local.currentStart || local.currentStart > now)
@@ -879,10 +983,35 @@ async function createDeferredSubscription(organizationId: string, actorId: strin
   }
   const now = new Date();
   const operationsThatBlockThisRequest = ["scheduled_plan_change", "upgrade_now"];
-  const otherOpenOperation = await prisma.organizationBillingOperation.findFirst({ where: {
+  let otherOpenOperation = await prisma.organizationBillingOperation.findFirst({ where: {
     organizationId, operation: { in: operationsThatBlockThisRequest },
     status: { in: ["creating", "pending", "authorized", "payment_captured", "reconciliation_required"] },
   }, orderBy: { createdAt: "desc" } });
+  // A checkout that has passed its local TTL must not permanently lock the
+  // organization out of renewal. Authorized/provider-uncertain operations are
+  // kept for reconciliation; only an expired, non-authorized checkout is
+  // safely closed here.
+  if (otherOpenOperation?.expiresAt && otherOpenOperation.expiresAt <= now &&
+      ["creating", "pending"].includes(otherOpenOperation.status)) {
+    await prisma.organizationBillingOperation.update({
+      where: { id: otherOpenOperation.id },
+      data: { status: "cancelled" },
+    });
+    otherOpenOperation = null;
+  }
+  // A cancelled local trial has no active provider subscription to continue
+  // a previously scheduled plan-change operation. Treat that orphaned
+  // operation as cancelled so the Renew subscription action can create a
+  // fresh checkout for the trial's remaining access period.
+  if (otherOpenOperation && operation === "renewal" &&
+      current.status === "cancelled" && current.trialEndsAt && current.trialEndsAt > now &&
+      otherOpenOperation.sourceSubscriptionId === current.razorpaySubscriptionId) {
+    await prisma.organizationBillingOperation.update({
+      where: { id: otherOpenOperation.id },
+      data: { status: "cancelled", lastWebhookAt: now },
+    });
+    otherOpenOperation = null;
+  }
   if (otherOpenOperation) {
     throw new AppError("Another renewal or scheduled plan change is already open. Finish or cancel it before starting a different billing action.", 409);
   }
@@ -967,9 +1096,10 @@ async function createDeferredSubscription(organizationId: string, actorId: strin
 export async function startOrganizationRenewal(organizationId: string, actorId: string) {
   const current = await prisma.organizationSubscription.findFirst({ where: { organizationId }, orderBy: { createdAt: "desc" } });
   if (!current) throw new AppError("There is no subscription to renew.", 409);
+  const cancelledTrialStillHasAccess = current.status === "cancelled" && current.trialEndsAt && current.trialEndsAt > new Date();
   const ended = ["expired", "cancelled", "completed"].includes(current.status)
     || Boolean(current.currentEnd && current.currentEnd <= new Date());
-  if (!ended && !current.cancelAtCycleEnd) throw new AppError("Renewal checkout is available when your subscription is ending or has ended.", 409);
+  if (!ended && !current.cancelAtCycleEnd && !cancelledTrialStillHasAccess) throw new AppError("Renewal checkout is available when your subscription is ending or has ended.", 409);
   return createDeferredSubscription(organizationId, actorId, (await prisma.plan.findUniqueOrThrow({ where: { id: current.planId } })).code, current.currency, current.billingInterval, "renewal");
 }
 
@@ -1242,7 +1372,7 @@ export async function startOrganizationPlanChange(organizationId: string, actorI
               currentStart: fromEpoch(confirmed.current_start) ?? current.currentStart,
               currentEnd: fromEpoch(confirmed.current_end) ?? current.currentEnd,
             } });
-            await tx.organization.update({ where: { id: organizationId }, data: { planId: target.id } });
+            await tx.organization.update({ where: { id: organizationId }, data: { planId: target.id, isNew: false } });
             await tx.organizationBillingOperation.update({ where: { id: row.id }, data: { status: "completed" } });
             if (offerId) await tx.organizationPlanOffer.update({ where: { id: offerId }, data: { status: "completed" } });
           });
@@ -1470,7 +1600,7 @@ async function finalizeImmediatePlanUpgrade(input: { organizationId: string; ope
     };
     if (replacementRow) await tx.organizationSubscription.update({ where: { id: replacementRow.id }, data: replacementData });
     else await tx.organizationSubscription.create({ data: replacementData });
-    await tx.organization.update({ where: { id: input.organizationId }, data: { planId: operation.targetPlanId! } });
+    await tx.organization.update({ where: { id: input.organizationId }, data: { planId: operation.targetPlanId!, isNew: false } });
     if (offer) await tx.organizationPlanOffer.update({ where: { id: offer.id }, data: { status: "completed" } });
     const prorationPaymentId = singleCheckout ? upfrontPayment!.id : input.paymentId!;
     await tx.organizationSubscriptionCharge.upsert({
@@ -1812,7 +1942,7 @@ export async function reconcileImmediatePlanUpgrade(input: { organizationId: str
         currentStart: fromEpoch(remote.current_start) ?? source.currentStart,
         currentEnd: fromEpoch(remote.current_end) ?? source.currentEnd,
       } });
-      await tx.organization.update({ where: { id: input.organizationId }, data: { planId: operation.targetPlanId! } });
+      await tx.organization.update({ where: { id: input.organizationId }, data: { planId: operation.targetPlanId!, isNew: false } });
       await tx.organizationBillingOperation.update({ where: { id: operation.id }, data: { status: "completed" } });
       const offerId = typeof metadata.offerId === "string" ? metadata.offerId : null;
       if (offerId) await tx.organizationPlanOffer.update({ where: { id: offerId }, data: { status: "completed" } });
@@ -1840,6 +1970,14 @@ export async function reconcileImmediatePlanUpgrade(input: { organizationId: str
 export async function cancelScheduledOrganizationPlanChange(organizationId: string) {
   const operation = await prisma.organizationBillingOperation.findFirst({ where: { organizationId, operation: "scheduled_plan_change", status: { in: ["pending", "authorized"] } }, orderBy: { createdAt: "desc" } });
   if (!operation) throw new AppError("There is no scheduled plan change to cancel.", 404);
+  const sourceSubscription = operation.sourceSubscriptionId
+    ? await prisma.organizationSubscription.findUnique({ where: { razorpaySubscriptionId: operation.sourceSubscriptionId }, select: { status: true, trialEndsAt: true } })
+    : null;
+  if (sourceSubscription?.status === "cancelled" && sourceSubscription.trialEndsAt && sourceSubscription.trialEndsAt > new Date() &&
+      operation.expiresAt && operation.expiresAt <= new Date()) {
+    await prisma.organizationBillingOperation.update({ where: { id: operation.id }, data: { status: "cancelled", lastWebhookAt: new Date() } });
+    return { cancelled: true, sourceNeedsAuthorization: true };
+  }
   if (operation.razorpaySubscriptionId) {
     let replacement;
     try { replacement = await razorpayRequest<any>(`/subscriptions/${encodeURIComponent(operation.razorpaySubscriptionId)}/cancel`, "POST", { cancel_at_cycle_end: false }); }
@@ -1945,7 +2083,7 @@ export async function verifyBillingOperation(input: { organizationId: string; op
         currentEnd: fromEpoch(remote.current_end), lastPaymentId: input.paymentId, paymentMethod: remote.payment_method ?? null,
         cancelAtCycleEnd: Boolean(remote.cancel_at_cycle_end),
       } });
-      await tx.organization.update({ where: { id: operation.organizationId }, data: { planId: operation.targetPlanId } });
+      await tx.organization.update({ where: { id: operation.organizationId }, data: { planId: operation.targetPlanId, isNew: false } });
       if (offer) await tx.organizationPlanOffer.update({ where: { id: offer.id }, data: { status: "completed" } });
     }
   });
@@ -2050,7 +2188,7 @@ export async function handleRazorpayWebhook(rawBody: Buffer | undefined, signatu
             taxableAmount: operation.taxableAmount, taxAmount: operation.taxAmount, grossAmount: operation.grossAmount,
           } : undefined);
         }
-        await tx.organization.update({ where: { id: operation.organizationId }, data: { planId: operation.targetPlanId } });
+        await tx.organization.update({ where: { id: operation.organizationId }, data: { planId: operation.targetPlanId, isNew: false } });
         if (verifiedOffer) await tx.organizationPlanOffer.update({ where: { id: verifiedOffer.id }, data: { status: "completed" } });
       }
       await queueSubscriptionNotice(tx, operation.organizationId, subscription.id, event, status);
@@ -2079,7 +2217,7 @@ export async function handleRazorpayWebhook(rawBody: Buffer | undefined, signatu
       if (chargedRow) await persistChargedTaxSnapshot(tx, chargedRow, payload, eventId, eventAt);
     }
     if (["subscription.authenticated", "subscription.activated", "subscription.charged", "subscription.resumed"].includes(event)) {
-      await tx.organization.update({ where: { id: local.organizationId }, data: { planId: local.planId } });
+      await tx.organization.update({ where: { id: local.organizationId }, data: { planId: local.planId, isNew: false } });
     }
     await queueSubscriptionNotice(tx, local.organizationId, subscription.id, event, status);
   });
