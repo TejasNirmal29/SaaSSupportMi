@@ -259,14 +259,8 @@ export default function BillingPage() {
   const currentPlanSortOrder =
     current?.plan?.sortOrder ?? billing?.assignedPlan?.sortOrder;
   const currentPlanId = current?.plan?.id ?? billing?.assignedPlan?.id;
-  const upgradePlans =
-    !needsNewCheckout && hasSubscription && Number.isFinite(Number(currentPlanSortOrder))
-      ? plans.filter(
-          (plan) =>
-            plan.id === currentPlanId ||
-            plan.sortOrder > Number(currentPlanSortOrder),
-        )
-      : plans;
+  const hasCurrentPlanRank = Number.isFinite(Number(currentPlanSortOrder));
+  const upgradePlans = plans;
   const authenticatedFutureStart =
     current?.status === "authenticated" &&
     current.currentStart &&
@@ -434,7 +428,7 @@ export default function BillingPage() {
           key: checkout.keyId,
           subscription_id: checkout.subscriptionId,
           name: "SupportMi",
-          description: `${checkout.plan.name} upgrade: ${money(checkout.baseAmountToday, checkout.currency)} base + ${money(checkout.taxAmountToday, checkout.currency)} GST = ${money(checkout.amountToday, checkout.currency)} ${checkout.fullTermCharge ? "for the first full plan period" : "prorated today"}. ${checkout.plan.name} access starts after checkout; recurring billing of ${money(checkout.recurringGrossAmount, checkout.currency)} begins ${date(checkout.effectiveAt)}.`,
+          description: `${checkout.plan.name} upgrade: ${money(checkout.baseAmountToday, checkout.currency)} base + ${money(checkout.taxAmountToday, checkout.currency)} GST = ${money(checkout.amountToday, checkout.currency)} ${checkout.fullTermCharge ? "for the first full plan period" : "prorated today"}. ${checkout.trialProration ? "The upgraded plan starts immediately after checkout; recurring billing begins when the trial ends." : `Access starts after checkout; recurring billing of ${money(checkout.recurringGrossAmount, checkout.currency)} begins ${date(checkout.effectiveAt)}.`}`,
           prefill: checkout.prefill,
           theme: { color: "#701a40" },
           handler: async (authorization) => {
@@ -1514,7 +1508,7 @@ export default function BillingPage() {
               GST; applicable GST is calculated from your billing address and
               added at checkout.{" "}
               {billingInterval === "monthly"
-                ? "Eligible new organizations may receive one 30-day Basic trial."
+                ? "Organizations receive one 30-day Basic trial during their first 30 days after creation."
                 : "Yearly plans have no free trial; billing begins after authorization."}
             </Paragraph>
             <Row gutter={[16, 16]}>
@@ -1625,10 +1619,7 @@ export default function BillingPage() {
                               ? "Subscribe to assigned plan"
                               : `Choose ${plan.name}`}
                           </Button>
-                        ) : plan.sortOrder >
-                          (current.plan?.sortOrder ??
-                            billing?.assignedPlan?.sortOrder ??
-                            0) ? (
+                        ) : plan.id !== current.plan?.id ? (
                           <Space direction="vertical" style={{ width: "100%" }}>
                             <Button
                               type="primary"
@@ -1646,12 +1637,21 @@ export default function BillingPage() {
                                     item.billingInterval === billingInterval,
                                 )
                               }
-                              onClick={() => beginOperationCheckout(plan, "renewal")}
+                              onClick={() =>
+                                beginOperationCheckout(
+                                  plan,
+                                  (isCurrentTrial || isLocalBasicTrial) && plan.sortOrder > (current.plan?.sortOrder ?? 0)
+                                    ? "now"
+                                    : "renewal",
+                                )
+                              }
                               style={{ background: "#701a40" }}
                             >
-                              {isCurrentTrial || isLocalBasicTrial
-                                ? "Upgrade at trial end"
-                                : "Upgrade at period end"}
+                              {(isCurrentTrial || isLocalBasicTrial) && plan.sortOrder > (current.plan?.sortOrder ?? 0)
+                                ? "Upgrade now"
+                                : plan.sortOrder < (current.plan?.sortOrder ?? 0)
+                                  ? `Change to ${plan.name} at renewal`
+                                  : "Upgrade at period end"}
                             </Button>
                             <Button
                               block
@@ -2093,7 +2093,7 @@ export default function BillingPage() {
                       {fullTermCharge
                         ? `${checkout.plan?.name} access starts after checkout. Today's payment covers one full ${intervalLabel} plan period; the next recurring charge begins on the date above.`
                         : trialProration
-                          ? `Today's charge is prorated for the remaining Basic trial days. ${checkout.plan?.name} access starts after checkout; regular ${intervalLabel} billing starts when the trial ends.`
+                          ? `Today's charge is prorated for the remaining Basic trial days. ${checkout.plan?.name} access starts immediately after successful checkout; regular ${intervalLabel} billing starts when the trial ends.`
                           : immediate
                             ? "The upfront prorated charge and recurring authorization are completed in one Razorpay checkout."
                             : "Plan changes scheduled at renewal start after your current access period."}{" "}

@@ -218,7 +218,9 @@ export async function startPublicSignup(input: {
       return { kind: "existing" as const, pending };
     }
 
-    const trialDays = billingInterval === "monthly" && !priorTrial ? plan.trialDays : 0;
+    // Only a brand-new Basic monthly signup receives the one-time free trial.
+    // Every other plan and every repeat/paid signup starts as paid billing.
+    const trialDays = billingInterval === "monthly" && plan.code === "BASIC" && !priorTrial ? plan.trialDays : 0;
     const createdAt = new Date();
     const signup = await tx.pendingOrganizationSignup.create({
       data: {

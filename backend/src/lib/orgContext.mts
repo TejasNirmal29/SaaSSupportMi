@@ -42,12 +42,26 @@ export async function resolveOrgPlanContext(organizationId: string | null): Prom
  * usable. Once an organization has a Razorpay subscription, access follows its
  * paid period or one-time trial window. */
 export async function assertOrganizationSubscriptionAccess(organizationId: string): Promise<void> {
-  const subscription = await prisma.organizationSubscription.findFirst({
+  const [subscription, organization] = await Promise.all([
+    prisma.organizationSubscription.findFirst({
     where: { organizationId },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { status: true, trialEndsAt: true, currentEnd: true },
-  });
-  if (!subscription || ["created", "failed"].includes(subscription.status)) return;
+    }),
+    prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { createdAt: true, plan: { select: { code: true } } },
+    }),
+  ]);
+  if (!organization) throw new AppError("Organization not found", 404);
+  if (!subscription || ["created", "failed"].includes(subscription.status)) {
+    const basicTrialEnded = organization.plan.code === "BASIC" &&
+      organization.createdAt.getTime() + 30 * 86_400_000 <= Date.now();
+    if (basicTrialEnded) {
+      throw new AppError("Your Basic free trial has ended. Open Billing to start a paid subscription.", 403);
+    }
+    return;
+  }
 
   const now = new Date();
   if (subscription.trialEndsAt && subscription.trialEndsAt > now) return;

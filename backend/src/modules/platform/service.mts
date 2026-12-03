@@ -7,7 +7,7 @@ import { seedOrgCategories } from "@/lib/orgCategorySeed.mts";
 import { seedOrgRoles, seedOrgStructure } from "@/lib/orgRoleSeed.mts";
 import { amountToRazorpaySubunits } from "@/modules/orgPlan/billingMath.mts";
 import { calculateSubscriptionTax } from "@/modules/orgPlan/subscriptionTax.mts";
-import { verifyRazorpayPlanPrice } from "@/modules/orgPlan/billing.mts";
+import { createRazorpayPlanPrice, verifyRazorpayPlanPrice } from "@/modules/orgPlan/billing.mts";
 import {
   AuditAction,
   ActorType,
@@ -264,11 +264,17 @@ class PlatformService {
       const requestedId = row.razorpayPlanId === undefined
         ? existing?.razorpayPlanId ?? null
         : row.razorpayPlanId?.trim() || null;
-      // A changed price invalidates its old provider plan. Keep legacy API
-      // callers safe by clearing the old ID unless a new ID was supplied.
-      const razorpayPlanId = amountChanged && requestedId === existing?.razorpayPlanId ? null : requestedId;
-      if (razorpayPlanId && razorpayPlanId !== existing?.razorpayPlanId) {
+      let razorpayPlanId = requestedId;
+      // Razorpay plan amounts are immutable. Create/reuse the new matching
+      // provider plan before changing the local mapping; the old ID remains
+      // attached to existing subscriptions and is never deleted.
+      if (amountChanged || !razorpayPlanId) {
+        const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId }, select: { id: true, code: true, name: true, description: true } });
+        razorpayPlanId = await createRazorpayPlanPrice({ plan, amount: row.amount, currency: row.currency, billingInterval: row.billingInterval });
+      } else if (razorpayPlanId !== existing?.razorpayPlanId) {
         await verifyRazorpayPlanPrice(razorpayPlanId, row.amount, row.currency, row.billingInterval);
+      }
+      if (razorpayPlanId) {
         const duplicate = await prisma.planPrice.findUnique({ where: { razorpayPlanId }, select: { id: true } });
         if (duplicate && duplicate.id !== existing?.id) {
           throw new AppError("This Razorpay plan ID is already assigned to another price mapping.", 409);
@@ -304,7 +310,13 @@ class PlatformService {
         trialDays: planDto.trialDays ?? 0,
       },
     });
-    await this.savePlanPrices(plan.id, priceMappings);
+    try {
+      await this.savePlanPrices(plan.id, priceMappings);
+    } catch (error) {
+      // A provider failure must not leave a locally-created plan visible.
+      await prisma.plan.delete({ where: { id: plan.id } }).catch(() => undefined);
+      throw error;
+    }
 
     void AuditService.log({
       action: AuditAction.PLAN_CREATED,
