@@ -30,6 +30,17 @@ const BRAND = "#701a40";
 export default function TicketCommentsPanel({ ticketId, categoryId }) {
   const notify = useNotifier();
   const user = useSelector((state) => state.auth?.user);
+  const currentUserId = user?.id ?? user?.userId;
+  const currentUserName = String(
+    user?.name ??
+      user?.fullName ??
+      user?.displayName ??
+      user?.display_name ??
+      user?.username ??
+      "",
+  )
+    .trim()
+    .toLowerCase();
   const canComment = hasPermission(user, P.TICKETS_COMMENT);
   const [body, setBody] = useState("");
   const [isInternal, setIsInternal] = useState(false);
@@ -105,14 +116,27 @@ export default function TicketCommentsPanel({ ticketId, categoryId }) {
           size="small"
           dataSource={comments}
           style={{ marginBottom: 16 }}
-          renderItem={(item) => (
-            <List.Item style={{ display: "block", padding: "8px 0", border: 0 }}>
+          renderItem={(item) => {
+            const author = item.authorName || item.author?.name || "User";
+            const authorName = author.trim().toLowerCase();
+            const isMine = Boolean(
+              (currentUserId && String(item.authorId) === String(currentUserId)) ||
+                (currentUserName && authorName === currentUserName),
+            );
+            return (
+            <List.Item
+              style={{
+                display: "flex",
+                justifyContent: isMine ? "flex-end" : "flex-start",
+                padding: "8px 0",
+                border: 0,
+              }}
+            >
               <div
                 style={{
-                  maxWidth: "92%",
-                  marginLeft: item.isInternal ? 0 : "auto",
+                  maxWidth: "78%",
                   padding: 12,
-                  borderRadius: 12,
+                  borderRadius: isMine ? "14px 14px 4px 14px" : "14px 14px 14px 4px",
                   background: item.isInternal ? "#fff8e8" : `${BRAND}0d`,
                   border: `1px solid ${item.isInternal ? "#f3d28a" : `${BRAND}22`}`,
                   overflowWrap: "anywhere",
@@ -121,8 +145,9 @@ export default function TicketCommentsPanel({ ticketId, categoryId }) {
                 <Flex justify="space-between" align="center" gap={8} wrap="wrap">
                   <Flex align="center" gap={8}>
                     <Text strong style={{ fontSize: 13 }}>
-                      {item.authorName || item.author?.name || "User"}
+                      {author}
                     </Text>
+                    {isMine && <Tag color="blue" style={{ margin: 0 }}>You</Tag>}
                     {item.isInternal ? (
                       <Tag icon={<LockOutlined />} color="orange" style={{ margin: 0 }}>
                         Internal note
@@ -149,7 +174,8 @@ export default function TicketCommentsPanel({ ticketId, categoryId }) {
                 </Text>
               </div>
             </List.Item>
-          )}
+            );
+          }}
         />
       )}
 

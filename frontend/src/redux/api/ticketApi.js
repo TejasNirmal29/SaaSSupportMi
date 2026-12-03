@@ -95,6 +95,10 @@ export const ticketApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         "Tickets",
         { type: "Tickets", id },
+        "Overview",
+        "TechReport",
+        "CustomerReport",
+        "MyReport",
       ],
     }),
 
@@ -109,6 +113,10 @@ export const ticketApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         "Tickets",
         { type: "Tickets", id },
+        "Overview",
+        "TechReport",
+        "CustomerReport",
+        "MyReport",
       ],
     }),
 
