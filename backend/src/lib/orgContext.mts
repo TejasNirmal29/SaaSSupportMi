@@ -50,13 +50,14 @@ export async function assertOrganizationSubscriptionAccess(organizationId: strin
     }),
     prisma.organization.findUnique({
       where: { id: organizationId },
-      select: { createdAt: true, plan: { select: { code: true } } },
+      select: { createdAt: true, isNew: true, plan: { select: { code: true, trialDays: true } } },
     }),
   ]);
   if (!organization) throw new AppError("Organization not found", 404);
   if (!subscription || ["created", "failed"].includes(subscription.status)) {
-    const basicTrialEnded = organization.plan.code === "BASIC" &&
-      organization.createdAt.getTime() + 30 * 86_400_000 <= Date.now();
+    const basicTrialEnded = organization.isNew && organization.plan.code === "BASIC" &&
+      organization.plan.trialDays > 0 &&
+      organization.createdAt.getTime() + organization.plan.trialDays * 86_400_000 <= Date.now();
     if (basicTrialEnded) {
       throw new AppError("Your Basic free trial has ended. Open Billing to start a paid subscription.", 403);
     }

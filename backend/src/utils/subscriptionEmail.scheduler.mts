@@ -20,10 +20,10 @@ export async function queueSubscriptionExpiryReminders() {
     const title = `${subscription.plan.name} plan ends in ${windowDays} days`;
     const detail = `Your ${subscription.plan.name} access ends on ${end.toLocaleDateString("en-IN")}. Review Billing to upgrade or renew before access is interrupted.`;
     const notificationKey = `${subscription.id}:expiry:${windowDays}`;
-    const existing = await prisma.notification.findFirst({ where: { entityType: "OrganizationSubscription", entityId: notificationKey, type: NotificationType.SUBSCRIPTION_EXPIRING } });
-    if (!existing) {
-      await prisma.notification.createMany({ data: subscription.organization.users.map((user) => ({ type: NotificationType.SUBSCRIPTION_EXPIRING, title, body: detail, entityType: "OrganizationSubscription", entityId: notificationKey, organizationId: subscription.organizationId, recipientId: user.id })) });
-    }
+    await prisma.notification.createMany({
+      data: subscription.organization.users.map((user) => ({ type: NotificationType.SUBSCRIPTION_EXPIRING, title, body: detail, entityType: "OrganizationSubscription", entityId: notificationKey, organizationId: subscription.organizationId, recipientId: user.id })),
+      skipDuplicates: true,
+    });
     if (windowDays === 3) {
       await prisma.subscriptionEmailOutbox.upsert({
         where: { dedupeKey: notificationKey },
@@ -35,23 +35,28 @@ export async function queueSubscriptionExpiryReminders() {
 }
 
 export async function processSubscriptionEmailOutbox(limit = 25) {
+  const staleBefore = new Date(Date.now() - 10 * 60_000);
+  await prisma.subscriptionEmailOutbox.updateMany({
+    where: { status: "sending", claimedAt: { lt: staleBefore } },
+    data: { status: "pending", claimedAt: null, availableAt: new Date() },
+  });
   const rows = await prisma.subscriptionEmailOutbox.findMany({
     where: { status: "pending", availableAt: { lte: new Date() } },
     orderBy: { createdAt: "asc" }, take: limit,
   });
   let sent = 0;
   for (const row of rows) {
-    const claimed = await prisma.subscriptionEmailOutbox.updateMany({ where: { id: row.id, status: "pending" }, data: { status: "sending", attempts: { increment: 1 } } });
+    const claimed = await prisma.subscriptionEmailOutbox.updateMany({ where: { id: row.id, status: "pending" }, data: { status: "sending", claimedAt: new Date(), attempts: { increment: 1 } } });
     if (!claimed.count) continue;
     const payload = row.payload as { recipients?: string[]; subject?: string; heading?: string; detail?: string };
     try {
       const recipients = (payload.recipients ?? []).filter((email) => typeof email === "string" && email.includes("@"));
       if (recipients.length) await mailService.sendSubscriptionNotification(recipients, payload.subject ?? "Subscription update", payload.heading ?? "Subscription update", payload.detail ?? "Your SupportMi subscription has changed.");
-      await prisma.subscriptionEmailOutbox.update({ where: { id: row.id }, data: { status: "sent", sentAt: new Date(), lastError: null } });
+      await prisma.subscriptionEmailOutbox.update({ where: { id: row.id }, data: { status: "sent", claimedAt: null, sentAt: new Date(), lastError: null } });
       sent += 1;
     } catch (error) {
       const message = error instanceof Error ? error.message.slice(0, 500) : "Email delivery failed";
-      await prisma.subscriptionEmailOutbox.update({ where: { id: row.id }, data: { status: "pending", availableAt: new Date(Date.now() + Math.min(60, 2 ** Math.min(row.attempts + 1, 6)) * 60_000), lastError: message } });
+      await prisma.subscriptionEmailOutbox.update({ where: { id: row.id }, data: { status: "pending", claimedAt: null, availableAt: new Date(Date.now() + Math.min(60, 2 ** Math.min(row.attempts + 1, 6)) * 60_000), lastError: message } });
     }
   }
   return { sent, attempted: rows.length };

@@ -39,6 +39,8 @@ const GOLD = "#f5b041";
 
 const AppHeader = () => {
   const { user } = useSelector((state) => state.auth);
+  console.log("user :",user);
+  
   const screens = useBreakpoint();
   const navigate = useNavigate();
   const location = useLocation();

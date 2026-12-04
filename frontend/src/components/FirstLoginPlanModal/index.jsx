@@ -56,7 +56,7 @@ export default function FirstLoginPlanModal() {
     <Modal open={open} onCancel={close} footer={null} width={1360} centered destroyOnClose closeIcon={<CloseOutlined />} className="first-login-plan-modal">
       <div style={{ textAlign: "center", padding: "8px 0 18px" }}>
         <Title level={2} style={{ margin: 0, color: "#24243a", fontFamily: "Georgia, serif" }}>Welcome to SupportMi! 🎉</Title>
-        <Paragraph style={{ maxWidth: 760, margin: "14px auto 18px", color: "#596178", fontSize: 16 }}>Your account is active with a <b>{plans.find((plan) => plan.code === "BASIC")?.trialDays ?? 30}-day free Basic trial.</b> Choose a plan to continue with the SupportMi tools and limits configured for your organization.</Paragraph>
+        <Paragraph style={{ maxWidth: 760, margin: "14px auto 18px", color: "#596178", fontSize: 16 }}>Welcome to SupportMi. Review the plans below and choose the option that best fits your organization.</Paragraph>
         <Segmented value={interval} onChange={setInterval} options={[{ label: "Monthly Billing", value: "monthly" }, { label: <span>Annual Billing <Tag color="green" bordered={false}>Save 5%</Tag></span>, value: "yearly" }]} />
       </div>
       <div className="first-login-plan-grid">
@@ -70,12 +70,12 @@ export default function FirstLoginPlanModal() {
             <Text type="secondary">{plan.description || "SupportMi workspace plan with configurable limits and features"}</Text>
             <div className="first-login-price">{priceFor(plan, interval)}{priceFor(plan, interval) !== "Contact us" && <small> / {interval === "yearly" ? "year" : "month"}</small>}</div>
             <Text type="secondary" className="first-login-tax">+ applicable taxes</Text>
-            <div className="first-login-features">{features.map((feature, featureIndex) => <div key={feature}><CheckOutlined /> <span>{feature}</span></div>)}</div>
+            <div className="first-login-features">{features.map((feature) => <div key={feature}><CheckOutlined /> <span>{feature}</span></div>)}</div>
             <Button block size="large" type={isBusiness ? "primary" : "default"} onClick={() => goToBilling(code)} icon={code === "ENTERPRISE" ? <TeamOutlined /> : <ArrowRightOutlined />} iconPosition="end">{code === "ENTERPRISE" ? "Upgrade to Enterprise" : `Upgrade to ${plan.name}`}</Button>
           </div>;
         })}
       </div>
-      <div className="first-login-plan-footer"><SafetyCertificateOutlined /> Your {plans.find((plan) => plan.code === "BASIC")?.trialDays ?? 30}-day Basic trial is active. Upgrading to a paid plan begins immediate subscription billing.<Button type="link" onClick={close}>Continue with Free Basic Trial <ArrowRightOutlined /></Button></div>
+      <div className="first-login-plan-footer"><SafetyCertificateOutlined /> Plan availability and billing depend on your organization’s current subscription. <Button type="link" onClick={close}>Continue <ArrowRightOutlined /></Button></div>
     </Modal>
   );
 }

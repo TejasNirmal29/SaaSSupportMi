@@ -322,10 +322,12 @@ model SubscriptionEmailOutbox {
   availableAt    DateTime     @default(now())
   sentAt         DateTime?
   lastError      String?
+  claimedAt      DateTime?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
   @@index([status, availableAt])
+  @@index([status, claimedAt])
   @@map("subscription_email_outbox")
 }
 
@@ -1064,6 +1066,8 @@ model Notification {
   recipient   User   @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
 
   ticketEscalation TicketEscalation?
+
+  @@unique([type, entityType, entityId, recipientId])
 
   @@index([organizationId])
   @@index([recipientId, isRead])

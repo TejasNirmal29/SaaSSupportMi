@@ -234,6 +234,7 @@ export const SubscriptionEmailOutboxScalarFieldEnum = {
   availableAt: 'availableAt',
   sentAt: 'sentAt',
   lastError: 'lastError',
+  claimedAt: 'claimedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

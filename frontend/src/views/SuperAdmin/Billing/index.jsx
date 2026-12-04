@@ -256,10 +256,6 @@ export default function BillingPage() {
   const isLocalTrialEnded = isLocalBasicTrial && !isCurrentTrial;
   const isComplimentaryPlan = current?.paymentMethod === "complimentary" || !current?.razorpaySubscriptionId;
   const needsNewCheckout = isComplimentaryPlan || isLocalTrialEnded;
-  const currentPlanSortOrder =
-    current?.plan?.sortOrder ?? billing?.assignedPlan?.sortOrder;
-  const currentPlanId = current?.plan?.id ?? billing?.assignedPlan?.id;
-  const hasCurrentPlanRank = Number.isFinite(Number(currentPlanSortOrder));
   const upgradePlans = plans;
   const authenticatedFutureStart =
     current?.status === "authenticated" &&
