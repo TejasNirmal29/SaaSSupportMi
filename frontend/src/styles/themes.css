@@ -165,7 +165,7 @@
 }
 
 .app-container--home .home-search-input {
-  width: min(100%, 448px);
+  width: min(100%, 880px);
   height: 46px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12) !important;
@@ -210,6 +210,7 @@
 
 .app-container--home .home-menu-card {
   min-height: 152px;
+  /* width: ; */
   overflow: hidden;
   background: rgba(255, 255, 255, 0.11) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;

@@ -19,6 +19,10 @@ export interface IAuthUserWithPassword {
   createdAt: Date;
   updatedAt: Date;
   passwordHash: string;
+  organization?: {
+    name: string;
+  } | null;
+
   orgRole?: {
     id: string;
     name: string;
