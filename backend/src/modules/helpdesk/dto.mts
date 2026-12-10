@@ -16,6 +16,11 @@ export const UpdateTicketSettingsDto = z.object({
     .optional(),
   escalationTechHours: z.number().positive().optional(),
   escalationAdminHours: z.number().positive().optional(),
+  externalVendor: z.object({
+    enabled: z.boolean().optional(),
+    requireBranchHeadApproval: z.boolean().optional(),
+    accessValidityDays: z.number().int().min(1).max(90).optional(),
+  }).optional(),
 });
 export type UpdateTicketSettingsDtoType = z.infer<typeof UpdateTicketSettingsDto>;
 

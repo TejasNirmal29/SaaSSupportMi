@@ -5,6 +5,7 @@ import { requireOrganizationId } from "@/lib/planLimits.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import {
   parseTicketOrgSettings,
+  parseExternalVendorSettings,
   resolveTicketSettingsWithDefaults,
   type TicketOrgSettings,
 } from "@/lib/ticket-settings.mts";
@@ -148,6 +149,12 @@ class HelpdeskService {
         slaHours: {
           ...existing.slaHours,
           ...dto.slaHours,
+        },
+      }),
+      ...(dto.externalVendor !== undefined && {
+        externalVendor: {
+          ...parseExternalVendorSettings({ tickets: existing }),
+          ...dto.externalVendor,
         },
       }),
     };

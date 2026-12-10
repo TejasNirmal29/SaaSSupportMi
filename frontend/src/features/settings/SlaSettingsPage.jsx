@@ -10,7 +10,7 @@ export default function SlaSettingsPage() {
 
   return (
     <AppLayout>
-      <PageShell title="SLA settings" subtitle="Resolution targets and escalation rules" backPath="/super-admin/settings">
+      <PageShell title="Ticket settings" subtitle="Resolution targets, escalation rules, and external vendor access" backPath="/super-admin/settings">
         <HelpdeskSlaTab canEdit={canEdit} />
       </PageShell>
     </AppLayout>

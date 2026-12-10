@@ -79,7 +79,19 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
     onRefresh?.();
   };
 
-  if (!ticket || !evEnabled) return null;
+  if (!ticket) return null;
+  if (!evEnabled) {
+    return (
+      <Card>
+        <Alert
+          type="warning"
+          showIcon
+          message="External vendor workflow is disabled for this organization"
+          description="An organization admin can enable vendor assignments under Settings → Ticket settings."
+        />
+      </Card>
+    );
+  }
 
   const activeAssignment = (details?.vendorAssignments || []).find((a) => a.isActive);
   const activeRecipients = activeAssignment?.recipientEmails || [];
