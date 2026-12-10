@@ -362,7 +362,7 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
                         ticketId: ticket.id,
                         recipientEmail: selectedRecipient,
                       }).unwrap();
-                      const accessUrl = response?.data?.data?.accessUrl;
+                      const accessUrl = response?.data?.accessUrl;
                       if (!accessUrl) throw new Error("The secure link was not returned");
                       setCopyLinkUrl(accessUrl);
                       setCopyLinkModalOpen(true);
