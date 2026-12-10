@@ -131,13 +131,13 @@ export default function EmployeeTicketView() {
       ),
       icon: <EnvironmentOutlined />,
     },
-    canUpdate && {
+    !isResolved && canUpdate && {
       key: "partial",
       label: "Mark Partial Done",
       icon: <SyncOutlined />,
       onClick: () => setPartialModal(true),
     },
-    canClose && {
+    !isResolved && canClose && {
       key: "close",
       label: "Close Ticket",
       danger: true,
@@ -195,10 +195,9 @@ export default function EmployeeTicketView() {
         }
         backPath="/agent/tickets"
         extra={
-          !isResolved &&
-          (isMobile ? (
+          actionItems.length > 0 && (isMobile ? (
             <Dropdown menu={{ items: actionItems }} trigger={["click"]}>
-              <Button icon={<MoreOutlined />} style={{ borderRadius: 8 }}>
+              <Button aria-label="Ticket actions" icon={<MoreOutlined />} style={{ borderRadius: 8 }}>
                 Actions
               </Button>
             </Dropdown>
@@ -206,6 +205,7 @@ export default function EmployeeTicketView() {
             <Flex gap={8} wrap="wrap" justify="flex-end">
               {mapUrl && (
                 <Button
+                  size="middle"
                   icon={<EnvironmentOutlined />}
                   href={mapUrl}
                   target="_blank"
@@ -216,8 +216,9 @@ export default function EmployeeTicketView() {
                 </Button>
               )}
 
-              {canUpdate && (
+              {!isResolved && canUpdate && (
                 <Button
+                  size="middle"
                   icon={<SyncOutlined />}
                   onClick={() => setPartialModal(true)}
                   style={{ borderRadius: 8, borderColor: CYAN, color: CYAN }}
@@ -225,8 +226,9 @@ export default function EmployeeTicketView() {
                   Partial
                 </Button>
               )}
-              {canClose && (
+              {!isResolved && canClose && (
                 <Button
+                  size="middle"
                   danger
                   type="primary"
                   icon={<CheckCircleOutlined />}

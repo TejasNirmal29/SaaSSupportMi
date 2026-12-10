@@ -690,7 +690,7 @@ export default function TicketListPage({ variant = "admin" }) {
           : "Failed to load tickets"
       }
       extra={
-        <Space>
+        <Flex wrap="wrap" gap={8} align="center" justify="flex-end">
           {isAdmin ? (
             <Suspense fallback={null}>
               <TicketsExportButton filters={params} />
@@ -704,7 +704,7 @@ export default function TicketListPage({ variant = "admin" }) {
           >
             New Ticket
           </Button>
-        </Space>
+        </Flex>
       }
       filters={
         <Flex vertical gap={12} style={{ width: "100%" }}>
@@ -789,7 +789,7 @@ export default function TicketListPage({ variant = "admin" }) {
               placeholder="Search by ticket no, customer..."
               prefix={<SearchOutlined />}
               allowClear
-              style={{ width: 320, borderRadius: 8 }}
+              style={{ width: "min(100%, 360px)", flex: "1 1 280px", borderRadius: 8 }}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);

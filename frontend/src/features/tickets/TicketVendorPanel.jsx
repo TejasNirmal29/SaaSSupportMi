@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Descriptions,
+  Flex,
   Form,
   Input,
   Modal,
@@ -219,15 +220,15 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
   return (
     <Card
       title={
-        <Space>
+        <Flex wrap="wrap" gap={8} align="center" justify="flex-start">
           <ShopOutlined />
           <span>External Vendor Fulfillment</span>
           {details?.fulfillmentType && <Tag color="blue">{details.fulfillmentType}</Tag>}
           {details?.vendorWorkStatus && <Tag color="gold">{details.vendorWorkStatus}</Tag>}
-        </Space>
+        </Flex>
       }
       extra={
-        <Space>
+        <Flex wrap="wrap" gap={8} justify="flex-end">
           {ticket.status !== "CLOSED" && (
             <>
               <Button size="small" onClick={() => setConvertOpen(true)}>
@@ -243,7 +244,7 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
               Reopen Ticket
             </Button>
           )}
-        </Space>
+        </Flex>
       }
       style={{ marginTop: 16 }}
     >
@@ -280,7 +281,7 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
               <Paragraph style={{ marginBottom: 8 }}>
                 <Text strong>Resolution:</Text> {pendingSubmission.resolutionSummary}
               </Paragraph>
-              <Space wrap>
+              <Flex wrap gap={8}>
                 <Button
                   size="small"
                   type="primary"
@@ -306,7 +307,7 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
                 >
                   Request Additional Evidence
                 </Button>
-              </Space>
+              </Flex>
             </div>
           }
         />
@@ -321,94 +322,97 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
             {activeGrant?.expiresAt ? new Date(activeGrant.expiresAt).toLocaleString() : "N/A"}
           </Descriptions.Item>
           <Descriptions.Item label="Actions" span={2}>
-            <Space wrap>
+            <Flex vertical gap={8} style={{ width: "100%" }}>
               <Select
                 aria-label="Vendor link recipient"
                 size="small"
-                style={{ minWidth: 230 }}
+                style={{ width: "min(100%, 340px)" }}
                 value={selectedRecipient}
                 placeholder="Choose an approved recipient"
                 options={activeRecipients.map((email) => ({ value: email, label: email }))}
                 onChange={setSelectedRecipientEmail}
               />
-              <Button
-                size="small"
-                icon={<MailOutlined />}
-                loading={resending}
-                onClick={async () => {
-                  try {
-                    await resendLink({ ticketId: ticket.id, recipientEmail: selectedRecipient }).unwrap();
-                    message.success(`Secure link emailed to ${selectedRecipient}`);
-                    refreshAll();
-                  } catch (error) {
-                    message.error(error?.data?.message || "Could not email the secure link");
-                  }
-                }}
-                disabled={!selectedRecipient}
-              >
-                Email Link
-              </Button>
-              <Button
-                size="small"
-                icon={<CopyOutlined />}
-                loading={copying}
-                disabled={!selectedRecipient}
-                onClick={async () => {
-                  try {
-                    const response = await copyVendorLink({
-                      ticketId: ticket.id,
-                      recipientEmail: selectedRecipient,
-                    }).unwrap();
-                    const accessUrl = response?.data?.data?.accessUrl;
-                    if (!accessUrl) throw new Error("The secure link was not returned");
-                    setCopyLinkUrl(accessUrl);
-                    setCopyLinkModalOpen(true);
-                    try {
-                      await navigator.clipboard.writeText(accessUrl);
-                      message.success("Secure link copied. Share it only with the selected recipient.");
-                    } catch {
-                      message.info("The secure link is ready. Copy it from the dialog.");
-                    }
-                    refreshAll();
-                  } catch (error) {
-                    message.error(error?.data?.message || error?.message || "Could not create the secure link");
-                  }
-                }}
-              >
-                Copy Link
-              </Button>
-              {activeRecipients.length > 1 && (
+              <Flex wrap gap={8}>
                 <Button
                   size="small"
-                  icon={<RedoOutlined />}
+                  icon={<MailOutlined />}
                   loading={resending}
                   onClick={async () => {
                     try {
-                      await resendLink({ ticketId: ticket.id }).unwrap();
-                      message.success("Secure links emailed to all approved recipients");
+                      await resendLink({ ticketId: ticket.id, recipientEmail: selectedRecipient }).unwrap();
+                      message.success(`Secure link emailed to ${selectedRecipient}`);
                       refreshAll();
                     } catch (error) {
-                      message.error(error?.data?.message || "Could not resend secure links");
+                      message.error(error?.data?.message || "Could not email the secure link");
+                    }
+                  }}
+                  disabled={!selectedRecipient}
+                >
+                  Email Link
+                </Button>
+                <Button
+                  type="primary"
+                  size="small"
+                  icon={<CopyOutlined />}
+                  loading={copying}
+                  disabled={!selectedRecipient}
+                  onClick={async () => {
+                    try {
+                      const response = await copyVendorLink({
+                        ticketId: ticket.id,
+                        recipientEmail: selectedRecipient,
+                      }).unwrap();
+                      const accessUrl = response?.data?.data?.accessUrl;
+                      if (!accessUrl) throw new Error("The secure link was not returned");
+                      setCopyLinkUrl(accessUrl);
+                      setCopyLinkModalOpen(true);
+                      try {
+                        await navigator.clipboard.writeText(accessUrl);
+                        message.success("Secure link copied. Share it only with the selected recipient.");
+                      } catch {
+                        message.info("The secure link is ready. Copy it from the dialog.");
+                      }
+                      refreshAll();
+                    } catch (error) {
+                      message.error(error?.data?.message || error?.message || "Could not create the secure link");
                     }
                   }}
                 >
-                  Resend to All
+                  Copy Link
                 </Button>
-              )}
-              <Button
-                size="small"
-                danger
-                icon={<StopOutlined />}
-                loading={revoking}
-                onClick={async () => {
-                  await revokeAccess({ ticketId: ticket.id, reason: "Revoked from ticket detail" }).unwrap();
-                  message.success("Vendor access revoked");
-                  refreshAll();
-                }}
-              >
-                Revoke Access
-              </Button>
-            </Space>
+                {activeRecipients.length > 1 && (
+                  <Button
+                    size="small"
+                    icon={<RedoOutlined />}
+                    loading={resending}
+                    onClick={async () => {
+                      try {
+                        await resendLink({ ticketId: ticket.id }).unwrap();
+                        message.success("Secure links emailed to all approved recipients");
+                        refreshAll();
+                      } catch (error) {
+                        message.error(error?.data?.message || "Could not resend secure links");
+                      }
+                    }}
+                  >
+                    Resend to All
+                  </Button>
+                )}
+                <Button
+                  size="small"
+                  danger
+                  icon={<StopOutlined />}
+                  loading={revoking}
+                  onClick={async () => {
+                    await revokeAccess({ ticketId: ticket.id, reason: "Revoked from ticket detail" }).unwrap();
+                    message.success("Vendor access revoked");
+                    refreshAll();
+                  }}
+                >
+                  Revoke Access
+                </Button>
+              </Flex>
+            </Flex>
           </Descriptions.Item>
         </Descriptions>
       ) : (
