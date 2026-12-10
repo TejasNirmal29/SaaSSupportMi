@@ -16,6 +16,10 @@ const anonymousRateLimit = positiveLimit(
   process.env.RATE_LIMIT_MAX,
   DEFAULT_RATE_LIMIT_MAX,
 );
+const vendorAccessRateLimit = positiveLimit(
+  process.env.VENDOR_ACCESS_RATE_LIMIT_MAX,
+  60,
+);
 const authenticatedRateLimit = positiveLimit(
   process.env.AUTHENTICATED_RATE_LIMIT_MAX,
   anonymousRateLimit,
@@ -108,5 +112,20 @@ export const publicTrackRateLimiter = rateLimit({
   message: {
     success: false,
     message: "Too many tracking requests, please try again later.",
+  },
+});
+
+/** Token checks for external vendor links get a separate, higher allowance.
+ * OTP requests and verification remain on the stricter auth limiter.
+ */
+export const vendorAccessRateLimiter = rateLimit({
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  max: vendorAccessRateLimit,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    code: "TOO_MANY_REQUESTS",
+    message: "Too many secure link checks. Please try again later.",
   },
 });

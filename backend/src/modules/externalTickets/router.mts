@@ -2,7 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import path from "node:path";
 import fs from "node:fs";
 import asyncHandler from "@/lib/asyncHandler.mts";
-import { authRateLimiter, publicTrackRateLimiter } from "@/middlewares/rate-limit.middleware.mts";
+import { authRateLimiter, vendorAccessRateLimiter } from "@/middlewares/rate-limit.middleware.mts";
 import { externalTicketService, VENDOR_SESSION_COOKIE } from "./service.mts";
 import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
@@ -35,7 +35,7 @@ const requireVendorSession = asyncHandler(async (req: Request, _res: Response, n
 
 router.get(
   "/access",
-  publicTrackRateLimiter,
+  vendorAccessRateLimiter,
   asyncHandler(async (req: Request, res: Response) => {
     const token = String(req.query.token ?? "");
     const data = await externalTicketService.checkAccessToken(token);

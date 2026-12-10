@@ -34,8 +34,10 @@ import { message } from "@components/NotificationProvider";
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
+const EXTERNAL_TICKET_API_BASE = "/api/v1/external-tickets";
+
 const api = axios.create({
-  baseURL: "/api/external-tickets",
+  baseURL: EXTERNAL_TICKET_API_BASE,
   withCredentials: true,
 });
 
@@ -71,7 +73,9 @@ export default function ExternalTicketAccessPage() {
   const loadTicket = useCallback(async () => {
     try {
       const res = await api.get("/ticket");
-      setTicket(res.data?.data ?? null);
+      const ticketData = res.data?.success === true ? res.data?.data : null;
+      if (!ticketData) return false;
+      setTicket(ticketData);
       setPhase("READY");
       return true;
     } catch {
@@ -361,7 +365,7 @@ export default function ExternalTicketAccessPage() {
             <Card title="Evidence & Attachments">
               <Upload
                 name="file"
-                action="/api/external-tickets/ticket/attachments"
+                action={`${EXTERNAL_TICKET_API_BASE}/ticket/attachments`}
                 withCredentials
                 accept="image/*,.pdf"
                 showUploadList={false}
@@ -385,7 +389,7 @@ export default function ExternalTicketAccessPage() {
                     actions={[
                       <a
                         key="dl"
-                        href={`/api/external-tickets/ticket/attachments/${att.id}`}
+                        href={`${EXTERNAL_TICKET_API_BASE}/ticket/attachments/${encodeURIComponent(att.id)}`}
                         target="_blank"
                         rel="noreferrer"
                       >
