@@ -687,7 +687,6 @@ class AuthService {
   /** Fresh session context — plan/features/permissions from DB (not stale JWT). */
   async getSession(actor: JWTPayload) {
     const user = await authRepository.findUserById(actor.id);
-    // console.log(user?.organization)
 
     if (!user?.isActive) throw new AppError("Account is deactivated", 403);
 

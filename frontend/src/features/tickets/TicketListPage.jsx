@@ -142,6 +142,9 @@ export default function TicketListPage({ variant = "admin" }) {
   const [statusFilter, setStatusFilter] = useState(undefined);
   const [priorityFilter, setPriorityFilter] = useState(undefined);
   const [channelFilter, setChannelFilter] = useState(undefined);
+  const [fulfillmentFilter, setFulfillmentFilter] = useState(undefined);
+  const [approvalFilter, setApprovalFilter] = useState(undefined);
+  const [pendingClosureFilter, setPendingClosureFilter] = useState(undefined);
   const [categoryFilter, setCategoryFilter] = useState(undefined);
   const [presetFilter, setPresetFilter] = useState(undefined);
   const [activeViewId, setActiveViewId] = useState(null);
@@ -178,6 +181,9 @@ export default function TicketListPage({ variant = "admin" }) {
       status: statusFilter,
       priority: priorityFilter,
       channel: channelFilter,
+      fulfillmentType: fulfillmentFilter,
+      approvalStatus: approvalFilter,
+      pendingClosureValidation: pendingClosureFilter,
       categoryId: categoryFilter,
       preset: presetFilter,
       branchId:
@@ -198,6 +204,9 @@ export default function TicketListPage({ variant = "admin" }) {
       statusFilter,
       priorityFilter,
       channelFilter,
+      fulfillmentFilter,
+      approvalFilter,
+      pendingClosureFilter,
       categoryFilter,
       presetFilter,
       dateRange,
@@ -226,6 +235,9 @@ export default function TicketListPage({ variant = "admin" }) {
       setStatusFilter(f.status || undefined);
       setPriorityFilter(f.priority || undefined);
       setChannelFilter(f.channel || undefined);
+      setFulfillmentFilter(f.fulfillmentType || undefined);
+      setApprovalFilter(f.approvalStatus || undefined);
+      setPendingClosureFilter(f.pendingClosureValidation || undefined);
       setCategoryFilter(f.categoryId || undefined);
       setSearch(f.search ?? "");
       if (f.fromDate && f.toDate) {
@@ -278,6 +290,9 @@ export default function TicketListPage({ variant = "admin" }) {
     setStatusFilter(undefined);
     setPriorityFilter(undefined);
     setChannelFilter(undefined);
+    setFulfillmentFilter(undefined);
+    setApprovalFilter(undefined);
+    setPendingClosureFilter(undefined);
     setCategoryFilter(undefined);
     setPresetFilter(undefined);
     setActiveViewId(null);
@@ -290,6 +305,9 @@ export default function TicketListPage({ variant = "admin" }) {
     statusFilter ||
     priorityFilter ||
     channelFilter ||
+    fulfillmentFilter ||
+    approvalFilter ||
+    pendingClosureFilter ||
     categoryFilter ||
     presetFilter;
 
@@ -299,6 +317,9 @@ export default function TicketListPage({ variant = "admin" }) {
       statusFilter,
       priorityFilter,
       channelFilter,
+      fulfillmentFilter,
+      approvalFilter,
+      pendingClosureFilter,
       categoryFilter,
       debouncedSearch,
       dateRange,
@@ -316,6 +337,9 @@ export default function TicketListPage({ variant = "admin" }) {
           statusFilter,
           priorityFilter,
           channelFilter,
+          fulfillmentFilter,
+          approvalFilter,
+          pendingClosureFilter,
           categoryFilter,
           debouncedSearch,
           dateRange,
@@ -423,8 +447,17 @@ export default function TicketListPage({ variant = "admin" }) {
         dataIndex: "channel",
         width: 120,
         ...getColumnFilterProps("Channel", "select", CHANNEL_FILTER_OPTIONS),
-        filteredValue: channelFilter ? [channelFilter] : null,
-        render: (channel) => <TicketChannelTag channel={channel} />,
+        filteredValue:
+          channelFilter === "VENDOR" || fulfillmentFilter === "EXTERNAL_VENDOR"
+            ? ["VENDOR"]
+            : channelFilter
+              ? [channelFilter]
+              : null,
+        render: (channel, row) => (
+          <TicketChannelTag
+            channel={row.fulfillmentType === "EXTERNAL_VENDOR" ? "VENDOR" : channel}
+          />
+        ),
       },
       {
         title: "Requester",
@@ -606,6 +639,7 @@ export default function TicketListPage({ variant = "admin" }) {
       priorityFilter,
       channelFilter,
       categoryFilter,
+      fulfillmentFilter,
       dateRange,
       hasSla,
     ],
@@ -621,7 +655,11 @@ export default function TicketListPage({ variant = "admin" }) {
 
     setStatusFilter(filters.status?.[0]);
     setPriorityFilter(filters.priority?.[0]);
-    setChannelFilter(filters.channel?.[0]);
+    const selectedChannel = filters.channel?.[0];
+    setChannelFilter(selectedChannel);
+    setFulfillmentFilter(
+      selectedChannel === "VENDOR" ? "EXTERNAL_VENDOR" : undefined,
+    );
     if (isAdmin) {
       setCategoryFilter(filters.categoryId?.[0]);
     }
@@ -670,6 +708,82 @@ export default function TicketListPage({ variant = "admin" }) {
       }
       filters={
         <Flex vertical gap={12} style={{ width: "100%" }}>
+          <Flex justify="space-between" align="center" wrap="wrap" gap={8}>
+            <Space wrap>
+              <Button
+                type={!channelFilter && !fulfillmentFilter ? "primary" : "default"}
+                size="small"
+                onClick={() => {
+                  setActiveViewId(null);
+                  setChannelFilter(undefined);
+                  setFulfillmentFilter(undefined);
+                  setPage(1);
+                }}
+              >
+                All Tickets
+              </Button>
+              <Button
+                type={channelFilter === "INTERNAL" && fulfillmentFilter === "INTERNAL_TEAM" ? "primary" : "default"}
+                size="small"
+                onClick={() => {
+                  setActiveViewId(null);
+                  setChannelFilter("INTERNAL");
+                  setFulfillmentFilter("INTERNAL_TEAM");
+                  setPage(1);
+                }}
+              >
+                Internal Tickets
+              </Button>
+              <Button
+                type={channelFilter === "EXTERNAL" && !fulfillmentFilter ? "primary" : "default"}
+                size="small"
+                onClick={() => {
+                  setActiveViewId(null);
+                  setChannelFilter("EXTERNAL");
+                  setFulfillmentFilter(undefined);
+                  setPage(1);
+                }}
+              >
+                Customer Tickets
+              </Button>
+              <Button
+                type={channelFilter === "VENDOR" || fulfillmentFilter === "EXTERNAL_VENDOR" ? "primary" : "default"}
+                size="small"
+                onClick={() => {
+                  setActiveViewId(null);
+                  setChannelFilter("VENDOR");
+                  setFulfillmentFilter("EXTERNAL_VENDOR");
+                  setPage(1);
+                }}
+              >
+                Vendor Tickets
+              </Button>
+            </Space>
+            <Space wrap>
+              <Button
+                size="small"
+                type={approvalFilter === "PENDING_APPROVAL" ? "primary" : "default"}
+                onClick={() => {
+                  setActiveViewId(null);
+                  setApprovalFilter(approvalFilter === "PENDING_APPROVAL" ? undefined : "PENDING_APPROVAL");
+                  setPage(1);
+                }}
+              >
+                Pending Approvals
+              </Button>
+              <Button
+                size="small"
+                type={pendingClosureFilter ? "primary" : "default"}
+                onClick={() => {
+                  setActiveViewId(null);
+                  setPendingClosureFilter(pendingClosureFilter ? undefined : true);
+                  setPage(1);
+                }}
+              >
+                Pending Closure Validation
+              </Button>
+            </Space>
+          </Flex>
           <Flex justify="space-between" align="center" wrap="wrap" gap={12}>
             <Input
               placeholder="Search by ticket no, customer..."

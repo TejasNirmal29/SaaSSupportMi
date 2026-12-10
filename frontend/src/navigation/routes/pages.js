@@ -11,6 +11,11 @@ const pagesRoutes = [
     component: lazy(() => import("@views/TrackTicket")),
     protected: false,
   },
+  {
+    path: "/external-ticket/access",
+    component: lazy(() => import("@views/ExternalTicket")),
+    protected: false,
+  },
 ];
 
 export default pagesRoutes;

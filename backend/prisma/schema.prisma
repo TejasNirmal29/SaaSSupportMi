@@ -129,11 +129,39 @@ enum NotificationType {
   USER_ASSIGNED
   ENTERPRISE_QUOTE_REQUEST
   SUBSCRIPTION_EXPIRING
+  VENDOR_APPROVAL_REQUESTED
+  VENDOR_APPROVAL_DECIDED
+  VENDOR_ASSIGNED
+  VENDOR_STATUS_UPDATED
+  VENDOR_COMPLETION_SUBMITTED
+  VENDOR_COMPLETION_REJECTED
 }
 
 enum ActorType {
   USER
   CUSTOMER
+  EXTERNAL_VENDOR
+}
+
+enum TicketFulfillmentType {
+  INTERNAL_TEAM
+  EXTERNAL_VENDOR
+}
+
+enum VendorWorkStatus {
+  ASSIGNED
+  ACCEPTED
+  IN_PROGRESS
+  PARTIALLY_COMPLETED
+  ON_HOLD
+  COMPLETED_PENDING_CLOSURE
+}
+
+enum TicketApprovalStatus {
+  NONE
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
 }
 
 // ─── SaaS Plans ───────────────────────────────────────────────────────────────
@@ -824,6 +852,8 @@ model HelpArticle {
 model Ticket {
   id       String         @id @default(cuid())
   ticketNo String
+  createRequestKey String?
+  createRequestHash String?
   channel  TicketChannel  @default(INTERNAL)
   status   TicketStatus   @default(OPEN)
   priority TicketPriority @default(MEDIUM)
@@ -880,6 +910,11 @@ model Ticket {
   restoredByUserId String?
   restoredByUser   User?     @relation("TicketRestoredBy", fields: [restoredByUserId], references: [id], onDelete: SetNull)
 
+  fulfillmentType          TicketFulfillmentType @default(INTERNAL_TEAM)
+  vendorWorkStatus         VendorWorkStatus?
+  approvalStatus           TicketApprovalStatus  @default(NONE)
+  pendingClosureValidation Boolean               @default(false)
+
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   closedAt  DateTime?
@@ -890,8 +925,13 @@ model Ticket {
   comments          TicketComment[]
   attachments       TicketAttachment[]
   auditLogs         AuditLog[]
+  vendorAssignments TicketVendorAssignment[]
+  approvals         TicketApproval[]
+  accessGrants      VendorAccessGrant[]
+  resolutionSubmissions TicketResolutionSubmission[]
 
   @@unique([organizationId, ticketNo])
+  @@unique([organizationId, createRequestKey])
   @@index([organizationId])
   @@index([status])
   @@index([assigneeId])
@@ -914,9 +954,11 @@ model TicketComment {
   body       String
   isInternal Boolean  @default(false)
   authorId   String?
-  author     User?    @relation("TicketCommentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  author     User?     @relation("TicketCommentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   authorName String
-  createdAt  DateTime @default(now())
+  authorType ActorType @default(USER)
+  authorEmail String?
+  createdAt  DateTime  @default(now())
 
   @@index([ticketId])
   @@index([ticketId, createdAt(sort: Asc)])
@@ -930,9 +972,13 @@ model TicketAttachment {
   fileName     String
   fileUrl      String
   mimeType     String?
-  uploadedById String
-  uploadedBy   User     @relation("TicketAttachmentUploader", fields: [uploadedById], references: [id], onDelete: Cascade)
-  createdAt    DateTime @default(now())
+  uploadedById          String?
+  uploadedBy            User?    @relation("TicketAttachmentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedByVendorEmail String?
+  vendorAssignmentId    String?
+  attachmentType        String?
+  isVendorVisible       Boolean  @default(false)
+  createdAt             DateTime @default(now())
 
   @@index([ticketId])
   @@map("ticket_attachments")
@@ -1073,4 +1119,216 @@ model Notification {
   @@index([recipientId, isRead])
   @@index([createdAt])
   @@map("notifications")
+}
+
+// ─── External Vendor Ticket Management ───────────────────────────────────────
+
+model Vendor {
+  id                String   @id @default(cuid())
+  organizationId    String
+  name              String
+  code              String
+  contactPerson     String
+  email             String
+  additionalEmails  String[] @default([])
+  phone             String?
+  address           String?
+  serviceCategories String[] @default([])
+  remarks           String?
+  isActive          Boolean  @default(true)
+  createdByUserId   String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  contacts          VendorContact[]
+  ticketAssignments TicketVendorAssignment[]
+  approvals         TicketApproval[]
+  accessGrants      VendorAccessGrant[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, isActive])
+  @@map("vendors")
+}
+
+model VendorContact {
+  id        String   @id @default(cuid())
+  vendorId  String
+  vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  phone     String?
+  isPrimary Boolean  @default(false)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([vendorId, email])
+  @@index([vendorId, isActive])
+  @@map("vendor_contacts")
+}
+
+// Historical vendor branch settings are kept for audit continuity only.
+// Runtime vendor availability is organization-wide and does not read this model.
+model VendorBranchAccessArchive {
+  id        String   @id(map: "vendor_branch_access_pkey") @default(cuid())
+  vendorId  String
+  branchId  String
+  createdAt DateTime @default(now())
+
+  @@unique([vendorId, branchId], map: "vendor_branch_access_vendorId_branchId_key")
+  @@index([branchId], map: "vendor_branch_access_branchId_idx")
+  @@map("vendor_branch_access_legacy")
+}
+
+model TicketVendorAssignment {
+  id                  String           @id @default(cuid())
+  organizationId      String
+  ticketId            String
+  ticket              Ticket           @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  vendorId            String
+  vendor              Vendor           @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  recipientEmails     String[]         @default([])
+  instructions        String?
+  sharedAttachmentIds String[]         @default([])
+  workStatus          VendorWorkStatus @default(ASSIGNED)
+  technicianName      String?
+  estimatedCompletion DateTime?
+  acceptedAt          DateTime?
+  completedAt         DateTime?
+  assignedByUserId    String?
+  assignedAt          DateTime         @default(now())
+  isActive            Boolean          @default(true)
+  revokedAt           DateTime?
+  revokedByUserId     String?
+  revokeReason        String?
+
+  accessGrants VendorAccessGrant[]
+
+  @@index([ticketId, isActive])
+  @@index([organizationId, vendorId, isActive])
+  @@map("ticket_vendor_assignments")
+}
+
+model TicketApproval {
+  id                String               @id @default(cuid())
+  organizationId    String
+  ticketId          String
+  ticket            Ticket               @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  branchId          String
+  vendorId          String
+  vendor            Vendor               @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  recipientEmails   String[]             @default([])
+  instructions      String?
+  sharedAttachmentIds String[]           @default([])
+  requestedByUserId String
+  requestedAt       DateTime             @default(now())
+  status            TicketApprovalStatus @default(PENDING_APPROVAL)
+  decidedByUserId   String?
+  decidedAt         DateTime?
+  decisionRemarks   String?
+
+  @@index([organizationId, status])
+  @@index([ticketId, status])
+  @@map("ticket_approvals")
+}
+
+model VendorAccessGrant {
+  id             String                 @id @default(cuid())
+  organizationId String
+  ticketId       String
+  ticket         Ticket                 @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  vendorId       String
+  vendor         Vendor                 @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  assignmentId   String
+  assignment     TicketVendorAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  recipientEmail String
+  tokenHash      String                 @unique
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  revokeReason   String?
+  lastUsedAt     DateTime?
+  createdAt      DateTime               @default(now())
+
+  sessions      VendorAccessSession[]
+  otpChallenges VendorOtpChallenge[]
+
+  @@index([ticketId, recipientEmail])
+  @@index([assignmentId, revokedAt])
+  @@map("vendor_access_grants")
+}
+
+model VendorAccessSession {
+  id             String            @id @default(cuid())
+  grantId        String
+  grant          VendorAccessGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  sessionHash    String            @unique
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  userAgent      String?
+  ipAddress      String?
+  lastAccessedAt DateTime          @default(now())
+  createdAt      DateTime          @default(now())
+
+  @@index([grantId, revokedAt])
+  @@map("vendor_access_sessions")
+}
+
+model VendorOtpChallenge {
+  id         String            @id @default(cuid())
+  grantId    String
+  grant      VendorAccessGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  email      String
+  otpHash    String
+  expiresAt  DateTime
+  attempts   Int               @default(0)
+  verifiedAt DateTime?
+  createdAt  DateTime          @default(now())
+
+  @@index([grantId, verifiedAt])
+  @@map("vendor_otp_challenges")
+}
+
+model TicketResolutionSubmission {
+  id                  String    @id @default(cuid())
+  organizationId      String
+  ticketId            String
+  ticket              Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  assignmentId        String
+  submittedByEmail    String
+  technicianName      String?
+  resolutionSummary   String
+  workCompleted       String
+  evidenceAttachmentIds String[] @default([])
+  status              String    @default("PENDING_VALIDATION") // PENDING_VALIDATION | APPROVED | REJECTED | MORE_EVIDENCE_REQUESTED
+  reviewedByUserId    String?
+  reviewedAt          DateTime?
+  reviewRemarks       String?
+  createdAt           DateTime  @default(now())
+
+  @@index([ticketId, status])
+  @@map("ticket_resolution_submissions")
+}
+
+model TicketEmailOutbox {
+  id             String    @id @default(cuid())
+  organizationId String
+  ticketId       String?
+  dedupeKey      String    @unique
+  emailType      String
+  recipientEmail String
+  subject        String
+  htmlBody       String
+  status         String    @default("pending") // pending | sending | sent | failed
+  attempts       Int       @default(0)
+  availableAt    DateTime  @default(now())
+  claimedAt      DateTime?
+  sentAt         DateTime?
+  lastError      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, availableAt])
+  @@index([status, claimedAt])
+  @@index([organizationId, ticketId])
+  @@map("ticket_email_outbox")
 }

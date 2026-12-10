@@ -192,7 +192,7 @@ export default function CustomerSearchSelect({
           </Flex>
         ) : searchTerm.length < 2 ? (
           <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>
-            Type at least 4 characters to search
+            Type at least 2 characters to search
           </div>
         ) : (
           <div style={{ padding: "12px 16px", color: "#9ca3af", fontSize: 13 }}>

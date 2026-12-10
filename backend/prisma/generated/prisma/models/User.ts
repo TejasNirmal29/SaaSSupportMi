@@ -1286,10 +1286,12 @@ export type UserCreateNestedOneWithoutTicketAttachmentsInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
-export type UserUpdateOneRequiredWithoutTicketAttachmentsNestedInput = {
+export type UserUpdateOneWithoutTicketAttachmentsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutTicketAttachmentsInput, Prisma.UserUncheckedCreateWithoutTicketAttachmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutTicketAttachmentsInput
   upsert?: Prisma.UserUpsertWithoutTicketAttachmentsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTicketAttachmentsInput, Prisma.UserUpdateWithoutTicketAttachmentsInput>, Prisma.UserUncheckedUpdateWithoutTicketAttachmentsInput>
 }

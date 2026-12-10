@@ -1,12 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { loginAsOrgUser } from "./helpers/auth.js";
 
 test("customer import upload, correct, confirm and show results", async ({ page }) => {
-  await page.addInitScript(() => {
-    sessionStorage.setItem("persist:root", JSON.stringify({
-      auth: JSON.stringify({ token: "isolated-e2e-token", user: { role: "ORG_ADMIN", isSystemAdmin: true, permissions: ["contacts:read", "contacts:write"] } }),
-      _persist: JSON.stringify({ version: -1, rehydrated: true }),
-    }));
-  });
   await page.route("**/customers**", async (route) => {
     if (route.request().resourceType() === "document") return route.continue();
     const url = new URL(route.request().url());
@@ -29,6 +24,7 @@ test("customer import upload, correct, confirm and show results", async ({ page 
       await route.fulfill({ json: { success: true, data: { data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } } } });
     } else await route.continue();
   });
+  await loginAsOrgUser(page);
   await page.goto("/super-admin/customers");
   await page.getByRole("button", { name: "Import Customers" }).click();
   await page.locator('input[type="file"]').setInputFiles({ name: "customers.csv", mimeType: "text/csv", buffer: Buffer.from("Company Name,City,Office Address,Google Maps Link,Contact Person Name,Mobile Number,Email Address\nAsha & Sons,Pune,,,Asha Mehta,bad,asha@example.com") });

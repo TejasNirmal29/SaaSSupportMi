@@ -323,6 +323,15 @@ export interface TechnicianReminderPayload {
 // ══════════════════════════════════════════════════════════════════════════════
 
 class MailService {
+  /** Send already-rendered HTML from durable lifecycle outboxes. */
+  async sendRenderedMail(
+    recipient: string | string[],
+    subject: string,
+    html: string,
+  ): Promise<void> {
+    await sendMail(recipient, subject, html);
+  }
+
   async sendPasswordReset(
     recipient: string,
     name: string,

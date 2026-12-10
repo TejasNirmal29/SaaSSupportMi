@@ -9,6 +9,7 @@ import {
   BankOutlined,
   CloudOutlined,
   SettingOutlined,
+  ShopOutlined,
 } from "@ant-design/icons";
 import Constants from "@constants";
 import { hasPermission, hasPlanFeature, P } from "@helpers/permissions";
@@ -108,6 +109,14 @@ export const NAV_CONFIG = {
         color: "#ef4444",
         featureKey: "sla",
         permissionKey: P.SLA_READ,
+      },
+      {
+        key: "vendors",
+        label: "Vendors",
+        icon: <ShopOutlined />,
+        path: "/super-admin/vendors",
+        color: "#7c3aed",
+        permissionKey: "vendors:read",
       },
       {
         key: "reports",

@@ -40,6 +40,28 @@ export function formatSavedViewFilters(filters = {}) {
   if (filters.channel) {
     parts.push(TICKET_CHANNEL[filters.channel]?.label ?? filters.channel);
   }
+  if (filters.fulfillmentType) {
+    parts.push(
+      filters.fulfillmentType === "EXTERNAL_VENDOR"
+        ? "Vendor fulfillment"
+        : filters.fulfillmentType === "INTERNAL_TEAM"
+          ? "Internal fulfillment"
+          : filters.fulfillmentType,
+    );
+  }
+  if (filters.approvalStatus) {
+    parts.push(
+      filters.approvalStatus === "PENDING_APPROVAL"
+        ? "Pending vendor approval"
+        : `Approval: ${filters.approvalStatus.replace(/_/g, " ").toLowerCase()}`,
+    );
+  }
+  if (filters.pendingClosureValidation) {
+    parts.push("Pending closure validation");
+  }
+  if (filters.categoryId) {
+    parts.push("Category filtered");
+  }
   if (filters.overdue) {
     parts.push("SLA breached");
   }
@@ -63,6 +85,9 @@ export function buildTicketListFilters({
   statusFilter,
   priorityFilter,
   channelFilter,
+  fulfillmentFilter,
+  approvalFilter,
+  pendingClosureFilter,
   categoryFilter,
   debouncedSearch,
   dateRange,
@@ -72,7 +97,11 @@ export function buildTicketListFilters({
     preset: presetFilter,
     status: statusFilter,
     priority: priorityFilter,
-    channel: channelFilter,
+    channel: channelFilter === "VENDOR" ? undefined : channelFilter,
+    fulfillmentType:
+      channelFilter === "VENDOR" ? "EXTERNAL_VENDOR" : fulfillmentFilter,
+    approvalStatus: approvalFilter,
+    pendingClosureValidation: pendingClosureFilter,
     categoryId: categoryFilter,
     search: debouncedSearch || undefined,
     fromDate: dateRange?.[0]

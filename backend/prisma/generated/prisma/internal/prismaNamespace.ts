@@ -420,7 +420,17 @@ export const ModelName = {
   TicketStatusHistory: 'TicketStatusHistory',
   TicketEscalation: 'TicketEscalation',
   AuditLog: 'AuditLog',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  Vendor: 'Vendor',
+  VendorContact: 'VendorContact',
+  VendorBranchAccessArchive: 'VendorBranchAccessArchive',
+  TicketVendorAssignment: 'TicketVendorAssignment',
+  TicketApproval: 'TicketApproval',
+  VendorAccessGrant: 'VendorAccessGrant',
+  VendorAccessSession: 'VendorAccessSession',
+  VendorOtpChallenge: 'VendorOtpChallenge',
+  TicketResolutionSubmission: 'TicketResolutionSubmission',
+  TicketEmailOutbox: 'TicketEmailOutbox'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -436,7 +446,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "customerType" | "customerCategory" | "customer" | "customerImportBatch" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification"
+    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "customerType" | "customerCategory" | "customer" | "customerImportBatch" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "vendor" | "vendorContact" | "vendorBranchAccessArchive" | "ticketVendorAssignment" | "ticketApproval" | "vendorAccessGrant" | "vendorAccessSession" | "vendorOtpChallenge" | "ticketResolutionSubmission" | "ticketEmailOutbox"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3178,6 +3188,746 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Vendor: {
+      payload: Prisma.$VendorPayload<ExtArgs>
+      fields: Prisma.VendorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VendorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VendorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload>
+        }
+        findFirst: {
+          args: Prisma.VendorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VendorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload>
+        }
+        findMany: {
+          args: Prisma.VendorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload>[]
+        }
+        create: {
+          args: Prisma.VendorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload>
+        }
+        createMany: {
+          args: Prisma.VendorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VendorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload>[]
+        }
+        delete: {
+          args: Prisma.VendorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload>
+        }
+        update: {
+          args: Prisma.VendorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload>
+        }
+        deleteMany: {
+          args: Prisma.VendorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VendorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VendorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload>[]
+        }
+        upsert: {
+          args: Prisma.VendorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorPayload>
+        }
+        aggregate: {
+          args: Prisma.VendorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVendor>
+        }
+        groupBy: {
+          args: Prisma.VendorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VendorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorCountAggregateOutputType> | number
+        }
+      }
+    }
+    VendorContact: {
+      payload: Prisma.$VendorContactPayload<ExtArgs>
+      fields: Prisma.VendorContactFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VendorContactFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VendorContactFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload>
+        }
+        findFirst: {
+          args: Prisma.VendorContactFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VendorContactFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload>
+        }
+        findMany: {
+          args: Prisma.VendorContactFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload>[]
+        }
+        create: {
+          args: Prisma.VendorContactCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload>
+        }
+        createMany: {
+          args: Prisma.VendorContactCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VendorContactCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload>[]
+        }
+        delete: {
+          args: Prisma.VendorContactDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload>
+        }
+        update: {
+          args: Prisma.VendorContactUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload>
+        }
+        deleteMany: {
+          args: Prisma.VendorContactDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VendorContactUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VendorContactUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload>[]
+        }
+        upsert: {
+          args: Prisma.VendorContactUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorContactPayload>
+        }
+        aggregate: {
+          args: Prisma.VendorContactAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVendorContact>
+        }
+        groupBy: {
+          args: Prisma.VendorContactGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorContactGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VendorContactCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorContactCountAggregateOutputType> | number
+        }
+      }
+    }
+    VendorBranchAccessArchive: {
+      payload: Prisma.$VendorBranchAccessArchivePayload<ExtArgs>
+      fields: Prisma.VendorBranchAccessArchiveFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VendorBranchAccessArchiveFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VendorBranchAccessArchiveFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload>
+        }
+        findFirst: {
+          args: Prisma.VendorBranchAccessArchiveFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VendorBranchAccessArchiveFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload>
+        }
+        findMany: {
+          args: Prisma.VendorBranchAccessArchiveFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload>[]
+        }
+        create: {
+          args: Prisma.VendorBranchAccessArchiveCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload>
+        }
+        createMany: {
+          args: Prisma.VendorBranchAccessArchiveCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VendorBranchAccessArchiveCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload>[]
+        }
+        delete: {
+          args: Prisma.VendorBranchAccessArchiveDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload>
+        }
+        update: {
+          args: Prisma.VendorBranchAccessArchiveUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload>
+        }
+        deleteMany: {
+          args: Prisma.VendorBranchAccessArchiveDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VendorBranchAccessArchiveUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VendorBranchAccessArchiveUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload>[]
+        }
+        upsert: {
+          args: Prisma.VendorBranchAccessArchiveUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorBranchAccessArchivePayload>
+        }
+        aggregate: {
+          args: Prisma.VendorBranchAccessArchiveAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVendorBranchAccessArchive>
+        }
+        groupBy: {
+          args: Prisma.VendorBranchAccessArchiveGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorBranchAccessArchiveGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VendorBranchAccessArchiveCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorBranchAccessArchiveCountAggregateOutputType> | number
+        }
+      }
+    }
+    TicketVendorAssignment: {
+      payload: Prisma.$TicketVendorAssignmentPayload<ExtArgs>
+      fields: Prisma.TicketVendorAssignmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TicketVendorAssignmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TicketVendorAssignmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload>
+        }
+        findFirst: {
+          args: Prisma.TicketVendorAssignmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TicketVendorAssignmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload>
+        }
+        findMany: {
+          args: Prisma.TicketVendorAssignmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload>[]
+        }
+        create: {
+          args: Prisma.TicketVendorAssignmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload>
+        }
+        createMany: {
+          args: Prisma.TicketVendorAssignmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TicketVendorAssignmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload>[]
+        }
+        delete: {
+          args: Prisma.TicketVendorAssignmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload>
+        }
+        update: {
+          args: Prisma.TicketVendorAssignmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.TicketVendorAssignmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TicketVendorAssignmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TicketVendorAssignmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.TicketVendorAssignmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketVendorAssignmentPayload>
+        }
+        aggregate: {
+          args: Prisma.TicketVendorAssignmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTicketVendorAssignment>
+        }
+        groupBy: {
+          args: Prisma.TicketVendorAssignmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketVendorAssignmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TicketVendorAssignmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketVendorAssignmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    TicketApproval: {
+      payload: Prisma.$TicketApprovalPayload<ExtArgs>
+      fields: Prisma.TicketApprovalFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TicketApprovalFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TicketApprovalFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload>
+        }
+        findFirst: {
+          args: Prisma.TicketApprovalFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TicketApprovalFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload>
+        }
+        findMany: {
+          args: Prisma.TicketApprovalFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload>[]
+        }
+        create: {
+          args: Prisma.TicketApprovalCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload>
+        }
+        createMany: {
+          args: Prisma.TicketApprovalCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TicketApprovalCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload>[]
+        }
+        delete: {
+          args: Prisma.TicketApprovalDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload>
+        }
+        update: {
+          args: Prisma.TicketApprovalUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload>
+        }
+        deleteMany: {
+          args: Prisma.TicketApprovalDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TicketApprovalUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TicketApprovalUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload>[]
+        }
+        upsert: {
+          args: Prisma.TicketApprovalUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketApprovalPayload>
+        }
+        aggregate: {
+          args: Prisma.TicketApprovalAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTicketApproval>
+        }
+        groupBy: {
+          args: Prisma.TicketApprovalGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketApprovalGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TicketApprovalCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketApprovalCountAggregateOutputType> | number
+        }
+      }
+    }
+    VendorAccessGrant: {
+      payload: Prisma.$VendorAccessGrantPayload<ExtArgs>
+      fields: Prisma.VendorAccessGrantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VendorAccessGrantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VendorAccessGrantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload>
+        }
+        findFirst: {
+          args: Prisma.VendorAccessGrantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VendorAccessGrantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload>
+        }
+        findMany: {
+          args: Prisma.VendorAccessGrantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload>[]
+        }
+        create: {
+          args: Prisma.VendorAccessGrantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload>
+        }
+        createMany: {
+          args: Prisma.VendorAccessGrantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VendorAccessGrantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload>[]
+        }
+        delete: {
+          args: Prisma.VendorAccessGrantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload>
+        }
+        update: {
+          args: Prisma.VendorAccessGrantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload>
+        }
+        deleteMany: {
+          args: Prisma.VendorAccessGrantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VendorAccessGrantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VendorAccessGrantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload>[]
+        }
+        upsert: {
+          args: Prisma.VendorAccessGrantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessGrantPayload>
+        }
+        aggregate: {
+          args: Prisma.VendorAccessGrantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVendorAccessGrant>
+        }
+        groupBy: {
+          args: Prisma.VendorAccessGrantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorAccessGrantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VendorAccessGrantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorAccessGrantCountAggregateOutputType> | number
+        }
+      }
+    }
+    VendorAccessSession: {
+      payload: Prisma.$VendorAccessSessionPayload<ExtArgs>
+      fields: Prisma.VendorAccessSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VendorAccessSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VendorAccessSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.VendorAccessSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VendorAccessSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload>
+        }
+        findMany: {
+          args: Prisma.VendorAccessSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload>[]
+        }
+        create: {
+          args: Prisma.VendorAccessSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload>
+        }
+        createMany: {
+          args: Prisma.VendorAccessSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VendorAccessSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.VendorAccessSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload>
+        }
+        update: {
+          args: Prisma.VendorAccessSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.VendorAccessSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VendorAccessSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VendorAccessSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.VendorAccessSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorAccessSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.VendorAccessSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVendorAccessSession>
+        }
+        groupBy: {
+          args: Prisma.VendorAccessSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorAccessSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VendorAccessSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorAccessSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    VendorOtpChallenge: {
+      payload: Prisma.$VendorOtpChallengePayload<ExtArgs>
+      fields: Prisma.VendorOtpChallengeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VendorOtpChallengeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VendorOtpChallengeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload>
+        }
+        findFirst: {
+          args: Prisma.VendorOtpChallengeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VendorOtpChallengeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload>
+        }
+        findMany: {
+          args: Prisma.VendorOtpChallengeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload>[]
+        }
+        create: {
+          args: Prisma.VendorOtpChallengeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload>
+        }
+        createMany: {
+          args: Prisma.VendorOtpChallengeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VendorOtpChallengeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload>[]
+        }
+        delete: {
+          args: Prisma.VendorOtpChallengeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload>
+        }
+        update: {
+          args: Prisma.VendorOtpChallengeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload>
+        }
+        deleteMany: {
+          args: Prisma.VendorOtpChallengeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VendorOtpChallengeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VendorOtpChallengeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload>[]
+        }
+        upsert: {
+          args: Prisma.VendorOtpChallengeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorOtpChallengePayload>
+        }
+        aggregate: {
+          args: Prisma.VendorOtpChallengeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVendorOtpChallenge>
+        }
+        groupBy: {
+          args: Prisma.VendorOtpChallengeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorOtpChallengeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VendorOtpChallengeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorOtpChallengeCountAggregateOutputType> | number
+        }
+      }
+    }
+    TicketResolutionSubmission: {
+      payload: Prisma.$TicketResolutionSubmissionPayload<ExtArgs>
+      fields: Prisma.TicketResolutionSubmissionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TicketResolutionSubmissionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TicketResolutionSubmissionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload>
+        }
+        findFirst: {
+          args: Prisma.TicketResolutionSubmissionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TicketResolutionSubmissionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload>
+        }
+        findMany: {
+          args: Prisma.TicketResolutionSubmissionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload>[]
+        }
+        create: {
+          args: Prisma.TicketResolutionSubmissionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload>
+        }
+        createMany: {
+          args: Prisma.TicketResolutionSubmissionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TicketResolutionSubmissionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload>[]
+        }
+        delete: {
+          args: Prisma.TicketResolutionSubmissionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload>
+        }
+        update: {
+          args: Prisma.TicketResolutionSubmissionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload>
+        }
+        deleteMany: {
+          args: Prisma.TicketResolutionSubmissionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TicketResolutionSubmissionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TicketResolutionSubmissionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload>[]
+        }
+        upsert: {
+          args: Prisma.TicketResolutionSubmissionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketResolutionSubmissionPayload>
+        }
+        aggregate: {
+          args: Prisma.TicketResolutionSubmissionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTicketResolutionSubmission>
+        }
+        groupBy: {
+          args: Prisma.TicketResolutionSubmissionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketResolutionSubmissionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TicketResolutionSubmissionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketResolutionSubmissionCountAggregateOutputType> | number
+        }
+      }
+    }
+    TicketEmailOutbox: {
+      payload: Prisma.$TicketEmailOutboxPayload<ExtArgs>
+      fields: Prisma.TicketEmailOutboxFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TicketEmailOutboxFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TicketEmailOutboxFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload>
+        }
+        findFirst: {
+          args: Prisma.TicketEmailOutboxFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TicketEmailOutboxFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload>
+        }
+        findMany: {
+          args: Prisma.TicketEmailOutboxFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload>[]
+        }
+        create: {
+          args: Prisma.TicketEmailOutboxCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload>
+        }
+        createMany: {
+          args: Prisma.TicketEmailOutboxCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TicketEmailOutboxCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload>[]
+        }
+        delete: {
+          args: Prisma.TicketEmailOutboxDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload>
+        }
+        update: {
+          args: Prisma.TicketEmailOutboxUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload>
+        }
+        deleteMany: {
+          args: Prisma.TicketEmailOutboxDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TicketEmailOutboxUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TicketEmailOutboxUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload>[]
+        }
+        upsert: {
+          args: Prisma.TicketEmailOutboxUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TicketEmailOutboxPayload>
+        }
+        aggregate: {
+          args: Prisma.TicketEmailOutboxAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTicketEmailOutbox>
+        }
+        groupBy: {
+          args: Prisma.TicketEmailOutboxGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketEmailOutboxGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TicketEmailOutboxCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketEmailOutboxCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3716,6 +4466,8 @@ export type HelpArticleScalarFieldEnum = (typeof HelpArticleScalarFieldEnum)[key
 export const TicketScalarFieldEnum = {
   id: 'id',
   ticketNo: 'ticketNo',
+  createRequestKey: 'createRequestKey',
+  createRequestHash: 'createRequestHash',
   channel: 'channel',
   status: 'status',
   priority: 'priority',
@@ -3745,6 +4497,10 @@ export const TicketScalarFieldEnum = {
   deleteReason: 'deleteReason',
   restoredAt: 'restoredAt',
   restoredByUserId: 'restoredByUserId',
+  fulfillmentType: 'fulfillmentType',
+  vendorWorkStatus: 'vendorWorkStatus',
+  approvalStatus: 'approvalStatus',
+  pendingClosureValidation: 'pendingClosureValidation',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   closedAt: 'closedAt'
@@ -3760,6 +4516,8 @@ export const TicketCommentScalarFieldEnum = {
   isInternal: 'isInternal',
   authorId: 'authorId',
   authorName: 'authorName',
+  authorType: 'authorType',
+  authorEmail: 'authorEmail',
   createdAt: 'createdAt'
 } as const
 
@@ -3773,6 +4531,10 @@ export const TicketAttachmentScalarFieldEnum = {
   fileUrl: 'fileUrl',
   mimeType: 'mimeType',
   uploadedById: 'uploadedById',
+  uploadedByVendorEmail: 'uploadedByVendorEmail',
+  vendorAssignmentId: 'vendorAssignmentId',
+  attachmentType: 'attachmentType',
+  isVendorVisible: 'isVendorVisible',
   createdAt: 'createdAt'
 } as const
 
@@ -3877,6 +4639,185 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const VendorScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  code: 'code',
+  contactPerson: 'contactPerson',
+  email: 'email',
+  additionalEmails: 'additionalEmails',
+  phone: 'phone',
+  address: 'address',
+  serviceCategories: 'serviceCategories',
+  remarks: 'remarks',
+  isActive: 'isActive',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VendorScalarFieldEnum = (typeof VendorScalarFieldEnum)[keyof typeof VendorScalarFieldEnum]
+
+
+export const VendorContactScalarFieldEnum = {
+  id: 'id',
+  vendorId: 'vendorId',
+  name: 'name',
+  email: 'email',
+  phone: 'phone',
+  isPrimary: 'isPrimary',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VendorContactScalarFieldEnum = (typeof VendorContactScalarFieldEnum)[keyof typeof VendorContactScalarFieldEnum]
+
+
+export const VendorBranchAccessArchiveScalarFieldEnum = {
+  id: 'id',
+  vendorId: 'vendorId',
+  branchId: 'branchId',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorBranchAccessArchiveScalarFieldEnum = (typeof VendorBranchAccessArchiveScalarFieldEnum)[keyof typeof VendorBranchAccessArchiveScalarFieldEnum]
+
+
+export const TicketVendorAssignmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  ticketId: 'ticketId',
+  vendorId: 'vendorId',
+  recipientEmails: 'recipientEmails',
+  instructions: 'instructions',
+  sharedAttachmentIds: 'sharedAttachmentIds',
+  workStatus: 'workStatus',
+  technicianName: 'technicianName',
+  estimatedCompletion: 'estimatedCompletion',
+  acceptedAt: 'acceptedAt',
+  completedAt: 'completedAt',
+  assignedByUserId: 'assignedByUserId',
+  assignedAt: 'assignedAt',
+  isActive: 'isActive',
+  revokedAt: 'revokedAt',
+  revokedByUserId: 'revokedByUserId',
+  revokeReason: 'revokeReason'
+} as const
+
+export type TicketVendorAssignmentScalarFieldEnum = (typeof TicketVendorAssignmentScalarFieldEnum)[keyof typeof TicketVendorAssignmentScalarFieldEnum]
+
+
+export const TicketApprovalScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  ticketId: 'ticketId',
+  branchId: 'branchId',
+  vendorId: 'vendorId',
+  recipientEmails: 'recipientEmails',
+  instructions: 'instructions',
+  sharedAttachmentIds: 'sharedAttachmentIds',
+  requestedByUserId: 'requestedByUserId',
+  requestedAt: 'requestedAt',
+  status: 'status',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionRemarks: 'decisionRemarks'
+} as const
+
+export type TicketApprovalScalarFieldEnum = (typeof TicketApprovalScalarFieldEnum)[keyof typeof TicketApprovalScalarFieldEnum]
+
+
+export const VendorAccessGrantScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  ticketId: 'ticketId',
+  vendorId: 'vendorId',
+  assignmentId: 'assignmentId',
+  recipientEmail: 'recipientEmail',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  revokeReason: 'revokeReason',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorAccessGrantScalarFieldEnum = (typeof VendorAccessGrantScalarFieldEnum)[keyof typeof VendorAccessGrantScalarFieldEnum]
+
+
+export const VendorAccessSessionScalarFieldEnum = {
+  id: 'id',
+  grantId: 'grantId',
+  sessionHash: 'sessionHash',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  userAgent: 'userAgent',
+  ipAddress: 'ipAddress',
+  lastAccessedAt: 'lastAccessedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorAccessSessionScalarFieldEnum = (typeof VendorAccessSessionScalarFieldEnum)[keyof typeof VendorAccessSessionScalarFieldEnum]
+
+
+export const VendorOtpChallengeScalarFieldEnum = {
+  id: 'id',
+  grantId: 'grantId',
+  email: 'email',
+  otpHash: 'otpHash',
+  expiresAt: 'expiresAt',
+  attempts: 'attempts',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorOtpChallengeScalarFieldEnum = (typeof VendorOtpChallengeScalarFieldEnum)[keyof typeof VendorOtpChallengeScalarFieldEnum]
+
+
+export const TicketResolutionSubmissionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  ticketId: 'ticketId',
+  assignmentId: 'assignmentId',
+  submittedByEmail: 'submittedByEmail',
+  technicianName: 'technicianName',
+  resolutionSummary: 'resolutionSummary',
+  workCompleted: 'workCompleted',
+  evidenceAttachmentIds: 'evidenceAttachmentIds',
+  status: 'status',
+  reviewedByUserId: 'reviewedByUserId',
+  reviewedAt: 'reviewedAt',
+  reviewRemarks: 'reviewRemarks',
+  createdAt: 'createdAt'
+} as const
+
+export type TicketResolutionSubmissionScalarFieldEnum = (typeof TicketResolutionSubmissionScalarFieldEnum)[keyof typeof TicketResolutionSubmissionScalarFieldEnum]
+
+
+export const TicketEmailOutboxScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  ticketId: 'ticketId',
+  dedupeKey: 'dedupeKey',
+  emailType: 'emailType',
+  recipientEmail: 'recipientEmail',
+  subject: 'subject',
+  htmlBody: 'htmlBody',
+  status: 'status',
+  attempts: 'attempts',
+  availableAt: 'availableAt',
+  claimedAt: 'claimedAt',
+  sentAt: 'sentAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TicketEmailOutboxScalarFieldEnum = (typeof TicketEmailOutboxScalarFieldEnum)[keyof typeof TicketEmailOutboxScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -4151,6 +5092,48 @@ export type ListEnumActorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'TicketFulfillmentType'
+ */
+export type EnumTicketFulfillmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketFulfillmentType'>
+    
+
+
+/**
+ * Reference to a field of type 'TicketFulfillmentType[]'
+ */
+export type ListEnumTicketFulfillmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketFulfillmentType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VendorWorkStatus'
+ */
+export type EnumVendorWorkStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VendorWorkStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'VendorWorkStatus[]'
+ */
+export type ListEnumVendorWorkStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VendorWorkStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TicketApprovalStatus'
+ */
+export type EnumTicketApprovalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketApprovalStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TicketApprovalStatus[]'
+ */
+export type ListEnumTicketApprovalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketApprovalStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'AuditAction'
  */
 export type EnumAuditActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AuditAction'>
@@ -4323,6 +5306,16 @@ export type GlobalOmitConfig = {
   ticketEscalation?: Prisma.TicketEscalationOmit
   auditLog?: Prisma.AuditLogOmit
   notification?: Prisma.NotificationOmit
+  vendor?: Prisma.VendorOmit
+  vendorContact?: Prisma.VendorContactOmit
+  vendorBranchAccessArchive?: Prisma.VendorBranchAccessArchiveOmit
+  ticketVendorAssignment?: Prisma.TicketVendorAssignmentOmit
+  ticketApproval?: Prisma.TicketApprovalOmit
+  vendorAccessGrant?: Prisma.VendorAccessGrantOmit
+  vendorAccessSession?: Prisma.VendorAccessSessionOmit
+  vendorOtpChallenge?: Prisma.VendorOtpChallengeOmit
+  ticketResolutionSubmission?: Prisma.TicketResolutionSubmissionOmit
+  ticketEmailOutbox?: Prisma.TicketEmailOutboxOmit
 }
 
 /* Types for Logging */

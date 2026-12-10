@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Button, Card, Input, Modal, Result, Select, Space, Steps, Table, Tag, Typography, Upload, message } from "antd";
+import { Alert, Button, Card, Input, Modal, Result, Select, Space, Steps, Table, Tag, Typography, Upload } from "antd";
 import { DownloadOutlined, InboxOutlined } from "@ant-design/icons";
+import { message } from "@components/NotificationProvider";
 import Services from "@services";
 import { useImportEmployeesMutation, usePreviewEmployeeImportMutation, useResendEmployeeInvitationsMutation, useValidateEmployeeImportMutation } from "@redux/api/agentApi";
 

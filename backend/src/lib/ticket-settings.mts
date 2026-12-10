@@ -1,10 +1,37 @@
 import type { TicketPriority } from "@prisma/client.ts";
 
+export type ExternalVendorSettings = {
+  enabled?: boolean;
+  requireBranchHeadApproval?: boolean;
+  accessValidityDays?: number;
+  requireEvidenceOnCompletion?: boolean;
+};
+
 export type TicketOrgSettings = {
   slaHours?: Partial<Record<TicketPriority, number>>;
   escalationTechHours?: number;
   escalationAdminHours?: number;
+  externalVendor?: ExternalVendorSettings;
 };
+
+export const DEFAULT_VENDOR_ACCESS_VALIDITY_DAYS = 7;
+
+export function parseExternalVendorSettings(settings: unknown): Required<ExternalVendorSettings> {
+  const root = settings && typeof settings === "object" ? (settings as Record<string, unknown>) : {};
+  const tickets = root.tickets && typeof root.tickets === "object" ? (root.tickets as Record<string, unknown>) : {};
+  const ev = tickets.externalVendor && typeof tickets.externalVendor === "object"
+    ? (tickets.externalVendor as Record<string, unknown>)
+    : {};
+  const days = typeof ev.accessValidityDays === "number" && ev.accessValidityDays >= 1 && ev.accessValidityDays <= 90
+    ? Math.floor(ev.accessValidityDays)
+    : DEFAULT_VENDOR_ACCESS_VALIDITY_DAYS;
+  return {
+    enabled: ev.enabled === true,
+    requireBranchHeadApproval: ev.requireBranchHeadApproval === true,
+    accessValidityDays: days,
+    requireEvidenceOnCompletion: ev.requireEvidenceOnCompletion === true,
+  };
+}
 
 const DEFAULT_SLA_HOURS: Record<TicketPriority, number> = {
   LOW: 72,
@@ -92,5 +119,6 @@ export function resolveTicketSettingsWithDefaults(
     },
     escalationTechHours: getEscalationHours(settings).techHours,
     escalationAdminHours: getEscalationHours(settings).adminHours,
+    externalVendor: parseExternalVendorSettings({ tickets: settings }),
   };
 }

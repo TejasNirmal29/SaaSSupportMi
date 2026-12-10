@@ -226,3 +226,53 @@ export type AuditLog = Prisma.AuditLogModel
  * 
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model Vendor
+ * 
+ */
+export type Vendor = Prisma.VendorModel
+/**
+ * Model VendorContact
+ * 
+ */
+export type VendorContact = Prisma.VendorContactModel
+/**
+ * Model VendorBranchAccessArchive
+ * 
+ */
+export type VendorBranchAccessArchive = Prisma.VendorBranchAccessArchiveModel
+/**
+ * Model TicketVendorAssignment
+ * 
+ */
+export type TicketVendorAssignment = Prisma.TicketVendorAssignmentModel
+/**
+ * Model TicketApproval
+ * 
+ */
+export type TicketApproval = Prisma.TicketApprovalModel
+/**
+ * Model VendorAccessGrant
+ * 
+ */
+export type VendorAccessGrant = Prisma.VendorAccessGrantModel
+/**
+ * Model VendorAccessSession
+ * 
+ */
+export type VendorAccessSession = Prisma.VendorAccessSessionModel
+/**
+ * Model VendorOtpChallenge
+ * 
+ */
+export type VendorOtpChallenge = Prisma.VendorOtpChallengeModel
+/**
+ * Model TicketResolutionSubmission
+ * 
+ */
+export type TicketResolutionSubmission = Prisma.TicketResolutionSubmissionModel
+/**
+ * Model TicketEmailOutbox
+ * 
+ */
+export type TicketEmailOutbox = Prisma.TicketEmailOutboxModel

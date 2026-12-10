@@ -3,8 +3,9 @@ import { PrismaClient } from "@prisma/client.ts";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
 import { assertTestDatabase } from "@/lib/test-safety-guard.mts";
+import { getIntegrationTestDatabaseUrl } from "@/lib/integrationTestDatabase.mts";
 
-const TEST_DB_URL = "postgresql://test_admin@127.0.0.1:55435/saassupportmi_test?schema=public";
+const TEST_DB_URL = getIntegrationTestDatabaseUrl();
 
 describe("Tickets branchId Schema & Constraint Verification", () => {
   let pool: pg.Pool;

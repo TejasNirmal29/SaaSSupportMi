@@ -94,8 +94,6 @@ router.get(
     const data = await orgStructureService.getMyBranches(
       (req as AuthRequest).user,
     );
-    // console.log("data : ",data);
-    
     res.json({ success: true, data });
   }),
 );

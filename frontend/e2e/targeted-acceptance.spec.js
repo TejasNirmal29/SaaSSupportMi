@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { loginAsOrgUser } from "./helpers/auth.js";
 
 const apiBase = process.env.PLAYWRIGHT_API_URL || process.env.VITE_BASE_URL ||
   (!process.env.CI ? "http://127.0.0.1:5000/api/v1" : null);
@@ -10,33 +11,6 @@ test.describe("Targeted Acceptance Verification: Department, Branch & Settings",
       { id: "usr_m1", name: "Ananya Sharma" },
       { id: "usr_m2", name: "Vikram Malhotra" },
     ];
-
-    await page.addInitScript(() => {
-      sessionStorage.setItem(
-        "persist:root",
-        JSON.stringify({
-          auth: JSON.stringify({
-            token: "valid-e2e-admin-token",
-            user: {
-              id: "usr_admin_123",
-              name: "Super Administrator",
-              role: "ORG_ADMIN",
-              isSystemAdmin: true,
-              permissions: [
-                "departments:read",
-                "departments:write",
-                "branches:read",
-                "branches:write",
-                "settings:read",
-                "settings:write",
-                "agents:read",
-              ],
-            },
-          }),
-          _persist: JSON.stringify({ version: -1, rehydrated: true }),
-        }),
-      );
-    });
 
     await page.route("**/agents/options*", async (route) => {
       await route.fulfill({ json: { success: true, data: mockUsers } });
@@ -96,6 +70,7 @@ test.describe("Targeted Acceptance Verification: Department, Branch & Settings",
       }
     });
 
+    await loginAsOrgUser(page);
     // Navigate to Departments
     await page.goto("/super-admin/departments");
     await page.waitForLoadState("networkidle");
@@ -153,25 +128,6 @@ test.describe("Targeted Acceptance Verification: Department, Branch & Settings",
       { id: "usr_m2", name: "Vikram Malhotra" },
     ];
 
-    await page.addInitScript(() => {
-      sessionStorage.setItem(
-        "persist:root",
-        JSON.stringify({
-          auth: JSON.stringify({
-            token: "valid-e2e-admin-token",
-            user: {
-              id: "usr_admin_123",
-              name: "Super Administrator",
-              role: "ORG_ADMIN",
-              isSystemAdmin: true,
-              permissions: ["branches:read", "branches:write", "agents:read"],
-            },
-          }),
-          _persist: JSON.stringify({ version: -1, rehydrated: true }),
-        }),
-      );
-    });
-
     await page.route("**/agents/options*", async (route) => {
       await route.fulfill({ json: { success: true, data: mockUsers } });
     });
@@ -207,6 +163,7 @@ test.describe("Targeted Acceptance Verification: Department, Branch & Settings",
       }
     });
 
+    await loginAsOrgUser(page);
     await page.goto("/super-admin/branches");
     await page.waitForLoadState("networkidle");
 
@@ -239,35 +196,22 @@ test.describe("Targeted Acceptance Verification: Department, Branch & Settings",
   test("3. Security: Unauthorized employee blocked from accessing Settings API", async ({ request }) => {
     test.skip(!apiBase, "Configure PLAYWRIGHT_API_URL or VITE_BASE_URL to run live API security checks");
 
+    const loginRes = await request.post(`${apiBase.replace(/\/$/, "")}/auth/org/login`, {
+      data: { orgSlug: "igi-demo", email: "pune.rep@igi-demo.local", password: "Demo@12345" },
+    });
+    expect(loginRes.status()).toBe(200);
+    const employeeToken = (await loginRes.json()).data.token;
     const apiRes = await request.patch(`${apiBase.replace(/\/$/, "")}/orgStructure/departments/dept_123`, {
       headers: {
-        Authorization: "Bearer mock-employee-token-without-permissions",
+        Authorization: `Bearer ${employeeToken}`,
       },
       data: { name: "Unauthorized Rename" },
     });
-    expect([401, 403]).toContain(apiRes.status());
+    expect(apiRes.status()).toBe(403);
   });
 
   test("4. Security: Unauthorized employee blocked from accessing Settings URL", async ({ page }) => {
-    await page.addInitScript(() => {
-      sessionStorage.setItem(
-        "persist:root",
-        JSON.stringify({
-          auth: JSON.stringify({
-            token: "valid-e2e-employee-token",
-            user: {
-              id: "usr_emp_456",
-              name: "Standard Agent",
-              role: "EMPLOYEE",
-              isSystemAdmin: false,
-              permissions: ["tickets:read"],
-            },
-          }),
-          _persist: JSON.stringify({ version: -1, rehydrated: true }),
-        }),
-      );
-    });
-
+    await loginAsOrgUser(page, { email: "pune.rep@igi-demo.local", rolePath: /\/agent/ });
     await page.goto("/super-admin/settings");
     await page.waitForLoadState("networkidle");
     await expect(page).not.toHaveURL(/\/super-admin\/settings$/);

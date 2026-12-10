@@ -50,10 +50,6 @@ function branchAgentWhere(
   };
 }
 
-function branchCustomerWhere(scope: BranchScope): Prisma.CustomerWhereInput {
-  return scope ? { tickets: { some: branchTicketWhere(scope) } } : {};
-}
-
 function initials(name: string): string {
   return name
     .split(" ")
@@ -948,7 +944,6 @@ class ReportsRepository {
       organizationId,
       isActive: true,
       deletedAt: null,
-      ...branchCustomerWhere(opts.branchId),
       ...(opts.city && { city: { contains: opts.city, mode: "insensitive" } }),
       ...(opts.search && {
         OR: [
@@ -1022,7 +1017,6 @@ class ReportsRepository {
           id: customerId,
           organizationId,
           deletedAt: null,
-          ...branchCustomerWhere(branchId),
         },
       select: {
         id: true,

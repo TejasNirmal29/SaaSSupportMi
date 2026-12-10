@@ -208,10 +208,6 @@ class OrgStructureService {
       orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
     });
 
-    console.log(memberships);
-    
-    console.log(canViewAll);
-    
     const primaryBranchId =
       memberships.find((m) => m.isPrimary)?.branchId ??
       (

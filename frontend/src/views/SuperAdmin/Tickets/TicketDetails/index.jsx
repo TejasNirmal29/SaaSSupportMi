@@ -50,6 +50,7 @@ import PartialDoneModal from "@components/PartialDoneModal";
 import AssignUserModal from "@components/AssignUserModal";
 import TicketCommentsPanel from "@features/tickets/components/TicketCommentsPanel";
 import TicketAttachmentsPanel from "@features/tickets/components/TicketAttachmentsPanel";
+import TicketVendorPanel from "@features/tickets/TicketVendorPanel";
 import SlaBadge from "@features/tickets/components/SlaBadge";
 import TicketChannelTag from "@features/tickets/components/TicketChannelTag";
 import TicketPartyCard from "@features/tickets/components/TicketPartyCard";
@@ -571,6 +572,7 @@ export default function AdminTicketView() {
                 )}
               </SCard>
 
+              <TicketVendorPanel ticket={ticket} onRefresh={refetch} />
               <TicketCommentsPanel ticketId={id} categoryId={ticket.categoryId} />
               <TicketAttachmentsPanel ticketId={id} />
             </Space>

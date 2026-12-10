@@ -7,7 +7,9 @@ export default function TicketChannelTag({
   style,
   showTooltip = true,
 }) {
-  const cfg = TICKET_CHANNEL[channel] ?? {
+  const cfg = (channel === "VENDOR"
+    ? { label: "Vendor", color: "purple", hint: "Ticket assigned to an external vendor" }
+    : TICKET_CHANNEL[channel]) ?? {
     label: channel || "—",
     color: "default",
     hint: "",

@@ -12,6 +12,7 @@ import {
   stopEscalationScheduler,
 } from "@/utils/escalation.scheduler.mts";
 import { startSubscriptionEmailScheduler, stopSubscriptionEmailScheduler } from "@/utils/subscriptionEmail.scheduler.mts";
+import { startTicketEmailScheduler, stopTicketEmailScheduler } from "@/utils/ticketEmail.outbox.mts";
 import { getDbStatus, shutdownDb, prisma } from "@/lib/prisma.mts";
 import { cleanupUploadOnError } from "@/middlewares/upload.mts";
 import { syncBuiltInRolePermissions } from "@/lib/orgRoleSeed.mts";
@@ -152,6 +153,7 @@ const server = app.listen(PORT, () => {
   try {
     startEscalationScheduler();
     startSubscriptionEmailScheduler();
+    startTicketEmailScheduler();
     console.log("[scheduler] Escalation scheduler started.");
   } catch (err) {
     console.error("[scheduler] FATAL — could not start:", err);

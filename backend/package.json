@@ -9,7 +9,7 @@
     "build:production": "esbuild src/index.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/index.mjs && esbuild prisma/seed.mts --bundle --platform=node --format=esm --target=node20 --packages=external --minify --outfile=dist/seed.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:integration": "dotenv -e .env.development -- vitest run --include 'src/**/*.integration.test.mts' --include 'src/**/*.security.test.mts'",
+    "test:integration": "node scripts/run-integration-tests.mjs",
     "test:watch": "vitest",
     "dev": "nodemon",
     "start": "node dist/index.mjs",

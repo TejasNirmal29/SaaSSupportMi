@@ -152,7 +152,13 @@ export const NotificationType = {
   TICKET_ESCALATION: 'TICKET_ESCALATION',
   USER_ASSIGNED: 'USER_ASSIGNED',
   ENTERPRISE_QUOTE_REQUEST: 'ENTERPRISE_QUOTE_REQUEST',
-  SUBSCRIPTION_EXPIRING: 'SUBSCRIPTION_EXPIRING'
+  SUBSCRIPTION_EXPIRING: 'SUBSCRIPTION_EXPIRING',
+  VENDOR_APPROVAL_REQUESTED: 'VENDOR_APPROVAL_REQUESTED',
+  VENDOR_APPROVAL_DECIDED: 'VENDOR_APPROVAL_DECIDED',
+  VENDOR_ASSIGNED: 'VENDOR_ASSIGNED',
+  VENDOR_STATUS_UPDATED: 'VENDOR_STATUS_UPDATED',
+  VENDOR_COMPLETION_SUBMITTED: 'VENDOR_COMPLETION_SUBMITTED',
+  VENDOR_COMPLETION_REJECTED: 'VENDOR_COMPLETION_REJECTED'
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
@@ -160,7 +166,38 @@ export type NotificationType = (typeof NotificationType)[keyof typeof Notificati
 
 export const ActorType = {
   USER: 'USER',
-  CUSTOMER: 'CUSTOMER'
+  CUSTOMER: 'CUSTOMER',
+  EXTERNAL_VENDOR: 'EXTERNAL_VENDOR'
 } as const
 
 export type ActorType = (typeof ActorType)[keyof typeof ActorType]
+
+
+export const TicketFulfillmentType = {
+  INTERNAL_TEAM: 'INTERNAL_TEAM',
+  EXTERNAL_VENDOR: 'EXTERNAL_VENDOR'
+} as const
+
+export type TicketFulfillmentType = (typeof TicketFulfillmentType)[keyof typeof TicketFulfillmentType]
+
+
+export const VendorWorkStatus = {
+  ASSIGNED: 'ASSIGNED',
+  ACCEPTED: 'ACCEPTED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  PARTIALLY_COMPLETED: 'PARTIALLY_COMPLETED',
+  ON_HOLD: 'ON_HOLD',
+  COMPLETED_PENDING_CLOSURE: 'COMPLETED_PENDING_CLOSURE'
+} as const
+
+export type VendorWorkStatus = (typeof VendorWorkStatus)[keyof typeof VendorWorkStatus]
+
+
+export const TicketApprovalStatus = {
+  NONE: 'NONE',
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type TicketApprovalStatus = (typeof TicketApprovalStatus)[keyof typeof TicketApprovalStatus]

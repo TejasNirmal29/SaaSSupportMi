@@ -12,17 +12,21 @@ export function assertTestDatabase(databaseUrl?: string): void {
   try {
     parsed = new URL(url);
   } catch {
-    throw new Error(`[SAFETY GUARD ERROR] Invalid DATABASE_URL format: ${url}`);
+    throw new Error("[SAFETY GUARD ERROR] Invalid database URL format; credentials are redacted.");
   }
 
-  const dbName = parsed.pathname.replace(/^\//, "");
+  const dbName = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
   const port = parsed.port;
   const host = parsed.hostname;
 
   // Dedicated test port check and database name check
   const isDedicatedTestPort = port === "55435";
   const isTestDbName = dbName.toLowerCase().includes("test");
-  const isLocalHost = host === "127.0.0.1" || host === "localhost";
+  const isLocalHost = host === "127.0.0.1" || host === "localhost" || host === "::1";
+
+  if (parsed.protocol !== "postgres:" && parsed.protocol !== "postgresql:") {
+    throw new Error("[SAFETY GUARD ERROR] Only PostgreSQL test URLs are allowed.");
+  }
 
   // STRICT PROHIBITIONS:
   // Must NOT be the production/development database 'saassupportmi' (unless it has _test suffix)

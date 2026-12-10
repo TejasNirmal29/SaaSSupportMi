@@ -9,7 +9,6 @@ import {
   Flex,
   Skeleton,
   Popconfirm,
-  notification,
   Row,
   Col,
   Avatar,
@@ -37,6 +36,7 @@ import {
 } from "@redux/api/customerApi";
 import { useGetCustomerReportQuery } from "@redux/api/reportApi";
 import { useSelector } from "react-redux";
+import { notification } from "@components/NotificationProvider";
 
 const { Title, Text } = Typography;
 const BRAND = "#701a40";

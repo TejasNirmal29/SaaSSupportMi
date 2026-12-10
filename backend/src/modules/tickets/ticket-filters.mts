@@ -53,6 +53,15 @@ export function buildTicketWhere(filters: TicketFilters): Prisma.TicketWhereInpu
 
   if (filters.status) whereParts.push({ status: filters.status });
   if (filters.priority) whereParts.push({ priority: filters.priority });
+  if (filters.fulfillmentType) whereParts.push({ fulfillmentType: filters.fulfillmentType as never });
+  if (filters.vendorWorkStatus) whereParts.push({ vendorWorkStatus: filters.vendorWorkStatus as never });
+  if (filters.approvalStatus) whereParts.push({ approvalStatus: filters.approvalStatus as never });
+  if (filters.pendingClosureValidation !== undefined) {
+    whereParts.push({ pendingClosureValidation: filters.pendingClosureValidation });
+  }
+  if (filters.vendorId) {
+    whereParts.push({ vendorAssignments: { some: { vendorId: filters.vendorId, isActive: true } } });
+  }
   if (filters.channel) whereParts.push({ channel: filters.channel });
   if (filters.technicianId && filters.preset !== "my_open") {
     whereParts.push(assigneeFilter(filters.technicianId));

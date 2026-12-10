@@ -34,9 +34,13 @@ export const TICKET_CHANNEL_OPTIONS = [
   { label: "Internal", value: "INTERNAL" },
 ];
 
-export const CHANNEL_FILTER_OPTIONS = Object.entries(TICKET_CHANNEL).map(
-  ([value, cfg]) => ({ label: cfg.label, value }),
-);
+export const CHANNEL_FILTER_OPTIONS = [
+  ...Object.entries(TICKET_CHANNEL).map(([value, cfg]) => ({
+    label: cfg.label,
+    value,
+  })),
+  { label: "Vendor", value: "VENDOR" },
+];
 
 export const TICKET_SOURCE_OPTIONS = [
   { label: "Web", value: "WEB" },

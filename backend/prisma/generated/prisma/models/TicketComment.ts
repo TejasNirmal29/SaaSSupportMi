@@ -31,6 +31,8 @@ export type TicketCommentMinAggregateOutputType = {
   isInternal: boolean | null
   authorId: string | null
   authorName: string | null
+  authorType: $Enums.ActorType | null
+  authorEmail: string | null
   createdAt: Date | null
 }
 
@@ -41,6 +43,8 @@ export type TicketCommentMaxAggregateOutputType = {
   isInternal: boolean | null
   authorId: string | null
   authorName: string | null
+  authorType: $Enums.ActorType | null
+  authorEmail: string | null
   createdAt: Date | null
 }
 
@@ -51,6 +55,8 @@ export type TicketCommentCountAggregateOutputType = {
   isInternal: number
   authorId: number
   authorName: number
+  authorType: number
+  authorEmail: number
   createdAt: number
   _all: number
 }
@@ -63,6 +69,8 @@ export type TicketCommentMinAggregateInputType = {
   isInternal?: true
   authorId?: true
   authorName?: true
+  authorType?: true
+  authorEmail?: true
   createdAt?: true
 }
 
@@ -73,6 +81,8 @@ export type TicketCommentMaxAggregateInputType = {
   isInternal?: true
   authorId?: true
   authorName?: true
+  authorType?: true
+  authorEmail?: true
   createdAt?: true
 }
 
@@ -83,6 +93,8 @@ export type TicketCommentCountAggregateInputType = {
   isInternal?: true
   authorId?: true
   authorName?: true
+  authorType?: true
+  authorEmail?: true
   createdAt?: true
   _all?: true
 }
@@ -166,6 +178,8 @@ export type TicketCommentGroupByOutputType = {
   isInternal: boolean
   authorId: string | null
   authorName: string
+  authorType: $Enums.ActorType
+  authorEmail: string | null
   createdAt: Date
   _count: TicketCommentCountAggregateOutputType | null
   _min: TicketCommentMinAggregateOutputType | null
@@ -197,6 +211,8 @@ export type TicketCommentWhereInput = {
   isInternal?: Prisma.BoolFilter<"TicketComment"> | boolean
   authorId?: Prisma.StringNullableFilter<"TicketComment"> | string | null
   authorName?: Prisma.StringFilter<"TicketComment"> | string
+  authorType?: Prisma.EnumActorTypeFilter<"TicketComment"> | $Enums.ActorType
+  authorEmail?: Prisma.StringNullableFilter<"TicketComment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TicketComment"> | Date | string
   ticket?: Prisma.XOR<Prisma.TicketScalarRelationFilter, Prisma.TicketWhereInput>
   author?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -209,6 +225,8 @@ export type TicketCommentOrderByWithRelationInput = {
   isInternal?: Prisma.SortOrder
   authorId?: Prisma.SortOrderInput | Prisma.SortOrder
   authorName?: Prisma.SortOrder
+  authorType?: Prisma.SortOrder
+  authorEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   ticket?: Prisma.TicketOrderByWithRelationInput
   author?: Prisma.UserOrderByWithRelationInput
@@ -224,6 +242,8 @@ export type TicketCommentWhereUniqueInput = Prisma.AtLeast<{
   isInternal?: Prisma.BoolFilter<"TicketComment"> | boolean
   authorId?: Prisma.StringNullableFilter<"TicketComment"> | string | null
   authorName?: Prisma.StringFilter<"TicketComment"> | string
+  authorType?: Prisma.EnumActorTypeFilter<"TicketComment"> | $Enums.ActorType
+  authorEmail?: Prisma.StringNullableFilter<"TicketComment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TicketComment"> | Date | string
   ticket?: Prisma.XOR<Prisma.TicketScalarRelationFilter, Prisma.TicketWhereInput>
   author?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -236,6 +256,8 @@ export type TicketCommentOrderByWithAggregationInput = {
   isInternal?: Prisma.SortOrder
   authorId?: Prisma.SortOrderInput | Prisma.SortOrder
   authorName?: Prisma.SortOrder
+  authorType?: Prisma.SortOrder
+  authorEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.TicketCommentCountOrderByAggregateInput
   _max?: Prisma.TicketCommentMaxOrderByAggregateInput
@@ -252,6 +274,8 @@ export type TicketCommentScalarWhereWithAggregatesInput = {
   isInternal?: Prisma.BoolWithAggregatesFilter<"TicketComment"> | boolean
   authorId?: Prisma.StringNullableWithAggregatesFilter<"TicketComment"> | string | null
   authorName?: Prisma.StringWithAggregatesFilter<"TicketComment"> | string
+  authorType?: Prisma.EnumActorTypeWithAggregatesFilter<"TicketComment"> | $Enums.ActorType
+  authorEmail?: Prisma.StringNullableWithAggregatesFilter<"TicketComment"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"TicketComment"> | Date | string
 }
 
@@ -260,6 +284,8 @@ export type TicketCommentCreateInput = {
   body: string
   isInternal?: boolean
   authorName: string
+  authorType?: $Enums.ActorType
+  authorEmail?: string | null
   createdAt?: Date | string
   ticket: Prisma.TicketCreateNestedOneWithoutCommentsInput
   author?: Prisma.UserCreateNestedOneWithoutTicketCommentsInput
@@ -272,6 +298,8 @@ export type TicketCommentUncheckedCreateInput = {
   isInternal?: boolean
   authorId?: string | null
   authorName: string
+  authorType?: $Enums.ActorType
+  authorEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -280,6 +308,8 @@ export type TicketCommentUpdateInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   isInternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  authorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  authorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.TicketUpdateOneRequiredWithoutCommentsNestedInput
   author?: Prisma.UserUpdateOneWithoutTicketCommentsNestedInput
@@ -292,6 +322,8 @@ export type TicketCommentUncheckedUpdateInput = {
   isInternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  authorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  authorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -302,6 +334,8 @@ export type TicketCommentCreateManyInput = {
   isInternal?: boolean
   authorId?: string | null
   authorName: string
+  authorType?: $Enums.ActorType
+  authorEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -310,6 +344,8 @@ export type TicketCommentUpdateManyMutationInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   isInternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  authorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  authorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -320,6 +356,8 @@ export type TicketCommentUncheckedUpdateManyInput = {
   isInternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  authorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  authorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -340,6 +378,8 @@ export type TicketCommentCountOrderByAggregateInput = {
   isInternal?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   authorName?: Prisma.SortOrder
+  authorType?: Prisma.SortOrder
+  authorEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -350,6 +390,8 @@ export type TicketCommentMaxOrderByAggregateInput = {
   isInternal?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   authorName?: Prisma.SortOrder
+  authorType?: Prisma.SortOrder
+  authorEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -360,6 +402,8 @@ export type TicketCommentMinOrderByAggregateInput = {
   isInternal?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   authorName?: Prisma.SortOrder
+  authorType?: Prisma.SortOrder
+  authorEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -447,11 +491,17 @@ export type TicketCommentUncheckedUpdateManyWithoutTicketNestedInput = {
   deleteMany?: Prisma.TicketCommentScalarWhereInput | Prisma.TicketCommentScalarWhereInput[]
 }
 
+export type EnumActorTypeFieldUpdateOperationsInput = {
+  set?: $Enums.ActorType
+}
+
 export type TicketCommentCreateWithoutAuthorInput = {
   id?: string
   body: string
   isInternal?: boolean
   authorName: string
+  authorType?: $Enums.ActorType
+  authorEmail?: string | null
   createdAt?: Date | string
   ticket: Prisma.TicketCreateNestedOneWithoutCommentsInput
 }
@@ -462,6 +512,8 @@ export type TicketCommentUncheckedCreateWithoutAuthorInput = {
   body: string
   isInternal?: boolean
   authorName: string
+  authorType?: $Enums.ActorType
+  authorEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -501,6 +553,8 @@ export type TicketCommentScalarWhereInput = {
   isInternal?: Prisma.BoolFilter<"TicketComment"> | boolean
   authorId?: Prisma.StringNullableFilter<"TicketComment"> | string | null
   authorName?: Prisma.StringFilter<"TicketComment"> | string
+  authorType?: Prisma.EnumActorTypeFilter<"TicketComment"> | $Enums.ActorType
+  authorEmail?: Prisma.StringNullableFilter<"TicketComment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TicketComment"> | Date | string
 }
 
@@ -509,6 +563,8 @@ export type TicketCommentCreateWithoutTicketInput = {
   body: string
   isInternal?: boolean
   authorName: string
+  authorType?: $Enums.ActorType
+  authorEmail?: string | null
   createdAt?: Date | string
   author?: Prisma.UserCreateNestedOneWithoutTicketCommentsInput
 }
@@ -519,6 +575,8 @@ export type TicketCommentUncheckedCreateWithoutTicketInput = {
   isInternal?: boolean
   authorId?: string | null
   authorName: string
+  authorType?: $Enums.ActorType
+  authorEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -554,6 +612,8 @@ export type TicketCommentCreateManyAuthorInput = {
   body: string
   isInternal?: boolean
   authorName: string
+  authorType?: $Enums.ActorType
+  authorEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -562,6 +622,8 @@ export type TicketCommentUpdateWithoutAuthorInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   isInternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  authorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  authorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.TicketUpdateOneRequiredWithoutCommentsNestedInput
 }
@@ -572,6 +634,8 @@ export type TicketCommentUncheckedUpdateWithoutAuthorInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   isInternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  authorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  authorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -581,6 +645,8 @@ export type TicketCommentUncheckedUpdateManyWithoutAuthorInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   isInternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  authorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  authorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -590,6 +656,8 @@ export type TicketCommentCreateManyTicketInput = {
   isInternal?: boolean
   authorId?: string | null
   authorName: string
+  authorType?: $Enums.ActorType
+  authorEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -598,6 +666,8 @@ export type TicketCommentUpdateWithoutTicketInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   isInternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  authorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  authorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneWithoutTicketCommentsNestedInput
 }
@@ -608,6 +678,8 @@ export type TicketCommentUncheckedUpdateWithoutTicketInput = {
   isInternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  authorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  authorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -617,6 +689,8 @@ export type TicketCommentUncheckedUpdateManyWithoutTicketInput = {
   isInternal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  authorType?: Prisma.EnumActorTypeFieldUpdateOperationsInput | $Enums.ActorType
+  authorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -629,6 +703,8 @@ export type TicketCommentSelect<ExtArgs extends runtime.Types.Extensions.Interna
   isInternal?: boolean
   authorId?: boolean
   authorName?: boolean
+  authorType?: boolean
+  authorEmail?: boolean
   createdAt?: boolean
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   author?: boolean | Prisma.TicketComment$authorArgs<ExtArgs>
@@ -641,6 +717,8 @@ export type TicketCommentSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   isInternal?: boolean
   authorId?: boolean
   authorName?: boolean
+  authorType?: boolean
+  authorEmail?: boolean
   createdAt?: boolean
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   author?: boolean | Prisma.TicketComment$authorArgs<ExtArgs>
@@ -653,6 +731,8 @@ export type TicketCommentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   isInternal?: boolean
   authorId?: boolean
   authorName?: boolean
+  authorType?: boolean
+  authorEmail?: boolean
   createdAt?: boolean
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   author?: boolean | Prisma.TicketComment$authorArgs<ExtArgs>
@@ -665,10 +745,12 @@ export type TicketCommentSelectScalar = {
   isInternal?: boolean
   authorId?: boolean
   authorName?: boolean
+  authorType?: boolean
+  authorEmail?: boolean
   createdAt?: boolean
 }
 
-export type TicketCommentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketId" | "body" | "isInternal" | "authorId" | "authorName" | "createdAt", ExtArgs["result"]["ticketComment"]>
+export type TicketCommentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketId" | "body" | "isInternal" | "authorId" | "authorName" | "authorType" | "authorEmail" | "createdAt", ExtArgs["result"]["ticketComment"]>
 export type TicketCommentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   author?: boolean | Prisma.TicketComment$authorArgs<ExtArgs>
@@ -695,6 +777,8 @@ export type $TicketCommentPayload<ExtArgs extends runtime.Types.Extensions.Inter
     isInternal: boolean
     authorId: string | null
     authorName: string
+    authorType: $Enums.ActorType
+    authorEmail: string | null
     createdAt: Date
   }, ExtArgs["result"]["ticketComment"]>
   composites: {}
@@ -1127,6 +1211,8 @@ export interface TicketCommentFieldRefs {
   readonly isInternal: Prisma.FieldRef<"TicketComment", 'Boolean'>
   readonly authorId: Prisma.FieldRef<"TicketComment", 'String'>
   readonly authorName: Prisma.FieldRef<"TicketComment", 'String'>
+  readonly authorType: Prisma.FieldRef<"TicketComment", 'ActorType'>
+  readonly authorEmail: Prisma.FieldRef<"TicketComment", 'String'>
   readonly createdAt: Prisma.FieldRef<"TicketComment", 'DateTime'>
 }
     

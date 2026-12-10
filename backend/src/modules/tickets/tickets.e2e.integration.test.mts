@@ -5,6 +5,7 @@ import pg from "pg";
 import net from "net";
 import nodemailer from "nodemailer";
 import { assertTestDatabase } from "@/lib/test-safety-guard.mts";
+import { getIntegrationTestDatabaseUrl } from "@/lib/integrationTestDatabase.mts";
 import JWTService, { type JWTPayload } from "@/lib/jwt.mts";
 import { createTicket } from "./services/ticket-create.mts";
 import { assignTechnician, removeTechnician } from "./services/ticket-assignment.mts";
@@ -15,7 +16,7 @@ import ticketExportService from "./export.service.mts";
 import { trackTicket } from "../public/service.mts";
 import { prisma as globalPrisma } from "@/lib/prisma.mts";
 
-const TEST_DB_URL = "postgresql://test_admin@127.0.0.1:55435/saassupportmi_test?schema=public";
+const TEST_DB_URL = getIntegrationTestDatabaseUrl();
 
 function decodeMimeSubject(rawHeaders: string): string {
   const match = rawHeaders.match(/Subject:([^\r\n]+(?:\r?\n[ \t]+[^\r\n]+)*)/i);

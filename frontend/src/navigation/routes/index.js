@@ -16,6 +16,7 @@ import superAdminReportRoutes from "./SuperAdmin/report";
 import superAdminAuditRoutes from "./SuperAdmin/audit";
 import superAdminRoleRoutes from "./SuperAdmin/roles";
 import superAdminOrgStructureRoutes from "./SuperAdmin/orgStructure";
+import superAdminVendorRoutes from "./SuperAdmin/vendors";
 import agentHomeRoutes from "./Agent/home";
 import agentTicketsRoutes from "./Agent/tickets";
 import agentReminderRoutes from "./Agent/reminder";
@@ -59,6 +60,7 @@ export const orgAdminRoutes = [
   ...superAdminAuditRoutes,
   ...superAdminRoleRoutes,
   ...superAdminOrgStructureRoutes,
+  ...superAdminVendorRoutes,
 ];
 
 /** Employee — /agent/* (+ legacy /technician/* redirects in agent route files) */
