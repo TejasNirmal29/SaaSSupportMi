@@ -158,6 +158,7 @@ export default function OrgAdminSettings() {
   const user = useSelector((state) => state.auth.user);
   const screens = useBreakpoint();
   const [openGroup, setOpenGroup] = useState(null);
+  const [submenuPosition, setSubmenuPosition] = useState({ top: 12, left: 12 });
 
   const orgLinks = useMemo(
     () =>
@@ -177,8 +178,23 @@ export default function OrgAdminSettings() {
   };
   const isMobile = !screens.md;
 
+  const openGroupAt = (target, groupKey) => {
+    setOpenGroup(groupKey);
+    if (window.matchMedia?.("(hover: none)").matches) return;
+
+    const anchor = target.getBoundingClientRect();
+    const navigation = target.closest(".settings-hub__navigation")?.getBoundingClientRect();
+    const itemCount = groupItems[groupKey].length + (groupKey === "organization" ? 1 : 0);
+    const maxHeight = Math.min(560, window.innerHeight - 24, window.innerHeight * 0.72);
+    const estimatedHeight = Math.min(maxHeight, itemCount * 62 + 20);
+    const top = Math.max(12, Math.min(anchor.top, window.innerHeight - estimatedHeight - 12));
+    const width = Math.min(320, window.innerWidth - 40);
+    const left = Math.max(12, Math.min((navigation?.right ?? anchor.right) - 1, window.innerWidth - width - 12));
+    setSubmenuPosition({ top, left });
+  };
+
   const openGroupFromFocus = (event, groupKey) => {
-    if (event.currentTarget.matches(":focus-visible")) setOpenGroup(groupKey);
+    if (event.currentTarget.matches(":focus-visible")) openGroupAt(event.currentTarget, groupKey);
   };
 
   const toggleGroupOnTouch = (groupKey) => {
@@ -220,7 +236,7 @@ export default function OrgAdminSettings() {
                 className={`settings-hub__group${openGroup === group.key ? " is-active" : ""}`}
                 aria-expanded={openGroup === group.key}
                 aria-haspopup="true"
-                onMouseEnter={() => setOpenGroup(group.key)}
+                onMouseEnter={(event) => openGroupAt(event.currentTarget, group.key)}
                 onFocus={(event) => openGroupFromFocus(event, group.key)}
                 onClick={() => toggleGroupOnTouch(group.key)}
               >
@@ -232,9 +248,7 @@ export default function OrgAdminSettings() {
             {openGroup && (
               <div
                 className="settings-hub__submenu"
-                style={{
-                  top: `${54 + GROUPS.findIndex((group) => group.key === openGroup) * 62}px`,
-                }}
+                style={{ top: `${submenuPosition.top}px`, left: `${submenuPosition.left}px` }}
                 aria-label={`${GROUPS.find((group) => group.key === openGroup)?.label} settings`}
               >
                 {groupItems[openGroup].map((item) => (
