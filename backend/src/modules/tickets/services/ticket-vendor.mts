@@ -942,14 +942,19 @@ export class TicketVendorService {
     const expiresAt = new Date(now.getTime() + evSettings.accessValidityDays * 86_400_000);
 
     const issued = await prisma.$transaction(async (tx: any) => {
-      await tx.vendorAccessGrant.updateMany({
-        where: { assignmentId: assignment.id, recipientEmail: { in: targets }, revokedAt: null },
-        data: { revokedAt: now, revokeReason: "Resent by internal user" },
-      });
-      await tx.vendorAccessSession.updateMany({
-        where: { grant: { assignmentId: assignment.id, recipientEmail: { in: targets } }, revokedAt: null },
-        data: { revokedAt: now },
-      });
+      // Copy-only links are returned immediately, so revoke prior links now.
+      // For email resends, keep prior links valid until SMTP accepts the new
+      // message; the outbox worker then revokes them atomically with delivery.
+      if (copyOnly) {
+        await tx.vendorAccessGrant.updateMany({
+          where: { assignmentId: assignment.id, recipientEmail: { in: targets }, revokedAt: null },
+          data: { revokedAt: now, revokeReason: "Replaced by copied link" },
+        });
+        await tx.vendorAccessSession.updateMany({
+          where: { grant: { assignmentId: assignment.id, recipientEmail: { in: targets } }, revokedAt: null },
+          data: { revokedAt: now },
+        });
+      }
       return issueGrantsAndEmails(tx, {
         organizationId,
         organizationName: ticket.organization.name,

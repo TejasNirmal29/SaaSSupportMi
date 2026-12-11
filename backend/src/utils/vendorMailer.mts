@@ -18,9 +18,15 @@ function wrapLayout(title: string, body: string, accent = "#701a40"): string {
     <tr><td align="center">
       <table width="620" cellpadding="0" cellspacing="0" style="max-width:620px;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;">
         <tr>
-          <td style="background:${accent};padding:20px 24px;color:#ffffff;">
-            <img src="${esc(logo)}" alt="SupportMI" height="28" style="vertical-align:middle;margin-right:10px;" />
-            <span style="font-size:18px;font-weight:700;vertical-align:middle;">${esc(title)}</span>
+          <td bgcolor="${accent}" style="background:${accent};padding:20px 24px;color:#ffffff;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+              <tr>
+                <td bgcolor="#ffffff" style="background:#ffffff;padding:5px 7px;border-radius:6px;vertical-align:middle;">
+                  <img src="${esc(logo)}" alt="SupportMI" width="28" height="28" style="display:block;width:28px;height:28px;" />
+                </td>
+                <td style="padding-left:12px;color:#ffffff;font-size:18px;font-weight:700;vertical-align:middle;">${esc(title)}</td>
+              </tr>
+            </table>
           </td>
         </tr>
         <tr><td style="padding:24px;">${body}</td></tr>

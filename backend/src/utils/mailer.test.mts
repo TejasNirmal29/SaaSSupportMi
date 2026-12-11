@@ -43,6 +43,12 @@ describe("branded email delivery", () => {
       port: 587,
       secure: false,
       auth: { user: "notifications@supportmi.test", pass: "test-only-password" },
+      pool: true,
+      maxConnections: 2,
+      maxMessages: 100,
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
+      socketTimeout: 30_000,
     });
     expect(sendMail).toHaveBeenCalledOnce();
     const message = sendMail.mock.calls[0][0];

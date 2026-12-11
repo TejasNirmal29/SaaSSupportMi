@@ -393,6 +393,17 @@ jobs:
           target: "/opt/saassupportmi/nginx"
           strip_components: 3
 
+      - name: Copy nginx rate limit zones to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: "infra/nginx/conf.d/saassupportmi-rate-limit-zones.conf"
+          target: "/opt/saassupportmi/nginx"
+          strip_components: 3
+
       - name: Copy sudoers template to server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -467,6 +478,16 @@ jobs:
           script: |
             set -euo pipefail
             cd /opt/saassupportmi
+
+            # Keep host nginx in sync with the versioned SupportMI limiter.
+            # The sudoers allowlist permits only these fixed source/destination
+            # installs plus nginx validation and reload.
+            test -f /opt/saassupportmi/nginx/saassupportmi-rate-limit-zones.conf
+            sudo -n /usr/bin/install -m 644 /opt/saassupportmi/nginx/saassupportmi-rate-limit-zones.conf /etc/nginx/conf.d/saassupportmi-rate-limit-zones.conf
+            sudo -n /usr/bin/install -m 644 /opt/saassupportmi/nginx/saassupportmi.conf /etc/nginx/sites-available/saassupportmi.conf
+            sudo -n /usr/sbin/nginx -t
+            sudo -n /usr/sbin/nginx -s reload
+            echo "✅ SupportMI nginx vhost and rate-limit zones installed"
 
             if [ "${FIRST_DEPLOY}" = "true" ] || ! docker ps -a --format '{{.Names}}' | grep -q 'SaaSSupportMi_backend_'; then
               TARGET_SLOT="a"

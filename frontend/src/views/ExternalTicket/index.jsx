@@ -35,6 +35,7 @@ const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
 const EXTERNAL_TICKET_API_BASE = "/api/v1/external-tickets";
+const EXTERNAL_TICKET_TOKEN_STORAGE_KEY = "supportmi.externalTicket.accessToken";
 
 const api = axios.create({
   baseURL: EXTERNAL_TICKET_API_BASE,
@@ -50,7 +51,20 @@ const WORK_STATUS_OPTIONS = [
 
 export default function ExternalTicketAccessPage() {
   const [searchParams] = useSearchParams();
-  const [token] = useState(() => searchParams.get("token") || "");
+  const [token] = useState(() => {
+    const urlToken = searchParams.get("token");
+    try {
+      if (urlToken) {
+        // Keep the single-use tab session alive after removing the token from
+        // browser history, including when the vendor refreshes the OTP page.
+        window.sessionStorage.setItem(EXTERNAL_TICKET_TOKEN_STORAGE_KEY, urlToken);
+        return urlToken;
+      }
+      return window.sessionStorage.getItem(EXTERNAL_TICKET_TOKEN_STORAGE_KEY) || "";
+    } catch {
+      return urlToken || "";
+    }
+  });
   const [phase, setPhase] = useState("CHECKING"); // CHECKING | OTP | EXPIRED | UNAVAILABLE | READY
   const [maskedEmail, setMaskedEmail] = useState("");
   const [ticketNo, setTicketNo] = useState("");
@@ -65,9 +79,15 @@ export default function ExternalTicketAccessPage() {
 
   // Strip token from visible browser URL immediately
   useEffect(() => {
-    if (searchParams.get("token")) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
+    const urlToken = searchParams.get("token");
+    if (!urlToken) return;
+    try {
+      // Keep the link refreshable in the current tab before removing it from
+      // browser history. If storage is unavailable, leave the URL intact.
+      if (window.sessionStorage.getItem(EXTERNAL_TICKET_TOKEN_STORAGE_KEY) === urlToken) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch { /* retaining the query is the safe fallback */ }
   }, [searchParams]);
 
   const loadTicket = useCallback(async () => {
@@ -75,6 +95,7 @@ export default function ExternalTicketAccessPage() {
       const res = await api.get("/ticket");
       const ticketData = res.data?.success === true ? res.data?.data : null;
       if (!ticketData) return false;
+      try { window.sessionStorage.removeItem(EXTERNAL_TICKET_TOKEN_STORAGE_KEY); } catch { /* storage is optional */ }
       setTicket(ticketData);
       setPhase("READY");
       return true;
@@ -86,14 +107,16 @@ export default function ExternalTicketAccessPage() {
   useEffect(() => {
     let mounted = true;
     (async () => {
-      // First try existing HttpOnly session
-      const hasSession = await loadTicket();
-      if (hasSession || !mounted) return;
-
       if (!token) {
+        // With no pending link token, try an existing HttpOnly session.
+        const hasSession = await loadTicket();
+        if (hasSession || !mounted) return;
         if (mounted) setPhase("UNAVAILABLE");
         return;
       }
+
+      // A newly opened or refreshed email link takes precedence over any
+      // vendor session cookie for a different ticket in this browser.
       try {
         const res = await api.get("/access", { params: { token } });
         const d = res.data?.data;
@@ -102,7 +125,10 @@ export default function ExternalTicketAccessPage() {
         setTicketNo(d?.ticketNo || "");
         if (d?.state === "OTP_REQUIRED") setPhase("OTP");
         else if (d?.state === "EXPIRED") setPhase("EXPIRED");
-        else setPhase("UNAVAILABLE");
+        else {
+          try { window.sessionStorage.removeItem(EXTERNAL_TICKET_TOKEN_STORAGE_KEY); } catch { /* storage is optional */ }
+          setPhase("UNAVAILABLE");
+        }
       } catch {
         if (mounted) setPhase("UNAVAILABLE");
       }

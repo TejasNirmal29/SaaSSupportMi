@@ -35,6 +35,12 @@ function getTransporter(): Transporter {
       ? process.env.SMTP_SECURE.toLowerCase() === "true"
       : port === 465,
     auth: { user, pass },
+    pool: true,
+    maxConnections: 2,
+    maxMessages: 100,
+    connectionTimeout: 15_000,
+    greetingTimeout: 15_000,
+    socketTimeout: 30_000,
   });
 
   return _transporter;
