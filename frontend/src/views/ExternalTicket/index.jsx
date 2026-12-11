@@ -438,7 +438,7 @@ export default function ExternalTicketAccessPage() {
 
             <Card title="Evidence & Attachments">
               <Upload
-                name="file"
+                name="attachment"
                 action={`${EXTERNAL_TICKET_API_BASE}/ticket/attachments`}
                 withCredentials
                 accept="image/*,.pdf"
