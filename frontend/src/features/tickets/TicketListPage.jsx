@@ -175,27 +175,25 @@ export default function TicketListPage({ variant = "admin" }) {
 
   const params = useMemo(
     () => ({
+      ...buildTicketListFilters({
+        presetFilter,
+        statusFilter,
+        priorityFilter,
+        channelFilter,
+        fulfillmentFilter,
+        approvalFilter,
+        pendingClosureFilter,
+        categoryFilter,
+        debouncedSearch,
+        dateRange,
+        dayjs,
+      }),
       page,
       limit,
-      search: debouncedSearch || undefined,
-      status: statusFilter,
-      priority: priorityFilter,
-      channel: channelFilter,
-      fulfillmentType: fulfillmentFilter,
-      approvalStatus: approvalFilter,
-      pendingClosureValidation: pendingClosureFilter,
-      categoryId: categoryFilter,
-      preset: presetFilter,
       branchId:
         branchQueryParam && branchQueryParam !== "all"
           ? branchQueryParam
           : undefined,
-      fromDate: dateRange?.[0]
-        ? dayjs(dateRange[0]).format("YYYY-MM-DD")
-        : undefined,
-      toDate: dateRange?.[1]
-        ? dayjs(dateRange[1]).format("YYYY-MM-DD")
-        : undefined,
     }),
     [
       page,
