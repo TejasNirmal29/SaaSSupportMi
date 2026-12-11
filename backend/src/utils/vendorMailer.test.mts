@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVendorAssignmentEmail, buildVendorOtpEmail } from "./vendorMailer.mts";
+import { buildVendorAssignmentEmail, buildVendorLifecycleEmail, buildVendorOtpEmail } from "./vendorMailer.mts";
 
 const assignmentEmail = buildVendorAssignmentEmail({
   organizationName: "Example Organization",
@@ -10,7 +10,7 @@ const assignmentEmail = buildVendorAssignmentEmail({
   vendorName: "Example Vendor",
   priority: "MEDIUM",
   assignedAt: new Date("2026-12-11T00:00:00Z"),
-  accessUrl: "https://supportmi.test/external-ticket/access?token=test-token",
+  accessUrl: "https://supportmi.test/external-ticket/access#token=test-token",
   validityDays: 7,
 });
 
@@ -25,5 +25,27 @@ describe("vendor email branding", () => {
     const otpEmail = buildVendorOtpEmail("TKT-100", "123456");
     expect(otpEmail.html).toContain('bgcolor="#ffffff"');
     expect(otpEmail.html).toContain("123456");
+  });
+
+  it("escapes vendor controlled lifecycle text instead of rendering raw HTML", () => {
+    const email = buildVendorLifecycleEmail({
+      subject: "Ticket update",
+      title: "Ticket update",
+      message: 'Vendor <img src=x onerror="alert(1)">\n\nResolution: <script>bad()</script>',
+    });
+    expect(email.html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+    expect(email.html).toContain("&lt;script&gt;bad()&lt;/script&gt;");
+    expect(email.html).not.toContain("<img src=x");
+    expect(email.html).not.toContain("<script>bad()");
+  });
+
+  it("removes line breaks from generated mail subjects", () => {
+    const email = buildVendorLifecycleEmail({
+      subject: "Update\r\nBcc: attacker@example.test",
+      title: "Update",
+      message: "Safe body",
+    });
+    expect(email.subject).toBe("Update Bcc: attacker@example.test");
+    expect(email.subject).not.toMatch(/[\r\n]/);
   });
 });

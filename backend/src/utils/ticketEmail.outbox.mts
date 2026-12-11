@@ -8,14 +8,53 @@ const STANDARD_RETRY_BASE_MS = 30 * 1000;
 const STANDARD_RETRY_MAX_MS = 5 * 60 * 1000;
 const OTP_RETRY_BASE_MS = 5 * 1000;
 const OTP_RETRY_MAX_MS = 60 * 1000;
+const VENDOR_ACCESS_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+const VENDOR_CLEANUP_BATCH_SIZE = 1000;
 
 let outboxTask: cron.ScheduledTask | null = null;
+let vendorCleanupTask: cron.ScheduledTask | null = null;
 
 export function ticketEmailRetryDelayMs(emailType: string, attempt: number): number {
   const isOtp = emailType === "VENDOR_OTP";
   const base = isOtp ? OTP_RETRY_BASE_MS : STANDARD_RETRY_BASE_MS;
   const max = isOtp ? OTP_RETRY_MAX_MS : STANDARD_RETRY_MAX_MS;
   return Math.min(max, base * 2 ** Math.max(0, attempt - 1));
+}
+
+/**
+ * Purge only vendor sessions and OTP challenges that have been expired or
+ * revoked for at least the retention period. Each run is bounded so cleanup
+ * cannot turn into a large table-wide delete during normal application work.
+ */
+export async function cleanupExpiredVendorAccessRecords(
+  now = new Date(),
+  batchSize = VENDOR_CLEANUP_BATCH_SIZE,
+): Promise<{ sessions: number; challenges: number }> {
+  const cutoff = new Date(now.getTime() - VENDOR_ACCESS_RETENTION_MS);
+  const requestedBatchSize = Number.isFinite(batchSize) ? Math.floor(batchSize) : VENDOR_CLEANUP_BATCH_SIZE;
+  const take = Math.min(5000, Math.max(1, requestedBatchSize));
+  const [sessions, challenges] = await Promise.all([
+    prisma.vendorAccessSession.findMany({
+      where: { OR: [{ expiresAt: { lt: cutoff } }, { revokedAt: { lt: cutoff } }] },
+      select: { id: true },
+      take,
+    }),
+    prisma.vendorOtpChallenge.findMany({
+      where: { OR: [{ expiresAt: { lt: cutoff } }, { verifiedAt: { lt: cutoff } }] },
+      select: { id: true },
+      take,
+    }),
+  ]);
+
+  const [sessionsDeleted, challengesDeleted] = await Promise.all([
+    sessions.length
+      ? prisma.vendorAccessSession.deleteMany({ where: { id: { in: sessions.map(({ id }) => id) } } })
+      : Promise.resolve({ count: 0 }),
+    challenges.length
+      ? prisma.vendorOtpChallenge.deleteMany({ where: { id: { in: challenges.map(({ id }) => id) } } })
+      : Promise.resolve({ count: 0 }),
+  ]);
+  return { sessions: sessionsDeleted.count, challenges: challengesDeleted.count };
 }
 
 function mailErrorCode(error: unknown): string {
@@ -28,18 +67,20 @@ function mailErrorCode(error: unknown): string {
 }
 
 async function markTicketEmailSent(row: { id: string; emailType: string; dedupeKey: string }, sentAt: Date) {
-  if (row.emailType !== "VENDOR_ACCESS_RESENT") {
+  const isReplacementAccess = row.emailType === "VENDOR_ACCESS_RESENT" || row.emailType === "VENDOR_ACCESS_RENEWED";
+  if (!isReplacementAccess) {
     await prisma.ticketEmailOutbox.update({
       where: { id: row.id },
-      data: { status: "sent", sentAt, claimedAt: null, lastError: null },
+      data: { status: "sent", sentAt, claimedAt: null, lastError: null, htmlBody: "" },
     });
     return;
   }
 
   // Keep the previous secure link working while a replacement is queued or
   // retried. Revoke older grants only after SMTP accepts the replacement.
-  const grantId = row.dedupeKey.startsWith("vendor-resend:")
-    ? row.dedupeKey.slice("vendor-resend:".length)
+  const grantPrefix = row.emailType === "VENDOR_ACCESS_RENEWED" ? "vendor-renew:" : "vendor-resend:";
+  const grantId = row.dedupeKey.startsWith(grantPrefix)
+    ? row.dedupeKey.slice(grantPrefix.length)
     : "";
   await prisma.$transaction(async (tx) => {
     if (grantId) {
@@ -88,7 +129,7 @@ async function markTicketEmailSent(row: { id: string; emailType: string; dedupeK
     }
     await tx.ticketEmailOutbox.update({
       where: { id: row.id },
-      data: { status: "sent", sentAt, claimedAt: null, lastError: null },
+      data: { status: "sent", sentAt, claimedAt: null, lastError: null, htmlBody: "" },
     });
   });
 }
@@ -182,6 +223,7 @@ export async function processTicketEmailOutbox(limit = 25): Promise<number> {
           availableAt: nextAvailable,
           claimedAt: null,
           lastError: (err instanceof Error ? err.message : String(err)).slice(0, 500),
+          ...(nextAttempts >= MAX_ATTEMPTS ? { htmlBody: "" } : {}),
         },
       });
       console.error(
@@ -193,19 +235,36 @@ export async function processTicketEmailOutbox(limit = 25): Promise<number> {
 }
 
 export function startTicketEmailScheduler(): void {
-  if (outboxTask) return;
+  if (outboxTask && vendorCleanupTask) return;
   // A 10-second poll keeps ticket notices and vendor OTPs responsive without
   // requiring a separate worker service. Atomic row claims prevent duplicates.
-  outboxTask = cron.schedule("*/10 * * * * *", () => {
-    void processTicketEmailOutbox(25).catch((err) => {
-      console.error("[TicketEmailOutbox] Scheduler error:", err);
+  if (!outboxTask) {
+    outboxTask = cron.schedule("*/10 * * * * *", () => {
+      void processTicketEmailOutbox(25).catch((err) => {
+        console.error("[TicketEmailOutbox] Scheduler error:", err);
+      });
     });
-  });
+  }
+  if (!vendorCleanupTask) {
+    vendorCleanupTask = cron.schedule("13 * * * *", () => {
+      void cleanupExpiredVendorAccessRecords().then(({ sessions, challenges }) => {
+        if (sessions || challenges) {
+          console.info(`[VendorAccessCleanup] Removed sessions=${sessions} challenges=${challenges}`);
+        }
+      }).catch((err) => {
+        console.error("[VendorAccessCleanup] Scheduler error:", err);
+      });
+    });
+  }
 }
 
 export function stopTicketEmailScheduler(): void {
   if (outboxTask) {
     outboxTask.stop();
     outboxTask = null;
+  }
+  if (vendorCleanupTask) {
+    vendorCleanupTask.stop();
+    vendorCleanupTask = null;
   }
 }

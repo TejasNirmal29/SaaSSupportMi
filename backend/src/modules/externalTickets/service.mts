@@ -40,7 +40,7 @@ const requestClosureSchema = z.object({
   resolutionSummary: z.string().trim().min(5, "Resolution description is required").max(3000),
   workCompleted: z.string().trim().min(5, "Work completed description is required").max(3000),
   technicianName: z.string().trim().max(120).optional().nullable(),
-  evidenceAttachmentIds: z.array(z.string().min(1)).optional().default([]),
+  evidenceAttachmentIds: z.array(z.string().min(1)).max(2).refine((ids) => new Set(ids).size === ids.length, "Evidence attachments must be unique").optional().default([]),
 });
 
 export class ExternalTicketService {
@@ -86,30 +86,26 @@ export class ExternalTicketService {
     const otpHash = hashToken(otp);
     const expiresAt = new Date(Date.now() + 10 * 60_000);
 
-    const challenge = await prisma.vendorOtpChallenge.create({
-      data: {
-        grantId: grant.id,
-        email: grant.recipientEmail,
-        otpHash,
-        expiresAt,
-      },
-    });
-
     const mail = buildVendorOtpEmail(grant.ticket.ticketNo, otp);
-    await enqueueTicketEmail({
-      organizationId: grant.organizationId,
-      ticketId: grant.ticketId,
-      dedupeKey: `vendor-otp:${challenge.id}`,
-      emailType: "VENDOR_OTP",
-      recipientEmail: grant.recipientEmail,
-      subject: mail.subject,
-      htmlBody: mail.html,
+    await prisma.$transaction(async (tx: any) => {
+      const challenge = await tx.vendorOtpChallenge.create({
+        data: { grantId: grant.id, email: grant.recipientEmail, otpHash, expiresAt },
+      });
+      await enqueueTicketEmail({
+        organizationId: grant.organizationId,
+        ticketId: grant.ticketId,
+        dedupeKey: `vendor-otp:${challenge.id}`,
+        emailType: "VENDOR_OTP",
+        recipientEmail: grant.recipientEmail,
+        subject: mail.subject,
+        htmlBody: mail.html,
+      }, tx);
     });
 
-    return { sent: true, maskedEmail: maskEmail(grant.recipientEmail) };
+    return { queued: true, maskedEmail: maskEmail(grant.recipientEmail) };
   }
 
-  async verifyOtp(rawToken: string, otp: string, ipAddress?: string, userAgent?: string) {
+  async verifyOtp(rawToken: string, otp: string, ipAddress?: string, userAgent?: string, previousSession?: string) {
     const grant = await prisma.vendorAccessGrant.findUnique({
       where: { tokenHash: hashToken(rawToken) },
       include: {
@@ -131,15 +127,12 @@ export class ExternalTicketService {
     if (!challenge || challenge.expiresAt.getTime() <= Date.now()) {
       throw new AppError("OTP expired or not requested. Please request a new OTP.", 400);
     }
-    if (challenge.attempts >= 5) {
-      throw new AppError("Too many invalid OTP attempts. Please request a new OTP.", 429);
-    }
-
     if (challenge.otpHash !== hashToken(otp.trim())) {
-      await prisma.vendorOtpChallenge.update({
-        where: { id: challenge.id },
+      const attempt = await prisma.vendorOtpChallenge.updateMany({
+        where: { id: challenge.id, verifiedAt: null, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
         data: { attempts: { increment: 1 } },
       });
+      if (attempt.count === 0) throw new AppError("Too many invalid OTP attempts. Please request a new OTP.", 429);
       throw new AppError("Invalid OTP code.", 401);
     }
 
@@ -148,10 +141,17 @@ export class ExternalTicketService {
     const now = new Date();
 
     await prisma.$transaction(async (tx: any) => {
-      await tx.vendorOtpChallenge.update({
-        where: { id: challenge.id },
+      if (previousSession) {
+        await tx.vendorAccessSession.updateMany({
+          where: { sessionHash: hashToken(previousSession), revokedAt: null },
+          data: { revokedAt: now },
+        });
+      }
+      const consumed = await tx.vendorOtpChallenge.updateMany({
+        where: { id: challenge.id, verifiedAt: null, expiresAt: { gt: now }, attempts: { lt: 5 } },
         data: { verifiedAt: now },
       });
+      if (consumed.count !== 1) throw new AppError("OTP already used or expired. Please request a new OTP.", 401);
       await tx.vendorAccessGrant.update({
         where: { id: grant.id },
         data: { lastUsedAt: now },
@@ -207,29 +207,7 @@ export class ExternalTicketService {
     const expiresAt = new Date(now.getTime() + evSettings.accessValidityDays * 86_400_000);
     const newRawToken = generateRawToken();
 
-    const newGrant = await prisma.$transaction(async (tx: any) => {
-      await tx.vendorAccessGrant.updateMany({
-        where: { assignmentId: grant.assignmentId, recipientEmail: grant.recipientEmail, revokedAt: null },
-        data: { revokedAt: now, revokeReason: "Superseded by renewal" },
-      });
-      await tx.vendorAccessSession.updateMany({
-        where: { grant: { assignmentId: grant.assignmentId, recipientEmail: grant.recipientEmail }, revokedAt: null },
-        data: { revokedAt: now },
-      });
-      return tx.vendorAccessGrant.create({
-        data: {
-          organizationId: grant.organizationId,
-          ticketId: grant.ticketId,
-          vendorId: grant.vendorId,
-          assignmentId: grant.assignmentId,
-          recipientEmail: grant.recipientEmail,
-          tokenHash: hashToken(newRawToken),
-          expiresAt,
-        },
-      });
-    });
-
-    const accessUrl = appPublicUrl(`/external-ticket/access?token=${encodeURIComponent(newRawToken)}`);
+    const accessUrl = appPublicUrl(`/external-ticket/access#token=${encodeURIComponent(newRawToken)}`);
     const mail = buildVendorAssignmentEmail({
       organizationName: grant.ticket.organization.name,
       ticketNo: grant.ticket.ticketNo,
@@ -249,15 +227,27 @@ export class ExternalTicketService {
       accessUrl,
       validityDays: evSettings.accessValidityDays,
     });
-
-    await enqueueTicketEmail({
-      organizationId: grant.organizationId,
-      ticketId: grant.ticketId,
-      dedupeKey: `vendor-renew:${newGrant.id}`,
-      emailType: "VENDOR_ACCESS_RENEWED",
-      recipientEmail: grant.recipientEmail,
-      subject: mail.subject,
-      htmlBody: mail.html,
+    await prisma.$transaction(async (tx: any) => {
+      const newGrant = await tx.vendorAccessGrant.create({
+        data: {
+          organizationId: grant.organizationId,
+          ticketId: grant.ticketId,
+          vendorId: grant.vendorId,
+          assignmentId: grant.assignmentId,
+          recipientEmail: grant.recipientEmail,
+          tokenHash: hashToken(newRawToken),
+          expiresAt,
+        },
+      });
+      await enqueueTicketEmail({
+        organizationId: grant.organizationId,
+        ticketId: grant.ticketId,
+        dedupeKey: `vendor-renew:${newGrant.id}`,
+        emailType: "VENDOR_ACCESS_RENEWED",
+        recipientEmail: grant.recipientEmail,
+        subject: mail.subject,
+        htmlBody: mail.html,
+      }, tx);
     });
 
     return { renewed: true, maskedEmail: maskEmail(grant.recipientEmail) };
@@ -301,6 +291,127 @@ export class ExternalTicketService {
     return session;
   }
 
+  async listPortalTickets(
+    session: Awaited<ReturnType<typeof this.resolveActiveSession>>,
+    options: { page?: number; limit?: number; search?: string; workStatus?: string } = {},
+  ) {
+    const now = new Date();
+    const requestedPage = Number(options.page || 1);
+    const page = Number.isSafeInteger(requestedPage) ? Math.min(10_000, Math.max(1, requestedPage)) : 1;
+    const limit = Math.min(50, Math.max(1, Math.floor(options.limit || 20)));
+    const search = (options.search || "").trim().slice(0, 100);
+    const activeGrantWhere: any = {
+      organizationId: session.grant.organizationId,
+      vendorId: session.grant.vendorId,
+      recipientEmail: session.grant.recipientEmail,
+      revokedAt: null,
+      expiresAt: { gt: now },
+      assignment: { isActive: true, ...(options.workStatus && options.workStatus !== "ALL" ? { workStatus: options.workStatus } : {}) },
+      vendor: { isActive: true },
+    };
+    const where: any = {
+      organizationId: session.grant.organizationId,
+      status: { not: "CLOSED" },
+      deletedAt: null,
+      accessGrants: { some: activeGrantWhere },
+      ...(search ? { OR: [
+        { ticketNo: { contains: search, mode: "insensitive" } },
+        { subject: { contains: search, mode: "insensitive" } },
+        { branch: { name: { contains: search, mode: "insensitive" } } },
+        { branch: { code: { contains: search, mode: "insensitive" } } },
+      ] } : {}),
+    };
+    const [tickets, total] = await Promise.all([
+      prisma.ticket.findMany({
+        where,
+        select: {
+          id: true,
+          ticketNo: true,
+          subject: true,
+          status: true,
+          priority: true,
+          vendorWorkStatus: true,
+          pendingClosureValidation: true,
+          slaDueAt: true,
+          createdAt: true,
+          branch: { select: { name: true, code: true } },
+          accessGrants: {
+            where: activeGrantWhere,
+            orderBy: { createdAt: "desc" },
+            take: 1,
+            select: { expiresAt: true, assignment: { select: { workStatus: true } } },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.ticket.count({ where }),
+    ]);
+
+    return {
+      vendorName: session.grant.vendor.name,
+      email: session.grant.recipientEmail,
+      page,
+      limit,
+      total,
+      tickets: tickets.map(({ accessGrants, ...ticket }) => ({
+        ...ticket,
+        workStatus: accessGrants[0]?.assignment.workStatus ?? ticket.vendorWorkStatus,
+        accessExpiresAt: accessGrants[0]?.expiresAt,
+      })),
+    };
+  }
+
+  async openPortalTicket(
+    session: Awaited<ReturnType<typeof this.resolveActiveSession>>,
+    ticketId: string,
+    ipAddress?: string,
+    userAgent?: string,
+  ) {
+    const grant = await prisma.vendorAccessGrant.findFirst({
+      where: {
+        organizationId: session.grant.organizationId,
+        vendorId: session.grant.vendorId,
+        recipientEmail: session.grant.recipientEmail,
+        ticketId,
+        revokedAt: null,
+        expiresAt: { gt: new Date() },
+        assignment: { isActive: true },
+        vendor: { isActive: true },
+        ticket: { status: { not: "CLOSED" }, deletedAt: null },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    if (!grant) throw new AppError("This ticket is not available to your vendor account.", 404);
+
+    const rawSession = generateRawToken();
+    const expiresAt = grant.expiresAt;
+    await prisma.$transaction(async (tx: any) => {
+      await tx.vendorAccessSession.updateMany({
+        where: { id: session.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      await tx.vendorAccessSession.create({
+        data: {
+          grantId: grant.id,
+          sessionHash: hashToken(rawSession),
+          expiresAt,
+          ipAddress: ipAddress ?? null,
+          userAgent: userAgent ?? null,
+        },
+      });
+    });
+    return { rawSession, expiresAt };
+  }
+
+  async logoutVendorSession(sessionId: string) {
+    await prisma.vendorAccessSession.updateMany({
+      where: { id: sessionId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
   async getTicketForVendor(sessionId: string, ticketId: string, grantId: string) {
     const grant = await prisma.vendorAccessGrant.findUnique({
       where: { id: grantId },
@@ -324,7 +435,7 @@ export class ExternalTicketService {
         comments: {
           where: { isInternal: false },
           orderBy: { createdAt: "asc" },
-          select: { id: true, body: true, authorName: true, authorType: true, authorEmail: true, createdAt: true },
+          select: { id: true, body: true, authorName: true, authorType: true, createdAt: true },
         },
         attachments: {
           where: {
@@ -404,8 +515,14 @@ export class ExternalTicketService {
     if (data.remarks) noteParts.push(`Remarks: ${data.remarks}`);
 
     await prisma.$transaction(async (tx: any) => {
-      await tx.ticketVendorAssignment.update({
-        where: { id: ctx.assignmentId },
+      const assignmentUpdated = await tx.ticketVendorAssignment.updateMany({
+        where: {
+          id: ctx.assignmentId,
+          ticketId: ctx.ticketId,
+          organizationId: ctx.organizationId,
+          isActive: true,
+          workStatus: assignment.workStatus,
+        },
         data: {
           workStatus: data.workStatus,
           ...(data.workStatus === "ACCEPTED" && !assignment.acceptedAt ? { acceptedAt: now } : {}),
@@ -413,8 +530,11 @@ export class ExternalTicketService {
           ...(data.estimatedCompletion ? { estimatedCompletion: new Date(data.estimatedCompletion) } : {}),
         },
       });
-      await tx.ticket.update({
-        where: { id: ctx.ticketId },
+      if (assignmentUpdated.count !== 1) {
+        throw new AppError("Vendor assignment changed. Refresh the ticket and try again.", 409);
+      }
+      const ticketUpdated = await tx.ticket.updateMany({
+        where: { id: ctx.ticketId, organizationId: ctx.organizationId, status: { not: "CLOSED" } },
         data: {
           vendorWorkStatus: data.workStatus,
           ...(assignment.ticket.status === "OPEN" && (data.workStatus === "ACCEPTED" || data.workStatus === "IN_PROGRESS")
@@ -422,6 +542,7 @@ export class ExternalTicketService {
             : {}),
         },
       });
+      if (ticketUpdated.count !== 1) throw new AppError("Ticket is no longer available for vendor updates.", 409);
       await tx.ticketStatusHistory.create({
         data: {
           ticketId: ctx.ticketId,
@@ -456,6 +577,7 @@ export class ExternalTicketService {
   ) {
     const clean = body?.trim();
     if (!clean) throw new AppError("Comment body is required", 400);
+    if (clean.length > 5000) throw new AppError("Comment must be 5,000 characters or fewer", 400);
 
     return prisma.ticketComment.create({
       data: {
@@ -484,8 +606,41 @@ export class ExternalTicketService {
     });
     if (!ticket || ticket.status === "CLOSED") throw new AppError("Ticket is already closed", 400);
 
+    const stakeholders = [...new Set([ticket.branch.manager?.email, ticket.requestedByUser?.email].filter(Boolean) as string[])];
     const now = new Date();
     const submission = await prisma.$transaction(async (tx: any) => {
+      if (data.evidenceAttachmentIds.length) {
+        const evidence = await tx.ticketAttachment.findMany({
+          where: {
+            id: { in: data.evidenceAttachmentIds },
+            ticketId: ctx.ticketId,
+            vendorAssignmentId: ctx.assignmentId,
+            uploadedByVendorEmail: ctx.recipientEmail,
+            isVendorVisible: true,
+          },
+          select: { id: true },
+        });
+        if (evidence.length !== data.evidenceAttachmentIds.length) {
+          throw new AppError("Evidence must be uploaded by you to this ticket and assignment.", 400);
+        }
+      }
+      const assignmentUpdated = await tx.ticketVendorAssignment.updateMany({
+        where: {
+          id: ctx.assignmentId,
+          ticketId: ctx.ticketId,
+          organizationId: ctx.organizationId,
+          isActive: true,
+          workStatus: { in: ["ACCEPTED", "IN_PROGRESS", "PARTIALLY_COMPLETED", "ON_HOLD"] },
+        },
+        data: { workStatus: "COMPLETED_PENDING_CLOSURE", completedAt: now },
+      });
+      const ticketUpdated = await tx.ticket.updateMany({
+        where: { id: ctx.ticketId, organizationId: ctx.organizationId, status: { not: "CLOSED" }, pendingClosureValidation: false },
+        data: { vendorWorkStatus: "COMPLETED_PENDING_CLOSURE", pendingClosureValidation: true },
+      });
+      if (assignmentUpdated.count !== 1 || ticketUpdated.count !== 1) {
+        throw new AppError("A closure request is already pending or this assignment is no longer active.", 409);
+      }
       const sub = await tx.ticketResolutionSubmission.create({
         data: {
           organizationId: ctx.organizationId,
@@ -499,14 +654,6 @@ export class ExternalTicketService {
           status: "PENDING_VALIDATION",
         },
       });
-      await tx.ticketVendorAssignment.update({
-        where: { id: ctx.assignmentId },
-        data: { workStatus: "COMPLETED_PENDING_CLOSURE", completedAt: now },
-      });
-      await tx.ticket.update({
-        where: { id: ctx.ticketId },
-        data: { vendorWorkStatus: "COMPLETED_PENDING_CLOSURE", pendingClosureValidation: true },
-      });
       await tx.ticketStatusHistory.create({
         data: {
           ticketId: ctx.ticketId,
@@ -518,28 +665,26 @@ export class ExternalTicketService {
           note: `Vendor requested closure: ${data.resolutionSummary}`,
         },
       });
+      for (const email of stakeholders) {
+        const mail = buildVendorLifecycleEmail({
+          subject: `[SupportMI] Completion Submitted for Validation — ${ticket.ticketNo}`,
+          title: `Closure Validation Required — ${ticket.ticketNo}`,
+          message: `External vendor ${ctx.vendorName} has marked ticket ${ticket.ticketNo} as completed and requested closure.\n\nResolution: ${data.resolutionSummary}`,
+          actionUrl: appPublicUrl(`/super-admin/tickets/${ticket.id}`),
+          actionLabel: "Verify and Close Ticket",
+        });
+        await enqueueTicketEmail({
+          organizationId: ctx.organizationId,
+          ticketId: ctx.ticketId,
+          dedupeKey: `closure-req:${sub.id}:${email}`,
+          emailType: "VENDOR_COMPLETION_SUBMITTED",
+          recipientEmail: email,
+          subject: mail.subject,
+          htmlBody: mail.html,
+        }, tx);
+      }
       return sub;
     });
-
-    const stakeholders = [...new Set([ticket.branch.manager?.email, ticket.requestedByUser?.email].filter(Boolean) as string[])];
-    for (const email of stakeholders) {
-      const mail = buildVendorLifecycleEmail({
-        subject: `[SupportMI] Completion Submitted for Validation — ${ticket.ticketNo}`,
-        title: `Closure Validation Required — ${ticket.ticketNo}`,
-        message: `<p>External vendor <strong>${ctx.vendorName}</strong> has marked ticket <strong>${ticket.ticketNo}</strong> as completed and requested closure.</p><p><strong>Resolution:</strong> ${data.resolutionSummary}</p>`,
-        actionUrl: appPublicUrl(`/super-admin/tickets/${ticket.id}`),
-        actionLabel: "Verify and Close Ticket",
-      });
-      await enqueueTicketEmail({
-        organizationId: ctx.organizationId,
-        ticketId: ctx.ticketId,
-        dedupeKey: `closure-req:${submission.id}:${email}`,
-        emailType: "VENDOR_COMPLETION_SUBMITTED",
-        recipientEmail: email,
-        subject: mail.subject,
-        htmlBody: mail.html,
-      });
-    }
 
     await AuditService.log({
       action: "TICKET_UPDATED",

@@ -10,6 +10,7 @@ import { BASE_DIR, ticketAttachmentUploadMiddleware } from "@/middlewares/upload
 import { sanitizeAttachmentUrl } from "@/lib/uploadPaths.mts";
 
 const router = Router();
+const VENDOR_SESSION_COOKIE_PATH = "/api/v1/external-tickets";
 
 function getCookie(req: Request, name: string): string {
   const header = req.headers.cookie;
@@ -43,6 +44,17 @@ router.get(
   }),
 );
 
+// New secure links place the bearer token in the URL fragment so it is not
+// sent in HTTP requests, proxy logs, or referrer headers.
+router.post(
+  "/access",
+  vendorAccessRateLimiter,
+  asyncHandler(async (req: Request, res: Response) => {
+    const data = await externalTicketService.checkAccessToken(String(req.body?.token ?? ""));
+    res.json({ success: true, data });
+  }),
+);
+
 router.post(
   "/request-otp",
   authRateLimiter,
@@ -61,13 +73,14 @@ router.post(
       String(req.body?.otp ?? ""),
       req.ip,
       req.get("user-agent"),
+      getCookie(req, VENDOR_SESSION_COOKIE),
     );
     res.cookie(VENDOR_SESSION_COOKIE, rawSession, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       expires: expiresAt,
-      path: "/api/external-tickets",
+      path: VENDOR_SESSION_COOKIE_PATH,
     });
     res.json({ success: true, data: { verified: true, expiresAt } });
   }),
@@ -83,6 +96,62 @@ router.post(
 );
 
 // ─── Authenticated Vendor Session Endpoints ──────────────────────────────────
+
+router.get(
+  "/portal/tickets",
+  requireVendorSession,
+  asyncHandler(async (req: Request, res: Response) => {
+    const s = (req as VendorRequest).vendorSession;
+    const allowedStatuses = new Set(["ALL", "ASSIGNED", "ACCEPTED", "IN_PROGRESS", "PARTIALLY_COMPLETED", "ON_HOLD", "COMPLETED_PENDING_CLOSURE"]);
+    const requestedStatus = String(req.query.workStatus ?? "ALL");
+    const data = await externalTicketService.listPortalTickets(s, {
+      page: Number(req.query.page) || 1,
+      limit: Math.min(50, Number(req.query.limit) || 20),
+      search: String(req.query.search ?? ""),
+      workStatus: allowedStatuses.has(requestedStatus) ? requestedStatus : "ALL",
+    });
+    res.json({ success: true, data });
+  }),
+);
+
+router.post(
+  "/portal/open",
+  vendorAccessRateLimiter,
+  requireVendorSession,
+  asyncHandler(async (req: Request, res: Response) => {
+    const s = (req as VendorRequest).vendorSession;
+    const { rawSession, expiresAt } = await externalTicketService.openPortalTicket(
+      s,
+      String(req.body?.ticketId ?? ""),
+      req.ip,
+      req.get("user-agent"),
+    );
+    res.cookie(VENDOR_SESSION_COOKIE, rawSession, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      expires: expiresAt,
+      path: VENDOR_SESSION_COOKIE_PATH,
+    });
+    res.json({ success: true, data: { opened: true } });
+  }),
+);
+
+router.post(
+  "/portal/logout",
+  requireVendorSession,
+  asyncHandler(async (req: Request, res: Response) => {
+    const s = (req as VendorRequest).vendorSession;
+    await externalTicketService.logoutVendorSession(s.id);
+    res.clearCookie(VENDOR_SESSION_COOKIE, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: VENDOR_SESSION_COOKIE_PATH,
+    });
+    res.json({ success: true, data: { loggedOut: true } });
+  }),
+);
 
 router.get(
   "/ticket",

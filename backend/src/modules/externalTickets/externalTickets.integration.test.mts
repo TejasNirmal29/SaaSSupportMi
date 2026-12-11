@@ -398,9 +398,93 @@ describe("External Vendor Ticket Management — Integration & Security", () => {
     });
     const sessionRes = await externalTicketService.verifyOtp(rawToken, "654321");
     expect(sessionRes.rawSession).toBeTruthy();
+    await expect(externalTicketService.verifyOtp(rawToken, "654321")).rejects.toThrow(/already used|expired/i);
 
-    const session = await externalTicketService.resolveActiveSession(sessionRes.rawSession);
+    let currentSessionToken = sessionRes.rawSession;
+    let session = await externalTicketService.resolveActiveSession(currentSessionToken);
     expect(session.grant.ticketId).toBe(ticketId);
+
+    const secondTicket = await prisma.ticket.create({
+      data: {
+        organizationId: orgId,
+        ticketNo: `TKT-PORTAL-${Date.now().toString(36)}`,
+        subject: "Vendor portal additional assignment",
+        description: "Verify vendor portal ticket isolation.",
+        branchId: branch2Id,
+        priority: "MEDIUM",
+        createdByUserId: adminActor.id,
+      },
+    });
+    const secondAssignment = await prisma.ticketVendorAssignment.create({
+      data: {
+        organizationId: orgId,
+        ticketId: secondTicket.id,
+        vendorId: vendor1Id,
+        recipientEmails: ["ramesh@coolair.local"],
+      },
+    });
+    await prisma.vendorAccessGrant.create({
+      data: {
+        organizationId: orgId,
+        ticketId: secondTicket.id,
+        vendorId: vendor1Id,
+        assignmentId: secondAssignment.id,
+        recipientEmail: "ramesh@coolair.local",
+        tokenHash: hashToken(`portal-test-${crypto.randomUUID()}`),
+        expiresAt: new Date(Date.now() + 10 * 60_000),
+      },
+    });
+    const portal = await externalTicketService.listPortalTickets(session, {
+      search: "Vendor portal additional assignment",
+      limit: 1,
+    });
+    expect(portal.total).toBe(1);
+    expect(portal.tickets).toHaveLength(1);
+    expect(portal.tickets.map((item) => item.id)).toContain(secondTicket.id);
+
+    const selected = await externalTicketService.openPortalTicket(session, secondTicket.id);
+    await expect(externalTicketService.resolveActiveSession(currentSessionToken)).rejects.toThrow(/revoked|expired/i);
+    currentSessionToken = selected.rawSession;
+    const selectedSession = await externalTicketService.resolveActiveSession(selected.rawSession);
+    expect(selectedSession.grant.ticketId).toBe(secondTicket.id);
+
+    const privateTicket = await prisma.ticket.create({
+      data: {
+        organizationId: orgId,
+        ticketNo: `TKT-PRIVATE-${Date.now().toString(36)}`,
+        subject: "Ticket for another vendor contact",
+        description: "This must not be visible in the signed-in vendor portal.",
+        branchId: branch2Id,
+        priority: "LOW",
+        createdByUserId: adminActor.id,
+      },
+    });
+    const privateAssignment = await prisma.ticketVendorAssignment.create({
+      data: {
+        organizationId: orgId,
+        ticketId: privateTicket.id,
+        vendorId: vendor1Id,
+        recipientEmails: ["different-contact@coolair.local"],
+      },
+    });
+    await prisma.vendorAccessGrant.create({
+      data: {
+        organizationId: orgId,
+        ticketId: privateTicket.id,
+        vendorId: vendor1Id,
+        assignmentId: privateAssignment.id,
+        recipientEmail: "different-contact@coolair.local",
+        tokenHash: hashToken(`portal-private-${crypto.randomUUID()}`),
+        expiresAt: new Date(Date.now() + 10 * 60_000),
+      },
+    });
+    expect((await externalTicketService.listPortalTickets(selectedSession)).tickets.map((item) => item.id))
+      .not.toContain(privateTicket.id);
+    await expect(externalTicketService.openPortalTicket(selectedSession, privateTicket.id)).rejects.toThrow(/not available/i);
+
+    const currentTicketSession = await externalTicketService.openPortalTicket(selectedSession, ticketId);
+    currentSessionToken = currentTicketSession.rawSession;
+    session = await externalTicketService.resolveActiveSession(currentSessionToken);
 
     const sharedAttachment = await prisma.ticketAttachment.create({
       data: {
@@ -462,6 +546,29 @@ describe("External Vendor Ticket Management — Integration & Security", () => {
       remarks: "Waiting for spare compressor",
     });
 
+    // Closure evidence must belong to this ticket, assignment, and recipient.
+    const foreignEvidence = await prisma.ticketAttachment.create({
+      data: {
+        ticketId: secondTicket.id,
+        fileName: "foreign-evidence.pdf",
+        fileUrl: "tickets/attachments/foreign-evidence.pdf",
+        uploadedById: null,
+        uploadedByVendorEmail: session.grant.recipientEmail,
+        vendorAssignmentId: secondAssignment.id,
+        isVendorVisible: true,
+      },
+    });
+    await expect(externalTicketService.requestClosure(ctx, {
+      workCompleted: "Replaced compressor and tested cooling",
+      resolutionSummary: "HVAC restored to normal",
+      evidenceAttachmentIds: [foreignEvidence.id],
+    })).rejects.toThrow(/Evidence must be uploaded/i);
+    await expect(externalTicketService.requestClosure(ctx, {
+      workCompleted: "Replaced compressor and tested cooling",
+      resolutionSummary: "HVAC restored to normal",
+      evidenceAttachmentIds: ["a", "b", "c"],
+    })).rejects.toThrow();
+
     // 7. Vendor submits completion
     await externalTicketService.requestClosure(ctx, {
       workCompleted: "Replaced compressor and tested cooling",
@@ -476,7 +583,7 @@ describe("External Vendor Ticket Management — Integration & Security", () => {
 
     const afterCloseAccess = await externalTicketService.checkAccessToken(rawToken);
     expect(afterCloseAccess.state).toBe("UNAVAILABLE");
-    await expect(externalTicketService.resolveActiveSession(sessionRes.rawSession)).rejects.toThrow(/revoked|expired/i);
+    await expect(externalTicketService.resolveActiveSession(currentSessionToken)).rejects.toThrow(/revoked|expired/i);
 
     // 9. Renewal blocked after closure
     await expect(externalTicketService.renewExpiredLink(rawToken)).rejects.toThrow(/not available/i);

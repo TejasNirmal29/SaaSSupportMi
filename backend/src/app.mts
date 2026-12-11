@@ -21,6 +21,11 @@ import { log } from "console";
 const env = process.env.NODE_ENV ?? "development";
 const isRuntimeSecureEnv = env !== "development";
 const usePrettyLogging = env === "development";
+const safeRequestUrl = (value: unknown) => {
+  const raw = typeof value === "string" ? value : "";
+  const pathOnly = raw.split("?", 1)[0] || "/";
+  return pathOnly;
+};
 log(` process.env.NODE_ENV: ${env}`);
 
 if (isRuntimeSecureEnv && !process.env.CORS_ORIGIN) {
@@ -59,7 +64,7 @@ app.use(
       req: (req: any) => ({
         id: req.id,
         method: req.method,
-        url: req.url,
+        url: safeRequestUrl(req.url),
         ip: req.remoteAddress,
       }),
       res: (res: any) => ({
@@ -83,9 +88,9 @@ app.use(
     }),
 
     customSuccessMessage: (req: any, res: any) =>
-      `${req.method} ${req.url} → ${res.statusCode}`,
+      `${req.method} ${safeRequestUrl(req.url)} → ${res.statusCode}`,
     customErrorMessage: (req: any, res: any) =>
-      `${req.method} ${req.url} → ${res.statusCode} FAILED`,
+      `${req.method} ${safeRequestUrl(req.url)} → ${res.statusCode} FAILED`,
   }),
 );
 

@@ -81,7 +81,7 @@ async function issueGrantsAndEmails(
         expiresAt,
       },
     });
-    const accessUrl = appPublicUrl(`/external-ticket/access?token=${encodeURIComponent(rawToken)}`);
+    const accessUrl = appPublicUrl(`/external-ticket/access#token=${encodeURIComponent(rawToken)}`);
     emailsToQueue.push({ email, accessUrl, grantId: grant.id });
   }
 
@@ -150,7 +150,7 @@ export class TicketVendorService {
       const mail = buildVendorLifecycleEmail({
         subject: `[SupportMI] Branch Head Approval Requested — ${ticket.ticketNo}`,
         title: `Approval Requested — ${ticket.ticketNo}`,
-        message: `<p>A request has been submitted to assign ticket <strong>${ticket.ticketNo}</strong> (${ticket.subject}) to external vendor <strong>${vendor.name}</strong>.</p><p>Please review and approve or reject this request in SupportMI.</p>`,
+        message: `A request has been submitted to assign ticket ${ticket.ticketNo} (${ticket.subject}) to external vendor ${vendor.name}.\n\nPlease review and approve or reject this request in SupportMI.`,
         actionUrl: appPublicUrl(`/super-admin/tickets/${ticket.id}`),
         actionLabel: "Review Approval Request",
       });
@@ -302,7 +302,7 @@ export class TicketVendorService {
       const mail = buildVendorLifecycleEmail({
         subject: `[SupportMI] Branch Head Approval Requested — ${ticket.ticketNo}`,
         title: `Approval Requested — ${ticket.ticketNo}`,
-        message: `<p>A request has been submitted to assign ticket <strong>${ticket.ticketNo}</strong> (${ticket.subject}) to external vendor <strong>${vendor.name}</strong>.</p><p>Please review and approve or reject this request in SupportMI.</p>`,
+        message: `A request has been submitted to assign ticket ${ticket.ticketNo} (${ticket.subject}) to external vendor ${vendor.name}.\n\nPlease review and approve or reject this request in SupportMI.`,
         actionUrl: appPublicUrl(`/super-admin/tickets/${ticket.id}`),
         actionLabel: "Review Approval Request",
       });
@@ -810,7 +810,7 @@ export class TicketVendorService {
         const mail = buildVendorLifecycleEmail({
           subject: `[SupportMI] Action Required on Ticket ${ticket.ticketNo}`,
           title: `Completion ${data.action === "REJECT" ? "Rejected" : "Needs Evidence"} — ${ticket.ticketNo}`,
-          message: `<p>Your completion submission for ticket <strong>${ticket.ticketNo}</strong> was reviewed.</p><p><strong>Remarks:</strong> ${data.remarks}</p><p>Please update the ticket and resubmit when ready.</p>`,
+          message: `Your completion submission for ticket ${ticket.ticketNo} was reviewed.\n\nRemarks: ${data.remarks}\n\nPlease update the ticket and resubmit when ready.`,
         });
         await enqueueTicketEmail({
           organizationId,

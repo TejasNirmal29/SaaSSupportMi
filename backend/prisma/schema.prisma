@@ -1270,6 +1270,8 @@ model VendorAccessSession {
   createdAt      DateTime          @default(now())
 
   @@index([grantId, revokedAt])
+  @@index([expiresAt])
+  @@index([revokedAt])
   @@map("vendor_access_sessions")
 }
 
@@ -1285,6 +1287,8 @@ model VendorOtpChallenge {
   createdAt  DateTime          @default(now())
 
   @@index([grantId, verifiedAt])
+  @@index([expiresAt])
+  @@index([verifiedAt])
   @@map("vendor_otp_challenges")
 }
 

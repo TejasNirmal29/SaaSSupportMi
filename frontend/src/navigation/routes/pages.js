@@ -16,6 +16,11 @@ const pagesRoutes = [
     component: lazy(() => import("@views/ExternalTicket")),
     protected: false,
   },
+  {
+    path: "/vendor/portal",
+    component: lazy(() => import("@views/VendorPortal")),
+    protected: false,
+  },
 ];
 
 export default pagesRoutes;

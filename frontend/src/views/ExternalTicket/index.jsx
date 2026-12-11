@@ -21,6 +21,7 @@ import {
   Upload,
 } from "antd";
 import {
+  AppstoreOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
   LockOutlined,
@@ -52,7 +53,7 @@ const WORK_STATUS_OPTIONS = [
 export default function ExternalTicketAccessPage() {
   const [searchParams] = useSearchParams();
   const [token] = useState(() => {
-    const urlToken = searchParams.get("token");
+    const urlToken = searchParams.get("token") || new URLSearchParams(window.location.hash.slice(1)).get("token");
     try {
       if (urlToken) {
         // Keep the single-use tab session alive after removing the token from
@@ -65,7 +66,7 @@ export default function ExternalTicketAccessPage() {
       return urlToken || "";
     }
   });
-  const [phase, setPhase] = useState("CHECKING"); // CHECKING | OTP | EXPIRED | UNAVAILABLE | READY
+  const [phase, setPhase] = useState("CHECKING"); // CHECKING | OTP | SESSION_PENDING | EXPIRED | UNAVAILABLE | READY
   const [maskedEmail, setMaskedEmail] = useState("");
   const [ticketNo, setTicketNo] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -79,13 +80,16 @@ export default function ExternalTicketAccessPage() {
 
   // Strip token from visible browser URL immediately
   useEffect(() => {
-    const urlToken = searchParams.get("token");
+    const urlToken = searchParams.get("token") || new URLSearchParams(window.location.hash.slice(1)).get("token");
     if (!urlToken) return;
     try {
       // Keep the link refreshable in the current tab before removing it from
       // browser history. If storage is unavailable, leave the URL intact.
       if (window.sessionStorage.getItem(EXTERNAL_TICKET_TOKEN_STORAGE_KEY) === urlToken) {
-        window.history.replaceState({}, document.title, window.location.pathname);
+        const safeUrl = new URL(window.location.href);
+        safeUrl.searchParams.delete("token");
+        safeUrl.hash = "";
+        window.history.replaceState({}, document.title, `${safeUrl.pathname}${safeUrl.search}`);
       }
     } catch { /* retaining the query is the safe fallback */ }
   }, [searchParams]);
@@ -118,7 +122,7 @@ export default function ExternalTicketAccessPage() {
       // A newly opened or refreshed email link takes precedence over any
       // vendor session cookie for a different ticket in this browser.
       try {
-        const res = await api.get("/access", { params: { token } });
+      const res = await api.post("/access", { token });
         const d = res.data?.data;
         if (!mounted) return;
         setMaskedEmail(d?.maskedEmail || "");
@@ -143,7 +147,7 @@ export default function ExternalTicketAccessPage() {
     try {
       await api.post("/request-otp", { token });
       setOtpSent(true);
-      message.success(`OTP sent to ${maskedEmail}`);
+      message.success(`Verification email queued for ${maskedEmail}`);
     } catch (err) {
       message.error(err.response?.data?.message || "Failed to send OTP");
     } finally {
@@ -155,11 +159,36 @@ export default function ExternalTicketAccessPage() {
     if (!otpCode.trim()) return message.warning("Enter the 6-digit OTP");
     setBusy(true);
     try {
-      await api.post("/verify-otp", { token, otp: otpCode.trim() });
-      message.success("Verified");
-      await loadTicket();
+      const response = await api.post("/verify-otp", { token, otp: otpCode.trim() });
+      if (response.data?.success !== true || response.data?.data?.verified !== true) {
+        throw new Error("Email verification did not complete. Please try again.");
+      }
+
+      // The verification endpoint sets the HttpOnly session cookie. Confirm
+      // that the browser accepted it by loading the ticket before reporting
+      // success; otherwise keep a retry path instead of silently leaving the
+      // vendor on the OTP form.
+      if (await loadTicket()) {
+        message.success("Email verified. Your ticket is ready.");
+      } else {
+        setPhase("SESSION_PENDING");
+        message.warning("Email verified, but the ticket session did not load. Retry below.");
+      }
     } catch (err) {
       message.error(err.response?.data?.message || "Invalid OTP");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRetrySession = async () => {
+    setBusy(true);
+    try {
+      if (await loadTicket()) {
+        message.success("Your ticket is ready.");
+      } else {
+        message.error("The secure session cookie was not received. Reopen the latest access link and verify again.");
+      }
     } finally {
       setBusy(false);
     }
@@ -169,7 +198,7 @@ export default function ExternalTicketAccessPage() {
     setBusy(true);
     try {
       await api.post("/renew-link", { token });
-      message.success("A new secure access link has been sent to your registered email.");
+      message.success("A new secure access link has been queued for your registered email.");
     } catch (err) {
       message.error(err.response?.data?.message || "Unable to renew access link");
     } finally {
@@ -236,7 +265,11 @@ export default function ExternalTicketAccessPage() {
   };
 
   return (
-    <TrackShell>
+    <TrackShell actions={phase === "READY" ? (
+      <Button icon={<AppstoreOutlined />} onClick={() => window.location.assign("/vendor/portal")}>
+        Vendor Portal
+      </Button>
+    ) : null}>
       <div style={{ maxWidth: 920, margin: "24px auto", padding: "0 16px" }}>
         {phase === "CHECKING" && (
           <Card style={{ textAlign: "center", padding: 48 }}>
@@ -251,6 +284,21 @@ export default function ExternalTicketAccessPage() {
               status="warning"
               title="Ticket Access Unavailable"
               subTitle="This secure link is invalid, has been revoked, or the ticket has been closed."
+            />
+          </Card>
+        )}
+
+        {phase === "SESSION_PENDING" && (
+          <Card>
+            <Result
+              status="warning"
+              title="Email verified, ticket session not ready"
+              subTitle="Your email code was accepted, but the browser could not load the secure ticket session. Retry the session check, or reopen the latest access link if this continues."
+              extra={(
+                <Button type="primary" loading={busy} onClick={handleRetrySession}>
+                  Retry ticket access
+                </Button>
+              )}
             />
           </Card>
         )}

@@ -9,6 +9,10 @@ function esc(value: string | null | undefined): string {
     .replace(/"/g, "&quot;");
 }
 
+function safeMailSubject(value: string): string {
+  return value.replace(/[\r\n\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 240);
+}
+
 function wrapLayout(title: string, body: string, accent = "#701a40"): string {
   const logo = appPublicUrl("/logo.png");
   return `<!DOCTYPE html>
@@ -91,7 +95,7 @@ export function buildVendorAssignmentEmail(d: VendorAssignmentEmailData): { subj
       Click the link above to view and update this service ticket. Verify your email address using the OTP sent to your registered email. No SupportMI account or password is required. Your access is valid for ${d.validityDays} days and can be renewed while the ticket remains open. Access will be revoked when the ticket is closed or reassigned.
     </p>
   `;
-  return { subject, html: wrapLayout(`Service Ticket Assigned — ${d.ticketNo}`, body) };
+  return { subject: safeMailSubject(subject), html: wrapLayout(`Service Ticket Assigned — ${d.ticketNo}`, body) };
 }
 
 export function buildVendorOtpEmail(ticketNo: string, otp: string): { subject: string; html: string } {
@@ -103,7 +107,7 @@ export function buildVendorOtpEmail(ticketNo: string, otp: string): { subject: s
     </div>
     <p style="font-size:13px;color:#6b7280;">This OTP expires in 10 minutes. If you did not request this, you can safely ignore this email.</p>
   `;
-  return { subject, html: wrapLayout("Email Verification OTP", body) };
+  return { subject: safeMailSubject(subject), html: wrapLayout("Email Verification OTP", body) };
 }
 
 export function buildVendorLifecycleEmail(opts: {
@@ -113,11 +117,15 @@ export function buildVendorLifecycleEmail(opts: {
   actionUrl?: string;
   actionLabel?: string;
 }): { subject: string; html: string } {
+  const message = opts.message
+    .split(/\n{2,}/)
+    .map((paragraph) => `<p>${esc(paragraph).replace(/\n/g, "<br/>")}</p>`)
+    .join("");
   const btn = opts.actionUrl && opts.actionLabel
     ? `<div style="text-align:center;margin:20px 0;"><a href="${esc(opts.actionUrl)}" style="display:inline-block;background:#701a40;color:#ffffff;text-decoration:none;padding:10px 24px;border-radius:6px;font-weight:600;">${esc(opts.actionLabel)}</a></div>`
     : "";
   return {
-    subject: opts.subject,
-    html: wrapLayout(opts.title, `<div style="font-size:14px;line-height:1.6;">${opts.message}</div>${btn}`),
+    subject: safeMailSubject(opts.subject),
+    html: wrapLayout(opts.title, `<div style="font-size:14px;line-height:1.6;">${message}</div>${btn}`),
   };
 }
