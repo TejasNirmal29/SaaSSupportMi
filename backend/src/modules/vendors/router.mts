@@ -10,7 +10,7 @@ router.use(authMiddleware, requireRole("ORG_ADMIN", "EMPLOYEE"));
 
 router.get(
   "/",
-  requirePermission(P.VENDORS_READ),
+  requirePermission(P.VENDORS_READ, P.TICKETS_ASSIGN_VENDOR),
   asyncHandler(async (req: Request, res: Response) => {
     const data = await vendorService.list((req as AuthRequest).user, {
       isActive: req.query.isActive as string | undefined,

@@ -31,6 +31,7 @@ import {
 } from "@ant-design/icons";
 import TrackShell from "../../components/TrackShell";
 import { message } from "@components/NotificationProvider";
+import { formatUploadLimit } from "@features/helpdesk/helpdeskUtils";
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -441,7 +442,15 @@ export default function ExternalTicketAccessPage() {
                 name="attachment"
                 action={`${EXTERNAL_TICKET_API_BASE}/ticket/attachments`}
                 withCredentials
-                accept="image/*,.pdf"
+                accept={(ticket?.allowedAttachmentTypes || ["jpg", "jpeg", "png", "webp", "pdf"]).map((type) => `.${type}`).join(",")}
+                beforeUpload={(file) => {
+                  const maxBytes = ticket?.attachmentMaxFileBytes ?? 4_999_999;
+                  if (file.size > maxBytes) {
+                    message.error(`File exceeds the ${formatUploadLimit(maxBytes)} vendor evidence limit`);
+                    return Upload.LIST_IGNORE;
+                  }
+                  return true;
+                }}
                 showUploadList={false}
                 onChange={(info) => {
                   if (info.file.status === "done") {

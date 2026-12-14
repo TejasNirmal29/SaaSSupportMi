@@ -9,7 +9,6 @@ import {
   InputNumber,
   Row,
   Skeleton,
-  Switch,
   Typography,
 } from "antd";
 import { useNotifier } from "@components/NotificationProvider";
@@ -91,40 +90,6 @@ export default function HelpdeskSlaTab({ canEdit }) {
               extra="Notify admins when overdue beyond this threshold"
             >
               <InputNumber min={1} max={720} style={{ width: "100%" }} addonAfter="h" />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Divider />
-        <Typography.Title level={5}>External vendor workflow</Typography.Title>
-        <Typography.Paragraph type="secondary">
-          Enable organization-wide vendor assignment and secure vendor ticket access. This remains off until an organization admin enables it.
-        </Typography.Paragraph>
-        <Form.Item
-          name={["externalVendor", "enabled"]}
-          label="Allow external vendor assignments"
-          valuePropName="checked"
-          extra="When off, tickets can only be fulfilled by internal teams."
-        >
-          <Switch checkedChildren="Enabled" unCheckedChildren="Disabled" />
-        </Form.Item>
-        <Row gutter={16}>
-          <Col xs={24} md={12}>
-            <Form.Item
-              name={["externalVendor", "requireBranchHeadApproval"]}
-              label="Require Branch Head approval"
-              valuePropName="checked"
-              extra="Hold assignments until the branch head approves."
-            >
-              <Switch checkedChildren="Required" unCheckedChildren="Not required" />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={12}>
-            <Form.Item
-              name={["externalVendor", "accessValidityDays"]}
-              label="Vendor link validity (days)"
-              extra="Vendor access links expire after this period."
-            >
-              <InputNumber min={1} max={90} style={{ width: "100%" }} />
             </Form.Item>
           </Col>
         </Row>

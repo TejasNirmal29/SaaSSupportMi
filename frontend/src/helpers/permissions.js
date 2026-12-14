@@ -14,6 +14,8 @@ export const P = {
   TICKETS_COMMENT: "tickets:comment",
   TICKETS_ATTACHMENT: "tickets:attachment",
   TICKETS_HISTORY: "tickets:history",
+  TICKETS_ASSIGN_VENDOR: "tickets:assign_vendor",
+  TICKETS_APPROVE_VENDOR: "tickets:approve_vendor",
 
   // Users / employees
   USERS_READ: "users:read",

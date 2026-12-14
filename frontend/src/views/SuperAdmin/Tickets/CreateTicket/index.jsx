@@ -16,6 +16,7 @@ import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import CustomerQuickCreateModal from "@components/CustomerQuickCreateModal";
 import TicketCategorySelect from "@components/TicketCategorySelect";
 import { useCreateTicketMutation } from "@redux/api/ticketApi";
+import { useGetTicketSettingsQuery } from "@redux/api/helpdeskApi";
 import { useGetVendorsQuery } from "@redux/api/vendorApi";
 import { useGetAgentOptionsQuery } from "@redux/api/agentApi";
 import Services from "@services";
@@ -24,6 +25,8 @@ import {
   PRIORITY_FILTER_OPTIONS,
 } from "@constants/tickets";
 import Helpers from "@helpers/common";
+import { hasPermission, P } from "@helpers/permissions";
+import { useSelector } from "react-redux";
 import { useBranch } from "@contexts/BranchContext";
 
 const { TextArea } = Input;
@@ -99,6 +102,15 @@ export default function AdminCreateTicket() {
 
   const channel = Form.useWatch("channel", form) ?? "INTERNAL";
   const [ticketType, setTicketType] = useState("INTERNAL");
+  const user = useSelector((state) => state.auth?.user);
+  const { data: ticketSettings } = useGetTicketSettingsQuery();
+  const customerTicketsEnabled = ticketSettings?.ticketRules?.customerEnabled !== false;
+  const vendorTicketsEnabled = ticketSettings?.externalVendor?.enabled === true && hasPermission(user, P.TICKETS_ASSIGN_VENDOR);
+  const ticketTypeOptions = [
+    { label: "Internal Ticket", value: "INTERNAL" },
+    ...(customerTicketsEnabled ? [{ label: "Customer Ticket", value: "CUSTOMER" }] : []),
+    ...(vendorTicketsEnabled ? [{ label: "Vendor Ticket", value: "VENDOR" }] : []),
+  ];
   const [selectedVendorId, setSelectedVendorId] = useState(null);
   const { data: vendorsRes } = useGetVendorsQuery(
     { isActive: "true" },
@@ -159,6 +171,15 @@ export default function AdminCreateTicket() {
   useEffect(() => {
     form.setFieldValue("technicianIds", []);
   }, [form, selectedBranchId]);
+
+  useEffect(() => {
+    if ((ticketType === "CUSTOMER" && !customerTicketsEnabled) || (ticketType === "VENDOR" && !vendorTicketsEnabled)) {
+      setTicketType("INTERNAL");
+      form.setFieldsValue({ channel: "INTERNAL", source: "INTERNAL", customerId: undefined, vendorId: undefined, vendorRecipientEmails: undefined });
+      setSelectedCustomer(null);
+      setSelectedVendorId(null);
+    }
+  }, [customerTicketsEnabled, vendorTicketsEnabled, ticketType, form]);
 
   const techOptions = useMemo(
     () =>
@@ -266,11 +287,7 @@ export default function AdminCreateTicket() {
             <div style={{ marginBottom: 16 }}>
               <Segmented
                 value={ticketType}
-                options={[
-                  { label: "Internal Ticket", value: "INTERNAL" },
-                  { label: "Customer Ticket", value: "CUSTOMER" },
-                  { label: "Vendor Ticket", value: "VENDOR" },
-                ]}
+                options={ticketTypeOptions}
                 onChange={handleTicketTypeChange}
                 block
               />

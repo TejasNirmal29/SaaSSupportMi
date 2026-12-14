@@ -35,11 +35,18 @@ import {
   useConvertTicketMutation,
 } from "../../redux/api/vendorApi";
 import { message } from "@components/NotificationProvider";
+import { useSelector } from "react-redux";
+import { hasPermission, P } from "@helpers/permissions";
 
 const { Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
 export default function TicketVendorPanel({ ticket, onRefresh }) {
+  const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
+  const canAssign = hasPermission(user, P.TICKETS_ASSIGN_VENDOR);
+  const canApprove = hasPermission(user, P.TICKETS_APPROVE_VENDOR);
+  const canConvert = hasPermission(user, P.TICKETS_UPDATE);
+  const canReopen = hasPermission(user, P.TICKETS_REOPEN);
   const [assignOpen, setAssignOpen] = useState(false);
   const [previewData, setPreviewData] = useState(null);
   const [selectedVendorId, setSelectedVendorId] = useState(null);
@@ -229,17 +236,17 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
       }
       extra={
         <Flex wrap="wrap" gap={8} justify="flex-end">
-          {ticket.status !== "CLOSED" && (
+          {ticket.status !== "CLOSED" && (canConvert || canAssign) && (
             <>
-              <Button size="small" onClick={() => setConvertOpen(true)}>
+              {canConvert && <Button size="small" onClick={() => setConvertOpen(true)}>
                 Change Type / Fulfillment
-              </Button>
-              <Button type="primary" size="small" onClick={() => setAssignOpen(true)}>
+              </Button>}
+              {canAssign && <Button type="primary" size="small" onClick={() => setAssignOpen(true)}>
                 Assign to External Vendor
-              </Button>
+              </Button>}
             </>
           )}
-          {ticket.status === "CLOSED" && (
+          {ticket.status === "CLOSED" && canReopen && (
             <Button size="small" icon={<RedoOutlined />} loading={reopening} onClick={handleReopen}>
               Reopen Ticket
             </Button>
@@ -254,7 +261,7 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
           showIcon
           style={{ marginBottom: 16 }}
           message={`Branch Head Approval Pending for Vendor: ${pendingApproval.vendor?.name}`}
-          action={
+          action={canApprove ? (
             <Space>
               <Button size="small" type="primary" loading={approving} onClick={() => handleApproval("APPROVE")}>
                 Approve
@@ -263,7 +270,7 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
                 Reject
               </Button>
             </Space>
-          }
+          ) : undefined}
         />
       )}
 
@@ -281,7 +288,7 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
               <Paragraph style={{ marginBottom: 8 }}>
                 <Text strong>Resolution:</Text> {pendingSubmission.resolutionSummary}
               </Paragraph>
-              <Flex wrap gap={8}>
+              {canApprove && <Flex wrap gap={8}>
                 <Button
                   size="small"
                   type="primary"
@@ -307,7 +314,7 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
                 >
                   Request Additional Evidence
                 </Button>
-              </Flex>
+              </Flex>}
             </div>
           }
         />
@@ -321,7 +328,7 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
           <Descriptions.Item label="Access Expires">
             {activeGrant?.expiresAt ? new Date(activeGrant.expiresAt).toLocaleString() : "N/A"}
           </Descriptions.Item>
-          <Descriptions.Item label="Actions" span={2}>
+          {canAssign && <Descriptions.Item label="Actions" span={2}>
             <Flex vertical gap={8} style={{ width: "100%" }}>
               <Select
                 aria-label="Vendor link recipient"
@@ -413,13 +420,13 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
                 </Button>
               </Flex>
             </Flex>
-          </Descriptions.Item>
+          </Descriptions.Item>}
         </Descriptions>
       ) : (
         <Text type="secondary">No active external vendor assignment.</Text>
       )}
 
-      <Modal
+      {canAssign && <Modal
         title="Secure vendor link"
         open={copyLinkModalOpen}
         onCancel={() => setCopyLinkModalOpen(false)}
@@ -442,9 +449,9 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
           style={{ marginBottom: 12 }}
         />
         <Input value={copyLinkUrl} readOnly onFocus={(event) => event.target.select()} />
-      </Modal>
+      </Modal>}
 
-      <Modal
+      {canAssign && <Modal
         title="Assign to External Vendor"
         open={assignOpen}
         onCancel={() => {
@@ -507,9 +514,9 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
             }
           />
         )}
-      </Modal>
+      </Modal>}
 
-      <Modal
+      {canConvert && <Modal
         title="Change Ticket Type / Fulfillment"
         open={convertOpen}
         onCancel={() => setConvertOpen(false)}
@@ -542,7 +549,7 @@ export default function TicketVendorPanel({ ticket, onRefresh }) {
             <TextArea rows={3} placeholder="Explain why this ticket classification or fulfillment is changing..." />
           </Form.Item>
         </Form>
-      </Modal>
+      </Modal>}
     </Card>
   );
 }

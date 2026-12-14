@@ -2,7 +2,6 @@ import { Router } from "express";
 import authMiddleware, {
   requireRole,
   requirePermission,
-  requirePlanFeature,
 } from "@/middlewares/authMiddleware.mts";
 import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
@@ -29,8 +28,7 @@ router.get(
 
 router.get(
   "/settings/tickets",
-  requirePermission(P.SETTINGS_READ),
-  requirePlanFeature("sla"),
+  requirePermission(P.SETTINGS_READ, P.TICKETS_READ, P.TICKETS_CREATE, P.TICKETS_ATTACHMENT),
   asyncHandler(helpdeskController.getTicketSettings),
 );
 
@@ -38,7 +36,6 @@ router.patch(
   "/settings/tickets",
   requireRole("ORG_ADMIN"),
   requirePermission(P.SETTINGS_WRITE),
-  requirePlanFeature("sla"),
   validate(UpdateTicketSettingsDto),
   asyncHandler(helpdeskController.updateTicketSettings),
 );

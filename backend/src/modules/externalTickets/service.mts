@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
-import { parseExternalVendorSettings } from "@/lib/ticket-settings.mts";
+import { parseExternalVendorSettings, parseTicketRules } from "@/lib/ticket-settings.mts";
 import { hashToken, generateRawToken } from "../tickets/services/ticket-vendor.mts";
 import { enqueueTicketEmail } from "@/utils/ticketEmail.outbox.mts";
 import { buildVendorOtpEmail, buildVendorAssignmentEmail, buildVendorLifecycleEmail } from "@/utils/vendorMailer.mts";
@@ -44,17 +44,27 @@ const requestClosureSchema = z.object({
 });
 
 export class ExternalTicketService {
+  private async assertVendorWorkflowEnabled(organizationId: string, client: any = prisma) {
+    const organization = await client.organization.findUnique({
+      where: { id: organizationId },
+      select: { settings: true },
+    });
+    if (!organization || !parseExternalVendorSettings(organization.settings).enabled) {
+      throw new AppError("External vendor access is disabled for this organization.", 403);
+    }
+  }
+
   async checkAccessToken(rawToken: string) {
     if (!rawToken) return { state: "UNAVAILABLE" as const };
     const grant = await prisma.vendorAccessGrant.findUnique({
       where: { tokenHash: hashToken(rawToken) },
       include: {
-        ticket: { select: { status: true, ticketNo: true, deletedAt: true } },
+        ticket: { select: { status: true, ticketNo: true, deletedAt: true, organization: { select: { settings: true } } } },
         assignment: { select: { isActive: true } },
       },
     });
 
-    if (!grant || grant.revokedAt || !grant.assignment.isActive || grant.ticket.status === "CLOSED" || grant.ticket.deletedAt) {
+    if (!grant || grant.revokedAt || !grant.assignment.isActive || grant.ticket.status === "CLOSED" || grant.ticket.deletedAt || !parseExternalVendorSettings(grant.ticket.organization.settings).enabled) {
       return { state: "UNAVAILABLE" as const };
     }
     if (grant.expiresAt.getTime() <= Date.now()) {
@@ -71,12 +81,15 @@ export class ExternalTicketService {
     const grant = await prisma.vendorAccessGrant.findUnique({
       where: { tokenHash: hashToken(rawToken) },
       include: {
-        ticket: { select: { id: true, ticketNo: true, status: true, deletedAt: true } },
+        ticket: { select: { id: true, ticketNo: true, status: true, deletedAt: true, organization: { select: { settings: true } } } },
         assignment: { select: { isActive: true } },
       },
     });
     if (!grant || grant.revokedAt || !grant.assignment.isActive || grant.ticket.status === "CLOSED" || grant.ticket.deletedAt) {
       throw new AppError("This ticket access link is no longer active.", 403);
+    }
+    if (!parseExternalVendorSettings(grant.ticket.organization.settings).enabled) {
+      throw new AppError("External vendor access is disabled for this organization.", 403);
     }
     if (grant.expiresAt.getTime() <= Date.now()) {
       throw new AppError("Your secure access link has expired. Request a new link to continue updating this ticket.", 403);
@@ -88,6 +101,7 @@ export class ExternalTicketService {
 
     const mail = buildVendorOtpEmail(grant.ticket.ticketNo, otp);
     await prisma.$transaction(async (tx: any) => {
+      await this.assertVendorWorkflowEnabled(grant.organizationId, tx);
       const challenge = await tx.vendorOtpChallenge.create({
         data: { grantId: grant.id, email: grant.recipientEmail, otpHash, expiresAt },
       });
@@ -109,12 +123,15 @@ export class ExternalTicketService {
     const grant = await prisma.vendorAccessGrant.findUnique({
       where: { tokenHash: hashToken(rawToken) },
       include: {
-        ticket: { select: { id: true, status: true, deletedAt: true } },
+        ticket: { select: { id: true, status: true, deletedAt: true, organization: { select: { settings: true } } } },
         assignment: { select: { isActive: true } },
       },
     });
     if (!grant || grant.revokedAt || !grant.assignment.isActive || grant.ticket.status === "CLOSED" || grant.ticket.deletedAt) {
       throw new AppError("This ticket access link is no longer active.", 403);
+    }
+    if (!parseExternalVendorSettings(grant.ticket.organization.settings).enabled) {
+      throw new AppError("External vendor access is disabled for this organization.", 403);
     }
     if (grant.expiresAt.getTime() <= Date.now()) {
       throw new AppError("Access link expired.", 403);
@@ -141,6 +158,7 @@ export class ExternalTicketService {
     const now = new Date();
 
     await prisma.$transaction(async (tx: any) => {
+      await this.assertVendorWorkflowEnabled(grant.organizationId, tx);
       if (previousSession) {
         await tx.vendorAccessSession.updateMany({
           where: { sessionHash: hashToken(previousSession), revokedAt: null },
@@ -262,7 +280,7 @@ export class ExternalTicketService {
           include: {
             assignment: true,
             vendor: { select: { id: true, name: true, isActive: true } },
-            ticket: { select: { id: true, ticketNo: true, status: true, deletedAt: true, organizationId: true } },
+            ticket: { select: { id: true, ticketNo: true, status: true, deletedAt: true, organizationId: true, organization: { select: { settings: true } } } },
           },
         },
       },
@@ -277,6 +295,7 @@ export class ExternalTicketService {
       session.grant.expiresAt.getTime() <= now ||
       !session.grant.assignment.isActive ||
       !session.grant.vendor.isActive ||
+      !parseExternalVendorSettings(session.grant.ticket.organization.settings).enabled ||
       session.grant.ticket.status === "CLOSED" ||
       session.grant.ticket.deletedAt
     ) {
@@ -429,7 +448,7 @@ export class ExternalTicketService {
     const ticket = await prisma.ticket.findUnique({
       where: { id: ticketId },
       include: {
-        organization: { select: { name: true } },
+        organization: { select: { name: true, settings: true } },
         branch: { include: { manager: { select: { name: true, phone: true } } } },
         category: { select: { name: true } },
         comments: {
@@ -457,6 +476,7 @@ export class ExternalTicketService {
       },
     });
     if (!ticket) throw new AppError("Ticket not found", 404);
+    const attachmentRules = parseTicketRules(ticket.organization.settings);
 
     return {
       ticketNo: ticket.ticketNo,
@@ -479,6 +499,8 @@ export class ExternalTicketService {
       vendorName: grant.vendor.name,
       recipientEmail: grant.recipientEmail,
       accessExpiresAt: grant.expiresAt,
+      allowedAttachmentTypes: attachmentRules.vendorAllowedTypes,
+      attachmentMaxFileBytes: Math.min(attachmentRules.vendorMaxFileBytes, 4_999_999),
       comments: ticket.comments,
       attachments: ticket.attachments,
       history: ticket.statusHistory,

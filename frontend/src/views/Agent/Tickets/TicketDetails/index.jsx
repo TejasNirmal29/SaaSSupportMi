@@ -42,6 +42,7 @@ import CloseTicketModal from "@components/CloseTicketModal";
 import PartialDoneModal from "@components/PartialDoneModal";
 import TicketCommentsPanel from "@features/tickets/components/TicketCommentsPanel";
 import TicketAttachmentsPanel from "@features/tickets/components/TicketAttachmentsPanel";
+import TicketVendorPanel from "@features/tickets/TicketVendorPanel";
 import SlaBadge from "@features/tickets/components/SlaBadge";
 import TicketChannelTag from "@features/tickets/components/TicketChannelTag";
 import TicketPartyCard from "@features/tickets/components/TicketPartyCard";
@@ -59,6 +60,7 @@ import {
 const { Text, Paragraph, Title } = Typography;
 
 import Constants from "@constants";
+import { hasPermission, P } from "@helpers/permissions";
 
 const BRAND_LIGHT = "#f9f0f4";
 const SUCCESS = "#3B6D11";
@@ -119,6 +121,12 @@ export default function EmployeeTicketView() {
 
   const mapUrl = ticketMapUrl(ticket);
   const { canUpdate, canClose } = ticketActionPermissions(user);
+  const canSeeVendorPanel = hasPermission(user, [
+    P.TICKETS_ASSIGN_VENDOR,
+    P.TICKETS_APPROVE_VENDOR,
+    P.TICKETS_UPDATE,
+    P.TICKETS_REOPEN,
+  ]);
 
   // ── Action items (mobile dropdown) ──────────────────────────────────────────
   const actionItems = [
@@ -469,8 +477,9 @@ export default function EmployeeTicketView() {
                 )}
               </SCard>
 
+              {canSeeVendorPanel && <TicketVendorPanel ticket={ticket} onRefresh={refetch} />}
               <TicketCommentsPanel ticketId={id} categoryId={ticket.categoryId} />
-              <TicketAttachmentsPanel ticketId={id} />
+              <TicketAttachmentsPanel ticketId={id} channel={ticket?.channel} fulfillmentType={ticket?.fulfillmentType} />
             </Space>
           </Col>
 

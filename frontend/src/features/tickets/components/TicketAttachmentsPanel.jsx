@@ -7,6 +7,8 @@ import {
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import Services from "@services/index";
+import { useGetTicketSettingsQuery } from "@redux/api/helpdeskApi";
+import { formatUploadLimit } from "@features/helpdesk/helpdeskUtils";
 
 const { Text } = Typography;
 const BRAND = "#701a40";
@@ -18,13 +20,35 @@ function parseUploadParts(fileUrl) {
   return { type: "attachment", filename };
 }
 
-export default function TicketAttachmentsPanel({ ticketId }) {
+export default function TicketAttachmentsPanel({ ticketId, channel, fulfillmentType }) {
   const notify = useNotifier();
   const { data: attachments = [], isLoading } = useGetTicketAttachmentsQuery(
     ticketId,
     { skip: !ticketId },
   );
   const [upload, { isLoading: uploading }] = useAddTicketAttachmentMutation();
+  const { data: ticketSettings } = useGetTicketSettingsQuery();
+  const attachmentRules = fulfillmentType === "EXTERNAL_VENDOR"
+    ? ticketSettings?.ticketRules?.vendorAllowedTypes
+    : channel === "EXTERNAL"
+      ? ticketSettings?.ticketRules?.customerAllowedTypes
+      : null;
+  const accept = attachmentRules?.length
+    ? attachmentRules.map((type) => `.${type}`).join(",")
+    : ".pdf,.jpg,.jpeg,.png,.webp";
+  const maxBytes = fulfillmentType === "EXTERNAL_VENDOR"
+    ? Math.min(ticketSettings?.ticketRules?.vendorMaxFileBytes ?? 4_999_999, 4_999_999)
+    : channel === "EXTERNAL"
+      ? ticketSettings?.ticketRules?.customerMaxFileBytes ?? 10_000_000
+      : 10_000_000;
+
+  const beforeUpload = (file) => {
+    if (file.size > maxBytes) {
+      notify("error", { message: "File is too large", description: `Maximum allowed: ${formatUploadLimit(maxBytes)}.` });
+      return Upload.LIST_IGNORE;
+    }
+    return true;
+  };
 
   const handleUpload = async ({ file, onSuccess, onError }) => {
     try {
@@ -75,7 +99,7 @@ export default function TicketAttachmentsPanel({ ticketId }) {
         </Flex>
       }
       extra={
-        <Upload customRequest={handleUpload} showUploadList={false} maxCount={1}>
+        <Upload customRequest={handleUpload} showUploadList={false} maxCount={1} accept={accept} beforeUpload={beforeUpload}>
           <Button
             size="small"
             icon={<UploadOutlined />}

@@ -1,6 +1,6 @@
 // src/modules/customer/router.mts
 import { Router, type Request, type Response, type NextFunction } from "express";
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import multer from "multer";
 import customerController from "./controller.mts";
 import authMiddleware, {
@@ -32,7 +32,7 @@ const customerPreviewLimiter = rateLimit({
   max: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => (req as any).user?.id ?? req.ip,
+  keyGenerator: (req) => (req as any).user?.id ?? ipKeyGenerator(req.ip ?? ""),
   message: { success: false, message: "Too many file previews. Please wait a minute before uploading again." },
 });
 
@@ -41,7 +41,7 @@ const customerValidationLimiter = rateLimit({
   max: 60,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => (req as any).user?.id ?? req.ip,
+  keyGenerator: (req) => (req as any).user?.id ?? ipKeyGenerator(req.ip ?? ""),
   message: { success: false, message: "Too many row validation requests. Please wait a moment." },
 });
 
@@ -50,7 +50,7 @@ const customerImportCommitLimiter = rateLimit({
   max: 5,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => (req as any).user?.id ?? req.ip,
+  keyGenerator: (req) => (req as any).user?.id ?? ipKeyGenerator(req.ip ?? ""),
   message: { success: false, message: "Import limit reached. Please wait a minute before submitting another import." },
 });
 const customerImportUpload = multer({

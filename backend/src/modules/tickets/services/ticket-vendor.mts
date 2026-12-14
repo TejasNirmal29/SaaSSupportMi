@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import { requireOrganizationId } from "@/lib/planLimits.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
-import { parseExternalVendorSettings } from "@/lib/ticket-settings.mts";
+import { parseExternalVendorSettings, parseTicketRules } from "@/lib/ticket-settings.mts";
 import AuditService from "@/utils/audit.service.mts";
 import { enqueueTicketEmail } from "@/utils/ticketEmail.outbox.mts";
 import { buildVendorAssignmentEmail, buildVendorLifecycleEmail } from "@/utils/vendorMailer.mts";
@@ -633,6 +633,9 @@ export class TicketVendorService {
 
     // APPROVE
     const evSettings = parseExternalVendorSettings(approval.ticket.organization.settings);
+    if (!evSettings.enabled) {
+      throw new AppError("External vendor workflow is disabled for this organization", 403);
+    }
     const res = await this.executeVendorAssignment({
       approvalId: approval.id,
       approvalRemarks: data.remarks,
@@ -938,6 +941,9 @@ export class TicketVendorService {
       throw new AppError("Recipient must be an authorized contact on the active vendor assignment", 400);
     }
     const evSettings = parseExternalVendorSettings(ticket.organization.settings);
+    if (!evSettings.enabled) {
+      throw new AppError("External vendor workflow is disabled for this organization", 403);
+    }
     const now = new Date();
     const expiresAt = new Date(now.getTime() + evSettings.accessValidityDays * 86_400_000);
 
@@ -1051,6 +1057,16 @@ export class TicketVendorService {
     if (!ticket) throw new AppError("Ticket not found", 404);
     if (ticket.status === "CLOSED") {
       throw new AppError("Closed tickets must be reopened before conversion", 400);
+    }
+
+    if (raw.operation === "CONVERT_TO_CUSTOMER" || raw.operation === "CHANGE_CUSTOMER") {
+      const organization = await prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: { settings: true },
+      });
+      if (!parseTicketRules(organization?.settings).customerEnabled) {
+        throw new AppError("Customer tickets are disabled for this organization", 403);
+      }
     }
 
     if (raw.operation === "ASSIGN_TO_VENDOR") {

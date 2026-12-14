@@ -10,13 +10,15 @@ import { useNotifier } from "@components/NotificationProvider";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import TicketCategorySelect from "@components/TicketCategorySelect";
 import { useCreateTicketMutation } from "@redux/api/ticketApi";
+import { useGetTicketSettingsQuery } from "@redux/api/helpdeskApi";
+import { useGetVendorsQuery } from "@redux/api/vendorApi";
 import Services from "@services";
 import {
-  TICKET_CHANNEL_OPTIONS,
   TICKET_SOURCE_OPTIONS,
   PRIORITY_FILTER_OPTIONS,
 } from "@constants/tickets";
 import Helpers from "@helpers/common";
+import { hasPermission, P } from "@helpers/permissions";
 import { useBranch } from "@contexts/BranchContext";
 
 const { TextArea } = Input;
@@ -49,11 +51,29 @@ export default function EmployeeCreateTicket() {
   const [form] = Form.useForm();
 
   const channel = Form.useWatch("channel", form) ?? "INTERNAL";
+  const [ticketType, setTicketType] = useState("INTERNAL");
+  const { data: ticketSettings } = useGetTicketSettingsQuery();
+  const customerTicketsEnabled = ticketSettings?.ticketRules?.customerEnabled !== false;
+  const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
+  const vendorTicketsEnabled = ticketSettings?.externalVendor?.enabled === true && hasPermission(user, P.TICKETS_ASSIGN_VENDOR);
+  const ticketTypeOptions = [
+    { label: "Internal Ticket", value: "INTERNAL" },
+    ...(customerTicketsEnabled ? [{ label: "Customer Ticket", value: "CUSTOMER" }] : []),
+    ...(vendorTicketsEnabled ? [{ label: "Vendor Ticket", value: "VENDOR" }] : []),
+  ];
+  const [selectedVendorId, setSelectedVendorId] = useState(null);
+  const { data: vendorsRes } = useGetVendorsQuery(
+    { isActive: "true" },
+    { skip: ticketType !== "VENDOR" },
+  );
+  const vendors = vendorsRes?.data || [];
+  const selectedVendor = vendors.find((vendor) => vendor.id === selectedVendorId);
+  const vendorEmails = selectedVendor
+    ? [selectedVendor.email, ...(selectedVendor.additionalEmails || [])]
+    : [];
   const [departmentOptions, setDepartmentOptions] = useState([]);
   const [branchOptions, setBranchOptions] = useState([]);
   const { createBranchId } = useBranch();
-
-  const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
 
   const [createTicket, { isLoading: isSubmitting }] = useCreateTicketMutation();
 
@@ -90,14 +110,33 @@ export default function EmployeeCreateTicket() {
     }
   }, [createBranchId, form]);
 
-  const handleChannelChange = (val) => {
-    if (val === "INTERNAL") {
+  useEffect(() => {
+    if ((ticketType === "CUSTOMER" && !customerTicketsEnabled) || (ticketType === "VENDOR" && !vendorTicketsEnabled)) {
+      setTicketType("INTERNAL");
+      form.setFieldsValue({ channel: "INTERNAL", customerId: undefined, categoryId: undefined, vendorId: undefined, vendorRecipientEmails: undefined, source: "INTERNAL" });
+      setSelectedVendorId(null);
+    }
+  }, [customerTicketsEnabled, vendorTicketsEnabled, ticketType, form]);
+
+  const handleTicketTypeChange = (value) => {
+    setTicketType(value);
+    const nextChannel = value === "CUSTOMER" ? "EXTERNAL" : "INTERNAL";
+    form.setFieldValue("channel", nextChannel);
+    if (nextChannel === "INTERNAL") {
       form.setFieldValue("customerId", undefined);
       form.setFieldValue("categoryId", undefined);
       form.setFieldValue("source", "INTERNAL");
+      if (value !== "VENDOR") {
+        form.setFieldValue("vendorId", undefined);
+        form.setFieldValue("vendorRecipientEmails", undefined);
+        form.setFieldValue("vendorInstructions", undefined);
+      }
     } else {
+      form.setFieldValue("vendorId", undefined);
+      form.setFieldValue("vendorRecipientEmails", undefined);
       form.setFieldValue("source", "WEB");
     }
+    if (value !== "VENDOR") setSelectedVendorId(null);
   };
 
   const onFinish = async (values) => {
@@ -115,6 +154,13 @@ export default function EmployeeCreateTicket() {
         ...(values.channel === "EXTERNAL" && values.customerId
           ? { customerId: values.customerId }
           : {}),
+        ...(ticketType === "VENDOR" ? {
+          vendorAssignment: {
+            vendorId: values.vendorId,
+            recipientEmails: values.vendorRecipientEmails || [],
+            instructions: values.vendorInstructions || undefined,
+          },
+        } : {}),
         serviceLocation: values.serviceLocation || undefined,
         secondaryPhone: values.secondaryPhone || undefined,
         technicianIds: user?.id ? [user.id] : undefined,
@@ -160,13 +206,33 @@ export default function EmployeeCreateTicket() {
           >
             {/* 1 ── Channel ──────────────────────────────────────────────────── */}
             <SectionLabel>Ticket Type</SectionLabel>
-            <Form.Item name="channel" rules={[{ required: true }]}>
-              <Segmented
-                options={TICKET_CHANNEL_OPTIONS}
-                onChange={handleChannelChange}
-                block
-              />
-            </Form.Item>
+            <Form.Item name="channel" hidden><Input /></Form.Item>
+            <div style={{ marginBottom: 16 }}>
+              <Segmented value={ticketType} options={ticketTypeOptions} onChange={handleTicketTypeChange} block />
+            </div>
+
+            {ticketType === "VENDOR" && (
+              <>
+                <Alert type="info" showIcon style={{ marginBottom: 16 }} message="Vendor ticket" description="Assign this ticket to an external vendor. If Branch Head approval is enabled, the request will be sent for approval first." />
+                <Row gutter={16}>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="vendorId" label="External Vendor" rules={[{ required: true, message: "Select a vendor" }]}>
+                      <Select showSearch optionFilterProp="label" placeholder="Select vendor" onChange={(value) => {
+                        setSelectedVendorId(value);
+                        const vendor = vendors.find((item) => item.id === value);
+                        if (vendor) form.setFieldValue("vendorRecipientEmails", [vendor.email]);
+                      }} options={vendors.map((vendor) => ({ value: vendor.id, label: `${vendor.name} (${vendor.code})` }))} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="vendorRecipientEmails" label="Authorized Vendor Recipients" rules={[{ required: true, message: "Select at least one recipient" }]}>
+                      <Select mode="multiple" showSearch optionFilterProp="label" placeholder="Select authorized emails" options={vendorEmails.map((email) => ({ value: email, label: email }))} />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <Form.Item name="vendorInstructions" label="Vendor Instructions"><TextArea rows={2} maxLength={2000} placeholder="Special instructions for the external vendor..." /></Form.Item>
+              </>
+            )}
 
             {channel === "EXTERNAL" && (
               <Alert

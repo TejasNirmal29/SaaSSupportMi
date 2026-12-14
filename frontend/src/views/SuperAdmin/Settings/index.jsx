@@ -59,12 +59,11 @@ const ORG_LINKS = [
   },
   {
     key: "sla-settings",
-    label: "SLA settings",
-    description: "Set response targets and escalation reminders",
+    label: "Ticket settings",
+    description: "Choose available ticket types and upload rules",
     icon: <BellOutlined />,
     path: "/super-admin/settings/sla",
     permissionKey: P.SETTINGS_READ,
-    featureKey: "sla",
   },
   {
     key: "canned-responses",

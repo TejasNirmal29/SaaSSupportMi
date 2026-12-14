@@ -579,7 +579,7 @@ export default function AdminTicketView() {
 
               <TicketVendorPanel ticket={ticket} onRefresh={refetch} />
               <TicketCommentsPanel ticketId={id} categoryId={ticket.categoryId} />
-              <TicketAttachmentsPanel ticketId={id} />
+              <TicketAttachmentsPanel ticketId={id} channel={ticket?.channel} fulfillmentType={ticket?.fulfillmentType} />
             </Space>
           </Col>
 

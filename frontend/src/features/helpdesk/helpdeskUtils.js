@@ -22,6 +22,13 @@ export const PRIORITY_OPTIONS = Object.entries(TICKET_PRIORITY).map(
 
 export const HELPDESK_TAB_KEYS = ["dashboard", "settings", "views", "canned"];
 
+/** Format a byte limit without rounding a strict sub-5 MB limit up to 5 MB. */
+export function formatUploadLimit(maxBytes) {
+  const megabytes = Number(maxBytes) / 1_000_000;
+  if (!Number.isFinite(megabytes) || megabytes <= 0) return "an unknown size";
+  return `${megabytes.toLocaleString("en-US", { maximumFractionDigits: 6 })} MB`;
+}
+
 /** Human-readable summary of a saved view's filters. */
 export function formatSavedViewFilters(filters = {}) {
   const parts = [];

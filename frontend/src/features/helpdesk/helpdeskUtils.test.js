@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import dayjs from "dayjs";
-import { buildTicketListFilters } from "./helpdeskUtils.js";
+import { buildTicketListFilters, formatUploadLimit } from "./helpdeskUtils.js";
 
 const buildFilters = (channelFilter) =>
   buildTicketListFilters({
@@ -26,4 +26,14 @@ describe("buildTicketListFilters", () => {
       });
     },
   );
+});
+
+describe("formatUploadLimit", () => {
+  it("keeps a strict below-5-MB limit visibly below 5 MB", () => {
+    expect(formatUploadLimit(4_999_999)).toBe("4.999999 MB");
+  });
+
+  it("formats whole megabyte limits without unnecessary decimals", () => {
+    expect(formatUploadLimit(10_000_000)).toBe("10 MB");
+  });
 });

@@ -30,6 +30,7 @@ import {
 import {
   computeSlaDueAt,
   parseTicketOrgSettings,
+  parseTicketRules,
 } from "@/lib/ticket-settings.mts";
 import {
   collectAssigneeIdsFromCreateDto,
@@ -49,6 +50,15 @@ export async function createTicket(
 ): Promise<ITicket> {
   const organizationId = requireOrganizationId(actor.organizationId);
   const channel = dto.channel ?? TicketChannel.INTERNAL;
+  if (channel === TicketChannel.EXTERNAL) {
+    const organization = await prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { settings: true },
+    });
+    if (!parseTicketRules(organization?.settings).customerEnabled) {
+      throw new AppError("Customer tickets are disabled for this organization", 403);
+    }
+  }
 
   let customer: {
     id: string;
