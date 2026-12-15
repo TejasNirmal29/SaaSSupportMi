@@ -160,6 +160,7 @@ export const OrganizationScalarFieldEnum = {
   gstin: 'gstin',
   isNew: 'isNew',
   planId: 'planId',
+  subscriptionEndsOn: 'subscriptionEndsOn',
   storageUsedBytes: 'storageUsedBytes',
   ticketCountMonth: 'ticketCountMonth',
   monthKey: 'monthKey',

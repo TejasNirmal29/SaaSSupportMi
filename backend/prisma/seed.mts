@@ -126,12 +126,40 @@ const PLANS = [
     isActive: true,
     isPublic: true,
   },
+  {
+    code: "CUSTOM",
+    name: "Customize",
+    description:
+      "Customized plan for close associates and partners with zero pricing.",
+    supportTier: "custom",
+    sortOrder: 4,
+    maxAgents: null,
+    maxOrgAdmins: null,
+    maxTicketsMonth: null,
+    maxContacts: null,
+    storageMb: null,
+    monthlyPriceInr: 0,
+    trialDays: 0,
+    featureTicketing: true,
+    featureAssignAgents: true,
+    featureEmailNotifications: true,
+    featureAuditLogs: true,
+    featureRbac: true,
+    featureReports: true,
+    featureSla: true,
+    featureMfa: true,
+    featureMultiBranch: true,
+    featureLiveChat: true,
+    isActive: true,
+    isPublic: false,
+  },
 ];
 
 const INR_YEARLY_BASE_PRICES: Record<string, number> = {
   BASIC: 9999,
   BUSINESS: 24999,
   ENTERPRISE: 49999,
+  CUSTOM: 0,
 };
 
 /** Ensure demo org owner exists with ORG_ADMIN portal role (idempotent). */
@@ -209,12 +237,12 @@ async function main() {
       create: plan,
     });
   }
-  console.log("Plans seeded (Basic / Business / Enterprise)");
+  console.log("Plans seeded (Basic / Business / Enterprise / Customize)");
 
   // The currency-price migration backfills plans that already exist. On a fresh
   // database, however, migrations run before this seed creates those plans.
   // Keep the self-service INR prices available after every fresh seed.
-  for (const code of ["BASIC", "BUSINESS", "ENTERPRISE"] as const) {
+  for (const code of ["BASIC", "BUSINESS", "ENTERPRISE", "CUSTOM"] as const) {
     const plan = await prisma.plan.findUniqueOrThrow({ where: { code } });
     for (const [billingInterval, amount] of [
       ["monthly", plan.monthlyPriceInr],
@@ -238,7 +266,7 @@ async function main() {
       });
     }
   }
-  console.log("INR monthly and yearly prices seeded for Basic, Business, and Enterprise");
+  console.log("INR monthly and yearly prices seeded for Basic, Business, Enterprise, and Customize");
 
   const platformEmail = (
     normalizeSeedEnv("PLATFORM_SA_EMAIL") || getRequiredEnv("SA_L1_EMAIL")

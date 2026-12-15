@@ -4,12 +4,19 @@ import { createHash } from "node:crypto";
 const mocks = vi.hoisted(() => ({
   organizationFindUnique: vi.fn(), planFindUnique: vi.fn(), planCreate: vi.fn(), priceCreate: vi.fn(), offerCreate: vi.fn(),
   offerFindUnique: vi.fn(), transaction: vi.fn(), auditLog: vi.fn(),
+  planPriceFindUnique: vi.fn(), planPriceUpsert: vi.fn(), planPriceDeleteMany: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma.mts", () => ({
   prisma: {
     organization: { findUnique: mocks.organizationFindUnique },
-    plan: { findUnique: mocks.planFindUnique },
+    plan: { findUnique: mocks.planFindUnique, create: mocks.planCreate },
+    planPrice: {
+      findUnique: mocks.planPriceFindUnique,
+      upsert: mocks.planPriceUpsert,
+      deleteMany: mocks.planPriceDeleteMany,
+      create: mocks.priceCreate,
+    },
     $transaction: mocks.transaction,
   },
 }));
@@ -19,6 +26,7 @@ vi.mock("@/lib/orgCategorySeed.mts", () => ({ seedOrgCategories: vi.fn() }));
 vi.mock("@/lib/orgRoleSeed.mts", () => ({ seedOrgRoles: vi.fn(), seedOrgStructure: vi.fn() }));
 
 import platformService from "./service.mts";
+import { CreatePlanDto } from "./dto.mts";
 
 const stableOfferInput = {
   idempotencyKey: "a4c08a64-ff21-4d84-881c-32cfdb07fb5a",
@@ -44,8 +52,13 @@ describe("platform Enterprise offers", () => {
     mocks.auditLog.mockResolvedValue(undefined);
     mocks.transaction.mockImplementation(async (callback) => callback({
       $executeRaw: vi.fn(),
-      plan: { create: mocks.planCreate },
-      planPrice: { create: mocks.priceCreate },
+      plan: { create: mocks.planCreate, findUnique: mocks.planFindUnique },
+      planPrice: {
+        create: mocks.priceCreate,
+        findUnique: mocks.planPriceFindUnique,
+        upsert: mocks.planPriceUpsert,
+        deleteMany: mocks.planPriceDeleteMany,
+      },
       organizationPlanOffer: { findUnique: mocks.offerFindUnique, create: mocks.offerCreate },
     }));
   });
@@ -80,5 +93,73 @@ describe("platform Enterprise offers", () => {
     await expect(platformService.createEnterpriseOffer({ ...stableOfferInput, amount: 12000 }, { id: "admin_1", name: "Platform Admin" } as any))
       .rejects.toThrow("already used for a different Enterprise offer request");
     expect(mocks.planCreate).not.toHaveBeenCalled();
+  });
+
+  it("creates a zero-price customize plan with INR monthly and yearly prices", async () => {
+    mocks.planFindUnique.mockResolvedValue(null);
+    mocks.planCreate.mockResolvedValue({
+      id: "plan_custom_1",
+      code: "CUSTOMIZE",
+      name: "Customize",
+      monthlyPriceInr: 0,
+    });
+    mocks.planPriceFindUnique.mockResolvedValue(null);
+    mocks.planPriceUpsert.mockResolvedValue({});
+    mocks.planPriceDeleteMany.mockResolvedValue({ count: 0 });
+
+    const created = await platformService.createPlan(CreatePlanDto.parse({
+      code: "CUSTOMIZE",
+      name: "Customize",
+      monthlyPriceInr: 0,
+      trialDays: 0,
+      priceMappings: [
+        { currency: "INR", billingInterval: "monthly", amount: 0, razorpayPlanId: null },
+        { currency: "INR", billingInterval: "yearly", amount: 0, razorpayPlanId: null },
+        { currency: "USD", billingInterval: "monthly", amount: null, razorpayPlanId: null },
+      ],
+    }), { id: "admin_1", name: "Platform Admin" } as any);
+
+    expect(created.id).toBe("plan_custom_1");
+    expect(mocks.planCreate).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        code: "CUSTOMIZE",
+        name: "Customize",
+        monthlyPriceInr: 0,
+      }),
+    }));
+    expect(mocks.planPriceUpsert).toHaveBeenCalledWith(expect.objectContaining({
+      where: {
+        planId_billingInterval_currency: {
+          planId: "plan_custom_1",
+          billingInterval: "monthly",
+          currency: "INR",
+        },
+      },
+      create: expect.objectContaining({
+        amount: 0,
+        razorpayPlanId: null,
+      }),
+    }));
+    expect(mocks.planPriceUpsert).toHaveBeenCalledWith(expect.objectContaining({
+      where: {
+        planId_billingInterval_currency: {
+          planId: "plan_custom_1",
+          billingInterval: "yearly",
+          currency: "INR",
+        },
+      },
+      create: expect.objectContaining({
+        amount: 0,
+        razorpayPlanId: null,
+      }),
+    }));
+    expect(mocks.planPriceDeleteMany).toHaveBeenCalledWith({
+      where: {
+        planId: "plan_custom_1",
+        billingInterval: "monthly",
+        currency: "USD",
+      },
+    });
+    expect(mocks.auditLog).toHaveBeenCalledOnce();
   });
 });

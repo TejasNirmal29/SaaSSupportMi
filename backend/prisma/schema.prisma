@@ -221,7 +221,7 @@ model Organization {
   name   String
   slug   String             @unique
   status OrganizationStatus @default(ACTIVE)
-  billingCountry String     @default("UNKNOWN")
+  billingCountry String     @default("IN")
   billingState   String?
   gstin           String?
 
@@ -229,6 +229,8 @@ model Organization {
 
   plan   Plan   @relation(fields: [planId], references: [id], onDelete: Restrict)
   planId String
+
+  subscriptionEndsOn DateTime?
 
   storageUsedBytes BigInt @default(0)
   ticketCountMonth Int    @default(0)

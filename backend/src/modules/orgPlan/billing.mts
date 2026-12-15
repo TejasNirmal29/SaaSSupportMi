@@ -684,6 +684,7 @@ export async function getOrganizationBilling(organizationId: string) {
   })));
   return {
     organizationName: organization.name,
+    subscriptionEndsOn: organization.subscriptionEndsOn,
     org_is_new: organization.isNew,
     assignedPlan: { id: organization.plan.id, code: organization.plan.code, name: organization.plan.name, monthlyPriceInr: organization.plan.monthlyPriceInr, sortOrder: organization.plan.sortOrder },
     subscription: subscription ? {
@@ -798,7 +799,7 @@ export async function startOrganizationCheckout(organizationId: string, actorId:
 
   const taxedPlan = await ensureTaxedRazorpayPlanPrice(plan, price, organization.billingCountry);
   const razorpayPlanId = taxedPlan.razorpayPlanId;
-  const trialEligible = organization.isNew &&
+  const trialEligible = !organization.subscriptionEndsOn && organization.isNew &&
     plan.code === "BASIC" &&
     getNewOrganizationWindowEnd(organization.createdAt) > new Date();
   const trialDays = billingInterval === "monthly" && !priorTrial && trialEligible ? plan.trialDays : 0;
@@ -881,9 +882,17 @@ export async function verifyOrganizationCheckout(input: {
         checkoutExpiresAt: null,
       },
     }),
-    prisma.organization.update({ where: { id: input.organizationId }, data: { planId: local.planId, isNew: false } }),
+    prisma.organization.update({ where: { id: input.organizationId }, data: { planId: local.planId, isNew: false, subscriptionEndsOn: null } }),
   ]);
   return { status: trialing ? "trialing" : String(remote.status), planName: local.plan.name, trialEndsAt: local.trialEndsAt };
+}
+
+export async function cancelPendingOrganizationCheckout(organizationId: string) {
+  const pending = await prisma.organizationSubscription.findFirst({ where: { organizationId, status: "created" }, orderBy: { createdAt: "desc" } });
+  if (!pending) return { cancelled: false };
+  await cancelPendingRazorpaySubscription(pending.razorpaySubscriptionId);
+  await prisma.organizationSubscription.update({ where: { id: pending.id }, data: { status: "expired" } });
+  return { cancelled: true };
 }
 
 export async function cancelOrganizationSubscription(organizationId: string) {

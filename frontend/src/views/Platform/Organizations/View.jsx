@@ -1,21 +1,25 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Button,
   Card,
   Col,
   Descriptions,
   Flex,
+  Form,
   Modal,
   Row,
+  Select,
   Space,
   Spin,
   Table,
   Tag,
   Typography,
+  DatePicker,
 } from "antd";
 import {
   UnlockOutlined,
   PauseCircleOutlined,
+  EditOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
@@ -26,6 +30,8 @@ import {
   useGetOrganizationQuery,
   useSuspendOrganizationMutation,
   useActivateOrganizationMutation,
+  useListPlansQuery,
+  useAssignPlanMutation,
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -69,8 +75,18 @@ export default function OrganizationView() {
     useSuspendOrganizationMutation();
   const [activateOrg, { isLoading: unlocking }] =
     useActivateOrganizationMutation();
+  const { data: plansRes, isLoading: plansLoading } = useListPlansQuery();
+  const [assignPlan, { isLoading: assigningPlan }] = useAssignPlanMutation();
+  const [assignModalOpen, setAssignModalOpen] = useState(false);
+  const [assignForm] = Form.useForm();
   const org = data?.data;
   const suspended = org?.status === "SUSPENDED";
+
+  const plans = (plansRes?.data ?? []).filter((p) => p.isActive !== false);
+  const planOptions = plans.map((p) => ({
+    label: `${p.name} (${p.code})${p.monthlyPriceInr === 0 ? " · ₹0 / Custom" : ` · ₹${Number(p.monthlyPriceInr).toLocaleString("en-IN")}/mo`}`,
+    value: p.code,
+  }));
 
   const adminColumns = useMemo(
     () => [
@@ -133,6 +149,28 @@ export default function OrganizationView() {
     });
   };
 
+  const handleAssignPlan = async (values) => {
+    try {
+      await assignPlan({
+        id,
+        planCode: values.planCode,
+        subscriptionEndsOn: values.subscriptionEndsOn
+          ? values.subscriptionEndsOn.toISOString()
+          : null,
+      }).unwrap();
+      notify("success", {
+        message: "Plan assigned",
+        description: `Plan and validity updated for ${org?.name ?? "organization"}.`,
+      });
+      setAssignModalOpen(false);
+    } catch (err) {
+      notify("error", {
+        message: "Assignment failed",
+        description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
   const usage = org?.usage ?? {};
   const plan = org?.plan ?? {};
   const storageMb =
@@ -152,6 +190,20 @@ export default function OrganizationView() {
         extra={
           org ? (
             <Space wrap>
+              <Button
+                icon={<EditOutlined />}
+                onClick={() => {
+                  assignForm.setFieldsValue({
+                    planCode: plan.code,
+                    subscriptionEndsOn: org.subscriptionEndsOn
+                      ? dayjs(org.subscriptionEndsOn)
+                      : null,
+                  });
+                  setAssignModalOpen(true);
+                }}
+              >
+                Assign Plan & Validity
+              </Button>
               <Button
                 type={suspended ? "primary" : "default"}
                 danger={!suspended}
@@ -200,6 +252,14 @@ export default function OrganizationView() {
                   <Tag color="blue">
                     {plan.name ?? plan.code ?? "—"}
                   </Tag>
+                  {plan.monthlyPriceInr === 0 && (
+                    <Tag color="purple">₹0 / Custom</Tag>
+                  )}
+                </Descriptions.Item>
+                <Descriptions.Item label="Validity">
+                  {org.subscriptionEndsOn
+                    ? dayjs(org.subscriptionEndsOn).format("DD MMM YYYY")
+                    : "Ongoing / Managed"}
                 </Descriptions.Item>
                 <Descriptions.Item label="Created">
                   {dayjs(org.createdAt).format("DD MMM YYYY HH:mm")}
@@ -265,6 +325,43 @@ export default function OrganizationView() {
         )}
       </PageShell>
 
+      <Modal
+        title={`Assign Plan & Validity — ${org?.name ?? ""}`}
+        open={assignModalOpen}
+        onCancel={() => setAssignModalOpen(false)}
+        onOk={() => assignForm.submit()}
+        confirmLoading={assigningPlan}
+        destroyOnClose
+      >
+        <Form
+          form={assignForm}
+          layout="vertical"
+          onFinish={handleAssignPlan}
+        >
+          <Form.Item
+            name="planCode"
+            label="Plan"
+            rules={[{ required: true, message: "Select a plan" }]}
+          >
+            <Select
+              placeholder="Select plan"
+              options={planOptions}
+              loading={plansLoading}
+            />
+          </Form.Item>
+          <Form.Item
+            name="subscriptionEndsOn"
+            label="Subscription validity ends on (optional)"
+            extra="Set any expiration date for this organization. Leave blank for ongoing / perpetual customized access without Razorpay."
+          >
+            <DatePicker
+              style={{ width: "100%" }}
+              placeholder="Select expiration date"
+              format="DD MMM YYYY"
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
     </AppLayout>
   );
 }

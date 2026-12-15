@@ -35,6 +35,15 @@ export const CreateOrganizationDto = z.object({
     .string()
     .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile"),
   adminPassword: z.string().min(8).max(72),
+  subscriptionEndsOn: z
+    .string()
+    .datetime({ offset: true })
+    .or(z.string().regex(/^\d{4}-\d{2}-\d{2}(T.*)?$/))
+    .nullable()
+    .optional(),
+  billingCountry: z.string().trim().default("IN").optional(),
+  billingState: z.string().trim().nullable().optional(),
+  gstin: z.string().trim().nullable().optional(),
 });
 export type CreateOrganizationDtoType = z.infer<typeof CreateOrganizationDto>;
 
@@ -43,6 +52,15 @@ export const UpdateOrganizationDto = z
     name: z.string().min(2).max(120).trim().optional(),
     status: z.nativeEnum(OrganizationStatus).optional(),
     planCode: planCodeSchema.optional(),
+    subscriptionEndsOn: z
+      .string()
+      .datetime({ offset: true })
+      .or(z.string().regex(/^\d{4}-\d{2}-\d{2}(T.*)?$/))
+      .nullable()
+      .optional(),
+    billingCountry: z.string().trim().optional(),
+    billingState: z.string().trim().nullable().optional(),
+    gstin: z.string().trim().nullable().optional(),
   })
   .refine((d) => Object.keys(d).length > 0, {
     message: "At least one field required",
@@ -82,7 +100,7 @@ const planLimitFields = {
 const planPriceMappings = z.array(z.object({
   billingInterval: z.enum(["monthly", "yearly"]),
   currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY"]),
-  amount: z.number().positive().max(100000000).nullable(),
+  amount: z.number().min(0).max(100000000).nullable(),
   razorpayPlanId: z.string().regex(/^plan_[A-Za-z0-9]+$/, "Enter a Razorpay plan ID such as plan_...").max(100).nullable().optional(),
 })).max(10).optional();
 
@@ -125,6 +143,12 @@ export const PlanCodeParamDto = z.object({
 
 export const AssignPlanDto = z.object({
   planCode: planCodeSchema,
+  subscriptionEndsOn: z
+    .string()
+    .datetime({ offset: true })
+    .or(z.string().regex(/^\d{4}-\d{2}-\d{2}(T.*)?$/))
+    .nullable()
+    .optional(),
 });
 
 export const EnterpriseQuoteStatusDto = z.object({

@@ -14,6 +14,7 @@ import {
   PauseCircleOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import DataTable from "@components/DataTable";
@@ -154,6 +155,21 @@ export default function Organizations() {
         render: (status) => (
           <Tag color={STATUS_COLORS[status] ?? "default"}>{status}</Tag>
         ),
+      },
+      {
+        title: "Validity",
+        key: "validity",
+        width: 130,
+        render: (_, row) =>
+          row.subscriptionEndsOn ? (
+            <Text style={{ fontSize: 12 }}>
+              {dayjs(row.subscriptionEndsOn).format("DD MMM YYYY")}
+            </Text>
+          ) : (
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              Ongoing
+            </Text>
+          ),
       },
       {
         title: "",

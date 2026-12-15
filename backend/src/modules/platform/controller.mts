@@ -116,10 +116,14 @@ class PlatformController {
   };
 
   assignPlan = async (req: Request, res: Response) => {
-    const planCode = (req.body as { planCode: string }).planCode;
+    const { planCode, subscriptionEndsOn } = req.body as {
+      planCode: string;
+      subscriptionEndsOn?: string | null;
+    };
     const org = await platformService.assignPlan(
       req.params.id as string,
       planCode,
+      subscriptionEndsOn,
       (req as AuthRequest).user,
       req.ip,
     );

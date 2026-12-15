@@ -50,10 +50,14 @@ export async function assertOrganizationSubscriptionAccess(organizationId: strin
     }),
     prisma.organization.findUnique({
       where: { id: organizationId },
-      select: { createdAt: true, isNew: true, plan: { select: { code: true, trialDays: true } } },
+      select: { createdAt: true, isNew: true, subscriptionEndsOn: true, plan: { select: { code: true, trialDays: true } } },
     }),
   ]);
   if (!organization) throw new AppError("Organization not found", 404);
+  if (organization.subscriptionEndsOn) {
+    if (organization.subscriptionEndsOn <= new Date()) throw new AppError("Your customized subscription period has ended. Contact administrator to renew.", 403);
+    return;
+  }
   if (!subscription || ["created", "failed"].includes(subscription.status)) {
     const basicTrialEnded = organization.isNew && organization.plan.code === "BASIC" &&
       organization.plan.trialDays > 0 &&
