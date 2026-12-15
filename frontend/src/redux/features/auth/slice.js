@@ -66,6 +66,12 @@ const authSlice = createSlice({
   name: "AUTH",
   initialState,
   reducers: {
+    completeLogin: (state, action) => {
+      state.token = action.payload.token;
+      state.user = action.payload.user;
+      state.loading = false;
+      state.error = null;
+    },
     logout: (state) => {
       clearSessionFields(state);
       state.loading = false;
@@ -127,4 +133,4 @@ const authSlice = createSlice({
 });
 
 export default authSlice;
-export const { logout } = authSlice.actions;
+export const { logout, completeLogin } = authSlice.actions;

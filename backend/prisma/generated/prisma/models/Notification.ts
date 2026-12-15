@@ -32,6 +32,7 @@ export type NotificationMinAggregateOutputType = {
   isRead: boolean | null
   entityType: string | null
   entityId: string | null
+  eventKey: string | null
   createdAt: Date | null
   organizationId: string | null
   recipientId: string | null
@@ -45,6 +46,7 @@ export type NotificationMaxAggregateOutputType = {
   isRead: boolean | null
   entityType: string | null
   entityId: string | null
+  eventKey: string | null
   createdAt: Date | null
   organizationId: string | null
   recipientId: string | null
@@ -58,6 +60,7 @@ export type NotificationCountAggregateOutputType = {
   isRead: number
   entityType: number
   entityId: number
+  eventKey: number
   createdAt: number
   organizationId: number
   recipientId: number
@@ -73,6 +76,7 @@ export type NotificationMinAggregateInputType = {
   isRead?: true
   entityType?: true
   entityId?: true
+  eventKey?: true
   createdAt?: true
   organizationId?: true
   recipientId?: true
@@ -86,6 +90,7 @@ export type NotificationMaxAggregateInputType = {
   isRead?: true
   entityType?: true
   entityId?: true
+  eventKey?: true
   createdAt?: true
   organizationId?: true
   recipientId?: true
@@ -99,6 +104,7 @@ export type NotificationCountAggregateInputType = {
   isRead?: true
   entityType?: true
   entityId?: true
+  eventKey?: true
   createdAt?: true
   organizationId?: true
   recipientId?: true
@@ -185,6 +191,7 @@ export type NotificationGroupByOutputType = {
   isRead: boolean
   entityType: string | null
   entityId: string | null
+  eventKey: string | null
   createdAt: Date
   organizationId: string | null
   recipientId: string
@@ -219,6 +226,7 @@ export type NotificationWhereInput = {
   isRead?: Prisma.BoolFilter<"Notification"> | boolean
   entityType?: Prisma.StringNullableFilter<"Notification"> | string | null
   entityId?: Prisma.StringNullableFilter<"Notification"> | string | null
+  eventKey?: Prisma.StringNullableFilter<"Notification"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   organizationId?: Prisma.StringNullableFilter<"Notification"> | string | null
   recipientId?: Prisma.StringFilter<"Notification"> | string
@@ -235,6 +243,7 @@ export type NotificationOrderByWithRelationInput = {
   isRead?: Prisma.SortOrder
   entityType?: Prisma.SortOrderInput | Prisma.SortOrder
   entityId?: Prisma.SortOrderInput | Prisma.SortOrder
+  eventKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   recipientId?: Prisma.SortOrder
@@ -245,7 +254,7 @@ export type NotificationOrderByWithRelationInput = {
 
 export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  type_entityType_entityId_recipientId?: Prisma.NotificationTypeEntityTypeEntityIdRecipientIdCompoundUniqueInput
+  eventKey?: string
   AND?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
   OR?: Prisma.NotificationWhereInput[]
   NOT?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
@@ -261,7 +270,7 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   recipient?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   ticketEscalation?: Prisma.XOR<Prisma.TicketEscalationNullableScalarRelationFilter, Prisma.TicketEscalationWhereInput> | null
-}, "id" | "type_entityType_entityId_recipientId">
+}, "id" | "eventKey">
 
 export type NotificationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -271,6 +280,7 @@ export type NotificationOrderByWithAggregationInput = {
   isRead?: Prisma.SortOrder
   entityType?: Prisma.SortOrderInput | Prisma.SortOrder
   entityId?: Prisma.SortOrderInput | Prisma.SortOrder
+  eventKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   recipientId?: Prisma.SortOrder
@@ -290,6 +300,7 @@ export type NotificationScalarWhereWithAggregatesInput = {
   isRead?: Prisma.BoolWithAggregatesFilter<"Notification"> | boolean
   entityType?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
   entityId?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
+  eventKey?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Notification"> | Date | string
   organizationId?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
   recipientId?: Prisma.StringWithAggregatesFilter<"Notification"> | string
@@ -303,6 +314,7 @@ export type NotificationCreateInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutNotificationsInput
   recipient: Prisma.UserCreateNestedOneWithoutNotificationsInput
@@ -317,6 +329,7 @@ export type NotificationUncheckedCreateInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   organizationId?: string | null
   recipientId: string
@@ -331,6 +344,7 @@ export type NotificationUpdateInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutNotificationsNestedInput
   recipient?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
@@ -345,6 +359,7 @@ export type NotificationUncheckedUpdateInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -359,6 +374,7 @@ export type NotificationCreateManyInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   organizationId?: string | null
   recipientId: string
@@ -372,6 +388,7 @@ export type NotificationUpdateManyMutationInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -383,6 +400,7 @@ export type NotificationUncheckedUpdateManyInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -403,13 +421,6 @@ export type NotificationScalarRelationFilter = {
   isNot?: Prisma.NotificationWhereInput
 }
 
-export type NotificationTypeEntityTypeEntityIdRecipientIdCompoundUniqueInput = {
-  type: $Enums.NotificationType
-  entityType: string
-  entityId: string
-  recipientId: string
-}
-
 export type NotificationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
@@ -418,6 +429,7 @@ export type NotificationCountOrderByAggregateInput = {
   isRead?: Prisma.SortOrder
   entityType?: Prisma.SortOrder
   entityId?: Prisma.SortOrder
+  eventKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   recipientId?: Prisma.SortOrder
@@ -431,6 +443,7 @@ export type NotificationMaxOrderByAggregateInput = {
   isRead?: Prisma.SortOrder
   entityType?: Prisma.SortOrder
   entityId?: Prisma.SortOrder
+  eventKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   recipientId?: Prisma.SortOrder
@@ -444,6 +457,7 @@ export type NotificationMinOrderByAggregateInput = {
   isRead?: Prisma.SortOrder
   entityType?: Prisma.SortOrder
   entityId?: Prisma.SortOrder
+  eventKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   recipientId?: Prisma.SortOrder
@@ -559,6 +573,7 @@ export type NotificationCreateWithoutOrganizationInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   recipient: Prisma.UserCreateNestedOneWithoutNotificationsInput
   ticketEscalation?: Prisma.TicketEscalationCreateNestedOneWithoutNotificationInput
@@ -572,6 +587,7 @@ export type NotificationUncheckedCreateWithoutOrganizationInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   recipientId: string
   ticketEscalation?: Prisma.TicketEscalationUncheckedCreateNestedOneWithoutNotificationInput
@@ -614,6 +630,7 @@ export type NotificationScalarWhereInput = {
   isRead?: Prisma.BoolFilter<"Notification"> | boolean
   entityType?: Prisma.StringNullableFilter<"Notification"> | string | null
   entityId?: Prisma.StringNullableFilter<"Notification"> | string | null
+  eventKey?: Prisma.StringNullableFilter<"Notification"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   organizationId?: Prisma.StringNullableFilter<"Notification"> | string | null
   recipientId?: Prisma.StringFilter<"Notification"> | string
@@ -627,6 +644,7 @@ export type NotificationCreateWithoutRecipientInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutNotificationsInput
   ticketEscalation?: Prisma.TicketEscalationCreateNestedOneWithoutNotificationInput
@@ -640,6 +658,7 @@ export type NotificationUncheckedCreateWithoutRecipientInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   organizationId?: string | null
   ticketEscalation?: Prisma.TicketEscalationUncheckedCreateNestedOneWithoutNotificationInput
@@ -679,6 +698,7 @@ export type NotificationCreateWithoutTicketEscalationInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutNotificationsInput
   recipient: Prisma.UserCreateNestedOneWithoutNotificationsInput
@@ -692,6 +712,7 @@ export type NotificationUncheckedCreateWithoutTicketEscalationInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   organizationId?: string | null
   recipientId: string
@@ -721,6 +742,7 @@ export type NotificationUpdateWithoutTicketEscalationInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutNotificationsNestedInput
   recipient?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
@@ -734,6 +756,7 @@ export type NotificationUncheckedUpdateWithoutTicketEscalationInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -747,6 +770,7 @@ export type NotificationCreateManyOrganizationInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   recipientId: string
 }
@@ -759,6 +783,7 @@ export type NotificationUpdateWithoutOrganizationInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipient?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
   ticketEscalation?: Prisma.TicketEscalationUpdateOneWithoutNotificationNestedInput
@@ -772,6 +797,7 @@ export type NotificationUncheckedUpdateWithoutOrganizationInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
   ticketEscalation?: Prisma.TicketEscalationUncheckedUpdateOneWithoutNotificationNestedInput
@@ -785,6 +811,7 @@ export type NotificationUncheckedUpdateManyWithoutOrganizationInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -797,6 +824,7 @@ export type NotificationCreateManyRecipientInput = {
   isRead?: boolean
   entityType?: string | null
   entityId?: string | null
+  eventKey?: string | null
   createdAt?: Date | string
   organizationId?: string | null
 }
@@ -809,6 +837,7 @@ export type NotificationUpdateWithoutRecipientInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutNotificationsNestedInput
   ticketEscalation?: Prisma.TicketEscalationUpdateOneWithoutNotificationNestedInput
@@ -822,6 +851,7 @@ export type NotificationUncheckedUpdateWithoutRecipientInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ticketEscalation?: Prisma.TicketEscalationUncheckedUpdateOneWithoutNotificationNestedInput
@@ -835,6 +865,7 @@ export type NotificationUncheckedUpdateManyWithoutRecipientInput = {
   isRead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -849,6 +880,7 @@ export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   isRead?: boolean
   entityType?: boolean
   entityId?: boolean
+  eventKey?: boolean
   createdAt?: boolean
   organizationId?: boolean
   recipientId?: boolean
@@ -865,6 +897,7 @@ export type NotificationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   isRead?: boolean
   entityType?: boolean
   entityId?: boolean
+  eventKey?: boolean
   createdAt?: boolean
   organizationId?: boolean
   recipientId?: boolean
@@ -880,6 +913,7 @@ export type NotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   isRead?: boolean
   entityType?: boolean
   entityId?: boolean
+  eventKey?: boolean
   createdAt?: boolean
   organizationId?: boolean
   recipientId?: boolean
@@ -895,12 +929,13 @@ export type NotificationSelectScalar = {
   isRead?: boolean
   entityType?: boolean
   entityId?: boolean
+  eventKey?: boolean
   createdAt?: boolean
   organizationId?: boolean
   recipientId?: boolean
 }
 
-export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "title" | "body" | "isRead" | "entityType" | "entityId" | "createdAt" | "organizationId" | "recipientId", ExtArgs["result"]["notification"]>
+export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "title" | "body" | "isRead" | "entityType" | "entityId" | "eventKey" | "createdAt" | "organizationId" | "recipientId", ExtArgs["result"]["notification"]>
 export type NotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.Notification$organizationArgs<ExtArgs>
   recipient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -930,6 +965,10 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     isRead: boolean
     entityType: string | null
     entityId: string | null
+    /**
+     * Stable per-event, per-recipient delivery key. Legacy rows may have no key.
+     */
+    eventKey: string | null
     createdAt: Date
     organizationId: string | null
     recipientId: string
@@ -1366,6 +1405,7 @@ export interface NotificationFieldRefs {
   readonly isRead: Prisma.FieldRef<"Notification", 'Boolean'>
   readonly entityType: Prisma.FieldRef<"Notification", 'String'>
   readonly entityId: Prisma.FieldRef<"Notification", 'String'>
+  readonly eventKey: Prisma.FieldRef<"Notification", 'String'>
   readonly createdAt: Prisma.FieldRef<"Notification", 'DateTime'>
   readonly organizationId: Prisma.FieldRef<"Notification", 'String'>
   readonly recipientId: Prisma.FieldRef<"Notification", 'String'>

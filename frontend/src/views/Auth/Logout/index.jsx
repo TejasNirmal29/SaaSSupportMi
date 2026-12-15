@@ -1,3 +1,4 @@
+import https from "@services/https";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -12,8 +13,8 @@ function Logout() {
   const AuthActions = authSlice.actions;
 
   useEffect(() => {
-    // Clear JWT immediately — do not leave the session valid during UI delay.
-    dispatch(AuthActions.logout());
+    // Start revocation while the bearer token is still available.
+    void https.post("/auth/security/logout").catch(() => {}).finally(() => dispatch(AuthActions.logout()));
     const timeout = setTimeout(() => {
       navigate("/auth/login", { replace: true });
     }, 1500);

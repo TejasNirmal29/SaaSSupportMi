@@ -19,18 +19,32 @@ export async function queueSubscriptionExpiryReminders() {
     if (!windowDays || !subscription.organization.users.length) continue;
     const title = `${subscription.plan.name} plan ends in ${windowDays} days`;
     const detail = `Your ${subscription.plan.name} access ends on ${end.toLocaleDateString("en-IN")}. Review Billing to upgrade or renew before access is interrupted.`;
-    const notificationKey = `${subscription.id}:expiry:${windowDays}`;
-    await prisma.notification.createMany({
-      data: subscription.organization.users.map((user) => ({ type: NotificationType.SUBSCRIPTION_EXPIRING, title, body: detail, entityType: "OrganizationSubscription", entityId: notificationKey, organizationId: subscription.organizationId, recipientId: user.id })),
-      skipDuplicates: true,
-    });
-    if (windowDays === 3) {
-      await prisma.subscriptionEmailOutbox.upsert({
-        where: { dedupeKey: notificationKey },
-        create: { dedupeKey: notificationKey, organizationId: subscription.organizationId, emailType: "subscription_expiring_3_days", payload: { recipients: subscription.organization.users.map((user) => user.email), subject: title, heading: "Action needed: review your SupportMi plan", detail } },
-        update: {},
+    const legacyKey = `${subscription.id}:expiry:${windowDays}`;
+    const notificationKey = `${legacyKey}:${end.toISOString()}`;
+    await prisma.$transaction(async (tx) => {
+      const legacy = await tx.notification.findMany({ where: {
+        organizationId: subscription.organizationId, entityId: legacyKey,
+        type: NotificationType.SUBSCRIPTION_EXPIRING, createdAt: { gte: new Date(end.getTime() - 11 * 86_400_000) },
+      }, select: { recipientId: true } });
+      const alreadyNotified = new Set(legacy.map((row) => row.recipientId));
+      await tx.notification.createMany({
+        data: subscription.organization.users.filter((user) => !alreadyNotified.has(user.id)).map((user) => ({
+          type: NotificationType.SUBSCRIPTION_EXPIRING, title, body: detail,
+          entityType: "OrganizationSubscription", entityId: subscription.id,
+          eventKey: `${notificationKey}:${user.id}`, organizationId: subscription.organizationId, recipientId: user.id,
+        })), skipDuplicates: true,
       });
-    }
+      if (windowDays === 3) {
+        const oldEmail = await tx.subscriptionEmailOutbox.findUnique({ where: { dedupeKey: legacyKey }, select: { createdAt: true } });
+        if (!oldEmail || oldEmail.createdAt < new Date(end.getTime() - 11 * 86_400_000)) {
+          await tx.subscriptionEmailOutbox.upsert({
+            where: { dedupeKey: notificationKey },
+            create: { dedupeKey: notificationKey, organizationId: subscription.organizationId, emailType: "subscription_expiring_3_days", payload: { recipients: subscription.organization.users.map((user) => user.email), subject: title, heading: "Action needed: review your SupportMi plan", detail } },
+            update: {},
+          });
+        }
+      }
+    });
   }
 }
 

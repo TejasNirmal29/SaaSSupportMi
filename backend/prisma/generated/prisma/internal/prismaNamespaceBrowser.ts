@@ -97,7 +97,10 @@ export const ModelName = {
   VendorAccessSession: 'VendorAccessSession',
   VendorOtpChallenge: 'VendorOtpChallenge',
   TicketResolutionSubmission: 'TicketResolutionSubmission',
-  TicketEmailOutbox: 'TicketEmailOutbox'
+  TicketEmailOutbox: 'TicketEmailOutbox',
+  AuthSession: 'AuthSession',
+  SupportResource: 'SupportResource',
+  SupportSubmission: 'SupportSubmission'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -478,6 +481,9 @@ export const UserScalarFieldEnum = {
   dob: 'dob',
   isActive: 'isActive',
   tokenVersion: 'tokenVersion',
+  mfaSecret: 'mfaSecret',
+  mfaPending: 'mfaPending',
+  mfaLastStep: 'mfaLastStep',
   mustSetPassword: 'mustSetPassword',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -783,6 +789,7 @@ export const NotificationScalarFieldEnum = {
   isRead: 'isRead',
   entityType: 'entityType',
   entityId: 'entityId',
+  eventKey: 'eventKey',
   createdAt: 'createdAt',
   organizationId: 'organizationId',
   recipientId: 'recipientId'
@@ -968,6 +975,50 @@ export const TicketEmailOutboxScalarFieldEnum = {
 } as const
 
 export type TicketEmailOutboxScalarFieldEnum = (typeof TicketEmailOutboxScalarFieldEnum)[keyof typeof TicketEmailOutboxScalarFieldEnum]
+
+
+export const AuthSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  userAgent: 'userAgent',
+  ipAddress: 'ipAddress',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  challengeHash: 'challengeHash'
+} as const
+
+export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
+
+
+export const SupportResourceScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  title: 'title',
+  content: 'content',
+  published: 'published',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SupportResourceScalarFieldEnum = (typeof SupportResourceScalarFieldEnum)[keyof typeof SupportResourceScalarFieldEnum]
+
+
+export const SupportSubmissionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  feedbackType: 'feedbackType',
+  subject: 'subject',
+  details: 'details',
+  rating: 'rating',
+  status: 'status',
+  createdAt: 'createdAt'
+} as const
+
+export type SupportSubmissionScalarFieldEnum = (typeof SupportSubmissionScalarFieldEnum)[keyof typeof SupportSubmissionScalarFieldEnum]
 
 
 export const SortOrder = {

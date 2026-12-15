@@ -1,3 +1,4 @@
+import { securityRouter } from "./security.router.mts";
 import { Router } from "express";
 import authController from "./controller.mts";
 import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
@@ -15,6 +16,7 @@ import {
 } from "./dto.mts";
 
 const router = Router();
+router.use("/security", securityRouter);
 
 // GET /auth/org/:slug — public org lookup for login screens
 router.get(

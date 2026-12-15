@@ -1,3 +1,5 @@
+import SettingsSection from "./SettingsSection";
+import { useSearchParams } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { Card, Flex, Grid, Typography } from "antd";
 import { useNavigate } from "react-router-dom";
@@ -108,9 +110,15 @@ const SECURITY_LINKS = [
     icon: <LockOutlined />,
     path: "/auth/change-password",
   },
+  { key: "mfa", label: "MFA authentication", icon: <SafetyCertificateOutlined /> },
+  { key: "devices", label: "Devices & Sessions", icon: <CloudOutlined /> },
 ];
 
 const HELP_LINKS = [
+  { key: "feedback", label: "Feedback & Reviews", icon: <MessageOutlined /> },
+  { key: "videos", label: "YouTube Videos", icon: <CloudOutlined /> },
+  { key: "faq", label: "FAQ", icon: <QuestionCircleOutlined /> },
+  { key: "expert", label: "Talk to an Expert", icon: <UserOutlined /> },
   {
     key: "help-guides",
     label: "Help & guides",
@@ -126,6 +134,7 @@ const GROUPS = [
     label: "My organization",
     description: "Workspace configuration, billing, and usage",
   },
+  { key: "account", label: "My account", description: "Your profile" },
   {
     key: "security",
     label: "Security & connections",
@@ -154,6 +163,8 @@ function SettingRow({ item, onClick }) {
 
 export default function OrgAdminSettings() {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const section = params.get("section") || "";
   const user = useSelector((state) => state.auth.user);
   const screens = useBreakpoint();
   const [openGroup, setOpenGroup] = useState(null);
@@ -170,8 +181,10 @@ export default function OrgAdminSettings() {
     [user],
   );
 
+  const employee = user?.role === "EMPLOYEE";
   const groupItems = {
-    organization: orgLinks,
+    organization: employee ? [] : orgLinks.filter(item => item.key !== "profile"),
+    account: employee ? [{ key: "profile", label: "Profile", icon: <UserOutlined />, path: "/agent/profile" }] : orgLinks.filter(item => item.key === "profile"),
     security: SECURITY_LINKS,
     help: HELP_LINKS,
   };
@@ -179,7 +192,7 @@ export default function OrgAdminSettings() {
 
   const openGroupAt = (target, groupKey) => {
     setOpenGroup(groupKey);
-    if (window.matchMedia?.("(hover: none)").matches) return;
+    if (!screens.md || window.matchMedia?.("(hover: none)").matches) return;
 
     const anchor = target.getBoundingClientRect();
     const navigation = target.closest(".settings-hub__navigation")?.getBoundingClientRect();
@@ -197,7 +210,7 @@ export default function OrgAdminSettings() {
   };
 
   const toggleGroupOnTouch = (groupKey) => {
-    if (window.matchMedia?.("(hover: none)").matches) {
+    if (!screens.md || window.matchMedia?.("(hover: none)").matches) {
       setOpenGroup((current) => (current === groupKey ? null : groupKey));
     }
   };
@@ -208,7 +221,8 @@ export default function OrgAdminSettings() {
       document.querySelector(".settings-hub__usage")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    navigate(item.path);
+    if (item.path) navigate(item.path);
+    else setParams({ section: item.key });
   };
 
   return (
@@ -216,7 +230,7 @@ export default function OrgAdminSettings() {
       <PageShell
         title="Settings"
         subtitle="Manage your account and organization settings."
-        backPath={Constants.Paths.ADMIN_HOME}
+        backPath={employee ? Constants.Paths.AGENT_HOME : Constants.Paths.ADMIN_HOME}
       >
         <div className="settings-hub">
           <nav
@@ -228,14 +242,14 @@ export default function OrgAdminSettings() {
             }}
           >
             <div className="settings-hub__navigation-heading">Settings</div>
-            {GROUPS.map((group) => (
+            {GROUPS.filter(group => !employee || group.key !== "organization").map((group) => (
               <button
                 key={group.key}
                 type="button"
                 className={`settings-hub__group${openGroup === group.key ? " is-active" : ""}`}
                 aria-expanded={openGroup === group.key}
                 aria-haspopup="true"
-                onMouseEnter={(event) => openGroupAt(event.currentTarget, group.key)}
+                onMouseEnter={(event) => { if (screens.md && !window.matchMedia?.("(hover: none)").matches) openGroupAt(event.currentTarget, group.key); }}
                 onFocus={(event) => openGroupFromFocus(event, group.key)}
                 onClick={() => toggleGroupOnTouch(group.key)}
               >
@@ -272,6 +286,8 @@ export default function OrgAdminSettings() {
           </nav>
 
           <main className="settings-hub__content">
+            {["feedback", "videos", "faq", "expert", "mfa", "devices"].includes(section) ?
+              <SettingsSection key={section} section={section} /> :
             <Card className="settings-hub__panel" bordered={false}>
               <div className="settings-hub__panel-heading">
                 <div>
@@ -290,7 +306,7 @@ export default function OrgAdminSettings() {
                 </Flex>
                 <PlanUsageCard />
               </section>
-            </Card>
+            </Card>}
 
             {isMobile && openGroup && (
               <Text className="settings-hub__mobile-note">

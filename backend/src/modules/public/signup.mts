@@ -404,7 +404,7 @@ export async function submitEnterpriseQuote(input: {
     });
     if (platformAdmins.length) {
       await tx.notification.createMany({ data: platformAdmins.map(({ id }) => ({
-        recipientId: id, type: NotificationType.ENTERPRISE_QUOTE_REQUEST,
+        recipientId: id, eventKey: `quote:${created.id}:${id}`, type: NotificationType.ENTERPRISE_QUOTE_REQUEST,
         title: "New Enterprise quote request",
         body: `${created.organizationName} submitted an Enterprise quote request.`,
         entityType: "EnterpriseQuoteRequest", entityId: created.id,

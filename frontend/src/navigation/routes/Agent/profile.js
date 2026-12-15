@@ -6,6 +6,12 @@ const AGENT_PROFILE = "/agent/profile";
 
 const agentProfileRoutes = [
   {
+    path: "/agent/settings",
+    component: lazy(() => import("@views/SuperAdmin/Settings")),
+    protected: true,
+    role: Constants.Role.EMPLOYEE,
+  },
+  {
     path: AGENT_PROFILE,
     component: lazy(() => import("@views/Agent/ProfileUpdate")),
     protected: true,

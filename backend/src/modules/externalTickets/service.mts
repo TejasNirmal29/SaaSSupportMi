@@ -1,3 +1,4 @@
+import { notifyTicketEvent, ticketPortalPath } from "@/modules/notifications/service.mts";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma.mts";
@@ -565,17 +566,19 @@ export class ExternalTicketService {
         },
       });
       if (ticketUpdated.count !== 1) throw new AppError("Ticket is no longer available for vendor updates.", 409);
-      await tx.ticketStatusHistory.create({
+      const history = await tx.ticketStatusHistory.create({
         data: {
           ticketId: ctx.ticketId,
           fromStatus: assignment.ticket.status,
-          toStatus: assignment.ticket.status === "OPEN" ? "IN_PROGRESS" : assignment.ticket.status,
+          toStatus: assignment.ticket.status === "OPEN" && (data.workStatus === "ACCEPTED" || data.workStatus === "IN_PROGRESS") ? "IN_PROGRESS" : assignment.ticket.status,
           actorId: ctx.recipientEmail,
           actorName: `${ctx.vendorName} (${ctx.recipientEmail})`,
           actorType: "EXTERNAL_VENDOR",
           note: noteParts.join(" | "),
         },
       });
+      await notifyTicketEvent(tx, { ticketId: ctx.ticketId, organizationId: ctx.organizationId,
+        event: "status", eventId: history.id, status: data.workStatus.replaceAll("_", " ") });
     });
 
     await AuditService.log({
@@ -601,15 +604,15 @@ export class ExternalTicketService {
     if (!clean) throw new AppError("Comment body is required", 400);
     if (clean.length > 5000) throw new AppError("Comment must be 5,000 characters or fewer", 400);
 
-    return prisma.ticketComment.create({
-      data: {
-        ticketId: ctx.ticketId,
-        body: clean,
-        isInternal: false,
-        authorName: `${ctx.vendorName} (${ctx.recipientEmail})`,
-        authorType: "EXTERNAL_VENDOR",
-        authorEmail: ctx.recipientEmail,
-      },
+    return prisma.$transaction(async (tx) => {
+      const comment = await tx.ticketComment.create({
+        data: { ticketId: ctx.ticketId, body: clean, isInternal: false,
+          authorName: `${ctx.vendorName} (${ctx.recipientEmail})`,
+          authorType: "EXTERNAL_VENDOR", authorEmail: ctx.recipientEmail },
+      });
+      await notifyTicketEvent(tx, { ticketId: ctx.ticketId, organizationId: ctx.organizationId,
+        event: "comment", eventId: comment.id, customerEmail: true, message: clean });
+      return comment;
     });
   }
 
@@ -628,7 +631,6 @@ export class ExternalTicketService {
     });
     if (!ticket || ticket.status === "CLOSED") throw new AppError("Ticket is already closed", 400);
 
-    const stakeholders = [...new Set([ticket.branch.manager?.email, ticket.requestedByUser?.email].filter(Boolean) as string[])];
     const now = new Date();
     const submission = await prisma.$transaction(async (tx: any) => {
       if (data.evidenceAttachmentIds.length) {
@@ -687,12 +689,16 @@ export class ExternalTicketService {
           note: `Vendor requested closure: ${data.resolutionSummary}`,
         },
       });
-      for (const email of stakeholders) {
+      const recipients = await notifyTicketEvent(tx, { ticketId: ctx.ticketId, organizationId: ctx.organizationId,
+        event: "vendorCompletion", eventId: sub.id });
+      const stakeholders = await tx.user.findMany({ where: { id: { in: recipients }, organizationId: ctx.organizationId, isActive: true }, select: { email: true, role: true } });
+      for (const stakeholder of stakeholders) {
+        const email = stakeholder.email;
         const mail = buildVendorLifecycleEmail({
           subject: `[SupportMI] Completion Submitted for Validation — ${ticket.ticketNo}`,
           title: `Closure Validation Required — ${ticket.ticketNo}`,
           message: `External vendor ${ctx.vendorName} has marked ticket ${ticket.ticketNo} as completed and requested closure.\n\nResolution: ${data.resolutionSummary}`,
-          actionUrl: appPublicUrl(`/super-admin/tickets/${ticket.id}`),
+          actionUrl: appPublicUrl(ticketPortalPath(stakeholder.role, ticket.id)),
           actionLabel: "Verify and Close Ticket",
         });
         await enqueueTicketEmail({

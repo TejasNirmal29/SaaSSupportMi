@@ -252,3 +252,18 @@ export type TicketResolutionSubmission = Prisma.TicketResolutionSubmissionModel
  * 
  */
 export type TicketEmailOutbox = Prisma.TicketEmailOutboxModel
+/**
+ * Model AuthSession
+ * 
+ */
+export type AuthSession = Prisma.AuthSessionModel
+/**
+ * Model SupportResource
+ * 
+ */
+export type SupportResource = Prisma.SupportResourceModel
+/**
+ * Model SupportSubmission
+ * 
+ */
+export type SupportSubmission = Prisma.SupportSubmissionModel

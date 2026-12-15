@@ -92,9 +92,10 @@ const adapter = new PrismaPg(pool as any);
 
 export const prisma = new PrismaClient({
   adapter,
+  omit: { user: { mfaSecret: true, mfaPending: true } },
   log: isQuietLogEnv
     ? ["warn", "error"]
-    : ["query", "info", "warn", "error"],
+    : ["warn", "error"],
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

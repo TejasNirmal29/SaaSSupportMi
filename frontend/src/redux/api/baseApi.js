@@ -44,6 +44,8 @@ export const baseApi = createApi({
     "Agents",
     "Reminders",
     "UnreadCount",
+    "Notifications",
+    "NotificationCount",
     "AuditLogs",
     "Organizations",
     "Plans",

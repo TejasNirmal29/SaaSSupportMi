@@ -1,3 +1,4 @@
+import { notifyTicketEvent, ticketPortalPath } from "@/modules/notifications/service.mts";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma.mts";
@@ -145,13 +146,17 @@ export class TicketVendorService {
           note: `Requested Branch Head approval to assign external vendor: ${vendor.name}`,
         },
       });
+      const approvers = await notifyTicketEvent(tx, { ticketId: ticket.id, organizationId, event: "vendorApproval",
+        eventId: approval.id, actorId: actor.id });
+      if (!approvers.length) throw new AppError("The Branch Head needs ticket access and vendor approval permission", 409);
       const headEmail = ticket.branch?.manager?.email;
       if (!headEmail) throw new AppError("Branch Head email is required for vendor approval", 409);
+      const approver = await tx.user.findUniqueOrThrow({ where: { id: approvers[0] }, select: { role: true } });
       const mail = buildVendorLifecycleEmail({
         subject: `[SupportMI] Branch Head Approval Requested — ${ticket.ticketNo}`,
         title: `Approval Requested — ${ticket.ticketNo}`,
         message: `A request has been submitted to assign ticket ${ticket.ticketNo} (${ticket.subject}) to external vendor ${vendor.name}.\n\nPlease review and approve or reject this request in SupportMI.`,
-        actionUrl: appPublicUrl(`/super-admin/tickets/${ticket.id}`),
+        actionUrl: appPublicUrl(ticketPortalPath(approver.role, ticket.id)),
         actionLabel: "Review Approval Request",
       });
       await enqueueTicketEmail({
@@ -299,13 +304,6 @@ export class TicketVendorService {
       if (!approverEmail) {
         throw new AppError("Branch Head email is required for vendor approval", 409);
       }
-      const mail = buildVendorLifecycleEmail({
-        subject: `[SupportMI] Branch Head Approval Requested — ${ticket.ticketNo}`,
-        title: `Approval Requested — ${ticket.ticketNo}`,
-        message: `A request has been submitted to assign ticket ${ticket.ticketNo} (${ticket.subject}) to external vendor ${vendor.name}.\n\nPlease review and approve or reject this request in SupportMI.`,
-        actionUrl: appPublicUrl(`/super-admin/tickets/${ticket.id}`),
-        actionLabel: "Review Approval Request",
-      });
       const approval = await prisma.$transaction(async (tx: any) => {
         const created = await tx.ticketApproval.create({
           data: {
@@ -337,6 +335,16 @@ export class TicketVendorService {
             actorType: "USER",
             note: `Requested Branch Head approval to assign external vendor: ${vendor.name}`,
           },
+        });
+        const approvers = await notifyTicketEvent(tx, { ticketId: ticket.id, organizationId, event: "vendorApproval",
+          eventId: created.id, actorId: actor.id });
+        if (!approvers.length) throw new AppError("The Branch Head needs ticket access and vendor approval permission", 409);
+        const approver = await tx.user.findUnique({ where: { id: approvers[0] }, select: { role: true } });
+        const mail = buildVendorLifecycleEmail({
+          subject: `[SupportMI] Branch Head Approval Requested — ${ticket.ticketNo}`,
+          title: `Approval Requested — ${ticket.ticketNo}`,
+          message: `A request has been submitted to assign ticket ${ticket.ticketNo} (${ticket.subject}) to external vendor ${vendor.name}. Please review it in SupportMI.`,
+          actionUrl: appPublicUrl(ticketPortalPath(approver.role, ticket.id)), actionLabel: "Review Approval Request",
         });
         await enqueueTicketEmail({
           organizationId,
@@ -530,6 +538,9 @@ export class TicketVendorService {
         }, tx);
       }
 
+      if (params.approvalId) await notifyTicketEvent(tx, { ticketId: params.ticket.id,
+        organizationId: params.organizationId, event: "status", eventId: params.approvalId,
+        actorId: params.actor.id, status: "Vendor approved" });
       return { assignment, expiresAt: issued.expiresAt };
     });
 
@@ -613,6 +624,8 @@ export class TicketVendorService {
             note: `External vendor request rejected: ${data.remarks}`,
           },
         });
+        await notifyTicketEvent(tx, { ticketId, organizationId, event: "status",
+          eventId: approval.id, actorId: actor.id, status: "Vendor request rejected" });
       });
 
       await AuditService.log({
@@ -757,6 +770,8 @@ export class TicketVendorService {
             note: `Completion approved and ticket closed. ${data.remarks || ""}`.trim(),
           },
         });
+        await notifyTicketEvent(tx, { ticketId, organizationId, event: "closed",
+          eventId: submission.id, actorId: actor.id, customerEmail: true });
       });
 
       await AuditService.log({
@@ -805,27 +820,27 @@ export class TicketVendorService {
           note: `${data.action === "REJECT" ? "Completion rejected" : "Additional evidence requested"}: ${data.remarks}`,
         },
       });
-    });
-
-    const activeAssignment = ticket.vendorAssignments[0];
-    if (activeAssignment) {
-      for (const email of activeAssignment.recipientEmails) {
-        const mail = buildVendorLifecycleEmail({
-          subject: `[SupportMI] Action Required on Ticket ${ticket.ticketNo}`,
-          title: `Completion ${data.action === "REJECT" ? "Rejected" : "Needs Evidence"} — ${ticket.ticketNo}`,
-          message: `Your completion submission for ticket ${ticket.ticketNo} was reviewed.\n\nRemarks: ${data.remarks}\n\nPlease update the ticket and resubmit when ready.`,
-        });
-        await enqueueTicketEmail({
-          organizationId,
-          ticketId,
-          dedupeKey: `completion-review:${submission.id}:${email}`,
-          emailType: "VENDOR_COMPLETION_REJECTED",
-          recipientEmail: email,
-          subject: mail.subject,
-          htmlBody: mail.html,
-        });
+      const activeAssignment = ticket.vendorAssignments[0];
+      if (activeAssignment) {
+        for (const email of activeAssignment.recipientEmails) {
+          const mail = buildVendorLifecycleEmail({
+            subject: `[SupportMI] Action Required on Ticket ${ticket.ticketNo}`,
+            title: `Completion ${data.action === "REJECT" ? "Rejected" : "Needs Evidence"} — ${ticket.ticketNo}`,
+            message: `Your completion submission for ticket ${ticket.ticketNo} was reviewed.\n\nRemarks: ${data.remarks}\n\nPlease update the ticket and resubmit when ready.`,
+          });
+          await enqueueTicketEmail({
+            organizationId,
+            ticketId,
+            dedupeKey: `completion-review:${submission.id}:${email}`,
+            emailType: "VENDOR_COMPLETION_REJECTED",
+            recipientEmail: email,
+            subject: mail.subject,
+            htmlBody: mail.html,
+          }, tx);
+        }
       }
-    }
+
+    });
 
     return { status: "IN_PROGRESS" };
   }
@@ -854,6 +869,8 @@ export class TicketVendorService {
           note: `Ticket reopened: ${data.reason}`,
         },
       });
+      await notifyTicketEvent(tx, { ticketId, organizationId, event: "reopened",
+        eventId: crypto.randomUUID(), actorId: actor.id, customerEmail: true });
     });
 
     await AuditService.log({

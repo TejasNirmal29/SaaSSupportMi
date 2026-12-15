@@ -1,0 +1,41 @@
+.settings-details .ant-typography { margin-top: 0; }
+.settings-details .ant-alert { margin: 12px 0; }
+.settings-details__heading, .settings-details__banner, .settings-details__device, .settings-details__device-info, .settings-details__filters {
+  display: flex; align-items: center; gap: 14px;
+}
+.settings-details__heading, .settings-details__device, .settings-details__filters { justify-content: space-between; }
+.settings-details__heading, .settings-details__banner { margin-bottom: 22px; }
+.settings-details__heading h4, .settings-details__banner h4 { margin-bottom: 4px; }
+.settings-details__icon {
+  width: 42px; height: 42px; flex: 0 0 42px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; color: #821039; background: #f5e5eb; font-size: 20px;
+}
+.settings-details__stack, .settings-details__faq { display: grid; gap: 12px; margin-top: 18px; }
+.settings-details__device, .settings-details__contacts article, .settings-details__video {
+  border: 1px solid #dce1e7; border-radius: 14px; background: #fff;
+}
+.settings-details__device, .settings-details__contacts article { padding: 16px; }
+.settings-details__device-info { align-items: flex-start; min-width: 0; }
+.settings-details__muted, .settings-details__note { font-size: 12px; color: #64748b; margin-top: 4px; }
+.settings-details__note { margin-top: 18px !important; }
+.settings-details__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.settings-details__faq { display: block; }
+.settings-details__faq > .ant-collapse-item { border: 1px solid #dce1e7; border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+.settings-details__filters { flex-wrap: wrap; margin-bottom: 18px; }
+.settings-details__filters .ant-input-affix-wrapper { max-width: 370px; }
+.settings-details__videos, .settings-details__contacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; }
+.settings-details__video { display: block; overflow: hidden; color: inherit; transition: box-shadow .2s; }
+.settings-details__video:hover { box-shadow: 0 4px 16px #0002; }
+.settings-details__thumbnail { position: relative; aspect-ratio: 16 / 9; background: #e2e8f0; overflow: hidden; }
+.settings-details__thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.settings-details__play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #d71920; font-size: 38px; filter: drop-shadow(0 2px 4px #0006); }
+.settings-details__duration { position: absolute; right: 8px; bottom: 8px; background: #000c; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px; }
+.settings-details__video-copy { padding: 14px; }
+.settings-details__contacts { margin-bottom: 22px; }
+.settings-details__contacts article { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .settings-details__heading, .settings-details__banner, .settings-details__device { flex-wrap: wrap; align-items: flex-start; }
+  .settings-details__grow { min-width: 0; }
+  .settings-details__filters .ant-input-affix-wrapper { max-width: none; }
+}
+.settings-details__additional { margin-top: 20px; }

@@ -1,3 +1,4 @@
+import { completeMfaIfNeeded } from "@helpers/completeMfaLogin";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams, Navigate } from "react-router-dom";
@@ -93,13 +94,14 @@ export default function OrgLogin() {
     }
 
     try {
-      const res = await dispatch(
+      let res = await dispatch(
         loginAsOrgMember({
           email: values.email.trim().toLowerCase(),
           password: values.password,
           orgSlug,
         }),
       ).unwrap();
+      res = await completeMfaIfNeeded(res, dispatch);
 
       rememberSlug(orgSlug);
       notify("success", {

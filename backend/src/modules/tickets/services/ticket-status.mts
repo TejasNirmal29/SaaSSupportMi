@@ -1,14 +1,12 @@
+import { notifyTicketEvent } from "@/modules/notifications/service.mts";
 import {
   AuditAction,
-  NotificationType,
   TicketStatus,
   Role,
 } from "@prisma/client.ts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
-import MailService from "@/utils/mailer.mts";
 import { prisma } from "@/lib/prisma.mts";
-import { requireOrganizationId, hasFeature } from "@/lib/planLimits.mts";
 import ticketRepository from "../repository.mts";
 import { mapTicketRowToApi } from "../interface.mts";
 import type { ITicket, ITicketStatusHistory } from "../interface.mts";
@@ -17,10 +15,8 @@ import type { JWTPayload } from "@/lib/jwt.mts";
 import {
   assertValidTransition,
   fetchAndAuthorizeTicket,
-  getSuperAdminIds,
   resolveActorType,
   sanitizeTicketForRole,
-  sendAdminNotifications,
 } from "./ticket-shared.mts";
 import { sanitizeProofPhotoUrls } from "@/lib/uploadPaths.mts";
 
@@ -59,7 +55,7 @@ export async function updateStatus(
       include: ticketRepository.include,
     });
 
-    await tx.ticketStatusHistory.create({
+    const history = await tx.ticketStatusHistory.create({
       data: {
         ticketId: id,
         fromStatus: ticket.status,
@@ -71,19 +67,8 @@ export async function updateStatus(
       },
     });
 
-    const now = new Date();
-    await tx.ticketVendorAssignment.updateMany({
-      where: { ticketId: id, isActive: true },
-      data: { isActive: false, revokedAt: now, revokedByUserId: actor.id, revokeReason: "Ticket closed" },
-    });
-    await tx.vendorAccessGrant.updateMany({
-      where: { ticketId: id, revokedAt: null },
-      data: { revokedAt: now, revokeReason: "Ticket closed" },
-    });
-    await tx.vendorAccessSession.updateMany({
-      where: { grant: { ticketId: id }, revokedAt: null },
-      data: { revokedAt: now },
-    });
+    await notifyTicketEvent(tx, { ticketId: id, organizationId: ticket.organizationId,
+      event: "status", eventId: history.id, actorId: actor.id, status: dto.status, customerEmail: true });
 
     return result;
   });
@@ -148,7 +133,7 @@ export async function closeTicket(
       include: ticketRepository.include,
     });
 
-    await tx.ticketStatusHistory.create({
+    const history = await tx.ticketStatusHistory.create({
       data: {
         ticketId: id,
         fromStatus: ticket.status,
@@ -160,6 +145,8 @@ export async function closeTicket(
       },
     });
 
+    await notifyTicketEvent(tx, { ticketId: id, organizationId: ticket.organizationId,
+      event: "closed", eventId: history.id, actorId: actor.id, customerEmail: true });
     const now = new Date();
     await tx.ticketVendorAssignment.updateMany({
       where: { ticketId: id, isActive: true },
@@ -187,37 +174,6 @@ export async function closeTicket(
     detail: { resolution: dto.resolution, closedByRole: actor.role },
     ipAddress: ip,
   }).catch((err) => console.error("[audit] closeTicket failed:", err));
-
-  const organizationId = requireOrganizationId(actor.organizationId);
-
-  void getSuperAdminIds(organizationId)
-    .then((ids) =>
-      sendAdminNotifications(ids, organizationId, {
-        type: NotificationType.TICKET_CLOSED,
-        title: "Ticket Closed",
-        body: `Ticket ${ticket.ticketNo} — "${ticket.subject}" closed by ${actor.name}.`,
-        entityType: "Ticket",
-        entityId: id,
-      }),
-    )
-    .catch((err) => console.error("[notify] closeTicket admin failed:", err));
-
-  if (ticket.customer && (await hasFeature(organizationId, "emailNotifications"))) {
-    const org = await prisma.organization.findUnique({
-      where: { id: organizationId },
-      select: { slug: true },
-    });
-    void MailService.sendTicketClosed([ticket.customer.pocEmail], {
-      ticketNo: ticket.ticketNo,
-      subject: ticket.subject,
-      companyName: ticket.customer.companyName,
-      closedBy: actor.name,
-      orgSlug: org?.slug,
-      resolution: dto.resolution,
-    }).catch((err) =>
-      console.error("[mail] closeTicket customer failed:", err),
-    );
-  }
 
   return sanitizeTicketForRole(
     mapTicketRowToApi(updated as unknown as Record<string, unknown>),

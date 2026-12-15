@@ -125,6 +125,11 @@ enum AuditAction {
 enum NotificationType {
   TICKET_CREATED
   TICKET_CLOSED
+  TICKET_STATUS_CHANGED
+  TICKET_REOPENED
+  TICKET_COMMENT
+  USER_UNASSIGNED
+  SLA_REMINDER
   TICKET_ESCALATION
   USER_ASSIGNED
   ENTERPRISE_QUOTE_REQUEST
@@ -628,6 +633,10 @@ model User {
   dob             DateTime?        @db.Date
   isActive        Boolean          @default(true)
   tokenVersion    Int              @default(0)
+  mfaSecret       String?
+  mfaPending     String?
+  mfaLastStep    Int?
+  authSessions   AuthSession[]
   mustSetPassword Boolean          @default(false)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
@@ -1105,6 +1114,8 @@ model Notification {
   isRead     Boolean          @default(false)
   entityType String?
   entityId   String?
+  /// Stable per-event, per-recipient delivery key. Legacy rows may have no key.
+  eventKey   String?          @unique
   createdAt  DateTime         @default(now())
 
   organizationId String?
@@ -1115,7 +1126,6 @@ model Notification {
 
   ticketEscalation TicketEscalation?
 
-  @@unique([type, entityType, entityId, recipientId])
 
   @@index([organizationId])
   @@index([recipientId, isRead])
@@ -1337,4 +1347,45 @@ model TicketEmailOutbox {
   @@index([status, claimedAt])
   @@index([organizationId, ticketId])
   @@map("ticket_email_outbox")
+}
+
+model AuthSession {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent     String?
+  ipAddress     String?
+  lastSeenAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  challengeHash String?  @unique
+  @@index([userId, expiresAt])
+  @@map("auth_sessions")
+}
+
+model SupportResource {
+  id        String   @id @default(cuid())
+  kind      String
+  title     String
+  content   String
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("support_resources")
+}
+
+model SupportSubmission {
+  id             String   @id @default(cuid())
+  userId         String
+  organizationId String?
+  kind           String
+  feedbackType   String?
+  subject        String
+  details        String
+  rating         Int?
+  status         String   @default("open")
+  createdAt      DateTime @default(now())
+  @@index([organizationId, createdAt])
+  @@map("support_submissions")
 }

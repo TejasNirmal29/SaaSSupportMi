@@ -1,7 +1,7 @@
+import { notifyTicketEvent } from "@/modules/notifications/service.mts";
 import crypto from "node:crypto";
 import {
   AuditAction,
-  NotificationType,
   Prisma,
   TicketChannel,
   TicketStatus,
@@ -9,7 +9,6 @@ import {
 } from "@prisma/client.ts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
-import MailService from "@/utils/mailer.mts";
 import { prisma } from "@/lib/prisma.mts";
 import { generateTicketNo } from "@/utils/generateEntityNo.mts";
 import ticketRepository from "../repository.mts";
@@ -34,12 +33,9 @@ import {
 } from "@/lib/ticket-settings.mts";
 import {
   collectAssigneeIdsFromCreateDto,
-  getSuperAdminIds,
   resolveActorType,
   resolveCreateSource,
   sanitizeTicketForRole,
-  sendAdminNotifications,
-  sendTechNotification,
 } from "./ticket-shared.mts";
 import { ticketVendorService } from "./ticket-vendor.mts";
 
@@ -315,6 +311,9 @@ export async function createTicket(
         );
       }
 
+      await notifyTicketEvent(tx, { ticketId: createdRaw.id, organizationId, event: "created", eventId: createdRaw.id, actorId: actor.id, customerEmail: true });
+      if (techsToAssign.size) await notifyTicketEvent(tx, { ticketId: createdRaw.id, organizationId,
+        event: "assigned", eventId: createdRaw.id, actorId: actor.id, customerEmail: false, userIds: [...techsToAssign] });
       const created = await tx.ticket.findUnique({
         where: { id: createdRaw.id },
         include: ticketRepository.include,
@@ -362,94 +361,6 @@ export async function createTicket(
     },
     ipAddress: ip,
   }).catch((err) => console.error("[audit] createTicket failed:", err));
-
-  void getSuperAdminIds(organizationId)
-    .then((ids) =>
-      sendAdminNotifications(ids, organizationId, {
-        type: NotificationType.TICKET_CREATED,
-        title: "New Ticket Created",
-        body: `Ticket ${ticket.ticketNo} — "${ticket.subject}" raised${
-          customer ? ` for ${customer.companyName}` : ""
-        }.`,
-        entityType: "Ticket",
-        entityId: ticket.id,
-      }),
-    )
-    .catch((err) =>
-      console.error("[notify] createTicket admin failed:", err),
-    );
-
-  if (techsToAssign.size > 0) {
-    void Promise.all(
-      Array.from(techsToAssign).map((assigneeId) =>
-        sendTechNotification(assigneeId, organizationId, {
-          type: NotificationType.USER_ASSIGNED,
-          title: "New Ticket Assigned",
-          body: `Ticket ${ticket.ticketNo} — "${ticket.subject}" has been assigned to you.`,
-          entityType: "Ticket",
-          entityId: ticket.id,
-        }).catch((err) =>
-          console.error(
-            `[notify] createTicket assignee ${assigneeId} failed:`,
-            err,
-          ),
-        ),
-      ),
-    ).catch((err) =>
-      console.error("[notify] createTicket tech batch failed:", err),
-    );
-  }
-
-  const emailOk = customer && (await hasFeature(organizationId, "emailNotifications"));
-
-  if (emailOk && customer) {
-    void MailService.sendTicketCreated([customer.pocEmail], {
-      ticketNo: ticket.ticketNo,
-      subject: ticket.subject,
-      priority: dto.priority,
-      companyName: customer.companyName,
-      serviceName: category?.name ?? null,
-      createdBy: actor.name,
-      pocName: customer.pocName,
-      pocEmail: customer.pocEmail,
-      pocPhone: customer.pocPhone,
-      orgSlug: org?.slug,
-    }).catch((err) =>
-      console.error("[mail] createTicket customer failed:", err),
-    );
-  }
-
-  const assigneeIds = emailOk ? Array.from(techsToAssign) : [];
-
-  for (const assigneeId of assigneeIds) {
-    try {
-      const assignee = await prisma.user.findUnique({
-        where: { id: assigneeId },
-        select: { email: true, name: true },
-      });
-
-      if (!assignee?.email) {
-        console.error(`[mail] assignee ${assigneeId} has no email`);
-        continue;
-      }
-
-      void MailService.sendUserAssigned([assignee.email], {
-        ticketNo: ticket.ticketNo,
-        subject: ticket.subject,
-        companyName: customer?.companyName ?? null,
-        serviceName: category?.name ?? null,
-        technicianName: assignee.name,
-        orgSlug: org?.slug,
-      }).catch((err) =>
-        console.error(
-          `[mail] createTicket sendUserAssigned failed for ${assignee.email}:`,
-          err,
-        ),
-      );
-    } catch (err) {
-      console.error(`[mail] assignee ${assigneeId} failed:`, err);
-    }
-  }
 
   return sanitizeTicketForRole(
     mapTicketRowToApi(ticket as unknown as Record<string, unknown>),

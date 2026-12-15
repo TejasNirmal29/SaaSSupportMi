@@ -430,7 +430,10 @@ export const ModelName = {
   VendorAccessSession: 'VendorAccessSession',
   VendorOtpChallenge: 'VendorOtpChallenge',
   TicketResolutionSubmission: 'TicketResolutionSubmission',
-  TicketEmailOutbox: 'TicketEmailOutbox'
+  TicketEmailOutbox: 'TicketEmailOutbox',
+  AuthSession: 'AuthSession',
+  SupportResource: 'SupportResource',
+  SupportSubmission: 'SupportSubmission'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -446,7 +449,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "customerType" | "customerCategory" | "customer" | "customerImportBatch" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "vendor" | "vendorContact" | "vendorBranchAccessArchive" | "ticketVendorAssignment" | "ticketApproval" | "vendorAccessGrant" | "vendorAccessSession" | "vendorOtpChallenge" | "ticketResolutionSubmission" | "ticketEmailOutbox"
+    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "customerType" | "customerCategory" | "customer" | "customerImportBatch" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "vendor" | "vendorContact" | "vendorBranchAccessArchive" | "ticketVendorAssignment" | "ticketApproval" | "vendorAccessGrant" | "vendorAccessSession" | "vendorOtpChallenge" | "ticketResolutionSubmission" | "ticketEmailOutbox" | "authSession" | "supportResource" | "supportSubmission"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3928,6 +3931,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AuthSession: {
+      payload: Prisma.$AuthSessionPayload<ExtArgs>
+      fields: Prisma.AuthSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuthSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuthSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.AuthSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuthSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        findMany: {
+          args: Prisma.AuthSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>[]
+        }
+        create: {
+          args: Prisma.AuthSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        createMany: {
+          args: Prisma.AuthSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuthSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.AuthSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        update: {
+          args: Prisma.AuthSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuthSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuthSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuthSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuthSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.AuthSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuthSession>
+        }
+        groupBy: {
+          args: Prisma.AuthSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuthSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    SupportResource: {
+      payload: Prisma.$SupportResourcePayload<ExtArgs>
+      fields: Prisma.SupportResourceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SupportResourceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SupportResourceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload>
+        }
+        findFirst: {
+          args: Prisma.SupportResourceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SupportResourceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload>
+        }
+        findMany: {
+          args: Prisma.SupportResourceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload>[]
+        }
+        create: {
+          args: Prisma.SupportResourceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload>
+        }
+        createMany: {
+          args: Prisma.SupportResourceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SupportResourceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload>[]
+        }
+        delete: {
+          args: Prisma.SupportResourceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload>
+        }
+        update: {
+          args: Prisma.SupportResourceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload>
+        }
+        deleteMany: {
+          args: Prisma.SupportResourceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SupportResourceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SupportResourceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload>[]
+        }
+        upsert: {
+          args: Prisma.SupportResourceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportResourcePayload>
+        }
+        aggregate: {
+          args: Prisma.SupportResourceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSupportResource>
+        }
+        groupBy: {
+          args: Prisma.SupportResourceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportResourceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SupportResourceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportResourceCountAggregateOutputType> | number
+        }
+      }
+    }
+    SupportSubmission: {
+      payload: Prisma.$SupportSubmissionPayload<ExtArgs>
+      fields: Prisma.SupportSubmissionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SupportSubmissionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SupportSubmissionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload>
+        }
+        findFirst: {
+          args: Prisma.SupportSubmissionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SupportSubmissionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload>
+        }
+        findMany: {
+          args: Prisma.SupportSubmissionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload>[]
+        }
+        create: {
+          args: Prisma.SupportSubmissionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload>
+        }
+        createMany: {
+          args: Prisma.SupportSubmissionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SupportSubmissionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload>[]
+        }
+        delete: {
+          args: Prisma.SupportSubmissionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload>
+        }
+        update: {
+          args: Prisma.SupportSubmissionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload>
+        }
+        deleteMany: {
+          args: Prisma.SupportSubmissionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SupportSubmissionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SupportSubmissionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload>[]
+        }
+        upsert: {
+          args: Prisma.SupportSubmissionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportSubmissionPayload>
+        }
+        aggregate: {
+          args: Prisma.SupportSubmissionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSupportSubmission>
+        }
+        groupBy: {
+          args: Prisma.SupportSubmissionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportSubmissionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SupportSubmissionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportSubmissionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4329,6 +4554,9 @@ export const UserScalarFieldEnum = {
   dob: 'dob',
   isActive: 'isActive',
   tokenVersion: 'tokenVersion',
+  mfaSecret: 'mfaSecret',
+  mfaPending: 'mfaPending',
+  mfaLastStep: 'mfaLastStep',
   mustSetPassword: 'mustSetPassword',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -4634,6 +4862,7 @@ export const NotificationScalarFieldEnum = {
   isRead: 'isRead',
   entityType: 'entityType',
   entityId: 'entityId',
+  eventKey: 'eventKey',
   createdAt: 'createdAt',
   organizationId: 'organizationId',
   recipientId: 'recipientId'
@@ -4819,6 +5048,50 @@ export const TicketEmailOutboxScalarFieldEnum = {
 } as const
 
 export type TicketEmailOutboxScalarFieldEnum = (typeof TicketEmailOutboxScalarFieldEnum)[keyof typeof TicketEmailOutboxScalarFieldEnum]
+
+
+export const AuthSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  userAgent: 'userAgent',
+  ipAddress: 'ipAddress',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  challengeHash: 'challengeHash'
+} as const
+
+export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
+
+
+export const SupportResourceScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  title: 'title',
+  content: 'content',
+  published: 'published',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SupportResourceScalarFieldEnum = (typeof SupportResourceScalarFieldEnum)[keyof typeof SupportResourceScalarFieldEnum]
+
+
+export const SupportSubmissionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  feedbackType: 'feedbackType',
+  subject: 'subject',
+  details: 'details',
+  rating: 'rating',
+  status: 'status',
+  createdAt: 'createdAt'
+} as const
+
+export type SupportSubmissionScalarFieldEnum = (typeof SupportSubmissionScalarFieldEnum)[keyof typeof SupportSubmissionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5317,6 +5590,9 @@ export type GlobalOmitConfig = {
   vendorOtpChallenge?: Prisma.VendorOtpChallengeOmit
   ticketResolutionSubmission?: Prisma.TicketResolutionSubmissionOmit
   ticketEmailOutbox?: Prisma.TicketEmailOutboxOmit
+  authSession?: Prisma.AuthSessionOmit
+  supportResource?: Prisma.SupportResourceOmit
+  supportSubmission?: Prisma.SupportSubmissionOmit
 }
 
 /* Types for Logging */

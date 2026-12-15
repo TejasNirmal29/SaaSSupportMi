@@ -13,7 +13,7 @@ interface ErrorResponse {
 }
 
 class HttpResponse {
-  public static ok<T>(res: Response, data: T, message: string): void {
+  public static ok<T>(res: Response, data: T, message = "Success"): void {
     const response: SuccessResponse<T> = {
       success: true,
       message,

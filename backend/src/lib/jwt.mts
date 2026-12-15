@@ -40,6 +40,7 @@ export interface JWTPayload {
   isSystemAdmin: boolean;
   superAdminLevel: SuperAdminLevel | null;
   tokenVersion: number;
+  sessionId?: string;
   /** null only for PLATFORM_SUPER_ADMIN */
   organizationId: string | null;
   planCode: string | null;

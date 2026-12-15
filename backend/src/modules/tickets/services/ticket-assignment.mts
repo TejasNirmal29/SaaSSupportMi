@@ -1,13 +1,13 @@
+import crypto from "node:crypto";
+import { notifyTicketEvent } from "@/modules/notifications/service.mts";
 import {
   AuditAction,
-  NotificationType,
   TicketStatus,
 } from "@prisma/client.ts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
-import MailService from "@/utils/mailer.mts";
 import { prisma } from "@/lib/prisma.mts";
-import { requireOrganizationId, assertFeature, hasFeature } from "@/lib/planLimits.mts";
+import { requireOrganizationId, assertFeature } from "@/lib/planLimits.mts";
 import { assertUserBelongsToBranch } from "@/lib/ticketAccess.mts";
 import ticketRepository from "../repository.mts";
 import { mapTicketRowToApi } from "../interface.mts";
@@ -19,7 +19,6 @@ import {
   fetchAndAuthorizeTicket,
   resolveActorType,
   sanitizeTicketForRole,
-  sendTechNotification,
 } from "./ticket-shared.mts";
 
 export async function assignTechnician(
@@ -109,6 +108,8 @@ export async function assignTechnician(
       },
     });
 
+    await notifyTicketEvent(tx, { ticketId: id, organizationId, event: "assigned",
+      eventId: crypto.randomUUID(), actorId: actor.id, customerEmail: true, userIds: newAssigneeIds });
     return result;
   });
 
@@ -126,59 +127,6 @@ export async function assignTechnician(
     },
     ipAddress: ip,
   }).catch((err) => console.error("[audit] assignTechnician failed:", err));
-
-  void Promise.all(
-    newAssigneeIds.map((assigneeId) =>
-      sendTechNotification(assigneeId, organizationId, {
-        type: NotificationType.USER_ASSIGNED,
-        title: "New Ticket Assigned",
-        body: `Ticket ${updated.ticketNo} — "${updated.subject}" has been assigned to you.`,
-        entityType: "Ticket",
-        entityId: id,
-      }).catch((err) =>
-        console.error("[notify] assignTechnician tech failed:", err),
-      ),
-    ),
-  ).catch((err) =>
-    console.error("[notify] assignTechnician tech batch failed:", err),
-  );
-
-  const assigneeNames = newAssignees.map((t) => t.name).join(", ");
-  if (await hasFeature(organizationId, "emailNotifications")) {
-    const org = await prisma.organization.findUnique({
-      where: { id: organizationId },
-      select: { slug: true },
-    });
-    const isReassignment = existingAssigneeIds.size > 0 || !!ticket.assigneeId;
-    if (ticket.customer) {
-      void MailService.sendUserAssigned([ticket.customer.pocEmail], {
-        ticketNo: ticket.ticketNo,
-        subject: ticket.subject,
-        companyName: ticket.customer.companyName,
-        serviceName: ticket.category?.name ?? null,
-        technicianName: assigneeNames,
-        isReassignment,
-        orgSlug: org?.slug,
-      }).catch((err) =>
-        console.error("[mail] assignTechnician customer failed:", err),
-      );
-    }
-
-    const assigneeEmails = newAssignees.map((t) => t.email).filter(Boolean);
-    if (assigneeEmails.length > 0) {
-      void MailService.sendUserAssigned(assigneeEmails, {
-        ticketNo: ticket.ticketNo,
-        subject: ticket.subject,
-        companyName: ticket.customer?.companyName ?? null,
-        serviceName: ticket.category?.name ?? null,
-        technicianName: "You",
-        isReassignment,
-        orgSlug: org?.slug,
-      }).catch((err) =>
-        console.error("[mail] assignTechnician technician failed:", err),
-      );
-    }
-  }
 
   return sanitizeTicketForRole(
     mapTicketRowToApi(updated as unknown as Record<string, unknown>),
@@ -258,6 +206,9 @@ export async function removeTechnician(
       },
     });
 
+    await notifyTicketEvent(tx, { ticketId: id, organizationId, event: "unassigned",
+      eventId: crypto.randomUUID(), actorId: actor.id, customerEmail: true,
+      userIds: ticket.ticketAssignments.filter((a) => assignmentIds.includes(a.id)).map((a) => a.assigneeId) });
     return result;
   });
 
@@ -274,58 +225,6 @@ export async function removeTechnician(
     },
     ipAddress: ip,
   }).catch((err) => console.error("[audit] removeTechnician failed:", err));
-
-  void Promise.all(
-    assigneeIdsToRemove.map((assigneeId) =>
-      sendTechNotification(assigneeId, organizationId, {
-        type: NotificationType.USER_ASSIGNED,
-        title: "Removed from Ticket",
-        body: `You have been removed from Ticket ${updated.ticketNo} — "${updated.subject}".`,
-        entityType: "Ticket",
-        entityId: id,
-      }).catch((err) =>
-        console.error("[notify] removeTechnician tech failed:", err),
-      ),
-    ),
-  ).catch((err) =>
-    console.error("[notify] removeTechnician tech batch failed:", err),
-  );
-
-  const assigneeNames = removedAssignees.map((t) => t.name).join(", ");
-  if (await hasFeature(organizationId, "emailNotifications")) {
-    const org = await prisma.organization.findUnique({
-      where: { id: organizationId },
-      select: { slug: true },
-    });
-    if (ticket.customer) {
-      void MailService.sendUserAssigned([ticket.customer.pocEmail], {
-        ticketNo: ticket.ticketNo,
-        subject: ticket.subject,
-        companyName: ticket.customer.companyName,
-        serviceName: ticket.category?.name ?? null,
-        technicianName: assigneeNames,
-        isReassignment: false,
-        orgSlug: org?.slug,
-      }).catch((err) =>
-        console.error("[mail] removeTechnician customer failed:", err),
-      );
-    }
-
-    const assigneeEmails = removedAssignees.map((t) => t.email).filter(Boolean);
-    if (assigneeEmails.length > 0) {
-      void MailService.sendUserAssigned(assigneeEmails, {
-        ticketNo: ticket.ticketNo,
-        subject: ticket.subject,
-        companyName: ticket.customer?.companyName ?? null,
-        serviceName: ticket.category?.name ?? null,
-        technicianName: "You have been removed",
-        isReassignment: false,
-        orgSlug: org?.slug,
-      }).catch((err) =>
-        console.error("[mail] removeTechnician technician failed:", err),
-      );
-    }
-  }
 
   return sanitizeTicketForRole(
     mapTicketRowToApi(updated as unknown as Record<string, unknown>),

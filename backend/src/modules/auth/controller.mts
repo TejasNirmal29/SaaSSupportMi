@@ -1,3 +1,4 @@
+import { finishPasswordLogin } from "./security.mts";
 import { Request, Response } from "express";
 import authService from "./service.mts";
 import HttpResponse from "@/utils/response.mts";
@@ -15,7 +16,7 @@ class AuthController {
       req.body as LoginDtoType,
       req.ip,
     );
-    HttpResponse.ok(res, result, "Login successful");
+    HttpResponse.ok(res, await finishPasswordLogin(result, req), "Login successful");
   };
 
   loginAsPlatformAdmin = async (req: Request, res: Response) => {
@@ -23,7 +24,7 @@ class AuthController {
       req.body as LoginDtoType,
       req.ip,
     );
-    HttpResponse.ok(res, result, "Login successful");
+    HttpResponse.ok(res, await finishPasswordLogin(result, req), "Login successful");
   };
 
   loginAsSuperAdmin = async (req: Request, res: Response) => {
@@ -31,7 +32,7 @@ class AuthController {
       req.body as LoginDtoType,
       req.ip,
     );
-    HttpResponse.ok(res, result, "Login successful");
+    HttpResponse.ok(res, await finishPasswordLogin(result, req), "Login successful");
   };
 
   loginAsTechnician = async (req: Request, res: Response) => {
@@ -39,14 +40,14 @@ class AuthController {
       req.body as LoginDtoType,
       req.ip,
     );
-    HttpResponse.ok(res, result, "Login successful");
+    HttpResponse.ok(res, await finishPasswordLogin(result, req), "Login successful");
   };
 
   clockInTechnician = async (req: Request, res: Response) => {
     const dto = req.body as LoginDtoType;
     const ip = req.ip;
     const result = await authService.clockInTechnician(dto, ip);
-    HttpResponse.ok(res, result, "Clock-in successful");
+    HttpResponse.ok(res, await finishPasswordLogin(result, req), "Clock-in successful");
   };
 
   clockOutTechnician = async (req: Request, res: Response) => {

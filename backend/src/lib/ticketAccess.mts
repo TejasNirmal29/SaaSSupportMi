@@ -170,6 +170,9 @@ export function ticketMatchesVisibility(
 
   const visibility = resolveTicketVisibility(actor);
   if (visibility === "ORGANIZATION") return true;
+  if (visibility === "BRANCH") {
+    return Boolean(ticket.branchId && resolveBranchIds(extras).includes(ticket.branchId));
+  }
 
   const isOwner = ticket.createdByUserId === actor.id;
   const isAssignee =
@@ -186,11 +189,6 @@ export function ticketMatchesVisibility(
     return Boolean(
       extras?.departmentId && ticket.departmentId === extras.departmentId,
     );
-  }
-
-  if (visibility === "BRANCH") {
-    const branchIds = resolveBranchIds(extras);
-    return Boolean(ticket.branchId && branchIds.includes(ticket.branchId));
   }
 
   return false;

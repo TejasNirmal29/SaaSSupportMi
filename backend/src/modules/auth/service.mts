@@ -164,7 +164,7 @@ class AuthService {
     }
 
     const orgCtx = await resolveOrgPlanContext(tech.organizationId!);
-    const tokenVersion = await authRepository.incrementUserTokenVersion(
+    const tokenVersion = await authRepository.getUserTokenVersion(
       tech.id,
     );
     const jwtPayload = buildJwtPayload({
@@ -245,7 +245,7 @@ class AuthService {
       user.organizationId = null;
     }
 
-    const tokenVersion = await authRepository.incrementUserTokenVersion(
+    const tokenVersion = await authRepository.getUserTokenVersion(
       user.id,
     );
     const token = JWTService.sign(
@@ -395,7 +395,7 @@ class AuthService {
     if (!valid) throw new AppError("Invalid credentials", 401);
 
     const orgCtx = await resolveOrgPlanContext(user.organizationId);
-    const tokenVersion = await authRepository.incrementUserTokenVersion(
+    const tokenVersion = await authRepository.getUserTokenVersion(
       user.id,
     );
     const jwtPayload = buildJwtPayload({
@@ -469,7 +469,7 @@ class AuthService {
     if (!valid) throw new AppError("Invalid credentials", 401);
 
     const orgCtx = await resolveOrgPlanContext(tech.organizationId!);
-    const tokenVersion = await authRepository.incrementUserTokenVersion(
+    const tokenVersion = await authRepository.getUserTokenVersion(
       tech.id,
     );
     const jwtPayload = buildJwtPayload({

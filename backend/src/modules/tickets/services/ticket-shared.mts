@@ -1,5 +1,4 @@
 import {
-  NotificationType,
   TicketStatus,
   TicketChannel,
   TicketSource,
@@ -118,51 +117,6 @@ export function sanitizePaginatedTicketsForRole(
     ...result,
     data: result.data.map((ticket) => sanitizeTicketForRole(ticket, actor)),
   };
-}
-
-export async function getSuperAdminIds(organizationId: string): Promise<string[]> {
-  const admins = await prisma.user.findMany({
-    where: { role: Role.ORG_ADMIN, isActive: true, organizationId },
-    select: { id: true },
-  });
-  return admins.map((a) => a.id);
-}
-
-export async function sendAdminNotifications(
-  recipientIds: string[],
-  organizationId: string,
-  payload: {
-    type: NotificationType;
-    title: string;
-    body: string;
-    entityType: string;
-    entityId: string;
-  },
-): Promise<void> {
-  if (!recipientIds.length) return;
-  await prisma.notification.createMany({
-    data: recipientIds.map((recipientId) => ({
-      ...payload,
-      recipientId,
-      organizationId,
-    })),
-  });
-}
-
-export async function sendTechNotification(
-  assigneeId: string,
-  organizationId: string,
-  payload: {
-    type: NotificationType;
-    title: string;
-    body: string;
-    entityType: string;
-    entityId: string;
-  },
-): Promise<void> {
-  await prisma.notification.create({
-    data: { ...payload, recipientId: assigneeId, organizationId },
-  });
 }
 
 export async function fetchAndAuthorizeTicket(

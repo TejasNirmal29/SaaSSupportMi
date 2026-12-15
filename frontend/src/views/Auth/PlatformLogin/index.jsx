@@ -1,3 +1,4 @@
+import { completeMfaIfNeeded } from "@helpers/completeMfaLogin";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -34,12 +35,13 @@ export default function PlatformLogin() {
 
   const onFinish = async (values) => {
     try {
-      const res = await dispatch(
+      let res = await dispatch(
         loginAsPlatformAdmin({
           email: values.email.trim().toLowerCase(),
           password: values.password,
         }),
       ).unwrap();
+      res = await completeMfaIfNeeded(res, dispatch);
       notify("success", {
         message: "Access Granted",
         description: res.data?.greeting || "Welcome to the Platform Portal",

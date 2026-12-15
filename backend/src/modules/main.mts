@@ -1,3 +1,4 @@
+import supportRouter from "./support.router.mts";
 import authRouter from "@/modules/auth/router.mts";
 import ticketRouter from "@/modules/tickets/router.mts";
 import usersRouter from "@/modules/users/router.mts";
@@ -31,6 +32,7 @@ import webhooksRouter from "@/modules/webhooks/router.mts";
  * Removed mounts: warranty, expenses, bulkCustomers (legacy modules deleted).
  */
 const routes: Record<string, Router> = {
+  support: supportRouter,
   auth: authRouter,
   public: publicRouter,
   platform: platformRouter,

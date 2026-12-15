@@ -69,7 +69,7 @@ const AppHeader = () => {
   const showBranchSwitcher = !isPlatform;
   const settingsPath = isSuperAdmin
     ? Constants.Paths.ADMIN_SETTINGS
-    : null;
+    : !isPlatform ? "/agent/settings" : null;
 
   const userDropdown = {
     items: [

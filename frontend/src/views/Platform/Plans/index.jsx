@@ -1,4 +1,5 @@
-import { useMemo, useState, useCallback } from "react";
+import { useMemo, useState, useCallback, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import dayjs from "dayjs";
 import {
   Button,
@@ -267,6 +268,10 @@ function PlanViewDrawer({ plan, open, onClose, onEdit }) {
 }
 
 export default function PlatformPlans() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#enterprise-quotes") document.getElementById("enterprise-quotes")?.scrollIntoView({ block: "start" });
+  }, [hash]);
   const notify = useNotifier();
   const { data, isLoading, isFetching, isError, error, refetch } =
     useListPlansQuery();
@@ -706,7 +711,7 @@ export default function PlatformPlans() {
           </QueryStateBoundary>
         </Card>
 
-        <Card title="Enterprise quote requests" style={{ marginTop: 18 }}>
+        <Card id="enterprise-quotes" title="Enterprise quote requests" style={{ marginTop: 18 }}>
           {quotes.length ? <Space direction="vertical" style={{ width: "100%" }} size={10}>
             {quotes.map((quote) => (
               <Card key={quote.id} size="small">

@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import express from "express";
+import bcrypt from "bcrypt";
+
+const target = new URL(process.env.DATABASE_URL || "");
+assert(["localhost", "127.0.0.1", "::1"].includes(target.hostname) && target.pathname === "/support", "Use the local support database only");
+const { prisma, pool } = await import("../src/lib/prisma.mts");
+const { default: authRouter } = await import("../src/modules/auth/router.mts");
+const { default: supportRouter } = await import("../src/modules/support.router.mts");
+const { globalErrorHandler } = await import("../src/middlewares/error.middleware.mts");
+const app = express();
+app.use(express.json());
+app.use("/auth", authRouter);
+app.use("/support", supportRouter);
+app.use(globalErrorHandler);
+const server = app.listen(0, "127.0.0.1");
+await new Promise<void>(resolve => server.once("listening", resolve));
+const address = server.address() as { port: number };
+const base = "http://127.0.0.1:" + address.port;
+const password = crypto.randomBytes(24).toString("hex");
+const email = "settings-test-" + crypto.randomUUID() + "@example.invalid";
+let userId: string | undefined;
+let orgId: string | undefined;
+let employeeId: string | undefined;
+function code(secret: string, step: number) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [...secret].map(c => alphabet.indexOf(c).toString(2).padStart(5,"0")).join("");
+  const key = Buffer.from(bits.match(/.{8}/g)!.map(x => parseInt(x, 2)));
+  const counter = Buffer.alloc(8); counter.writeBigUInt64BE(BigInt(step));
+  const digest = crypto.createHmac("sha1", key).update(counter).digest();
+  return String((digest.readUInt32BE(digest[19] & 15) & 0x7fffffff) % 1000000).padStart(6,"0");
+}
+async function request(path: string, body?: object, token?: string, method = "POST") {
+  const response = await fetch(base + path, { method, headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  return { status: response.status, body: await response.json() as any };
+}
+try {
+  const user = await prisma.user.create({ data: { name: "Settings integration test", email, phone: "9" + String(Date.now()).slice(-9), passwordHash: await bcrypt.hash(password, 10), role: "PLATFORM_SUPER_ADMIN" } });
+  userId = user.id;
+  const login = await request("/auth/platform/login", { email, password });
+  assert.equal(login.status, 200);
+  const first = login.body.data.token;
+  const setup = await request("/auth/security/mfa", { action: "setup", password }, first);
+  assert.equal(setup.status, 200);
+  const secret = new URL(setup.body.data.uri).searchParams.get("secret")!;
+  const step = Math.floor(Date.now() / 30000);
+  const enable = await request("/auth/security/mfa", { action: "enable", password, code: code(secret, step - 1) }, first);
+  assert.equal(enable.status, 200);
+  const challenge = await request("/auth/platform/login", { email, password });
+  assert.equal(challenge.body.data.mfaRequired, true);
+  assert.equal(challenge.body.data.token, undefined);
+  const verified = await request("/auth/security/verify", { challenge: challenge.body.data.challenge, code: code(secret, step) });
+  assert.equal(verified.status, 200);
+  const second = verified.body.data.token;
+  const sessions = await request("/auth/security/sessions", undefined, first, "GET");
+  assert.equal(sessions.status, 200);
+  const other = sessions.body.data.find((s: any) => !s.current);
+  assert(other);
+  await request("/auth/security/sessions/" + other.id, undefined, first, "DELETE");
+  assert.equal((await request("/auth/me", undefined, second, "GET")).status, 401);
+  assert.equal((await request("/auth/me", undefined, first, "GET")).status, 200);
+  assert.equal((await request("/auth/security/sessions", undefined, undefined, "GET")).status, 401);
+  const plan = await prisma.plan.findFirstOrThrow({ select: { id: true } });
+  const slug = "settings-test-" + crypto.randomBytes(6).toString("hex");
+  const org = await prisma.organization.create({ data: { name: "Settings test", slug, planId: plan.id, monthKey: 202612 } });
+  orgId = org.id;
+  const employee = await prisma.user.create({ data: { name: "Settings employee", email: "employee@" + slug + ".invalid", phone: "8" + String(Date.now()).slice(-9), passwordHash: await bcrypt.hash(password, 10), role: "EMPLOYEE", organizationId: org.id } });
+  employeeId = employee.id;
+  const employeeLogin = await request("/auth/org/login", { email: employee.email, password, orgSlug: slug });
+  assert.equal(employeeLogin.status, 200);
+  const employeeToken = employeeLogin.body.data.token;
+  assert(employeeToken);
+  assert.equal((await request("/support/admin/resources", undefined, employeeToken, "GET")).status, 403);
+  const feedback = await request("/support/submissions", { kind: "feedback", feedbackType: "issue", rating: 4, subject: "Ticket test", details: "A test of feedback submission." }, employeeToken);
+  assert.equal(feedback.status, 200);
+  assert.equal(feedback.body.data.feedbackType, "issue");
+  assert.equal(feedback.body.data.organizationId, org.id);
+  assert.equal((await request("/support/submissions", { kind: "feedback", feedbackType: "invalid", subject: "Ticket test", details: "A test of feedback submission." }, employeeToken)).status, 400);
+  const playlist = await request("/support/videos", undefined, employeeToken, "GET");
+  assert.equal(playlist.status, 200);
+  assert(Array.isArray(playlist.body.data.videos));
+  assert(playlist.body.data.playlistUrl.startsWith("https://www.youtube.com/playlist?list="));
+  const contact = await request("/support/contact", undefined, employeeToken, "GET");
+  assert.equal(contact.status, 200);
+  assert(contact.body.data.email);
+
+  const ownSessions = await request("/auth/security/sessions", undefined, first, "GET");
+  const firstSession = ownSessions.body.data.find((s: any) => s.current);
+  await request("/auth/security/sessions/" + firstSession.id, undefined, employeeToken, "DELETE");
+  assert.equal((await request("/auth/me", undefined, first, "GET")).status, 200);
+  const activeChallenge = await request("/auth/platform/login", { email, password });
+  assert.equal(activeChallenge.body.data.mfaRequired, true);
+  assert.equal((await request("/auth/security/logout-all", { password: "incorrect", code: code(secret, step + 1) }, first)).status, 403);
+  assert.equal((await request("/auth/security/logout-all", { password, code: "invalid" }, first)).status, 400);
+  const validCodes = [-1, 0, 1].map(offset => code(secret, step + offset));
+  const wrongCode = Array.from({ length: 10 }, (_, i) => String(i).padStart(6, "0")).find(c => !validCodes.includes(c))!;
+  assert.equal((await request("/auth/security/logout-all", { password, code: wrongCode }, first)).status, 403);
+  assert.equal((await request("/auth/security/logout-all", { password, code: code(secret, step + 1) }, first)).status, 200);
+  assert.equal((await request("/auth/me", undefined, first, "GET")).status, 401);
+  assert.notEqual((await request("/auth/security/verify", { challenge: activeChallenge.body.data.challenge, code: code(secret, step + 1) })).status, 200);
+  assert.equal((await request("/auth/me", undefined, employeeToken, "GET")).status, 200);
+  const employeeSessions = await request("/auth/security/sessions", undefined, employeeToken, "GET");
+  const current = employeeSessions.body.data.find((s: any) => s.current);
+  assert(current && current.lastSeenAt);
+  assert.equal((await request("/auth/security/sessions/" + current.id, undefined, employeeToken, "DELETE")).status, 200);
+  assert.equal((await request("/auth/me", undefined, employeeToken, "GET")).status, 401);
+  const videos = await request("/support/videos", undefined, undefined, "GET");
+  assert.equal(videos.status, 401);
+  console.log("MFA, logout all, current and other session revocation, role authorization and session ownership passed.");
+} finally {
+  if (employeeId) await prisma.supportSubmission.deleteMany({ where: { userId: employeeId } });
+  if (employeeId) await prisma.auditLog.deleteMany({ where: { performedByUserId: employeeId } });
+  if (orgId) await prisma.organization.delete({ where: { id: orgId } });
+  if (userId) {
+    await prisma.auditLog.deleteMany({ where: { performedByUserId: userId } });
+    await prisma.user.delete({ where: { id: userId } });
+  }
+  server.closeAllConnections();
+  server.close();
+  await prisma.$disconnect();
+  await pool.end();
+}

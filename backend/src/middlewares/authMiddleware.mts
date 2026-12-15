@@ -89,6 +89,16 @@ const authMiddleware = async (
     return;
   }
 
+  const session = decoded.sessionId && await prisma.authSession.findFirst({
+    where: { id: decoded.sessionId, userId: decoded.id, revokedAt: null, challengeHash: null, expiresAt: { gt: new Date() } },
+    select: { id: true, lastSeenAt: true },
+  }).catch(next);
+  if (!session) {
+    if (session === undefined && decoded.sessionId) return;
+    res.status(401).json({ success: false, message: "Session expired. Please log in again." });
+    return;
+  }
+
   let dbTokenVersion: number | null = null;
   let dbOrganizationId: string | null = null;
   let orgStatus: string | null = null;
@@ -247,7 +257,7 @@ const authMiddleware = async (
       dbFeatures = orgCtx.features;
       const requestPath = req.originalUrl.split("?")[0];
       const isBillingRequest = requestPath.includes("/orgPlan/billing");
-      const isSessionRefresh = requestPath.endsWith("/auth/me");
+      const isSessionRefresh = requestPath.endsWith("/auth/me") || requestPath.includes("/auth/security");
       if (!isBillingRequest && !isSessionRefresh) {
         await assertOrganizationSubscriptionAccess(dbOrganizationId);
       }
@@ -255,6 +265,14 @@ const authMiddleware = async (
       next(err);
       return;
     }
+  }
+
+  // Limit activity writes while keeping the session list current.
+  if (session.lastSeenAt.getTime() < Date.now() - 300000) {
+    await prisma.authSession.updateMany({
+      where: { id: session.id, revokedAt: null, lastSeenAt: { lt: new Date(Date.now() - 300000) } },
+      data: { lastSeenAt: new Date() },
+    }).catch(() => {});
   }
 
   (req as AuthRequest).user = {

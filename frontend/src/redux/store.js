@@ -1,5 +1,4 @@
 import { configureStore } from "@reduxjs/toolkit";
-import logger from "redux-logger";
 import {
   persistReducer,
   persistStore,
@@ -51,7 +50,6 @@ const persistConfig = {
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
-const isProduction = import.meta.env.MODE === "production";
 
 export const store = configureStore({
   reducer: persistedReducer,
@@ -60,8 +58,9 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
-    }).concat(baseApi.middleware, ...(isProduction ? [] : [logger])),
-  devTools: !isProduction,
+    }).concat(baseApi.middleware),
+  // Authentication actions contain credentials and session tokens.
+  devTools: false,
 });
 
 export const persistor = persistStore(store);

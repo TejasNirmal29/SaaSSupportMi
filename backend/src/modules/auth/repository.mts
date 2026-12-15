@@ -126,6 +126,11 @@ class AuthRepository {
     }) as Promise<IAuthUserWithPassword | null>;
   }
 
+  async getUserTokenVersion(userId: string): Promise<number> {
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { tokenVersion: true } });
+    return user.tokenVersion;
+  }
+
   async incrementUserTokenVersion(userId: string): Promise<number> {
     const { tokenVersion } = await prisma.user.update({
       where: { id: userId },
