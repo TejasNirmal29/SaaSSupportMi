@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import ExcelJS from "exceljs";
 import { assertTestDatabase } from "@/lib/test-safety-guard.mts";
+import { getIntegrationTestDatabaseUrl } from "@/lib/integrationTestDatabase.mts";
 import { prisma, pool } from "@/lib/prisma.mts";
 import reportsRepository from "./repository.mts";
 import reportsService from "./service.mts";
@@ -15,8 +16,7 @@ import {
 } from "./export.service.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 
-const TEST_DB_URL =
-  "postgresql://test_admin@127.0.0.1:55435/saassupportmi_test?schema=public";
+const TEST_DB_URL = getIntegrationTestDatabaseUrl();
 const suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const orgId = `reports_audit_${suffix}`;
 const foreignOrgId = `reports_other_${suffix}`;
@@ -41,10 +41,11 @@ describe("Reports independent PostgreSQL integrity", () => {
     const dbIdentity = await pool.query(
       "SELECT current_database() AS database, current_user AS role, inet_server_port() AS port",
     );
+    const expectedUrl = new URL(TEST_DB_URL);
     expect(dbIdentity.rows[0]).toMatchObject({
-      database: "saassupportmi_test",
-      role: "test_admin",
-      port: 55435,
+      database: expectedUrl.pathname.replace(/^\//, ""),
+      role: decodeURIComponent(expectedUrl.username),
+      port: Number(expectedUrl.port || 5432),
     });
 
     const plan = await prisma.plan.findUnique({ where: { code: "ENTERPRISE" } });
@@ -411,7 +412,17 @@ describe("Reports independent PostgreSQL integrity", () => {
     expect(csv).toContain("नाशिक");
   });
 
-  it("scopes detail reports to tenant and branch and parses generated Excel content", async () => {
+  it("keeps customers organization-wide while scoping report tickets to the authorized branch", async () => {
+    const branchCustomers = await reportsService.getCustomerReport(
+      { from, to, page: 1, limit: 100, branchId: branchA.id },
+      branchActor,
+    );
+    expect(branchCustomers.type).toBe("list");
+    if (branchCustomers.type !== "list") return;
+    const customerBRow = branchCustomers.data.find((row) => row.customerId === customerBId);
+    expect(customerBRow).toBeDefined();
+    expect(customerBRow?.tickets.total).toBe(0);
+
     const detail = await reportsService.getCustomerReport(
       { from, to, customerId: customerAId, page: 1, limit: 20, branchId: branchA.id },
       branchActor,
@@ -421,6 +432,17 @@ describe("Reports independent PostgreSQL integrity", () => {
     expect(detail.data.customerId).toBe(customerAId);
     expect(detail.data.tickets.total).toBe(4);
     expect(detail.data.tickets.recentTickets).toHaveLength(4);
+
+    const customerBDetail = await reportsService.getCustomerReport(
+      { from, to, customerId: customerBId, page: 1, limit: 20, branchId: branchA.id },
+      branchActor,
+    );
+    expect(customerBDetail.type).toBe("detail");
+    if (customerBDetail.type === "detail") {
+      expect(customerBDetail.data.customerId).toBe(customerBId);
+      expect(customerBDetail.data.tickets.total).toBe(0);
+      expect(customerBDetail.data.tickets.recentTickets).toHaveLength(0);
+    }
 
     const workbookBuffer = await exportCustomerDetailToExcel(detail.data);
     const workbook = new ExcelJS.Workbook();

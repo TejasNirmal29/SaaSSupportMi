@@ -9,7 +9,6 @@ import {
   Divider,
   Upload,
   Flex,
-  message,
   Tag,
 } from "antd";
 import {
@@ -20,6 +19,7 @@ import {
 } from "@ant-design/icons";
 import { useCloseTicketMutation } from "@redux/api/ticketApi";
 import { useNotifier } from "@components/NotificationProvider";
+import { message } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 
 const { Text } = Typography;

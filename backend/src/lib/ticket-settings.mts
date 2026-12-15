@@ -1,10 +1,81 @@
 import type { TicketPriority } from "@prisma/client.ts";
 
+export type ExternalVendorSettings = {
+  enabled?: boolean;
+  requireBranchHeadApproval?: boolean;
+  accessValidityDays?: number;
+  requireEvidenceOnCompletion?: boolean;
+};
+
 export type TicketOrgSettings = {
   slaHours?: Partial<Record<TicketPriority, number>>;
   escalationTechHours?: number;
   escalationAdminHours?: number;
+  externalVendor?: ExternalVendorSettings;
+  ticketRules?: TicketRules;
 };
+
+export const TICKET_ATTACHMENT_TYPES = ["pdf", "jpg", "jpeg", "png", "webp"] as const;
+export type TicketAttachmentType = (typeof TICKET_ATTACHMENT_TYPES)[number];
+export type TicketRules = {
+  customerEnabled?: boolean;
+  customerAllowedTypes?: TicketAttachmentType[];
+  customerMaxFileBytes?: number;
+  vendorAllowedTypes?: TicketAttachmentType[];
+  vendorMaxFileBytes?: number;
+};
+
+export const DEFAULT_TICKET_ATTACHMENT_TYPES: TicketAttachmentType[] = ["pdf", "jpg", "jpeg", "png", "webp"];
+export const DEFAULT_CUSTOMER_ATTACHMENT_MAX_BYTES = 10_000_000;
+export const DEFAULT_VENDOR_ATTACHMENT_MAX_BYTES = 4_999_999;
+
+function normalizedAttachmentTypes(value: unknown): TicketAttachmentType[] {
+  if (!Array.isArray(value)) return [...DEFAULT_TICKET_ATTACHMENT_TYPES];
+  const valid = value.filter((item): item is TicketAttachmentType =>
+    typeof item === "string" && (TICKET_ATTACHMENT_TYPES as readonly string[]).includes(item.toLowerCase()),
+  ).map((item) => item.toLowerCase() as TicketAttachmentType);
+  return valid.length ? [...new Set(valid)] : [...DEFAULT_TICKET_ATTACHMENT_TYPES];
+}
+
+function boundedFileSize(value: unknown, fallback: number, maximum: number): number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 1
+    ? Math.min(Math.floor(value), maximum)
+    : fallback;
+}
+
+export function parseTicketRules(settings: unknown) {
+  const root = settings && typeof settings === "object" ? (settings as Record<string, unknown>) : {};
+  const tickets = root.tickets && typeof root.tickets === "object" ? (root.tickets as Record<string, unknown>) : {};
+  const rules = tickets.ticketRules && typeof tickets.ticketRules === "object"
+    ? (tickets.ticketRules as Record<string, unknown>)
+    : {};
+  return {
+    customerEnabled: rules.customerEnabled !== false,
+    customerAllowedTypes: normalizedAttachmentTypes(rules.customerAllowedTypes),
+    customerMaxFileBytes: boundedFileSize(rules.customerMaxFileBytes, DEFAULT_CUSTOMER_ATTACHMENT_MAX_BYTES, DEFAULT_CUSTOMER_ATTACHMENT_MAX_BYTES),
+    vendorAllowedTypes: normalizedAttachmentTypes(rules.vendorAllowedTypes),
+    vendorMaxFileBytes: boundedFileSize(rules.vendorMaxFileBytes, DEFAULT_VENDOR_ATTACHMENT_MAX_BYTES, DEFAULT_VENDOR_ATTACHMENT_MAX_BYTES),
+  };
+}
+
+export const DEFAULT_VENDOR_ACCESS_VALIDITY_DAYS = 7;
+
+export function parseExternalVendorSettings(settings: unknown): Required<ExternalVendorSettings> {
+  const root = settings && typeof settings === "object" ? (settings as Record<string, unknown>) : {};
+  const tickets = root.tickets && typeof root.tickets === "object" ? (root.tickets as Record<string, unknown>) : {};
+  const ev = tickets.externalVendor && typeof tickets.externalVendor === "object"
+    ? (tickets.externalVendor as Record<string, unknown>)
+    : {};
+  const days = typeof ev.accessValidityDays === "number" && ev.accessValidityDays >= 1 && ev.accessValidityDays <= 90
+    ? Math.floor(ev.accessValidityDays)
+    : DEFAULT_VENDOR_ACCESS_VALIDITY_DAYS;
+  return {
+    enabled: ev.enabled === true,
+    requireBranchHeadApproval: ev.requireBranchHeadApproval === true,
+    accessValidityDays: days,
+    requireEvidenceOnCompletion: ev.requireEvidenceOnCompletion === true,
+  };
+}
 
 const DEFAULT_SLA_HOURS: Record<TicketPriority, number> = {
   LOW: 72,
@@ -92,5 +163,7 @@ export function resolveTicketSettingsWithDefaults(
     },
     escalationTechHours: getEscalationHours(settings).techHours,
     escalationAdminHours: getEscalationHours(settings).adminHours,
+    externalVendor: parseExternalVendorSettings({ tickets: settings }),
+    ticketRules: parseTicketRules({ tickets: settings }),
   };
 }

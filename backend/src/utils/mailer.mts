@@ -35,6 +35,12 @@ function getTransporter(): Transporter {
       ? process.env.SMTP_SECURE.toLowerCase() === "true"
       : port === 465,
     auth: { user, pass },
+    pool: true,
+    maxConnections: 2,
+    maxMessages: 100,
+    connectionTimeout: 15_000,
+    greetingTimeout: 15_000,
+    socketTimeout: 30_000,
   });
 
   return _transporter;
@@ -323,6 +329,15 @@ export interface TechnicianReminderPayload {
 // ══════════════════════════════════════════════════════════════════════════════
 
 class MailService {
+  /** Send already-rendered HTML from durable lifecycle outboxes. */
+  async sendRenderedMail(
+    recipient: string | string[],
+    subject: string,
+    html: string,
+  ): Promise<void> {
+    await sendMail(recipient, subject, html);
+  }
+
   async sendPasswordReset(
     recipient: string,
     name: string,

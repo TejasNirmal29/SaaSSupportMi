@@ -87,7 +87,17 @@ export const ModelName = {
   TicketStatusHistory: 'TicketStatusHistory',
   TicketEscalation: 'TicketEscalation',
   AuditLog: 'AuditLog',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  Vendor: 'Vendor',
+  VendorContact: 'VendorContact',
+  VendorBranchAccessArchive: 'VendorBranchAccessArchive',
+  TicketVendorAssignment: 'TicketVendorAssignment',
+  TicketApproval: 'TicketApproval',
+  VendorAccessGrant: 'VendorAccessGrant',
+  VendorAccessSession: 'VendorAccessSession',
+  VendorOtpChallenge: 'VendorOtpChallenge',
+  TicketResolutionSubmission: 'TicketResolutionSubmission',
+  TicketEmailOutbox: 'TicketEmailOutbox'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -150,6 +160,7 @@ export const OrganizationScalarFieldEnum = {
   gstin: 'gstin',
   isNew: 'isNew',
   planId: 'planId',
+  subscriptionEndsOn: 'subscriptionEndsOn',
   storageUsedBytes: 'storageUsedBytes',
   ticketCountMonth: 'ticketCountMonth',
   monthKey: 'monthKey',
@@ -234,6 +245,7 @@ export const SubscriptionEmailOutboxScalarFieldEnum = {
   availableAt: 'availableAt',
   sentAt: 'sentAt',
   lastError: 'lastError',
+  claimedAt: 'claimedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -604,6 +616,8 @@ export type HelpArticleScalarFieldEnum = (typeof HelpArticleScalarFieldEnum)[key
 export const TicketScalarFieldEnum = {
   id: 'id',
   ticketNo: 'ticketNo',
+  createRequestKey: 'createRequestKey',
+  createRequestHash: 'createRequestHash',
   channel: 'channel',
   status: 'status',
   priority: 'priority',
@@ -633,6 +647,10 @@ export const TicketScalarFieldEnum = {
   deleteReason: 'deleteReason',
   restoredAt: 'restoredAt',
   restoredByUserId: 'restoredByUserId',
+  fulfillmentType: 'fulfillmentType',
+  vendorWorkStatus: 'vendorWorkStatus',
+  approvalStatus: 'approvalStatus',
+  pendingClosureValidation: 'pendingClosureValidation',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   closedAt: 'closedAt'
@@ -648,6 +666,8 @@ export const TicketCommentScalarFieldEnum = {
   isInternal: 'isInternal',
   authorId: 'authorId',
   authorName: 'authorName',
+  authorType: 'authorType',
+  authorEmail: 'authorEmail',
   createdAt: 'createdAt'
 } as const
 
@@ -661,6 +681,10 @@ export const TicketAttachmentScalarFieldEnum = {
   fileUrl: 'fileUrl',
   mimeType: 'mimeType',
   uploadedById: 'uploadedById',
+  uploadedByVendorEmail: 'uploadedByVendorEmail',
+  vendorAssignmentId: 'vendorAssignmentId',
+  attachmentType: 'attachmentType',
+  isVendorVisible: 'isVendorVisible',
   createdAt: 'createdAt'
 } as const
 
@@ -765,6 +789,185 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const VendorScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  code: 'code',
+  contactPerson: 'contactPerson',
+  email: 'email',
+  additionalEmails: 'additionalEmails',
+  phone: 'phone',
+  address: 'address',
+  serviceCategories: 'serviceCategories',
+  remarks: 'remarks',
+  isActive: 'isActive',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VendorScalarFieldEnum = (typeof VendorScalarFieldEnum)[keyof typeof VendorScalarFieldEnum]
+
+
+export const VendorContactScalarFieldEnum = {
+  id: 'id',
+  vendorId: 'vendorId',
+  name: 'name',
+  email: 'email',
+  phone: 'phone',
+  isPrimary: 'isPrimary',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VendorContactScalarFieldEnum = (typeof VendorContactScalarFieldEnum)[keyof typeof VendorContactScalarFieldEnum]
+
+
+export const VendorBranchAccessArchiveScalarFieldEnum = {
+  id: 'id',
+  vendorId: 'vendorId',
+  branchId: 'branchId',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorBranchAccessArchiveScalarFieldEnum = (typeof VendorBranchAccessArchiveScalarFieldEnum)[keyof typeof VendorBranchAccessArchiveScalarFieldEnum]
+
+
+export const TicketVendorAssignmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  ticketId: 'ticketId',
+  vendorId: 'vendorId',
+  recipientEmails: 'recipientEmails',
+  instructions: 'instructions',
+  sharedAttachmentIds: 'sharedAttachmentIds',
+  workStatus: 'workStatus',
+  technicianName: 'technicianName',
+  estimatedCompletion: 'estimatedCompletion',
+  acceptedAt: 'acceptedAt',
+  completedAt: 'completedAt',
+  assignedByUserId: 'assignedByUserId',
+  assignedAt: 'assignedAt',
+  isActive: 'isActive',
+  revokedAt: 'revokedAt',
+  revokedByUserId: 'revokedByUserId',
+  revokeReason: 'revokeReason'
+} as const
+
+export type TicketVendorAssignmentScalarFieldEnum = (typeof TicketVendorAssignmentScalarFieldEnum)[keyof typeof TicketVendorAssignmentScalarFieldEnum]
+
+
+export const TicketApprovalScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  ticketId: 'ticketId',
+  branchId: 'branchId',
+  vendorId: 'vendorId',
+  recipientEmails: 'recipientEmails',
+  instructions: 'instructions',
+  sharedAttachmentIds: 'sharedAttachmentIds',
+  requestedByUserId: 'requestedByUserId',
+  requestedAt: 'requestedAt',
+  status: 'status',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionRemarks: 'decisionRemarks'
+} as const
+
+export type TicketApprovalScalarFieldEnum = (typeof TicketApprovalScalarFieldEnum)[keyof typeof TicketApprovalScalarFieldEnum]
+
+
+export const VendorAccessGrantScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  ticketId: 'ticketId',
+  vendorId: 'vendorId',
+  assignmentId: 'assignmentId',
+  recipientEmail: 'recipientEmail',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  revokeReason: 'revokeReason',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorAccessGrantScalarFieldEnum = (typeof VendorAccessGrantScalarFieldEnum)[keyof typeof VendorAccessGrantScalarFieldEnum]
+
+
+export const VendorAccessSessionScalarFieldEnum = {
+  id: 'id',
+  grantId: 'grantId',
+  sessionHash: 'sessionHash',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  userAgent: 'userAgent',
+  ipAddress: 'ipAddress',
+  lastAccessedAt: 'lastAccessedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorAccessSessionScalarFieldEnum = (typeof VendorAccessSessionScalarFieldEnum)[keyof typeof VendorAccessSessionScalarFieldEnum]
+
+
+export const VendorOtpChallengeScalarFieldEnum = {
+  id: 'id',
+  grantId: 'grantId',
+  email: 'email',
+  otpHash: 'otpHash',
+  expiresAt: 'expiresAt',
+  attempts: 'attempts',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorOtpChallengeScalarFieldEnum = (typeof VendorOtpChallengeScalarFieldEnum)[keyof typeof VendorOtpChallengeScalarFieldEnum]
+
+
+export const TicketResolutionSubmissionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  ticketId: 'ticketId',
+  assignmentId: 'assignmentId',
+  submittedByEmail: 'submittedByEmail',
+  technicianName: 'technicianName',
+  resolutionSummary: 'resolutionSummary',
+  workCompleted: 'workCompleted',
+  evidenceAttachmentIds: 'evidenceAttachmentIds',
+  status: 'status',
+  reviewedByUserId: 'reviewedByUserId',
+  reviewedAt: 'reviewedAt',
+  reviewRemarks: 'reviewRemarks',
+  createdAt: 'createdAt'
+} as const
+
+export type TicketResolutionSubmissionScalarFieldEnum = (typeof TicketResolutionSubmissionScalarFieldEnum)[keyof typeof TicketResolutionSubmissionScalarFieldEnum]
+
+
+export const TicketEmailOutboxScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  ticketId: 'ticketId',
+  dedupeKey: 'dedupeKey',
+  emailType: 'emailType',
+  recipientEmail: 'recipientEmail',
+  subject: 'subject',
+  htmlBody: 'htmlBody',
+  status: 'status',
+  attempts: 'attempts',
+  availableAt: 'availableAt',
+  claimedAt: 'claimedAt',
+  sentAt: 'sentAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TicketEmailOutboxScalarFieldEnum = (typeof TicketEmailOutboxScalarFieldEnum)[keyof typeof TicketEmailOutboxScalarFieldEnum]
 
 
 export const SortOrder = {

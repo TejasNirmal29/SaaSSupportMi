@@ -61,6 +61,7 @@ export const ticketListSelect = {
   id: true,
   ticketNo: true,
   channel: true,
+  fulfillmentType: true,
   status: true,
   priority: true,
   source: true,

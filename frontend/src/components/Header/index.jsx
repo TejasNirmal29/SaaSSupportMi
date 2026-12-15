@@ -13,7 +13,6 @@ import {
 import {
   MenuOutlined,
   LogoutOutlined,
-  UserOutlined,
   SettingOutlined,
   HomeOutlined,
 } from "@ant-design/icons";
@@ -68,27 +67,12 @@ const AppHeader = () => {
   const isSuperAdmin = role === "superadmin";
   const isPlatform = role === "platform";
   const showBranchSwitcher = !isPlatform;
-  const profilePath = isPlatform
-    ? null
-    : isSuperAdmin
-      ? "/super-admin/profile"
-      : "/agent/profile";
   const settingsPath = isSuperAdmin
     ? Constants.Paths.ADMIN_SETTINGS
     : null;
 
   const userDropdown = {
     items: [
-      ...(profilePath
-        ? [
-            {
-              key: "profile",
-              icon: <UserOutlined />,
-              label: "My Profile",
-              onClick: () => navigate(profilePath),
-            },
-          ]
-        : []),
       ...(settingsPath
         ? [
             {
@@ -147,6 +131,13 @@ const AppHeader = () => {
             </>
           </Flex>
 
+          
+        </Flex>
+
+        {/* Right Section */}
+        <Flex align="center" gap={isMobile ? 10 : 16}>
+          <NotificationBell />
+
           {showBranchSwitcher && !isMobile ? (
             <BranchSwitcher
               style={
@@ -156,11 +147,6 @@ const AppHeader = () => {
               }
             />
           ) : null}
-        </Flex>
-
-        {/* Right Section */}
-        <Flex align="center" gap={isMobile ? 10 : 16}>
-          <NotificationBell />
 
           {screens.md && (
             <Flex vertical align="flex-end" style={{ marginRight: 8 }}>
@@ -175,7 +161,7 @@ const AppHeader = () => {
                 {displayName}
               </Text>
               <Text className="app-header-home__org">
-                {user?.organization?.name || user?.organizationName || displayRole}
+                {user?.organization?.name || user?.organizationName || user?.orgName ||displayRole}
               </Text>
             </Flex>
           )}

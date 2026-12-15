@@ -12,6 +12,7 @@ import {
   stopEscalationScheduler,
 } from "@/utils/escalation.scheduler.mts";
 import { startSubscriptionEmailScheduler, stopSubscriptionEmailScheduler } from "@/utils/subscriptionEmail.scheduler.mts";
+import { startTicketEmailScheduler, stopTicketEmailScheduler } from "@/utils/ticketEmail.outbox.mts";
 import { getDbStatus, shutdownDb, prisma } from "@/lib/prisma.mts";
 import { cleanupUploadOnError } from "@/middlewares/upload.mts";
 import { syncBuiltInRolePermissions } from "@/lib/orgRoleSeed.mts";
@@ -20,6 +21,11 @@ import { log } from "console";
 const env = process.env.NODE_ENV ?? "development";
 const isRuntimeSecureEnv = env !== "development";
 const usePrettyLogging = env === "development";
+const safeRequestUrl = (value: unknown) => {
+  const raw = typeof value === "string" ? value : "";
+  const pathOnly = raw.split("?", 1)[0] || "/";
+  return pathOnly;
+};
 log(` process.env.NODE_ENV: ${env}`);
 
 if (isRuntimeSecureEnv && !process.env.CORS_ORIGIN) {
@@ -58,7 +64,7 @@ app.use(
       req: (req: any) => ({
         id: req.id,
         method: req.method,
-        url: req.url,
+        url: safeRequestUrl(req.url),
         ip: req.remoteAddress,
       }),
       res: (res: any) => ({
@@ -82,9 +88,9 @@ app.use(
     }),
 
     customSuccessMessage: (req: any, res: any) =>
-      `${req.method} ${req.url} → ${res.statusCode}`,
+      `${req.method} ${safeRequestUrl(req.url)} → ${res.statusCode}`,
     customErrorMessage: (req: any, res: any) =>
-      `${req.method} ${req.url} → ${res.statusCode} FAILED`,
+      `${req.method} ${safeRequestUrl(req.url)} → ${res.statusCode} FAILED`,
   }),
 );
 
@@ -152,6 +158,7 @@ const server = app.listen(PORT, () => {
   try {
     startEscalationScheduler();
     startSubscriptionEmailScheduler();
+    startTicketEmailScheduler();
     console.log("[scheduler] Escalation scheduler started.");
   } catch (err) {
     console.error("[scheduler] FATAL — could not start:", err);

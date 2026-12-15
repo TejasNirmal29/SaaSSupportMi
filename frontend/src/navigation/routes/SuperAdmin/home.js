@@ -22,7 +22,6 @@ const superAdminHomeRoutes = [
     protected: true,
     role: Constants.Role.ORG_ADMIN,
     permissionKey: P.SETTINGS_READ,
-    featureKey: "sla",
   },
   {
     path: "/super-admin/settings/canned-responses",

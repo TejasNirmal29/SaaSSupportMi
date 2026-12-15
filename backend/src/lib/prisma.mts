@@ -30,6 +30,7 @@ if (!databaseUrl) {
 
 const env = process.env.NODE_ENV ?? "development";
 const isRuntimeSecureEnv = env === "staging" || env === "production";
+const isQuietLogEnv = isRuntimeSecureEnv || env === "test";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Connection pool
@@ -68,6 +69,10 @@ function resolvePoolSsl(): false | { rejectUnauthorized: boolean; ca?: string } 
 
 export const pool = new Pool({
   connectionString: databaseUrl,
+  // Prisma maps PostgreSQL TIMESTAMP (without time zone) values as UTC.
+  // Keep server/session defaults such as Asia/Calcutta from shifting outbox,
+  // expiry, SLA and audit timestamps when they are read back by the app.
+  options: "-c timezone=UTC",
   max: parseInt(process.env.DB_POOL_MAX ?? "10", 10),
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 5_000,
@@ -87,7 +92,7 @@ const adapter = new PrismaPg(pool as any);
 
 export const prisma = new PrismaClient({
   adapter,
-  log: isRuntimeSecureEnv
+  log: isQuietLogEnv
     ? ["warn", "error"]
     : ["query", "info", "warn", "error"],
 });

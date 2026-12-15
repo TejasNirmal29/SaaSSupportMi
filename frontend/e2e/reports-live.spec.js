@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
-const api = process.env.REPORTS_TEST_API || "http://127.0.0.1:5000/api/v1";
+const api = process.env.REPORTS_TEST_API || process.env.PLAYWRIGHT_API_URL || process.env.VITE_BASE_URL || "http://127.0.0.1:5000/api/v1";
 const credentials = {
   orgSlug: process.env.REPORTS_TEST_ORG,
   email: process.env.REPORTS_TEST_EMAIL,
@@ -11,6 +11,10 @@ const companyName = process.env.REPORTS_TEST_COMPANY;
 const technicianName = process.env.REPORTS_TEST_TECH;
 
 test("live Reports filters and exports use the authenticated database results", async ({ page, request }) => {
+  if (process.env.CI && !process.env.REPORTS_TEST_API && !process.env.VITE_BASE_URL) {
+    test.skip(true, "Configure REPORTS_TEST_API or VITE_BASE_URL to run live Reports API checks");
+  }
+
   const anonymous = await request.get(`${api}/reports/overview?preset=this_month`);
   expect(anonymous.status()).toBe(401);
 

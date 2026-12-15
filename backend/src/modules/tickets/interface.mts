@@ -199,6 +199,11 @@ export interface TicketFilters {
   status?: TicketStatus;
   priority?: TicketPriority;
   channel?: $Enums.TicketChannel;
+  fulfillmentType?: "INTERNAL_TEAM" | "EXTERNAL_VENDOR";
+  vendorId?: string;
+  vendorWorkStatus?: string;
+  approvalStatus?: string;
+  pendingClosureValidation?: boolean;
   /** Filter by agent/assignee user id (API param still technicianId) */
   technicianId?: string;
   categoryId?: string;

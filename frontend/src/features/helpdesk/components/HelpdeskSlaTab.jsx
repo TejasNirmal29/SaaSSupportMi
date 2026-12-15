@@ -32,7 +32,7 @@ export default function HelpdeskSlaTab({ canEdit }) {
   const onFinish = async (values) => {
     try {
       await update(values).unwrap();
-      notify("success", { message: "SLA settings saved" });
+      notify("success", { message: "Ticket settings saved" });
     } catch (err) {
       notify("error", {
         message: "Save failed",
@@ -100,7 +100,7 @@ export default function HelpdeskSlaTab({ canEdit }) {
             loading={saving}
             style={{ background: BRAND, borderColor: BRAND }}
           >
-            Save SLA settings
+            Save ticket settings
           </Button>
         ) : (
           <Alert

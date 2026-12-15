@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { $Enums } from "@prisma/client.ts";
+import { TICKET_ATTACHMENT_TYPES } from "@/lib/ticket-settings.mts";
 
 const { TicketPriority } = $Enums;
 const cuidField = (label: string) => z.string().cuid(`Invalid ${label} format`);
@@ -16,6 +17,18 @@ export const UpdateTicketSettingsDto = z.object({
     .optional(),
   escalationTechHours: z.number().positive().optional(),
   escalationAdminHours: z.number().positive().optional(),
+  externalVendor: z.object({
+    enabled: z.boolean().optional(),
+    requireBranchHeadApproval: z.boolean().optional(),
+    accessValidityDays: z.number().int().min(1).max(90).optional(),
+  }).optional(),
+  ticketRules: z.object({
+    customerEnabled: z.boolean().optional(),
+    customerAllowedTypes: z.array(z.enum(TICKET_ATTACHMENT_TYPES)).min(1).max(TICKET_ATTACHMENT_TYPES.length).optional(),
+    customerMaxFileBytes: z.number().int().min(1).max(10_000_000).optional(),
+    vendorAllowedTypes: z.array(z.enum(TICKET_ATTACHMENT_TYPES)).min(1).max(TICKET_ATTACHMENT_TYPES.length).optional(),
+    vendorMaxFileBytes: z.number().int().min(1).max(4_999_999).optional(),
+  }).optional(),
 });
 export type UpdateTicketSettingsDtoType = z.infer<typeof UpdateTicketSettingsDto>;
 

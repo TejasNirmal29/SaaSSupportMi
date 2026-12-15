@@ -40,6 +40,12 @@ export const CreateTicketDto = z
     assigneeIds: z.array(cuidField("assigneeId")).optional(),
     technicianId: cuidField("technicianId").optional(),
     technicianIds: z.array(cuidField("technicianId")).optional(),
+    vendorAssignment: z.object({
+      vendorId: cuidField("vendorId"),
+      recipientEmails: z.array(z.string().trim().email().toLowerCase()).min(1),
+      instructions: z.string().trim().max(2000).optional(),
+    }).optional(),
+    createRequestKey: z.string().uuid().optional(),
   })
   .superRefine((d, ctx) => {
     if (d.channel === TicketChannel.EXTERNAL && !d.customerId) {
@@ -48,6 +54,9 @@ export const CreateTicketDto = z
         message: "customerId is required for external tickets",
         path: ["customerId"],
       });
+    }
+    if (d.vendorAssignment && d.channel !== TicketChannel.INTERNAL) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Vendor tickets must use the internal ticket channel", path: ["channel"] });
     }
   });
 
@@ -150,6 +159,14 @@ export const TicketListQueryDto = z
     status: z.enum(TicketStatus).optional(),
     priority: z.enum(TicketPriority).optional(),
     channel: z.enum(TicketChannel).optional(),
+    fulfillmentType: z.enum(["INTERNAL_TEAM", "EXTERNAL_VENDOR"]).optional(),
+    vendorId: z.string().optional(),
+    vendorWorkStatus: z.enum(["ASSIGNED", "ACCEPTED", "IN_PROGRESS", "PARTIALLY_COMPLETED", "ON_HOLD", "COMPLETED_PENDING_CLOSURE"]).optional(),
+    approvalStatus: z.enum(["NONE", "PENDING_APPROVAL", "APPROVED", "REJECTED"]).optional(),
+    pendingClosureValidation: z
+      .union([z.boolean(), z.enum(["true", "false", "1", "0"])])
+      .optional()
+      .transform((v) => (v === undefined ? undefined : v === true || v === "true" || v === "1")),
     search: z.string().trim().optional(),
     categoryId: z.string().optional(),
     departmentId: z.string().optional(),

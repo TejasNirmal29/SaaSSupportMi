@@ -2,6 +2,29 @@ import rateLimit from "express-rate-limit";
 import type { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 
+type RateLimitedRequest = Request & { rateLimitIdentityKey?: string };
+
+const DEFAULT_RATE_LIMIT_MAX = 1000;
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+
+function positiveLimit(value: string | undefined, fallback: number): number {
+  const parsed = Number.parseInt(value ?? "", 10);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+const anonymousRateLimit = positiveLimit(
+  process.env.RATE_LIMIT_MAX,
+  DEFAULT_RATE_LIMIT_MAX,
+);
+const vendorAccessRateLimit = positiveLimit(
+  process.env.VENDOR_ACCESS_RATE_LIMIT_MAX,
+  60,
+);
+const authenticatedRateLimit = positiveLimit(
+  process.env.AUTHENTICATED_RATE_LIMIT_MAX,
+  anonymousRateLimit,
+);
+
 /**
  * Extracts authenticated actor identity from Authorization bearer token if present and valid.
  * Allows authenticated users sharing the same office public IP (NAT) to receive independent
@@ -42,11 +65,20 @@ export function resolveClientIdentityKey(req: Request): string {
  * - Standard headers and draft-7 compliant Retry-After.
  */
 export const globalRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: parseInt(process.env.RATE_LIMIT_MAX ?? "1000"), // Default to 1000 requests per 15 mins
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  limit: (req) => {
+    const identityKey = (req as RateLimitedRequest).rateLimitIdentityKey;
+    return identityKey?.startsWith("user:") || identityKey?.startsWith("platform:")
+      ? authenticatedRateLimit
+      : anonymousRateLimit;
+  },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => resolveClientIdentityKey(req),
+  keyGenerator: (req) => {
+    const identityKey = resolveClientIdentityKey(req);
+    (req as RateLimitedRequest).rateLimitIdentityKey = identityKey;
+    return identityKey;
+  },
   handler: (req, res) => {
     const resetTime = (req as Request & { rateLimit?: { resetTime?: Date } }).rateLimit?.resetTime;
     const retryAfter = resetTime ? Math.max(1, Math.ceil((resetTime.getTime() - Date.now()) / 1000)) : 1;
@@ -80,5 +112,20 @@ export const publicTrackRateLimiter = rateLimit({
   message: {
     success: false,
     message: "Too many tracking requests, please try again later.",
+  },
+});
+
+/** Token checks for external vendor links get a separate, higher allowance.
+ * OTP requests and verification remain on the stricter auth limiter.
+ */
+export const vendorAccessRateLimiter = rateLimit({
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  max: vendorAccessRateLimit,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    code: "TOO_MANY_REQUESTS",
+    message: "Too many secure link checks. Please try again later.",
   },
 });

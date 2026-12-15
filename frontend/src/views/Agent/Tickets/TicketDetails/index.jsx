@@ -42,6 +42,7 @@ import CloseTicketModal from "@components/CloseTicketModal";
 import PartialDoneModal from "@components/PartialDoneModal";
 import TicketCommentsPanel from "@features/tickets/components/TicketCommentsPanel";
 import TicketAttachmentsPanel from "@features/tickets/components/TicketAttachmentsPanel";
+import TicketVendorPanel from "@features/tickets/TicketVendorPanel";
 import SlaBadge from "@features/tickets/components/SlaBadge";
 import TicketChannelTag from "@features/tickets/components/TicketChannelTag";
 import TicketPartyCard from "@features/tickets/components/TicketPartyCard";
@@ -59,6 +60,7 @@ import {
 const { Text, Paragraph, Title } = Typography;
 
 import Constants from "@constants";
+import { hasPermission, P } from "@helpers/permissions";
 
 const BRAND_LIGHT = "#f9f0f4";
 const SUCCESS = "#3B6D11";
@@ -119,6 +121,12 @@ export default function EmployeeTicketView() {
 
   const mapUrl = ticketMapUrl(ticket);
   const { canUpdate, canClose } = ticketActionPermissions(user);
+  const canSeeVendorPanel = hasPermission(user, [
+    P.TICKETS_ASSIGN_VENDOR,
+    P.TICKETS_APPROVE_VENDOR,
+    P.TICKETS_UPDATE,
+    P.TICKETS_REOPEN,
+  ]);
 
   // ── Action items (mobile dropdown) ──────────────────────────────────────────
   const actionItems = [
@@ -131,13 +139,13 @@ export default function EmployeeTicketView() {
       ),
       icon: <EnvironmentOutlined />,
     },
-    canUpdate && {
+    !isResolved && canUpdate && {
       key: "partial",
       label: "Mark Partial Done",
       icon: <SyncOutlined />,
       onClick: () => setPartialModal(true),
     },
-    canClose && {
+    !isResolved && canClose && {
       key: "close",
       label: "Close Ticket",
       danger: true,
@@ -195,10 +203,9 @@ export default function EmployeeTicketView() {
         }
         backPath="/agent/tickets"
         extra={
-          !isResolved &&
-          (isMobile ? (
+          actionItems.length > 0 && (isMobile ? (
             <Dropdown menu={{ items: actionItems }} trigger={["click"]}>
-              <Button icon={<MoreOutlined />} style={{ borderRadius: 8 }}>
+              <Button aria-label="Ticket actions" icon={<MoreOutlined />} style={{ borderRadius: 8 }}>
                 Actions
               </Button>
             </Dropdown>
@@ -206,6 +213,7 @@ export default function EmployeeTicketView() {
             <Flex gap={8} wrap="wrap" justify="flex-end">
               {mapUrl && (
                 <Button
+                  size="middle"
                   icon={<EnvironmentOutlined />}
                   href={mapUrl}
                   target="_blank"
@@ -216,8 +224,9 @@ export default function EmployeeTicketView() {
                 </Button>
               )}
 
-              {canUpdate && (
+              {!isResolved && canUpdate && (
                 <Button
+                  size="middle"
                   icon={<SyncOutlined />}
                   onClick={() => setPartialModal(true)}
                   style={{ borderRadius: 8, borderColor: CYAN, color: CYAN }}
@@ -225,8 +234,9 @@ export default function EmployeeTicketView() {
                   Partial
                 </Button>
               )}
-              {canClose && (
+              {!isResolved && canClose && (
                 <Button
+                  size="middle"
                   danger
                   type="primary"
                   icon={<CheckCircleOutlined />}
@@ -467,8 +477,9 @@ export default function EmployeeTicketView() {
                 )}
               </SCard>
 
+              {canSeeVendorPanel && <TicketVendorPanel ticket={ticket} onRefresh={refetch} />}
               <TicketCommentsPanel ticketId={id} categoryId={ticket.categoryId} />
-              <TicketAttachmentsPanel ticketId={id} />
+              <TicketAttachmentsPanel ticketId={id} channel={ticket?.channel} fulfillmentType={ticket?.fulfillmentType} />
             </Space>
           </Col>
 

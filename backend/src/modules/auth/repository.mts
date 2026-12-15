@@ -31,6 +31,11 @@ const authUserSelect = {
       baseRole: true,
     },
   },
+  organization:{
+    select:{
+      name: true
+    }
+  },
   createdAt: true,
   updatedAt: true,
 };

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import {
   AuditAction,
   NotificationType,
@@ -29,6 +30,7 @@ import {
 import {
   computeSlaDueAt,
   parseTicketOrgSettings,
+  parseTicketRules,
 } from "@/lib/ticket-settings.mts";
 import {
   collectAssigneeIdsFromCreateDto,
@@ -39,6 +41,7 @@ import {
   sendAdminNotifications,
   sendTechNotification,
 } from "./ticket-shared.mts";
+import { ticketVendorService } from "./ticket-vendor.mts";
 
 export async function createTicket(
   dto: CreateTicketDtoType,
@@ -47,6 +50,15 @@ export async function createTicket(
 ): Promise<ITicket> {
   const organizationId = requireOrganizationId(actor.organizationId);
   const channel = dto.channel ?? TicketChannel.INTERNAL;
+  if (channel === TicketChannel.EXTERNAL) {
+    const organization = await prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { settings: true },
+    });
+    if (!parseTicketRules(organization?.settings).customerEnabled) {
+      throw new AppError("Customer tickets are disabled for this organization", 403);
+    }
+  }
 
   let customer: {
     id: string;
@@ -218,8 +230,14 @@ export async function createTicket(
     : null;
 
   const source = dto.source ?? resolveCreateSource(actor, channel);
+  const createRequestHash = dto.createRequestKey
+    ? crypto.createHash("sha256").update(JSON.stringify({ actorId: actor.id, ...dto, createRequestKey: undefined })).digest("hex")
+    : null;
 
-  const ticket = await prisma.$transaction(
+  let duplicateSubmission = false;
+  let ticket: Awaited<ReturnType<typeof prisma.ticket.findUnique>>;
+  try {
+    ticket = await prisma.$transaction(
     async (tx) => {
       await reserveTicketSlot(organizationId, tx);
       const ticketNo = await generateTicketNo(tx, organizationId);
@@ -227,6 +245,8 @@ export async function createTicket(
       const createdRaw = await tx.ticket.create({
         data: {
           ticketNo,
+          createRequestKey: dto.createRequestKey ?? null,
+          createRequestHash,
           organizationId,
           channel,
           source,
@@ -276,6 +296,25 @@ export async function createTicket(
         },
       });
 
+      if (dto.vendorAssignment) {
+        const ticketForVendor = await tx.ticket.findUnique({
+          where: { id: createdRaw.id },
+          include: {
+            branch: { include: { manager: { select: { name: true, email: true, phone: true } } } },
+            category: { select: { name: true } },
+          },
+        });
+        if (!ticketForVendor) throw new AppError("Ticket creation failed", 500);
+        await ticketVendorService.createFulfillmentForNewTicketTx(
+          tx,
+          actor,
+          organizationId,
+          ticketForVendor,
+          dto.vendorAssignment,
+          ip,
+        );
+      }
+
       const created = await tx.ticket.findUnique({
         where: { id: createdRaw.id },
         include: ticketRepository.include,
@@ -284,8 +323,27 @@ export async function createTicket(
       return created;
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-  );
+    );
+  } catch (error) {
+    if (!dto.createRequestKey) throw error;
+    const existing = await prisma.ticket.findFirst({
+      where: { organizationId, createRequestKey: dto.createRequestKey },
+      include: ticketRepository.include,
+    });
+    if (!existing) throw error;
+    if (existing.createRequestHash !== createRequestHash) {
+      throw new AppError("Idempotency key was already used for a different ticket request", 409);
+    }
+    ticket = existing;
+    duplicateSubmission = true;
+  }
   if (!ticket) throw new AppError("Ticket creation failed", 500);
+
+  if (duplicateSubmission) {
+    return sanitizeTicketForRole(
+      mapTicketRowToApi(ticket as unknown as Record<string, unknown>), actor,
+    );
+  }
 
   void AuditService.log({
     action: AuditAction.TICKET_CREATED,

@@ -7,7 +7,7 @@ import { seedOrgCategories } from "@/lib/orgCategorySeed.mts";
 import { seedOrgRoles, seedOrgStructure } from "@/lib/orgRoleSeed.mts";
 import { amountToRazorpaySubunits } from "@/modules/orgPlan/billingMath.mts";
 import { calculateSubscriptionTax } from "@/modules/orgPlan/subscriptionTax.mts";
-import { verifyRazorpayPlanPrice } from "@/modules/orgPlan/billing.mts";
+import { createRazorpayPlanPrice, verifyRazorpayPlanPrice } from "@/modules/orgPlan/billing.mts";
 import {
   AuditAction,
   ActorType,
@@ -264,11 +264,20 @@ class PlatformService {
       const requestedId = row.razorpayPlanId === undefined
         ? existing?.razorpayPlanId ?? null
         : row.razorpayPlanId?.trim() || null;
-      // A changed price invalidates its old provider plan. Keep legacy API
-      // callers safe by clearing the old ID unless a new ID was supplied.
-      const razorpayPlanId = amountChanged && requestedId === existing?.razorpayPlanId ? null : requestedId;
-      if (razorpayPlanId && razorpayPlanId !== existing?.razorpayPlanId) {
+      if (row.amount === 0 && requestedId) throw new AppError("Zero-price plans cannot link to Razorpay.", 400);
+      let razorpayPlanId = requestedId;
+      // Razorpay plan amounts are immutable. Create/reuse the new matching
+      // provider plan before changing the local mapping; the old ID remains
+      // attached to existing subscriptions and is never deleted.
+      if (row.amount === 0) {
+        razorpayPlanId = null;
+      } else if (amountChanged || !razorpayPlanId) {
+        const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId }, select: { id: true, code: true, name: true, description: true } });
+        razorpayPlanId = await createRazorpayPlanPrice({ plan, amount: row.amount, currency: row.currency, billingInterval: row.billingInterval });
+      } else if (razorpayPlanId !== existing?.razorpayPlanId) {
         await verifyRazorpayPlanPrice(razorpayPlanId, row.amount, row.currency, row.billingInterval);
+      }
+      if (razorpayPlanId) {
         const duplicate = await prisma.planPrice.findUnique({ where: { razorpayPlanId }, select: { id: true } });
         if (duplicate && duplicate.id !== existing?.id) {
           throw new AppError("This Razorpay plan ID is already assigned to another price mapping.", 409);
@@ -304,7 +313,13 @@ class PlatformService {
         trialDays: planDto.trialDays ?? 0,
       },
     });
-    await this.savePlanPrices(plan.id, priceMappings);
+    try {
+      await this.savePlanPrices(plan.id, priceMappings);
+    } catch (error) {
+      // A provider failure must not leave a locally-created plan visible.
+      await prisma.plan.delete({ where: { id: plan.id } }).catch(() => undefined);
+      throw error;
+    }
 
     void AuditService.log({
       action: AuditAction.PLAN_CREATED,
@@ -459,6 +474,7 @@ class PlatformService {
       name: o.name,
       slug: o.slug,
       status: o.status,
+      subscriptionEndsOn: o.subscriptionEndsOn,
       monthKey: o.monthKey,
       ticketCountMonth:
         o.monthKey === monthKey ? o.ticketCountMonth : 0,
@@ -578,6 +594,10 @@ class PlatformService {
           name: dto.name,
           slug: dto.slug,
           status: dto.status ?? OrganizationStatus.ACTIVE,
+          billingCountry: dto.billingCountry ?? "IN",
+          billingState: dto.billingState ?? null,
+          gstin: dto.gstin ?? null,
+          subscriptionEndsOn: dto.subscriptionEndsOn ? new Date(dto.subscriptionEndsOn) : null,
           planId: plan.id,
           monthKey,
           ticketCountMonth: 0,
@@ -652,18 +672,22 @@ class PlatformService {
     actor: JWTPayload,
     ip?: string,
   ) {
-    if (dto.planCode !== undefined) {
-      throw new AppError("Manual subscription plan assignment is temporarily disabled. Use the organization billing flow for plan changes.", 409);
-    }
     const existing = await prisma.organization.findUnique({
       where: { id },
       include: { plan: true },
     });
     if (!existing) throw new AppError("Organization not found", 404);
 
+    const plan = dto.planCode ? await prisma.plan.findUnique({ where: { code: dto.planCode.toUpperCase() } }) : null;
+    if (dto.planCode && !plan) throw new AppError("Plan not found", 404);
     const updated = await prisma.organization.update({
       where: { id },
       data: {
+        ...(plan && { planId: plan.id }),
+        ...(dto.billingCountry !== undefined && { billingCountry: dto.billingCountry }),
+        ...(dto.billingState !== undefined && { billingState: dto.billingState }),
+        ...(dto.gstin !== undefined && { gstin: dto.gstin }),
+        ...(dto.subscriptionEndsOn !== undefined && { subscriptionEndsOn: dto.subscriptionEndsOn ? new Date(dto.subscriptionEndsOn) : null }),
         ...(dto.name !== undefined && { name: dto.name }),
         ...(dto.status !== undefined && { status: dto.status }),
       },
@@ -732,10 +756,11 @@ class PlatformService {
   async assignPlan(
     id: string,
     planCode: string,
+    subscriptionEndsOn: string | null | undefined,
     actor: JWTPayload,
     ip?: string,
   ) {
-    return this.updateOrganization(id, { planCode }, actor, ip);
+    return this.updateOrganization(id, { planCode, subscriptionEndsOn }, actor, ip);
   }
 
   async listOperators() {

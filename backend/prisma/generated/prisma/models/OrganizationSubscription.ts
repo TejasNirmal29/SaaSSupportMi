@@ -953,10 +953,6 @@ export type DecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type OrganizationSubscriptionCreateNestedOneWithoutChargesInput = {
   create?: Prisma.XOR<Prisma.OrganizationSubscriptionCreateWithoutChargesInput, Prisma.OrganizationSubscriptionUncheckedCreateWithoutChargesInput>
   connectOrCreate?: Prisma.OrganizationSubscriptionCreateOrConnectWithoutChargesInput

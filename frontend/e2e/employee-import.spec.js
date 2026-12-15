@@ -1,13 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { loginAsOrgUser } from "./helpers/auth.js";
 
 test("employee import upload, map, correct, confirm and show results", async ({ page }) => {
-  await page.addInitScript(() => {
-    sessionStorage.setItem("persist:root", JSON.stringify({
-      auth: JSON.stringify({ token: "isolated-e2e-token", user: { role: "ORG_ADMIN", isSystemAdmin: true, permissions: ["agents:read", "agents:write"] } }),
-      _persist: JSON.stringify({ version: -1, rehydrated: true }),
-    }));
-  });
-  await page.route("**/agents**", async (route) => {
+  await page.route("**/api/v1/agents**", async (route) => {
     if (route.request().resourceType() === "document") return route.continue();
     const url = new URL(route.request().url());
     if (url.pathname.endsWith("/import/preview")) {
@@ -26,6 +21,7 @@ test("employee import upload, map, correct, confirm and show results", async ({ 
   });
   await page.route("**/orgRoles**", route => route.fulfill({ json: { success: true, data: [{ id: "role-agent", name: "Support Agent", slug: "agent", baseRole: "EMPLOYEE", portalAccess: true }] } }));
   await page.route("**/orgStructure/branches**", route => route.fulfill({ json: { success: true, data: [{ id: "branch-hq", name: "Head Office", code: "HQ", isActive: true }] } }));
+  await loginAsOrgUser(page);
   await page.goto("/super-admin/agents");
   await page.getByRole("button", { name: "Import employees" }).click();
   await page.locator("input[type=file]").setInputFiles({ name: "employees.csv", mimeType: "text/csv", buffer: Buffer.from("name,phone,email\nAsha Mehta,bad,asha@example.com") });

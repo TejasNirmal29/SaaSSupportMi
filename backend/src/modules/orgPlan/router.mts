@@ -11,6 +11,7 @@ import { validate } from "@/lib/validator.mts";
 import { StartBillingCheckoutDto, StartPlanChangeDto, VerifyBillingCheckoutDto, VerifyBillingOperationDto, VerifyBillingPaymentDto, ReconcileBillingOperationDto, AbortBillingOperationDto } from "./dto.mts";
 import {
   cancelOrganizationSubscription,
+  cancelPendingOrganizationCheckout,
   getOrganizationBilling,
   listBillablePlans,
   listOrganizationPlanOffers,
@@ -61,6 +62,11 @@ router.post("/billing/checkout", requireRole("ORG_ADMIN"), validate(StartBilling
   const orgId = requireOrganizationId(user.organizationId);
   const { planCode, currency, billingInterval } = req.body as { planCode: string; currency: string; billingInterval: string };
   HttpResponse.created(res, await startOrganizationCheckout(orgId, user.id, planCode, currency, billingInterval), "Razorpay checkout started");
+}));
+
+router.post("/billing/checkout/cancel", requireRole("ORG_ADMIN"), asyncHandler(async (req, res) => {
+  const orgId = requireOrganizationId((req as AuthRequest).user.organizationId);
+  HttpResponse.ok(res, await cancelPendingOrganizationCheckout(orgId), "Pending checkout cancelled");
 }));
 
 router.post("/billing/renew", requireRole("ORG_ADMIN"), asyncHandler(async (req, res) => {

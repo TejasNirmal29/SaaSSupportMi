@@ -31,6 +31,10 @@ export type TicketAttachmentMinAggregateOutputType = {
   fileUrl: string | null
   mimeType: string | null
   uploadedById: string | null
+  uploadedByVendorEmail: string | null
+  vendorAssignmentId: string | null
+  attachmentType: string | null
+  isVendorVisible: boolean | null
   createdAt: Date | null
 }
 
@@ -41,6 +45,10 @@ export type TicketAttachmentMaxAggregateOutputType = {
   fileUrl: string | null
   mimeType: string | null
   uploadedById: string | null
+  uploadedByVendorEmail: string | null
+  vendorAssignmentId: string | null
+  attachmentType: string | null
+  isVendorVisible: boolean | null
   createdAt: Date | null
 }
 
@@ -51,6 +59,10 @@ export type TicketAttachmentCountAggregateOutputType = {
   fileUrl: number
   mimeType: number
   uploadedById: number
+  uploadedByVendorEmail: number
+  vendorAssignmentId: number
+  attachmentType: number
+  isVendorVisible: number
   createdAt: number
   _all: number
 }
@@ -63,6 +75,10 @@ export type TicketAttachmentMinAggregateInputType = {
   fileUrl?: true
   mimeType?: true
   uploadedById?: true
+  uploadedByVendorEmail?: true
+  vendorAssignmentId?: true
+  attachmentType?: true
+  isVendorVisible?: true
   createdAt?: true
 }
 
@@ -73,6 +89,10 @@ export type TicketAttachmentMaxAggregateInputType = {
   fileUrl?: true
   mimeType?: true
   uploadedById?: true
+  uploadedByVendorEmail?: true
+  vendorAssignmentId?: true
+  attachmentType?: true
+  isVendorVisible?: true
   createdAt?: true
 }
 
@@ -83,6 +103,10 @@ export type TicketAttachmentCountAggregateInputType = {
   fileUrl?: true
   mimeType?: true
   uploadedById?: true
+  uploadedByVendorEmail?: true
+  vendorAssignmentId?: true
+  attachmentType?: true
+  isVendorVisible?: true
   createdAt?: true
   _all?: true
 }
@@ -165,7 +189,11 @@ export type TicketAttachmentGroupByOutputType = {
   fileName: string
   fileUrl: string
   mimeType: string | null
-  uploadedById: string
+  uploadedById: string | null
+  uploadedByVendorEmail: string | null
+  vendorAssignmentId: string | null
+  attachmentType: string | null
+  isVendorVisible: boolean
   createdAt: Date
   _count: TicketAttachmentCountAggregateOutputType | null
   _min: TicketAttachmentMinAggregateOutputType | null
@@ -196,10 +224,14 @@ export type TicketAttachmentWhereInput = {
   fileName?: Prisma.StringFilter<"TicketAttachment"> | string
   fileUrl?: Prisma.StringFilter<"TicketAttachment"> | string
   mimeType?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
-  uploadedById?: Prisma.StringFilter<"TicketAttachment"> | string
+  uploadedById?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  uploadedByVendorEmail?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  vendorAssignmentId?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  attachmentType?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  isVendorVisible?: Prisma.BoolFilter<"TicketAttachment"> | boolean
   createdAt?: Prisma.DateTimeFilter<"TicketAttachment"> | Date | string
   ticket?: Prisma.XOR<Prisma.TicketScalarRelationFilter, Prisma.TicketWhereInput>
-  uploadedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type TicketAttachmentOrderByWithRelationInput = {
@@ -208,7 +240,11 @@ export type TicketAttachmentOrderByWithRelationInput = {
   fileName?: Prisma.SortOrder
   fileUrl?: Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
-  uploadedById?: Prisma.SortOrder
+  uploadedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  uploadedByVendorEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  vendorAssignmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachmentType?: Prisma.SortOrderInput | Prisma.SortOrder
+  isVendorVisible?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   ticket?: Prisma.TicketOrderByWithRelationInput
   uploadedBy?: Prisma.UserOrderByWithRelationInput
@@ -223,10 +259,14 @@ export type TicketAttachmentWhereUniqueInput = Prisma.AtLeast<{
   fileName?: Prisma.StringFilter<"TicketAttachment"> | string
   fileUrl?: Prisma.StringFilter<"TicketAttachment"> | string
   mimeType?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
-  uploadedById?: Prisma.StringFilter<"TicketAttachment"> | string
+  uploadedById?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  uploadedByVendorEmail?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  vendorAssignmentId?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  attachmentType?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  isVendorVisible?: Prisma.BoolFilter<"TicketAttachment"> | boolean
   createdAt?: Prisma.DateTimeFilter<"TicketAttachment"> | Date | string
   ticket?: Prisma.XOR<Prisma.TicketScalarRelationFilter, Prisma.TicketWhereInput>
-  uploadedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type TicketAttachmentOrderByWithAggregationInput = {
@@ -235,7 +275,11 @@ export type TicketAttachmentOrderByWithAggregationInput = {
   fileName?: Prisma.SortOrder
   fileUrl?: Prisma.SortOrder
   mimeType?: Prisma.SortOrderInput | Prisma.SortOrder
-  uploadedById?: Prisma.SortOrder
+  uploadedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  uploadedByVendorEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  vendorAssignmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachmentType?: Prisma.SortOrderInput | Prisma.SortOrder
+  isVendorVisible?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.TicketAttachmentCountOrderByAggregateInput
   _max?: Prisma.TicketAttachmentMaxOrderByAggregateInput
@@ -251,7 +295,11 @@ export type TicketAttachmentScalarWhereWithAggregatesInput = {
   fileName?: Prisma.StringWithAggregatesFilter<"TicketAttachment"> | string
   fileUrl?: Prisma.StringWithAggregatesFilter<"TicketAttachment"> | string
   mimeType?: Prisma.StringNullableWithAggregatesFilter<"TicketAttachment"> | string | null
-  uploadedById?: Prisma.StringWithAggregatesFilter<"TicketAttachment"> | string
+  uploadedById?: Prisma.StringNullableWithAggregatesFilter<"TicketAttachment"> | string | null
+  uploadedByVendorEmail?: Prisma.StringNullableWithAggregatesFilter<"TicketAttachment"> | string | null
+  vendorAssignmentId?: Prisma.StringNullableWithAggregatesFilter<"TicketAttachment"> | string | null
+  attachmentType?: Prisma.StringNullableWithAggregatesFilter<"TicketAttachment"> | string | null
+  isVendorVisible?: Prisma.BoolWithAggregatesFilter<"TicketAttachment"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"TicketAttachment"> | Date | string
 }
 
@@ -260,9 +308,13 @@ export type TicketAttachmentCreateInput = {
   fileName: string
   fileUrl: string
   mimeType?: string | null
+  uploadedByVendorEmail?: string | null
+  vendorAssignmentId?: string | null
+  attachmentType?: string | null
+  isVendorVisible?: boolean
   createdAt?: Date | string
   ticket: Prisma.TicketCreateNestedOneWithoutAttachmentsInput
-  uploadedBy: Prisma.UserCreateNestedOneWithoutTicketAttachmentsInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutTicketAttachmentsInput
 }
 
 export type TicketAttachmentUncheckedCreateInput = {
@@ -271,7 +323,11 @@ export type TicketAttachmentUncheckedCreateInput = {
   fileName: string
   fileUrl: string
   mimeType?: string | null
-  uploadedById: string
+  uploadedById?: string | null
+  uploadedByVendorEmail?: string | null
+  vendorAssignmentId?: string | null
+  attachmentType?: string | null
+  isVendorVisible?: boolean
   createdAt?: Date | string
 }
 
@@ -280,9 +336,13 @@ export type TicketAttachmentUpdateInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByVendorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVendorVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.TicketUpdateOneRequiredWithoutAttachmentsNestedInput
-  uploadedBy?: Prisma.UserUpdateOneRequiredWithoutTicketAttachmentsNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutTicketAttachmentsNestedInput
 }
 
 export type TicketAttachmentUncheckedUpdateInput = {
@@ -291,7 +351,11 @@ export type TicketAttachmentUncheckedUpdateInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByVendorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVendorVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -301,7 +365,11 @@ export type TicketAttachmentCreateManyInput = {
   fileName: string
   fileUrl: string
   mimeType?: string | null
-  uploadedById: string
+  uploadedById?: string | null
+  uploadedByVendorEmail?: string | null
+  vendorAssignmentId?: string | null
+  attachmentType?: string | null
+  isVendorVisible?: boolean
   createdAt?: Date | string
 }
 
@@ -310,6 +378,10 @@ export type TicketAttachmentUpdateManyMutationInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByVendorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVendorVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -319,7 +391,11 @@ export type TicketAttachmentUncheckedUpdateManyInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByVendorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVendorVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -340,6 +416,10 @@ export type TicketAttachmentCountOrderByAggregateInput = {
   fileUrl?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
+  uploadedByVendorEmail?: Prisma.SortOrder
+  vendorAssignmentId?: Prisma.SortOrder
+  attachmentType?: Prisma.SortOrder
+  isVendorVisible?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -350,6 +430,10 @@ export type TicketAttachmentMaxOrderByAggregateInput = {
   fileUrl?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
+  uploadedByVendorEmail?: Prisma.SortOrder
+  vendorAssignmentId?: Prisma.SortOrder
+  attachmentType?: Prisma.SortOrder
+  isVendorVisible?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -360,6 +444,10 @@ export type TicketAttachmentMinOrderByAggregateInput = {
   fileUrl?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
+  uploadedByVendorEmail?: Prisma.SortOrder
+  vendorAssignmentId?: Prisma.SortOrder
+  attachmentType?: Prisma.SortOrder
+  isVendorVisible?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -452,6 +540,10 @@ export type TicketAttachmentCreateWithoutUploadedByInput = {
   fileName: string
   fileUrl: string
   mimeType?: string | null
+  uploadedByVendorEmail?: string | null
+  vendorAssignmentId?: string | null
+  attachmentType?: string | null
+  isVendorVisible?: boolean
   createdAt?: Date | string
   ticket: Prisma.TicketCreateNestedOneWithoutAttachmentsInput
 }
@@ -462,6 +554,10 @@ export type TicketAttachmentUncheckedCreateWithoutUploadedByInput = {
   fileName: string
   fileUrl: string
   mimeType?: string | null
+  uploadedByVendorEmail?: string | null
+  vendorAssignmentId?: string | null
+  attachmentType?: string | null
+  isVendorVisible?: boolean
   createdAt?: Date | string
 }
 
@@ -500,7 +596,11 @@ export type TicketAttachmentScalarWhereInput = {
   fileName?: Prisma.StringFilter<"TicketAttachment"> | string
   fileUrl?: Prisma.StringFilter<"TicketAttachment"> | string
   mimeType?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
-  uploadedById?: Prisma.StringFilter<"TicketAttachment"> | string
+  uploadedById?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  uploadedByVendorEmail?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  vendorAssignmentId?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  attachmentType?: Prisma.StringNullableFilter<"TicketAttachment"> | string | null
+  isVendorVisible?: Prisma.BoolFilter<"TicketAttachment"> | boolean
   createdAt?: Prisma.DateTimeFilter<"TicketAttachment"> | Date | string
 }
 
@@ -509,8 +609,12 @@ export type TicketAttachmentCreateWithoutTicketInput = {
   fileName: string
   fileUrl: string
   mimeType?: string | null
+  uploadedByVendorEmail?: string | null
+  vendorAssignmentId?: string | null
+  attachmentType?: string | null
+  isVendorVisible?: boolean
   createdAt?: Date | string
-  uploadedBy: Prisma.UserCreateNestedOneWithoutTicketAttachmentsInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutTicketAttachmentsInput
 }
 
 export type TicketAttachmentUncheckedCreateWithoutTicketInput = {
@@ -518,7 +622,11 @@ export type TicketAttachmentUncheckedCreateWithoutTicketInput = {
   fileName: string
   fileUrl: string
   mimeType?: string | null
-  uploadedById: string
+  uploadedById?: string | null
+  uploadedByVendorEmail?: string | null
+  vendorAssignmentId?: string | null
+  attachmentType?: string | null
+  isVendorVisible?: boolean
   createdAt?: Date | string
 }
 
@@ -554,6 +662,10 @@ export type TicketAttachmentCreateManyUploadedByInput = {
   fileName: string
   fileUrl: string
   mimeType?: string | null
+  uploadedByVendorEmail?: string | null
+  vendorAssignmentId?: string | null
+  attachmentType?: string | null
+  isVendorVisible?: boolean
   createdAt?: Date | string
 }
 
@@ -562,6 +674,10 @@ export type TicketAttachmentUpdateWithoutUploadedByInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByVendorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVendorVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.TicketUpdateOneRequiredWithoutAttachmentsNestedInput
 }
@@ -572,6 +688,10 @@ export type TicketAttachmentUncheckedUpdateWithoutUploadedByInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByVendorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVendorVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -581,6 +701,10 @@ export type TicketAttachmentUncheckedUpdateManyWithoutUploadedByInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByVendorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVendorVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -589,7 +713,11 @@ export type TicketAttachmentCreateManyTicketInput = {
   fileName: string
   fileUrl: string
   mimeType?: string | null
-  uploadedById: string
+  uploadedById?: string | null
+  uploadedByVendorEmail?: string | null
+  vendorAssignmentId?: string | null
+  attachmentType?: string | null
+  isVendorVisible?: boolean
   createdAt?: Date | string
 }
 
@@ -598,8 +726,12 @@ export type TicketAttachmentUpdateWithoutTicketInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByVendorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVendorVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  uploadedBy?: Prisma.UserUpdateOneRequiredWithoutTicketAttachmentsNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutTicketAttachmentsNestedInput
 }
 
 export type TicketAttachmentUncheckedUpdateWithoutTicketInput = {
@@ -607,7 +739,11 @@ export type TicketAttachmentUncheckedUpdateWithoutTicketInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByVendorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVendorVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -616,7 +752,11 @@ export type TicketAttachmentUncheckedUpdateManyWithoutTicketInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  uploadedById?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByVendorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendorAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVendorVisible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -629,9 +769,13 @@ export type TicketAttachmentSelect<ExtArgs extends runtime.Types.Extensions.Inte
   fileUrl?: boolean
   mimeType?: boolean
   uploadedById?: boolean
+  uploadedByVendorEmail?: boolean
+  vendorAssignmentId?: boolean
+  attachmentType?: boolean
+  isVendorVisible?: boolean
   createdAt?: boolean
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
-  uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  uploadedBy?: boolean | Prisma.TicketAttachment$uploadedByArgs<ExtArgs>
 }, ExtArgs["result"]["ticketAttachment"]>
 
 export type TicketAttachmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -641,9 +785,13 @@ export type TicketAttachmentSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   fileUrl?: boolean
   mimeType?: boolean
   uploadedById?: boolean
+  uploadedByVendorEmail?: boolean
+  vendorAssignmentId?: boolean
+  attachmentType?: boolean
+  isVendorVisible?: boolean
   createdAt?: boolean
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
-  uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  uploadedBy?: boolean | Prisma.TicketAttachment$uploadedByArgs<ExtArgs>
 }, ExtArgs["result"]["ticketAttachment"]>
 
 export type TicketAttachmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -653,9 +801,13 @@ export type TicketAttachmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   fileUrl?: boolean
   mimeType?: boolean
   uploadedById?: boolean
+  uploadedByVendorEmail?: boolean
+  vendorAssignmentId?: boolean
+  attachmentType?: boolean
+  isVendorVisible?: boolean
   createdAt?: boolean
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
-  uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  uploadedBy?: boolean | Prisma.TicketAttachment$uploadedByArgs<ExtArgs>
 }, ExtArgs["result"]["ticketAttachment"]>
 
 export type TicketAttachmentSelectScalar = {
@@ -665,28 +817,32 @@ export type TicketAttachmentSelectScalar = {
   fileUrl?: boolean
   mimeType?: boolean
   uploadedById?: boolean
+  uploadedByVendorEmail?: boolean
+  vendorAssignmentId?: boolean
+  attachmentType?: boolean
+  isVendorVisible?: boolean
   createdAt?: boolean
 }
 
-export type TicketAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketId" | "fileName" | "fileUrl" | "mimeType" | "uploadedById" | "createdAt", ExtArgs["result"]["ticketAttachment"]>
+export type TicketAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketId" | "fileName" | "fileUrl" | "mimeType" | "uploadedById" | "uploadedByVendorEmail" | "vendorAssignmentId" | "attachmentType" | "isVendorVisible" | "createdAt", ExtArgs["result"]["ticketAttachment"]>
 export type TicketAttachmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
-  uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  uploadedBy?: boolean | Prisma.TicketAttachment$uploadedByArgs<ExtArgs>
 }
 export type TicketAttachmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
-  uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  uploadedBy?: boolean | Prisma.TicketAttachment$uploadedByArgs<ExtArgs>
 }
 export type TicketAttachmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
-  uploadedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  uploadedBy?: boolean | Prisma.TicketAttachment$uploadedByArgs<ExtArgs>
 }
 
 export type $TicketAttachmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "TicketAttachment"
   objects: {
     ticket: Prisma.$TicketPayload<ExtArgs>
-    uploadedBy: Prisma.$UserPayload<ExtArgs>
+    uploadedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -694,7 +850,11 @@ export type $TicketAttachmentPayload<ExtArgs extends runtime.Types.Extensions.In
     fileName: string
     fileUrl: string
     mimeType: string | null
-    uploadedById: string
+    uploadedById: string | null
+    uploadedByVendorEmail: string | null
+    vendorAssignmentId: string | null
+    attachmentType: string | null
+    isVendorVisible: boolean
     createdAt: Date
   }, ExtArgs["result"]["ticketAttachment"]>
   composites: {}
@@ -1091,7 +1251,7 @@ readonly fields: TicketAttachmentFieldRefs;
 export interface Prisma__TicketAttachmentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   ticket<T extends Prisma.TicketDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TicketDefaultArgs<ExtArgs>>): Prisma.Prisma__TicketClient<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  uploadedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  uploadedBy<T extends Prisma.TicketAttachment$uploadedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TicketAttachment$uploadedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1127,6 +1287,10 @@ export interface TicketAttachmentFieldRefs {
   readonly fileUrl: Prisma.FieldRef<"TicketAttachment", 'String'>
   readonly mimeType: Prisma.FieldRef<"TicketAttachment", 'String'>
   readonly uploadedById: Prisma.FieldRef<"TicketAttachment", 'String'>
+  readonly uploadedByVendorEmail: Prisma.FieldRef<"TicketAttachment", 'String'>
+  readonly vendorAssignmentId: Prisma.FieldRef<"TicketAttachment", 'String'>
+  readonly attachmentType: Prisma.FieldRef<"TicketAttachment", 'String'>
+  readonly isVendorVisible: Prisma.FieldRef<"TicketAttachment", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"TicketAttachment", 'DateTime'>
 }
     
@@ -1526,6 +1690,25 @@ export type TicketAttachmentDeleteManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many TicketAttachments to delete.
    */
   limit?: number
+}
+
+/**
+ * TicketAttachment.uploadedBy
+ */
+export type TicketAttachment$uploadedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

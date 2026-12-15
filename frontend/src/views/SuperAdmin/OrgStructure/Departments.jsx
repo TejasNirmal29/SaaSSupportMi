@@ -264,7 +264,7 @@ export default function DepartmentsPage() {
     <ListPageLayout
       title="Departments"
       subtitle="Organization departments and reporting structure"
-      backPath={Constants.Paths.ADMIN_HOME}
+      backPath={Constants.Paths.ADMIN_SETTINGS}
       roleTag="Org Structure"
       isLoading={loading && rows.length === 0}
       isError={Boolean(error) && rows.length === 0}

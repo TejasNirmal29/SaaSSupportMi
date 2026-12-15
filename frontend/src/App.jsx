@@ -13,6 +13,7 @@ import { BranchProvider } from "@contexts/BranchContext";
 import { buildAntTheme } from "@config/theme";
 import "@styles/themes.css";
 import "./global.css";
+import FirstLoginPlanModal from "@components/FirstLoginPlanModal";
 
 const Navigation = React.lazy(() => import("@navigation"));
 
@@ -22,6 +23,7 @@ function ThemedApp() {
     <AppTheme theme={buildAntTheme(resolvedMode)}>
       <NotificationProvider>
         <SessionBootstrap>
+          <FirstLoginPlanModal />
           <BranchProvider>
             <AppLoading fallback={<Fallback />}>
               <Navigation />

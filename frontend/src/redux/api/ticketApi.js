@@ -7,6 +7,7 @@ export const ticketApi = baseApi.injectEndpoints({
     // POST /tickets  (ORG_ADMIN + EMPLOYEE)
     createTicket: builder.mutation({
       query: (body) => ({ url: "/tickets", method: "POST", body }),
+      transformResponse: (res) => res.data,
       invalidatesTags: ["Tickets"],
     }),
 
@@ -95,6 +96,10 @@ export const ticketApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         "Tickets",
         { type: "Tickets", id },
+        "Overview",
+        "TechReport",
+        "CustomerReport",
+        "MyReport",
       ],
     }),
 
@@ -109,6 +114,10 @@ export const ticketApi = baseApi.injectEndpoints({
       invalidatesTags: (result, error, { id }) => [
         "Tickets",
         { type: "Tickets", id },
+        "Overview",
+        "TechReport",
+        "CustomerReport",
+        "MyReport",
       ],
     }),
 

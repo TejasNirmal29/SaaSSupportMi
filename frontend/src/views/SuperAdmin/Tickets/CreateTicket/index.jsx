@@ -1,5 +1,5 @@
 // src/views/SuperAdmin/Tickets/CreateTicket.jsx
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Form, Input, Select, Button, Row, Col, Segmented, Alert } from "antd";
 import { useNavigate } from "react-router-dom";
 import {
@@ -16,14 +16,17 @@ import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import CustomerQuickCreateModal from "@components/CustomerQuickCreateModal";
 import TicketCategorySelect from "@components/TicketCategorySelect";
 import { useCreateTicketMutation } from "@redux/api/ticketApi";
+import { useGetTicketSettingsQuery } from "@redux/api/helpdeskApi";
+import { useGetVendorsQuery } from "@redux/api/vendorApi";
 import { useGetAgentOptionsQuery } from "@redux/api/agentApi";
 import Services from "@services";
 import {
-  TICKET_CHANNEL_OPTIONS,
   TICKET_SOURCE_OPTIONS,
   PRIORITY_FILTER_OPTIONS,
 } from "@constants/tickets";
 import Helpers from "@helpers/common";
+import { hasPermission, P } from "@helpers/permissions";
+import { useSelector } from "react-redux";
 import { useBranch } from "@contexts/BranchContext";
 
 const { TextArea } = Input;
@@ -95,8 +98,29 @@ export default function AdminCreateTicket() {
   const navigate = useNavigate();
   const notify = useNotifier();
   const [form] = Form.useForm();
+  const createRequestKeyRef = useRef(null);
 
   const channel = Form.useWatch("channel", form) ?? "INTERNAL";
+  const [ticketType, setTicketType] = useState("INTERNAL");
+  const user = useSelector((state) => state.auth?.user);
+  const { data: ticketSettings } = useGetTicketSettingsQuery();
+  const customerTicketsEnabled = ticketSettings?.ticketRules?.customerEnabled !== false;
+  const vendorTicketsEnabled = ticketSettings?.externalVendor?.enabled === true && hasPermission(user, P.TICKETS_ASSIGN_VENDOR);
+  const ticketTypeOptions = [
+    { label: "Internal Ticket", value: "INTERNAL" },
+    ...(customerTicketsEnabled ? [{ label: "Customer Ticket", value: "CUSTOMER" }] : []),
+    ...(vendorTicketsEnabled ? [{ label: "Vendor Ticket", value: "VENDOR" }] : []),
+  ];
+  const [selectedVendorId, setSelectedVendorId] = useState(null);
+  const { data: vendorsRes } = useGetVendorsQuery(
+    { isActive: "true" },
+    { skip: ticketType !== "VENDOR" },
+  );
+  const vendors = vendorsRes?.data || [];
+  const selectedVendor = vendors.find((v) => v.id === selectedVendorId);
+  const vendorEmails = selectedVendor
+    ? [selectedVendor.email, ...(selectedVendor.additionalEmails || [])]
+    : [];
   const selectedBranchId = Form.useWatch("branchId", form);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [departmentOptions, setDepartmentOptions] = useState([]);
@@ -148,6 +172,15 @@ export default function AdminCreateTicket() {
     form.setFieldValue("technicianIds", []);
   }, [form, selectedBranchId]);
 
+  useEffect(() => {
+    if ((ticketType === "CUSTOMER" && !customerTicketsEnabled) || (ticketType === "VENDOR" && !vendorTicketsEnabled)) {
+      setTicketType("INTERNAL");
+      form.setFieldsValue({ channel: "INTERNAL", source: "INTERNAL", customerId: undefined, vendorId: undefined, vendorRecipientEmails: undefined });
+      setSelectedCustomer(null);
+      setSelectedVendorId(null);
+    }
+  }, [customerTicketsEnabled, vendorTicketsEnabled, ticketType, form]);
+
   const techOptions = useMemo(
     () =>
       (techRes?.data ?? []).map((t) => ({ label: t.fullName, value: t.id })),
@@ -155,6 +188,17 @@ export default function AdminCreateTicket() {
   );
 
   // ── Handlers ─────────────────────────────────────────────────────────────────
+  const handleTicketTypeChange = (val) => {
+    setTicketType(val);
+    if (val === "CUSTOMER") {
+      form.setFieldValue("channel", "EXTERNAL");
+      handleChannelChange("EXTERNAL");
+    } else {
+      form.setFieldValue("channel", "INTERNAL");
+      handleChannelChange("INTERNAL");
+    }
+  };
+
   const handleChannelChange = (val) => {
     if (val === "INTERNAL") {
       form.setFieldValue("customerId", undefined);
@@ -168,7 +212,9 @@ export default function AdminCreateTicket() {
 
   const onFinish = async (values) => {
     try {
+      createRequestKeyRef.current ??= window.crypto.randomUUID();
       const created = await createTicket({
+        createRequestKey: createRequestKeyRef.current,
         channel: values.channel,
         subject: values.subject.trim(),
         description: values.description.trim(),
@@ -184,6 +230,13 @@ export default function AdminCreateTicket() {
         ...(values.technicianIds?.length
           ? { technicianIds: values.technicianIds }
           : {}),
+        ...(ticketType === "VENDOR" ? {
+          vendorAssignment: {
+            vendorId: values.vendorId,
+            recipientEmails: values.vendorRecipientEmails || [],
+            instructions: values.vendorInstructions || undefined,
+          },
+        } : {}),
         serviceLocation: values.serviceLocation || undefined,
         secondaryPhone: values.secondaryPhone || undefined,
       }).unwrap();
@@ -226,15 +279,65 @@ export default function AdminCreateTicket() {
               padding: 32,
             }}
           >
-            {/* 1 ── Channel ──────────────────────────────────────────────────── */}
+            {/* 1 ── Ticket Type ──────────────────────────────────────────────── */}
             <SectionLabel>Ticket Type</SectionLabel>
-            <Form.Item name="channel" rules={[{ required: true }]}>
+            <Form.Item name="channel" hidden>
+              <Input />
+            </Form.Item>
+            <div style={{ marginBottom: 16 }}>
               <Segmented
-                options={TICKET_CHANNEL_OPTIONS}
-                onChange={handleChannelChange}
+                value={ticketType}
+                options={ticketTypeOptions}
+                onChange={handleTicketTypeChange}
                 block
               />
-            </Form.Item>
+            </div>
+
+            {ticketType === "VENDOR" && (
+              <>
+                <Alert
+                  type="info"
+                  showIcon
+                  style={{ marginBottom: 16 }}
+                  message="Vendor ticket"
+                  description="Assign directly to an external vendor. If Branch Head approval is enabled, an approval request will be sent first."
+                />
+                <Row gutter={16}>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="vendorId" label="External Vendor" rules={[{ required: true, message: "Select a vendor" }]}>
+                      <Select
+                        showSearch
+                        optionFilterProp="label"
+                        filterOption={(input, option) =>
+                          String(option?.label ?? "").toLowerCase().includes(input.trim().toLowerCase())
+                        }
+                        placeholder="Select vendor"
+                        onChange={(val) => {
+                          setSelectedVendorId(val);
+                          const v = vendors.find((x) => x.id === val);
+                          if (v) form.setFieldValue("vendorRecipientEmails", [v.email]);
+                        }}
+                        options={vendors.map((v) => ({ value: v.id, label: `${v.name} (${v.code})` }))}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12}>
+                    <Form.Item name="vendorRecipientEmails" label="Authorized Vendor Recipients" rules={[{ required: true, message: "Select at least one recipient" }]}>
+                      <Select
+                        mode="multiple"
+                        showSearch
+                        optionFilterProp="label"
+                        placeholder="Select authorized emails"
+                        options={vendorEmails.map((e) => ({ value: e, label: e }))}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <Form.Item name="vendorInstructions" label="Vendor Instructions">
+                  <Input.TextArea rows={2} placeholder="Special instructions for the external vendor..." />
+                </Form.Item>
+              </>
+            )}
 
             {channel === "EXTERNAL" && (
               <Alert

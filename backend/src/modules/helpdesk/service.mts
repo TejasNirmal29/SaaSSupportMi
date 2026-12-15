@@ -1,10 +1,12 @@
 import { Prisma } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
-import { requireOrganizationId } from "@/lib/planLimits.mts";
+import { requireOrganizationId, hasFeature } from "@/lib/planLimits.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
 import {
   parseTicketOrgSettings,
+  parseExternalVendorSettings,
+  parseTicketRules,
   resolveTicketSettingsWithDefaults,
   type TicketOrgSettings,
 } from "@/lib/ticket-settings.mts";
@@ -136,6 +138,10 @@ class HelpdeskService {
         ? { ...(org.settings as Record<string, unknown>) }
         : {};
     const existing = parseTicketOrgSettings(org.settings);
+    const touchesSla = dto.slaHours !== undefined || dto.escalationTechHours !== undefined || dto.escalationAdminHours !== undefined;
+    if (touchesSla && !(await hasFeature(organizationId, "sla"))) {
+      throw new AppError("SLA settings require an SLA-enabled plan", 403);
+    }
     const nextTickets: TicketOrgSettings = {
       ...existing,
       ...(dto.escalationTechHours !== undefined && {
@@ -148,6 +154,18 @@ class HelpdeskService {
         slaHours: {
           ...existing.slaHours,
           ...dto.slaHours,
+        },
+      }),
+      ...(dto.externalVendor !== undefined && {
+        externalVendor: {
+          ...parseExternalVendorSettings({ tickets: existing }),
+          ...dto.externalVendor,
+        },
+      }),
+      ...(dto.ticketRules !== undefined && {
+        ticketRules: {
+          ...parseTicketRules({ tickets: existing }),
+          ...dto.ticketRules,
         },
       }),
     };

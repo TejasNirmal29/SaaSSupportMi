@@ -13,6 +13,8 @@ import helpdeskRouter from "@/modules/helpdesk/router.mts";
 import orgStructureRouter from "@/modules/orgStructure/router.mts";
 import orgPlanRouter from "@/modules/orgPlan/router.mts";
 import publicRouter from "@/modules/public/router.mts";
+import vendorsRouter from "@/modules/vendors/router.mts";
+import externalTicketsRouter from "@/modules/externalTickets/router.mts";
 import {
   productCategoryRouter,
   issueTypeRouter,
@@ -36,6 +38,8 @@ const routes: Record<string, Router> = {
   orgStructure: orgStructureRouter,
   orgPlan: orgPlanRouter,
   tickets: ticketRouter,
+  vendors: vendorsRouter,
+  "external-tickets": externalTicketsRouter,
   helpdesk: helpdeskRouter,
   agents: usersRouter,
   technicians: usersRouter, // legacy alias

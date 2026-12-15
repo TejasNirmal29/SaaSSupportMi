@@ -21,6 +21,10 @@ export const billingApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["OrgBilling"],
     }),
+    cancelBillingCheckout: builder.mutation({
+      query: () => ({ url: "/orgPlan/billing/checkout/cancel", method: "POST", body: {} }),
+      invalidatesTags: ["OrgBilling"],
+    }),
     verifyBillingCheckout: builder.mutation({
       query: (body) => ({
         url: "/orgPlan/billing/verify",
@@ -118,6 +122,7 @@ export const {
   useGetBillingPlansQuery,
   useGetEnterpriseOffersQuery,
   useStartBillingCheckoutMutation,
+  useCancelBillingCheckoutMutation,
   useVerifyBillingCheckoutMutation,
   useVerifyBillingPaymentMethodMutation,
   useCancelBillingMutation,

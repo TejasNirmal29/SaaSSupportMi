@@ -52,6 +52,8 @@ import {
   requireOrganizationId,
 } from "@/lib/planLimits.mts";
 import { orgTicketUploadRel } from "@/lib/uploadPaths.mts";
+import { prisma } from "@/lib/prisma.mts";
+import { parseTicketRules, type TicketAttachmentType } from "@/lib/ticket-settings.mts";
 
 declare global {
   namespace Express {
@@ -59,6 +61,7 @@ declare global {
       /** Bytes reserved against org storage quota for this request */
       storageBytesReserved?: number;
       storageOrgId?: string;
+      uploadedStoragePath?: string;
     }
   }
 }
@@ -364,7 +367,7 @@ const uploadTicketAttachment = multer({
   storage: multer.diskStorage({
     destination: (req, _file, cb) => {
       try {
-        const orgId = (req as AuthRequest).user?.organizationId;
+        const orgId = getUploadOrganizationId(req);
         cb(null, _ticketUploadDir(orgId, "attachments"));
       } catch (e) {
         cb(e as Error, UPLOAD_DIRS.ticketAttachment);
@@ -446,6 +449,38 @@ function _ticketUploadDir(
   return kind === "proofs"
     ? UPLOAD_DIRS.ticketProof
     : UPLOAD_DIRS.ticketAttachment;
+}
+
+function getUploadOrganizationId(req: Request): string | null {
+  const authenticated = (req as AuthRequest).user?.organizationId;
+  if (authenticated) return authenticated;
+  const vendorSession = (req as Request & { vendorSession?: any }).vendorSession;
+  return typeof vendorSession?.grant?.organizationId === "string"
+    ? vendorSession.grant.organizationId
+    : null;
+}
+
+async function getTicketAttachmentPolicy(req: Request) {
+  const session = (req as Request & { vendorSession?: any }).vendorSession;
+  const organizationId = getUploadOrganizationId(req);
+  if (!organizationId) throw new AppError("Organization context is required for ticket attachments", 403);
+  const ticketId = session?.grant?.ticketId ?? (typeof req.params.id === "string" ? req.params.id : "");
+  if (!ticketId) throw new AppError("Ticket context is required for attachments", 400);
+  const [organization, ticket] = await Promise.all([
+    prisma.organization.findUnique({ where: { id: organizationId }, select: { settings: true } }),
+    prisma.ticket.findFirst({ where: { id: ticketId, organizationId, deletedAt: null }, select: { channel: true, fulfillmentType: true } }),
+  ]);
+  if (!organization || !ticket) throw new AppError("Ticket not found", 404);
+  const rules = parseTicketRules(organization.settings);
+  const type: "customer" | "vendor" | "default" = session || ticket.fulfillmentType === "EXTERNAL_VENDOR"
+    ? "vendor"
+    : ticket.channel === "EXTERNAL" ? "customer" : "default";
+  return {
+    organizationId,
+    type,
+    allowedTypes: type === "vendor" ? rules.vendorAllowedTypes : type === "customer" ? rules.customerAllowedTypes : ["pdf", "jpg", "jpeg", "png", "webp"],
+    maxFileBytes: type === "vendor" ? Math.min(rules.vendorMaxFileBytes, 4_999_999) : type === "customer" ? rules.customerMaxFileBytes : 10_000_000,
+  };
 }
 
 async function _compressProof(
@@ -677,10 +712,20 @@ export function ticketAttachmentUploadMiddleware() {
         return next(new AppError("Attachment file is required", 400));
       }
 
-      const orgId = (req as AuthRequest).user?.organizationId;
+      let orgId = getUploadOrganizationId(req);
       const fileSize = req.file.size ?? 0;
 
       const pipeline = async () => {
+        const policy = await getTicketAttachmentPolicy(req);
+        orgId = policy.organizationId;
+        const fileType = path.extname(req.file!.originalname).toLowerCase().replace(/^\./, "");
+        if (!policy.allowedTypes.includes(fileType as TicketAttachmentType)) {
+          throw new AppError(`This organization does not allow .${fileType} ticket attachments`, 400);
+        }
+        if (fileSize > policy.maxFileBytes) {
+          const maxMb = (policy.maxFileBytes / 1_000_000).toLocaleString("en-US", { maximumFractionDigits: 6 });
+          throw new AppError(`File exceeds this organization's ${maxMb} MB ${policy.type} attachment limit`, 400);
+        }
         await _scanFileForVirus(req.file!.path);
         await _assertSafeAndValidDocument({
           filePath: req.file!.path,
@@ -706,6 +751,7 @@ export function ticketAttachmentUploadMiddleware() {
         }
 
         req.body.attachmentUrl = relative;
+        req.uploadedStoragePath = path.join(BASE_DIR, relative.replace(/\//g, path.sep));
         req.body.attachmentFileName = req.file!.originalname;
         req.body.attachmentMimeType = req.file!.mimetype;
 
@@ -729,6 +775,12 @@ export function ticketAttachmentUploadMiddleware() {
         .then(() => next())
         .catch((e: unknown) => {
           if (req.file?.path) _deleteFile(req.file.path);
+          if (req.uploadedStoragePath) _deleteFile(req.uploadedStoragePath);
+          const reserved = req.storageBytesReserved ?? 0;
+          if (reserved > 0 && req.storageOrgId) {
+            void decrementStorageUsed(req.storageOrgId, reserved).catch(() => undefined);
+            req.storageBytesReserved = 0;
+          }
           return next(
             e instanceof AppError
               ? e
@@ -873,6 +925,7 @@ export function cleanupUploadOnError(
   next: NextFunction,
 ): void {
   if (req.file?.path) _deleteFile(req.file.path);
+  if (req.uploadedStoragePath) _deleteFile(req.uploadedStoragePath);
   const files = req.files as Express.Multer.File[] | undefined;
   if (Array.isArray(files))
     files.forEach((f) => {
@@ -894,7 +947,7 @@ export function cleanupUploadOnError(
         _deleteFile(path.join(BASE_DIR, p.replace(/\//g, path.sep))),
       );
     }
-    if (typeof req.body?.attachmentUrl === "string") {
+    if (!req.uploadedStoragePath && typeof req.body?.attachmentUrl === "string") {
       _deleteFile(
         path.join(BASE_DIR, req.body.attachmentUrl.replace(/\//g, path.sep)),
       );

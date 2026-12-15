@@ -1,34 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { loginAsOrgUser } from "./helpers/auth.js";
 
 test.describe("Department, Branch Manager and Settings Consolidation E2E", () => {
   test.beforeEach(async ({ page }) => {
-    // Authenticate as ORG_ADMIN with appropriate permissions
-    await page.addInitScript(() => {
-      sessionStorage.setItem(
-        "persist:root",
-        JSON.stringify({
-          auth: JSON.stringify({
-            token: "valid-e2e-admin-token",
-            user: {
-              id: "usr_admin_123",
-              name: "Super Administrator",
-              role: "ORG_ADMIN",
-              isSystemAdmin: true,
-              permissions: [
-                "departments:read",
-                "departments:write",
-                "branches:read",
-                "branches:write",
-                "settings:read",
-                "settings:write",
-                "agents:read",
-              ],
-            },
-          }),
-          _persist: JSON.stringify({ version: -1, rehydrated: true }),
-        }),
-      );
-    });
+    await loginAsOrgUser(page);
   });
 
   test("1. Settings gear icon is removed from upper toolbar", async ({ page }) => {
@@ -59,26 +34,8 @@ test.describe("Department, Branch Manager and Settings Consolidation E2E", () =>
   });
 
   test("4. Standard employee cannot see Organization Settings card in Profile", async ({ page }) => {
-    // Override auth state with EMPLOYEE
-    await page.addInitScript(() => {
-      sessionStorage.setItem(
-        "persist:root",
-        JSON.stringify({
-          auth: JSON.stringify({
-            token: "valid-e2e-employee-token",
-            user: {
-              id: "usr_emp_456",
-              name: "Support Agent",
-              role: "EMPLOYEE",
-              isSystemAdmin: false,
-              permissions: ["tickets:read"],
-            },
-          }),
-          _persist: JSON.stringify({ version: -1, rehydrated: true }),
-        }),
-      );
-    });
-
+    await page.evaluate(() => sessionStorage.removeItem("persist:root"));
+    await loginAsOrgUser(page, { email: "pune.rep@igi-demo.local", rolePath: /\/agent/ });
     await page.goto("/agent/profile");
     await page.waitForLoadState("networkidle");
 

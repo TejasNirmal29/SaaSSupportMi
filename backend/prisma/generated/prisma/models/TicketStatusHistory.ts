@@ -451,10 +451,6 @@ export type NullableEnumTicketStatusFieldUpdateOperationsInput = {
   set?: $Enums.TicketStatus | null
 }
 
-export type EnumActorTypeFieldUpdateOperationsInput = {
-  set?: $Enums.ActorType
-}
-
 export type TicketStatusHistoryCreateWithoutTicketInput = {
   id?: string
   fromStatus?: $Enums.TicketStatus | null

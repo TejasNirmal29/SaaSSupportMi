@@ -278,7 +278,7 @@ export default function BranchesPage() {
     <ListPageLayout
       title="Branches"
       subtitle="Office locations, memberships, and ticket scope"
-      backPath={Constants.Paths.ADMIN_HOME}
+      backPath={Constants.Paths.ADMIN_SETTINGS}
       roleTag="Org Structure"
       isLoading={loading && rows.length === 0}
       isError={Boolean(error) && rows.length === 0}

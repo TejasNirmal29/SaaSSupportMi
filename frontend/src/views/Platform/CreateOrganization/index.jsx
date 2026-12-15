@@ -7,6 +7,7 @@ import {
   Col,
   Typography,
   Select,
+  DatePicker,
 } from "antd";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@layouts/index";
@@ -38,7 +39,7 @@ export default function CreateOrganization() {
 
   const plans = (plansRes?.data ?? []).filter((p) => p.isActive !== false);
   const planOptions = plans.map((p) => ({
-    label: `${p.name} (${p.code})`,
+    label: `${p.name} (${p.code})${p.monthlyPriceInr === 0 ? " · ₹0 / Custom" : ` · ₹${Number(p.monthlyPriceInr).toLocaleString("en-IN")}/mo`}`,
     value: p.code,
   }));
 
@@ -49,6 +50,12 @@ export default function CreateOrganization() {
         name: values.name.trim(),
         slug,
         planCode: values.planCode,
+        billingCountry: values.billingCountry?.trim().toUpperCase() || "IN",
+        billingState: values.billingState?.trim() || null,
+        gstin: values.gstin?.trim() || null,
+        subscriptionEndsOn: values.subscriptionEndsOn
+          ? values.subscriptionEndsOn.toISOString()
+          : null,
         adminName: values.adminName.trim(),
         adminEmail: values.adminEmail.toLowerCase().trim(),
         adminPhone: values.adminPhone.trim(),
@@ -138,6 +145,19 @@ export default function CreateOrganization() {
                     placeholder="Select plan"
                     options={planOptions}
                     loading={plansLoading}
+                  />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="subscriptionEndsOn"
+                  label="Subscription validity ends on (optional)"
+                  extra="Leave blank for ongoing / perpetual customized access."
+                >
+                  <DatePicker
+                    style={{ width: "100%" }}
+                    placeholder="Select expiration date"
+                    format="DD MMM YYYY"
                   />
                 </Form.Item>
               </Col>

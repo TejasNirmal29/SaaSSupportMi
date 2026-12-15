@@ -438,7 +438,7 @@ export default function PlatformPlans() {
         priceMappings: PRICE_CURRENCIES.flatMap((currency) => PRICE_INTERVALS.map((billingInterval) => ({
           currency,
           billingInterval,
-          amount: currency === "INR" && billingInterval === "monthly" ? inrMonthly || null : currency === "INR" && billingInterval === "yearly" ? inrYearly || null : planPrices?.[currency]?.[billingInterval] ? Number(planPrices[currency][billingInterval]) : null,
+          amount: currency === "INR" && billingInterval === "monthly" ? inrMonthly : currency === "INR" && billingInterval === "yearly" ? inrYearly : planPrices?.[currency]?.[billingInterval] != null ? Number(planPrices[currency][billingInterval]) : null,
           razorpayPlanId: razorpayPlanIds?.[currency]?.[billingInterval]?.trim() || null,
         }))),
         description: values.description?.trim() || null,

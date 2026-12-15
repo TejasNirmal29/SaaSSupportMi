@@ -323,7 +323,6 @@ import {
   Row,
   Select,
   Typography,
-  message,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -346,6 +345,7 @@ import {
 import { COUNTRY_OPTIONS } from "@helpers/countries";
 import { AuthFooter, AuthHeader } from "@components/AuthLoginLayout";
 import Helpers from "@helpers/common";
+import { message } from "@components/NotificationProvider";
 
 const { Text, Title } = Typography;
 

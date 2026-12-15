@@ -50,6 +50,7 @@ import PartialDoneModal from "@components/PartialDoneModal";
 import AssignUserModal from "@components/AssignUserModal";
 import TicketCommentsPanel from "@features/tickets/components/TicketCommentsPanel";
 import TicketAttachmentsPanel from "@features/tickets/components/TicketAttachmentsPanel";
+import TicketVendorPanel from "@features/tickets/TicketVendorPanel";
 import SlaBadge from "@features/tickets/components/SlaBadge";
 import TicketChannelTag from "@features/tickets/components/TicketChannelTag";
 import TicketPartyCard from "@features/tickets/components/TicketPartyCard";
@@ -150,6 +151,7 @@ export default function AdminTicketView() {
   const { canUpdate, canAssign, canClose, canDelete } = ticketActionPermissions(
     user,
   );
+  const isResolved = ticket.status === "CLOSED";
 
   const actionItems = [
     mapUrl && {
@@ -167,25 +169,25 @@ export default function AdminTicketView() {
       ),
       icon: <EnvironmentOutlined />,
     },
-    canUpdate && {
+    !isResolved && canUpdate && {
       key: "edit",
       label: "Edit",
       icon: <EditOutlined />,
       onClick: () => navigate(`/super-admin/tickets/${id}/edit`),
     },
-    canAssign && {
+    !isResolved && canAssign && {
       key: "assign",
       label: "Assign",
       icon: <UserAddOutlined />,
       onClick: () => setAssignModal(true),
     },
-    canUpdate && {
+    !isResolved && canUpdate && {
       key: "partial",
       label: "Partial",
       icon: <SyncOutlined />,
       onClick: () => setPartialModal(true),
     },
-    canClose && {
+    !isResolved && canClose && {
       key: "close",
       label: "Close",
       icon: <CheckCircleOutlined />,
@@ -200,7 +202,6 @@ export default function AdminTicketView() {
     },
   ].filter(Boolean);
 
-  const isResolved = ticket.status === "CLOSED";
   const creator = getCreatorInfo(ticket);
   const closedBy = getClosedBy(ticket, history);
   const priority = PRIORITY_CONFIG[ticket.priority] ?? PRIORITY_CONFIG.MEDIUM;
@@ -255,10 +256,9 @@ export default function AdminTicketView() {
         }
         backPath="/super-admin/tickets"
         extra={
-          !isResolved &&
-          (isMobile ? (
+          actionItems.length > 0 && (isMobile ? (
             <Dropdown menu={{ items: actionItems }} trigger={["click"]}>
-              <Button icon={<MoreOutlined />} style={{ borderRadius: 8 }}>
+              <Button aria-label="Ticket actions" icon={<MoreOutlined />} style={{ borderRadius: 8 }}>
                 Actions
               </Button>
             </Dropdown>
@@ -266,6 +266,7 @@ export default function AdminTicketView() {
             <Flex gap={8} wrap="wrap" justify="flex-end">
               {mapUrl && (
                 <Button
+                  size="middle"
                   icon={<EnvironmentOutlined />}
                   href={mapUrl}
                   target="_blank"
@@ -276,8 +277,9 @@ export default function AdminTicketView() {
                 </Button>
               )}
 
-              {canUpdate && (
+              {!isResolved && canUpdate && (
                 <Button
+                  size="middle"
                   icon={<EditOutlined />}
                   onClick={() => navigate(`/super-admin/tickets/${id}/edit`)}
                   style={{ borderRadius: 8 }}
@@ -286,8 +288,9 @@ export default function AdminTicketView() {
                 </Button>
               )}
 
-              {canAssign && (
+              {!isResolved && canAssign && (
                 <Button
+                  size="middle"
                   icon={<UserAddOutlined />}
                   onClick={() => setAssignModal(true)}
                   style={{ borderRadius: 8 }}
@@ -296,8 +299,9 @@ export default function AdminTicketView() {
                 </Button>
               )}
 
-              {canUpdate && (
+              {!isResolved && canUpdate && (
                 <Button
+                  size="middle"
                   icon={<SyncOutlined />}
                   onClick={() => setPartialModal(true)}
                   style={{ borderRadius: 8, borderColor: CYAN, color: CYAN }}
@@ -306,8 +310,9 @@ export default function AdminTicketView() {
                 </Button>
               )}
 
-              {canClose && (
+              {!isResolved && canClose && (
                 <Button
+                  size="middle"
                   danger
                   type="primary"
                   icon={<CheckCircleOutlined />}
@@ -320,6 +325,7 @@ export default function AdminTicketView() {
 
               {canDelete && (
                 <Button
+                  size="middle"
                   danger
                   icon={<DeleteOutlined />}
                   onClick={() => setDeleteModal(true)}
@@ -571,8 +577,9 @@ export default function AdminTicketView() {
                 )}
               </SCard>
 
+              <TicketVendorPanel ticket={ticket} onRefresh={refetch} />
               <TicketCommentsPanel ticketId={id} categoryId={ticket.categoryId} />
-              <TicketAttachmentsPanel ticketId={id} />
+              <TicketAttachmentsPanel ticketId={id} channel={ticket?.channel} fulfillmentType={ticket?.fulfillmentType} />
             </Space>
           </Col>
 

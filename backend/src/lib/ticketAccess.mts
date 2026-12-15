@@ -28,7 +28,7 @@ export type TicketAccessContext = {
 
 export function resolveTicketVisibility(actor: JWTPayload): TicketVisibility {
   if (isPlatformSuperAdmin(actor.role)) return "ORGANIZATION";
-  if (actor.ticketVisibility) return actor.ticketVisibility;
+  if (actor.ticketVisibility && actor.orgRoleSlug !== "supervisor") return actor.ticketVisibility;
   if (actor.isSystemAdmin || actor.orgRoleSlug === "org-owner") {
     return "ORGANIZATION";
   }

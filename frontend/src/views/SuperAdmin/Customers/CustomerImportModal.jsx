@@ -15,7 +15,6 @@ import {
   Tooltip,
   Typography,
   Upload,
-  message,
 } from "antd";
 import {
   DownloadOutlined,
@@ -23,6 +22,7 @@ import {
   UploadOutlined,
 } from "@ant-design/icons";
 import Services from "@services";
+import { message } from "@components/NotificationProvider";
 import {
   useImportCustomersMutation,
   usePreviewCustomerImportMutation,

@@ -10,6 +10,7 @@ import type {
   UpdateCannedResponseDtoType,
   IdParamDtoType,
 } from "./dto.mts";
+import { P } from "@/lib/permissions.mts";
 
 function getParsedParams<T>(req: Request): T {
   return ((req as AuthRequest).parsedParams ??
@@ -27,10 +28,19 @@ class HelpdeskController {
   };
 
   getTicketSettings = async (req: Request, res: Response): Promise<void> => {
-    const settings = await helpdeskService.getTicketSettings(
-      (req as AuthRequest).user,
-    );
-    HttpResponse.ok(res, settings, "Ticket settings fetched successfully");
+    const actor = (req as AuthRequest).user;
+    const settings = await helpdeskService.getTicketSettings(actor);
+    const canReadOrganizationSettings =
+      (actor.role === "ORG_ADMIN" &&
+        (actor.isSystemAdmin || actor.orgRoleSlug === "org-owner")) ||
+      actor.permissions?.includes(P.SETTINGS_READ);
+    const response = canReadOrganizationSettings
+      ? settings
+      : {
+          externalVendor: { enabled: settings.externalVendor.enabled },
+          ticketRules: settings.ticketRules,
+        };
+    HttpResponse.ok(res, response, "Ticket settings fetched successfully");
   };
 
   updateTicketSettings = async (req: Request, res: Response): Promise<void> => {

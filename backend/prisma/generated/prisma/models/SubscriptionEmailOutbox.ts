@@ -44,6 +44,7 @@ export type SubscriptionEmailOutboxMinAggregateOutputType = {
   availableAt: Date | null
   sentAt: Date | null
   lastError: string | null
+  claimedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +59,7 @@ export type SubscriptionEmailOutboxMaxAggregateOutputType = {
   availableAt: Date | null
   sentAt: Date | null
   lastError: string | null
+  claimedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -73,6 +75,7 @@ export type SubscriptionEmailOutboxCountAggregateOutputType = {
   availableAt: number
   sentAt: number
   lastError: number
+  claimedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -97,6 +100,7 @@ export type SubscriptionEmailOutboxMinAggregateInputType = {
   availableAt?: true
   sentAt?: true
   lastError?: true
+  claimedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -111,6 +115,7 @@ export type SubscriptionEmailOutboxMaxAggregateInputType = {
   availableAt?: true
   sentAt?: true
   lastError?: true
+  claimedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -126,6 +131,7 @@ export type SubscriptionEmailOutboxCountAggregateInputType = {
   availableAt?: true
   sentAt?: true
   lastError?: true
+  claimedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -228,6 +234,7 @@ export type SubscriptionEmailOutboxGroupByOutputType = {
   availableAt: Date
   sentAt: Date | null
   lastError: string | null
+  claimedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: SubscriptionEmailOutboxCountAggregateOutputType | null
@@ -266,6 +273,7 @@ export type SubscriptionEmailOutboxWhereInput = {
   availableAt?: Prisma.DateTimeFilter<"SubscriptionEmailOutbox"> | Date | string
   sentAt?: Prisma.DateTimeNullableFilter<"SubscriptionEmailOutbox"> | Date | string | null
   lastError?: Prisma.StringNullableFilter<"SubscriptionEmailOutbox"> | string | null
+  claimedAt?: Prisma.DateTimeNullableFilter<"SubscriptionEmailOutbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SubscriptionEmailOutbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SubscriptionEmailOutbox"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -282,6 +290,7 @@ export type SubscriptionEmailOutboxOrderByWithRelationInput = {
   availableAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
+  claimedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -301,6 +310,7 @@ export type SubscriptionEmailOutboxWhereUniqueInput = Prisma.AtLeast<{
   availableAt?: Prisma.DateTimeFilter<"SubscriptionEmailOutbox"> | Date | string
   sentAt?: Prisma.DateTimeNullableFilter<"SubscriptionEmailOutbox"> | Date | string | null
   lastError?: Prisma.StringNullableFilter<"SubscriptionEmailOutbox"> | string | null
+  claimedAt?: Prisma.DateTimeNullableFilter<"SubscriptionEmailOutbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SubscriptionEmailOutbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SubscriptionEmailOutbox"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -317,6 +327,7 @@ export type SubscriptionEmailOutboxOrderByWithAggregationInput = {
   availableAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
+  claimedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SubscriptionEmailOutboxCountOrderByAggregateInput
@@ -340,6 +351,7 @@ export type SubscriptionEmailOutboxScalarWhereWithAggregatesInput = {
   availableAt?: Prisma.DateTimeWithAggregatesFilter<"SubscriptionEmailOutbox"> | Date | string
   sentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SubscriptionEmailOutbox"> | Date | string | null
   lastError?: Prisma.StringNullableWithAggregatesFilter<"SubscriptionEmailOutbox"> | string | null
+  claimedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SubscriptionEmailOutbox"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SubscriptionEmailOutbox"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SubscriptionEmailOutbox"> | Date | string
 }
@@ -354,6 +366,7 @@ export type SubscriptionEmailOutboxCreateInput = {
   availableAt?: Date | string
   sentAt?: Date | string | null
   lastError?: string | null
+  claimedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSubscriptionEmailsInput
@@ -370,6 +383,7 @@ export type SubscriptionEmailOutboxUncheckedCreateInput = {
   availableAt?: Date | string
   sentAt?: Date | string | null
   lastError?: string | null
+  claimedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -384,6 +398,7 @@ export type SubscriptionEmailOutboxUpdateInput = {
   availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSubscriptionEmailsNestedInput
@@ -400,6 +415,7 @@ export type SubscriptionEmailOutboxUncheckedUpdateInput = {
   availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -415,6 +431,7 @@ export type SubscriptionEmailOutboxCreateManyInput = {
   availableAt?: Date | string
   sentAt?: Date | string | null
   lastError?: string | null
+  claimedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -429,6 +446,7 @@ export type SubscriptionEmailOutboxUpdateManyMutationInput = {
   availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -444,6 +462,7 @@ export type SubscriptionEmailOutboxUncheckedUpdateManyInput = {
   availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -469,6 +488,7 @@ export type SubscriptionEmailOutboxCountOrderByAggregateInput = {
   availableAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
+  claimedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -487,6 +507,7 @@ export type SubscriptionEmailOutboxMaxOrderByAggregateInput = {
   availableAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
+  claimedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -501,6 +522,7 @@ export type SubscriptionEmailOutboxMinOrderByAggregateInput = {
   availableAt?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
+  claimedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -561,6 +583,7 @@ export type SubscriptionEmailOutboxCreateWithoutOrganizationInput = {
   availableAt?: Date | string
   sentAt?: Date | string | null
   lastError?: string | null
+  claimedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -575,6 +598,7 @@ export type SubscriptionEmailOutboxUncheckedCreateWithoutOrganizationInput = {
   availableAt?: Date | string
   sentAt?: Date | string | null
   lastError?: string | null
+  claimedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -619,6 +643,7 @@ export type SubscriptionEmailOutboxScalarWhereInput = {
   availableAt?: Prisma.DateTimeFilter<"SubscriptionEmailOutbox"> | Date | string
   sentAt?: Prisma.DateTimeNullableFilter<"SubscriptionEmailOutbox"> | Date | string | null
   lastError?: Prisma.StringNullableFilter<"SubscriptionEmailOutbox"> | string | null
+  claimedAt?: Prisma.DateTimeNullableFilter<"SubscriptionEmailOutbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SubscriptionEmailOutbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SubscriptionEmailOutbox"> | Date | string
 }
@@ -633,6 +658,7 @@ export type SubscriptionEmailOutboxCreateManyOrganizationInput = {
   availableAt?: Date | string
   sentAt?: Date | string | null
   lastError?: string | null
+  claimedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -647,6 +673,7 @@ export type SubscriptionEmailOutboxUpdateWithoutOrganizationInput = {
   availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -661,6 +688,7 @@ export type SubscriptionEmailOutboxUncheckedUpdateWithoutOrganizationInput = {
   availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -675,6 +703,7 @@ export type SubscriptionEmailOutboxUncheckedUpdateManyWithoutOrganizationInput =
   availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -692,6 +721,7 @@ export type SubscriptionEmailOutboxSelect<ExtArgs extends runtime.Types.Extensio
   availableAt?: boolean
   sentAt?: boolean
   lastError?: boolean
+  claimedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -708,6 +738,7 @@ export type SubscriptionEmailOutboxSelectCreateManyAndReturn<ExtArgs extends run
   availableAt?: boolean
   sentAt?: boolean
   lastError?: boolean
+  claimedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -724,6 +755,7 @@ export type SubscriptionEmailOutboxSelectUpdateManyAndReturn<ExtArgs extends run
   availableAt?: boolean
   sentAt?: boolean
   lastError?: boolean
+  claimedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -740,11 +772,12 @@ export type SubscriptionEmailOutboxSelectScalar = {
   availableAt?: boolean
   sentAt?: boolean
   lastError?: boolean
+  claimedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SubscriptionEmailOutboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dedupeKey" | "organizationId" | "emailType" | "payload" | "status" | "attempts" | "availableAt" | "sentAt" | "lastError" | "createdAt" | "updatedAt", ExtArgs["result"]["subscriptionEmailOutbox"]>
+export type SubscriptionEmailOutboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dedupeKey" | "organizationId" | "emailType" | "payload" | "status" | "attempts" | "availableAt" | "sentAt" | "lastError" | "claimedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["subscriptionEmailOutbox"]>
 export type SubscriptionEmailOutboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
@@ -771,6 +804,7 @@ export type $SubscriptionEmailOutboxPayload<ExtArgs extends runtime.Types.Extens
     availableAt: Date
     sentAt: Date | null
     lastError: string | null
+    claimedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["subscriptionEmailOutbox"]>
@@ -1207,6 +1241,7 @@ export interface SubscriptionEmailOutboxFieldRefs {
   readonly availableAt: Prisma.FieldRef<"SubscriptionEmailOutbox", 'DateTime'>
   readonly sentAt: Prisma.FieldRef<"SubscriptionEmailOutbox", 'DateTime'>
   readonly lastError: Prisma.FieldRef<"SubscriptionEmailOutbox", 'String'>
+  readonly claimedAt: Prisma.FieldRef<"SubscriptionEmailOutbox", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"SubscriptionEmailOutbox", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SubscriptionEmailOutbox", 'DateTime'>
 }

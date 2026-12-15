@@ -150,7 +150,7 @@ export function HomePageShell({
       )}
       <div className="home-dashboard-content">
         <Input
-          className="home-search-input"
+          className="home-search-input w-[100%]"
           allowClear
           size="large"
           prefix={<SearchOutlined />}

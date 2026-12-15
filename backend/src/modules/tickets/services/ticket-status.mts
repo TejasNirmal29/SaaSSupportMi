@@ -71,6 +71,20 @@ export async function updateStatus(
       },
     });
 
+    const now = new Date();
+    await tx.ticketVendorAssignment.updateMany({
+      where: { ticketId: id, isActive: true },
+      data: { isActive: false, revokedAt: now, revokedByUserId: actor.id, revokeReason: "Ticket closed" },
+    });
+    await tx.vendorAccessGrant.updateMany({
+      where: { ticketId: id, revokedAt: null },
+      data: { revokedAt: now, revokeReason: "Ticket closed" },
+    });
+    await tx.vendorAccessSession.updateMany({
+      where: { grant: { ticketId: id }, revokedAt: null },
+      data: { revokedAt: now },
+    });
+
     return result;
   });
 
@@ -144,6 +158,20 @@ export async function closeTicket(
         actorType: resolveActorType(actor),
         note: dto.note ?? "Ticket closed",
       },
+    });
+
+    const now = new Date();
+    await tx.ticketVendorAssignment.updateMany({
+      where: { ticketId: id, isActive: true },
+      data: { isActive: false, revokedAt: now, revokedByUserId: actor.id, revokeReason: "Ticket closed" },
+    });
+    await tx.vendorAccessGrant.updateMany({
+      where: { ticketId: id, revokedAt: null },
+      data: { revokedAt: now, revokeReason: "Ticket closed" },
+    });
+    await tx.vendorAccessSession.updateMany({
+      where: { grant: { ticketId: id }, revokedAt: null },
+      data: { revokedAt: now },
     });
 
     return result;

@@ -23,6 +23,9 @@ import { getDefaultOrgRoleId } from "@/lib/orgRoleSeed.mts";
 import { assertOrgOwnership } from "@/lib/orgGuard.mts";
 import crypto from "crypto";
 import employeeImportService from "./import-service.mts";
+import JWTService from "@/lib/jwt.mts";
+import MailService from "@/utils/mailer.mts";
+import { appPublicUrl } from "@/lib/appBranding.mts";
 
 type BranchAccessInput = {
   branchId?: string | null;
@@ -208,6 +211,7 @@ class UserService {
           city: dto.city,
           address: dto.address,
           passwordHash,
+          mustSetPassword: role.portalAccess,
           joinDate: dto.joinDate,
           dob: dto.dob,
           organizationId,
@@ -252,6 +256,33 @@ class UserService {
       },
       ipAddress: ip,
     }).catch(console.error);
+
+    if (role.portalAccess) {
+      void (async () => {
+        try {
+          const current = await prisma.user.findUnique({
+            where: { id: created.id },
+            select: { id: true, email: true, name: true, tokenVersion: true },
+          });
+          if (!current) return;
+          const token = JWTService.signPasswordResetToken({
+            userId: current.id,
+            email: current.email,
+            actorType: "USER",
+            tokenVersion: current.tokenVersion,
+          });
+          await MailService.sendUserInvitation(
+            current.email,
+            current.name,
+            appPublicUrl(
+              `/reset-password?flow=invite&token=${encodeURIComponent(token)}`,
+            ),
+          );
+        } catch (error) {
+          console.error(`[mail] user invitation failed for ${created.email}:`, error);
+        }
+      })();
+    }
 
     return userRepository.findById(created.id);
   }

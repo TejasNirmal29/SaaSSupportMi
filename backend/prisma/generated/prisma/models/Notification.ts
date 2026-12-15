@@ -245,6 +245,7 @@ export type NotificationOrderByWithRelationInput = {
 
 export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  type_entityType_entityId_recipientId?: Prisma.NotificationTypeEntityTypeEntityIdRecipientIdCompoundUniqueInput
   AND?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
   OR?: Prisma.NotificationWhereInput[]
   NOT?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
@@ -260,7 +261,7 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   recipient?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   ticketEscalation?: Prisma.XOR<Prisma.TicketEscalationNullableScalarRelationFilter, Prisma.TicketEscalationWhereInput> | null
-}, "id">
+}, "id" | "type_entityType_entityId_recipientId">
 
 export type NotificationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -400,6 +401,13 @@ export type NotificationOrderByRelationAggregateInput = {
 export type NotificationScalarRelationFilter = {
   is?: Prisma.NotificationWhereInput
   isNot?: Prisma.NotificationWhereInput
+}
+
+export type NotificationTypeEntityTypeEntityIdRecipientIdCompoundUniqueInput = {
+  type: $Enums.NotificationType
+  entityType: string
+  entityId: string
+  recipientId: string
 }
 
 export type NotificationCountOrderByAggregateInput = {

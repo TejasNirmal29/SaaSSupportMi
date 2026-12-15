@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { loginAsOrgUser } from "./helpers/auth.js";
 
 const viewports = [
   { name: "360px", width: 360, height: 740 },
@@ -12,32 +13,6 @@ test.describe("Responsive viewport tests for Departments and Settings", () => {
   for (const vp of viewports) {
     test(`renders cleanly at ${vp.name} (${vp.width}x${vp.height})`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.addInitScript(() => {
-        sessionStorage.setItem(
-          "persist:root",
-          JSON.stringify({
-            auth: JSON.stringify({
-              token: "valid-e2e-admin-token",
-              user: {
-                id: "usr_admin_123",
-                name: "Super Administrator",
-                role: "ORG_ADMIN",
-                isSystemAdmin: true,
-                permissions: [
-                  "departments:read",
-                  "departments:write",
-                  "branches:read",
-                  "branches:write",
-                  "settings:read",
-                  "settings:write",
-                  "agents:read",
-                ],
-              },
-            }),
-            _persist: JSON.stringify({ version: -1, rehydrated: true }),
-          }),
-        );
-      });
 
       await page.route("**/orgStructure/departments*", async (route) => {
         await route.fulfill({
@@ -61,6 +36,7 @@ test.describe("Responsive viewport tests for Departments and Settings", () => {
         });
       });
 
+      await loginAsOrgUser(page);
       // Check profile page at viewport
       await page.goto("/super-admin/profile");
       await page.waitForLoadState("networkidle");

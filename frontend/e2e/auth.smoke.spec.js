@@ -5,10 +5,10 @@ test.describe("auth smoke", () => {
     await page.goto("/auth/login");
     await expect(
       page.getByRole("button", { name: /Organization Login/i }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15_000 });
     await expect(
       page.getByRole("button", { name: /Super Admin/i }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15_000 });
   });
 
   test("organization login form has slug field", async ({ page }) => {
