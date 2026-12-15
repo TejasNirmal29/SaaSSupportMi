@@ -5,10 +5,11 @@ import { randomUUID } from "node:crypto";
 import { getIntegrationTestDatabaseUrl } from "@/lib/integrationTestDatabase.mts";
 import { prisma } from "@/lib/prisma.mts";
 import type { JWTPayload } from "@/lib/jwt.mts";
-import { P } from "@/lib/permissions.mts";
+import { P, DEFAULT_ORG_ROLE_TEMPLATES } from "@/lib/permissions.mts";
+import { buildTicketAccessWhere, ticketMatchesVisibility } from "@/lib/ticketAccess.mts";
 import { notifyTicketEvent } from "./service.mts";
 import { assignTechnician, removeTechnician } from "@/modules/tickets/services/ticket-assignment.mts";
-import { createComment } from "@/modules/tickets/services/ticket-comments.mts";
+import { createComment, listComments } from "@/modules/tickets/services/ticket-comments.mts";
 import { updateStatus, closeTicket } from "@/modules/tickets/services/ticket-status.mts";
 import { submitEnterpriseQuote } from "@/modules/public/signup.mts";
 import { queueSubscriptionExpiryReminders } from "@/utils/subscriptionEmail.scheduler.mts";
@@ -215,5 +216,143 @@ describe("notification delivery and access", () => {
     await queueSubscriptionExpiryReminders(); await queueSubscriptionExpiryReminders();
     expect(await prisma.notification.count({ where: { organizationId: org, type: "SUBSCRIPTION_EXPIRING" } })).toBe(1);
     expect(await prisma.subscriptionEmailOutbox.count({ where: { organizationId: org } })).toBe(1);
+  });
+  it("routes notifications to a named requester and protects internal notes after permission changes", async () => {
+    const requester = { ...second, ticketVisibility: "OWN" as const,
+      permissions: [P.TICKETS_READ, P.TICKETS_COMMENT] };
+    auth.actors.set(requester.id, requester);
+    const separate = await prisma.ticket.create({ data: { organizationId: org, branchId: branch,
+      ticketNo: "TEST-REQUESTER", subject: "Requested on behalf", description: "Test",
+      createdByUserId: admin.id, requestedByUserId: requester.id, assigneeId: agent.id } });
+    await prisma.$transaction((tx) => notifyTicketEvent(tx, { ticketId: separate.id, organizationId: org,
+      event: "created", eventId: separate.id, actorId: admin.id }));
+    const visible = (await request(requester, "?filter=all&limit=50")).json.data.data;
+    expect(visible.some((n: any) => n.entityId === separate.id)).toBe(true);
+    await createComment(separate.id, { body: "Confidential note", isInternal: true }, admin);
+    expect((await listComments(separate.id, requester)).some((c) => c.isInternal)).toBe(false);
+    await expect(createComment(separate.id, { body: "Forbidden", isInternal: true }, requester)).rejects.toThrow();
+    expect(await prisma.notification.count({ where: { recipientId: requester.id, type: "TICKET_INTERNAL_COMMENT" } })).toBe(0);
+    expect((await listComments(separate.id, admin)).some((c) => c.isInternal)).toBe(true);
+    const note = await prisma.notification.findFirst({ where: { recipientId: agent.id,
+      entityId: separate.id, type: "TICKET_INTERNAL_COMMENT" } });
+    // The fixture agent lacks update permission, so it must not receive internal notes.
+    expect(note).toBeNull();
+    await prisma.notification.create({ data: { recipientId: requester.id, organizationId: org,
+      type: "TICKET_INTERNAL_COMMENT", title: "Private", body: "Private", entityType: "Ticket", entityId: separate.id } });
+    expect((await request(requester, "?filter=all&limit=50")).json.data.data.some((n: any) => n.title === "Private")).toBe(false);
+  });
+  it("keeps SQL and in-memory visibility consistent across all scopes and branch boundaries", async () => {
+    const item = await prisma.ticket.findUniqueOrThrow({ where: { id: ticket },
+      include: { ticketAssignments: { select: { assigneeId: true } } } });
+    for (const visibility of ["OWN", "ASSIGNED", "DEPARTMENT", "BRANCH", "ORGANIZATION"] as const) {
+      for (const person of [admin, agent, second, head]) {
+        const actor = { ...person, isSystemAdmin: false, orgRoleSlug: null, ticketVisibility: visibility };
+        for (const branchIds of [[branch], [secondBranch], []]) {
+          const extras = { departmentId: null, branchIds };
+          const match = ticketMatchesVisibility(item, actor, extras);
+          const count = await prisma.ticket.count({ where: { ...buildTicketAccessWhere(actor, extras), id: ticket } });
+          expect(count > 0, `${visibility} ${person.name} ${branchIds}`).toBe(match);
+        }
+      }
+    }
+    expect(DEFAULT_ORG_ROLE_TEMPLATES.map((r) => r.slug)).toEqual(expect.arrayContaining(
+      ["org-owner", "administrator", "supervisor", "agent", "requester"]));
+  });
+  it("uses distinct vendor event types and deduplicates retries", async () => {
+    const before = await prisma.notification.count({ where: { organizationId: org, type: "VENDOR_STATUS_UPDATED" } });
+    for (let i = 0; i < 2; i++) await prisma.$transaction((tx) => notifyTicketEvent(tx, {
+      ticketId: ticket, organizationId: org, event: "vendorStatus", eventId: "repeat-vendor-status", status: "In progress" }));
+    const rows = await prisma.notification.findMany({ where: { organizationId: org, type: "VENDOR_STATUS_UPDATED" } });
+    expect(rows.length).toBeGreaterThan(before);
+    expect(new Set(rows.map((r) => r.eventKey)).size).toBe(rows.length);
+  });
+  it("delivers the recipient matrix for built-in roles and a branch head", async () => {
+    const matrixBranch = await prisma.branch.create({ data: { organizationId: org, name: "Matrix" } });
+    const accounts: Record<string, string> = {};
+    for (const template of DEFAULT_ORG_ROLE_TEMPLATES) {
+      const role = await prisma.orgRole.create({ data: { organizationId: org, ...template } });
+      const user = await prisma.user.create({ data: { organizationId: org, branchId: matrixBranch.id,
+        orgRoleId: role.id, role: template.baseRole, name: template.name,
+        email: `matrix-${template.slug}-${suffix}@example.test`, phone: randomUUID(), passwordHash: "unused" } });
+      accounts[template.slug] = user.id;
+    }
+    const headRole = await prisma.orgRole.create({ data: { organizationId: org, name: "Matrix head", slug: "matrix-head",
+      baseRole: "EMPLOYEE", ticketVisibility: "BRANCH", permissions: [P.TICKETS_READ, P.TICKETS_APPROVE_VENDOR] } });
+    const matrixHead = await prisma.user.create({ data: { organizationId: org, branchId: matrixBranch.id,
+      orgRoleId: headRole.id, role: "EMPLOYEE", name: "Matrix head", email: `matrix-head-${suffix}@example.test`,
+      phone: randomUUID(), passwordHash: "unused" } });
+    accounts.head = matrixHead.id;
+    const disabledRole = await prisma.orgRole.create({ data: { organizationId: org, name: "No portal", slug: "matrix-disabled",
+      baseRole: "EMPLOYEE", portalAccess: false, ticketVisibility: "ORGANIZATION", permissions: [P.TICKETS_READ, P.TICKETS_ASSIGN] } });
+    const disabled = await prisma.user.create({ data: { organizationId: org, branchId: matrixBranch.id,
+      orgRoleId: disabledRole.id, role: "EMPLOYEE", name: "Disabled", email: `matrix-disabled-${suffix}@example.test`,
+      phone: randomUUID(), passwordHash: "unused" } });
+    accounts.disabled = disabled.id;
+    await prisma.branch.update({ where: { id: matrixBranch.id }, data: { managerId: matrixHead.id } });
+    const matrixTicket = await prisma.ticket.create({ data: { organizationId: org, branchId: matrixBranch.id,
+      ticketNo: "TEST-MATRIX", subject: "Matrix", description: "Test", createdByUserId: accounts.administrator,
+      requestedByUserId: accounts.requester, assigneeId: accounts.agent } });
+    const admins = ["org-owner", "administrator"];
+    const participants = [...admins, "agent", "requester"];
+    const cases: Array<[Parameters<typeof notifyTicketEvent>[1]["event"], string[]]> = [
+      ["created", [...participants, "supervisor"]], ["assigned", ["agent"]], ["unassigned", ["agent"]],
+      ["status", participants], ["closed", [...participants, "head"]], ["reopened", [...participants, "head"]],
+      ["comment", ["administrator", "agent", "requester"]], ["internalComment", [...admins, "supervisor", "agent"]],
+      ["reminder", ["agent"]], ["escalation", [...admins, "supervisor", "head"]], ["vendorApproval", ["head"]],
+      ["vendorAssigned", ["administrator", "agent", "requester", "head"]], ["vendorDecision", participants],
+      ["vendorStatus", ["administrator", "agent", "requester", "head"]],
+      ["vendorCompletion", ["administrator", "requester", "head"]], ["vendorReview", ["administrator", "agent", "requester"]],
+    ];
+    for (const [event, expected] of cases) {
+      await prisma.$transaction((tx) => notifyTicketEvent(tx, { ticketId: matrixTicket.id, organizationId: org,
+        event, eventId: `matrix-${event}`, userIds: [accounts.agent] }));
+      const rows = await prisma.notification.findMany({ where: { organizationId: org,
+        recipientId: { in: Object.values(accounts) }, eventKey: { startsWith: `${event}:matrix-${event}:` } },
+        select: { recipientId: true } });
+      expect(rows.map((r) => r.recipientId).sort(), event).toEqual(expected.map((key) => accounts[key]).sort());
+    }
+  });
+  it("rechecks multi-branch membership and permissions for historical notifications", async () => {
+    const role = await prisma.orgRole.create({ data: { organizationId: org, name: "Multi-branch", slug: "multi-branch",
+      baseRole: "EMPLOYEE", ticketVisibility: "BRANCH", permissions: [P.TICKETS_READ] } });
+    const user = await prisma.user.create({ data: { organizationId: org, branchId: branch, orgRoleId: role.id,
+      role: "EMPLOYEE", name: "Multi-branch", email: `multi-${suffix}@example.test`, phone: randomUUID(), passwordHash: "unused" } });
+    const actor = { ...agent, id: user.id, name: user.name, orgRoleId: role.id, orgRoleSlug: role.slug,
+      ticketVisibility: "BRANCH" as const, permissions: [P.TICKETS_READ] };
+    auth.actors.set(user.id, actor);
+    const membership = await prisma.branchMembership.create({ data: { userId: user.id, branchId: secondBranch } });
+    const item = await prisma.ticket.create({ data: { organizationId: org, branchId: secondBranch,
+      ticketNo: "TEST-MULTI", subject: "Second branch", description: "Test", assigneeId: user.id } });
+    await prisma.$transaction((tx) => notifyTicketEvent(tx, { ticketId: item.id, organizationId: org,
+      event: "assigned", eventId: "multi-assign", userIds: [user.id] }));
+    const visible = async () => (await request(actor, "?filter=all&limit=50")).json.data.data;
+    expect((await visible()).some((n: any) => n.entityId === item.id)).toBe(true);
+    await prisma.branchMembership.delete({ where: { id: membership.id } });
+    expect((await visible()).some((n: any) => n.entityId === item.id)).toBe(false);
+    await prisma.branchMembership.create({ data: { userId: user.id, branchId: secondBranch } });
+    auth.actors.set(user.id, { ...actor, permissions: [] });
+    expect((await visible()).some((n: any) => n.entityId === item.id)).toBe(false);
+  });
+  it("limits department notifications to the current department", async () => {
+    const departments = await Promise.all(["Service", "Finance"].map((name) =>
+      prisma.department.create({ data: { organizationId: org, name } })));
+    const role = await prisma.orgRole.create({ data: { organizationId: org, name: "Department role", slug: "matrix-department",
+      baseRole: "EMPLOYEE", ticketVisibility: "DEPARTMENT", permissions: [P.TICKETS_READ, P.TICKETS_ASSIGN] } });
+    const user = await prisma.user.create({ data: { organizationId: org, departmentId: departments[0].id,
+      orgRoleId: role.id, role: "EMPLOYEE", name: "Department user", email: `dept-${suffix}@example.test`, phone: randomUUID(), passwordHash: "unused" } });
+    const actor = { ...agent, id: user.id, name: user.name, orgRoleId: role.id, orgRoleSlug: role.slug,
+      ticketVisibility: "DEPARTMENT" as const, permissions: [P.TICKETS_READ, P.TICKETS_ASSIGN] };
+    auth.actors.set(user.id, actor);
+    const items = await Promise.all(departments.map((department, i) => prisma.ticket.create({ data: {
+      organizationId: org, branchId: branch, departmentId: department.id, ticketNo: `TEST-DEPT-${i}`,
+      subject: department.name, description: "Test", createdByUserId: admin.id,
+    } })));
+    for (const item of items) await prisma.$transaction((tx) => notifyTicketEvent(tx, {
+      ticketId: item.id, organizationId: org, event: "created", eventId: item.id, actorId: admin.id }));
+    const visible = (await request(actor, "?filter=all&limit=50")).json.data.data;
+    expect(visible.some((n: any) => n.entityId === items[0].id)).toBe(true);
+    expect(visible.some((n: any) => n.entityId === items[1].id)).toBe(false);
+    await prisma.user.update({ where: { id: user.id }, data: { departmentId: departments[1].id } });
+    expect((await request(actor, "?filter=all&limit=50")).json.data.data.some((n: any) => n.entityId === items[0].id)).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { resolveOrgPlanContext } from "@/lib/orgContext.mts";
 import { matchingStep } from "./totp.mts";
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
@@ -58,51 +59,169 @@ export async function finishPasswordLogin<T extends { token: string }>(result: T
   await prisma.authSession.update({ where: { id: session.id }, data: { expiresAt: new Date(exp * 1000) } });
   return { ...result, token };
 }
-async function consumeCode(userId: string, code: string, pending = false, errorStatus = 401) {
-  const u = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { mfaSecret: true, mfaPending: true, mfaLastStep: true } });
+type MfaUser = {
+  id: string; passwordHash: string; email: string; name: string; organizationId: string | null; role: JWTPayload["role"];
+  isActive: boolean; tokenVersion: number; mfaSecret: string | null; mfaPending: string | null;
+  mfaLastStep: number | null; mfaPendingExpiresAt: Date | null; mfaPendingSessionId: string | null;
+  mfaAttempts: number; mfaLockedUntil: Date | null;
+};
+
+const mfaSelect = {
+  id: true, passwordHash: true, email: true, name: true, organizationId: true, role: true,
+  isActive: true, tokenVersion: true, mfaSecret: true, mfaPending: true,
+  mfaLastStep: true, mfaPendingExpiresAt: true, mfaPendingSessionId: true,
+  mfaAttempts: true, mfaLockedUntil: true,
+} as const;
+
+const readMfaUser = (id: string) => prisma.user.findUniqueOrThrow({ where: { id }, select: mfaSelect });
+const snapshotWhere = (u: MfaUser) => ({
+  id: u.id, isActive: true, passwordHash: u.passwordHash, tokenVersion: u.tokenVersion,
+  role: u.role, organizationId: u.organizationId,
+  mfaSecret: u.mfaSecret, mfaPending: u.mfaPending, mfaLastStep: u.mfaLastStep,
+  mfaPendingExpiresAt: u.mfaPendingExpiresAt, mfaPendingSessionId: u.mfaPendingSessionId,
+  mfaAttempts: u.mfaAttempts, mfaLockedUntil: u.mfaLockedUntil,
+});
+function checkLock(u: MfaUser) {
+  if (u.mfaLockedUntil && u.mfaLockedUntil.getTime() > Date.now())
+    throw new AppError("Too many verification attempts. Try again later.", 429);
+}
+async function recordFailure(u: MfaUser, message: string, status: number): Promise<never> {
+  const attempts = (u.mfaLockedUntil ? 0 : u.mfaAttempts) + 1;
+  const updated = await prisma.user.updateMany({
+    where: snapshotWhere(u),
+    data: { mfaAttempts: attempts, mfaLockedUntil: attempts >= 5 ? new Date(Date.now() + 300000) : null },
+  });
+  if (!updated.count) throw new AppError("Security settings changed. Please try again.", 409);
+  if (attempts >= 5) throw new AppError("Too many verification attempts. Try again later.", 429);
+  throw new AppError(message, status);
+}
+async function verifiedStep(u: MfaUser, code: string, pending: boolean, status: number) {
+  checkLock(u);
   const secret = pending ? u.mfaPending : u.mfaSecret;
   const step = secret ? matchingStep(decrypt(secret), code) : null;
-  if (step === null || (u.mfaLastStep !== null && step <= u.mfaLastStep)) throw new AppError("Invalid or already used authentication code", errorStatus);
-  const updated = await prisma.user.updateMany({ where: { id: userId, mfaLastStep: u.mfaLastStep, ...(pending ? { mfaPending: secret } : { mfaSecret: secret }) }, data: { mfaLastStep: step } });
-  if (!updated.count) throw new AppError("Authentication code already used", errorStatus);
-  return secret!;
+  if (step === null || (!pending && u.mfaLastStep !== null && step <= u.mfaLastStep))
+    return recordFailure(u, "Invalid or already used authentication code", status);
+  return step;
 }
+async function consumeCode(userId: string, code: string, pending = false, errorStatus = 401) {
+  const u = await readMfaUser(userId);
+  const step = await verifiedStep(u, code, pending, errorStatus);
+  const updated = await prisma.user.updateMany({
+    where: snapshotWhere(u), data: { mfaLastStep: step, mfaAttempts: 0, mfaLockedUntil: null },
+  });
+  if (!updated.count) throw new AppError("Authentication code already used", errorStatus);
+  return pending ? u.mfaPending! : u.mfaSecret!;
+}
+
 export async function verifyLoginChallenge(challenge: string, code: string) {
   let data: { payload: JWTPayload; nonce: string; sessionId: string };
   try { data = jwt.verify(challenge, challengeKey(), { audience: "supportmi-mfa", algorithms: ["HS256"] }) as typeof data; }
   catch { throw new AppError("Invalid or expired challenge", 401); }
-  const session = await prisma.authSession.findFirst({ where: { id: data.sessionId, userId: data.payload.id, challengeHash: hash(data.nonce), revokedAt: null, expiresAt: { gt: new Date() } } });
-  const user = await prisma.user.findUnique({ where: { id: data.payload.id }, select: { isActive: true, tokenVersion: true, name: true, email: true, role: true, organizationId: true } });
-  if (!session || !user?.isActive || user.tokenVersion !== data.payload.tokenVersion) throw new AppError("Invalid or expired challenge", 401);
-  await consumeCode(data.payload.id, code);
-  const token = JWTService.sign({ ...data.payload, sessionId: session.id });
+  if (!data.payload?.id || !data.sessionId || !data.nonce) throw new AppError("Invalid challenge", 401);
+  const sessionWhere = {
+    id: data.sessionId, userId: data.payload.id, challengeHash: hash(data.nonce),
+    revokedAt: null, expiresAt: { gt: new Date() },
+  };
+  const session = await prisma.authSession.findFirst({ where: sessionWhere, select: { id: true } });
+  const u = await readMfaUser(data.payload.id);
+  if (!session || !u.isActive || !u.mfaSecret || u.tokenVersion !== data.payload.tokenVersion ||
+    u.role !== data.payload.role || u.organizationId !== data.payload.organizationId)
+    throw new AppError("Invalid or expired challenge", 401);
+  const org = await resolveOrgPlanContext(u.organizationId);
+  const step = await verifiedStep(u, code, false, 401);
+  const token = JWTService.sign({ ...data.payload, planCode: org.planCode, features: org.features, sessionId: session.id });
   const exp = (jwt.decode(token) as { exp: number }).exp;
-  const updated = await prisma.authSession.updateMany({ where: { id: session.id, challengeHash: hash(data.nonce), revokedAt: null }, data: { challengeHash: null, expiresAt: new Date(exp * 1000) } });
-  if (!updated.count) throw new AppError("Challenge already used", 401);
-  return { token, user: { ...data.payload, id: data.payload.id, name: user.name, email: user.email, role: user.role, organizationId: user.organizationId } };
+  await prisma.$transaction(async tx => {
+    const userUpdate = await tx.user.updateMany({
+      where: snapshotWhere(u), data: { mfaLastStep: step, mfaAttempts: 0, mfaLockedUntil: null },
+    });
+    if (!userUpdate.count) throw new AppError("Authentication code already used", 401);
+    const consumed = await tx.authSession.updateMany({
+      where: sessionWhere, data: { challengeHash: null, expiresAt: new Date(exp * 1000) },
+    });
+    if (!consumed.count) throw new AppError("Challenge already used", 401);
+  });
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: u.id }, select: { role: true },
+  });
+  return { token, user: { ...data.payload, id: u.id, name: u.name, email: u.email, role: user.role, organizationId: u.organizationId } };
 }
+
+export function canEnrollMfa(role: string, features: { mfa?: boolean } | null | undefined) {
+  return role === "PLATFORM_SUPER_ADMIN" || features?.mfa === true;
+}
+
 export async function securityStatus(userId: string) {
   const u = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { mfaSecret: true } });
   return { enabled: !!u.mfaSecret };
 }
-export async function changeMfa(userId: string, password: string, action: "setup" | "enable" | "disable", code?: string) {
-  const u = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { passwordHash: true, email: true, mfaSecret: true } });
-  if (!await BcryptService.comparePassword(password, u.passwordHash)) throw new AppError("Incorrect password", 403);
+
+export async function changeMfa(
+  userId: string, password: string | undefined, action: "setup" | "enable" | "disable",
+  code: string | undefined, sessionId: string, tokenVersion: number, setupId?: string,
+) {
+  const u = await readMfaUser(userId);
+  if (!u.isActive || u.tokenVersion !== tokenVersion) throw new AppError("Please sign in again", 401);
+  checkLock(u);
+  if (action !== "enable" && (!password || !await BcryptService.comparePassword(password, u.passwordHash)))
+    return recordFailure(u, "Incorrect password", 403);
+
   if (action === "setup") {
     if (u.mfaSecret) throw new AppError("MFA is already enabled", 409);
     const secret = encode(crypto.randomBytes(20));
-    await prisma.user.update({ where: { id: userId }, data: { mfaPending: encrypt(secret), mfaLastStep: null } });
-    return { uri: "otpauth://totp/" + encodeURIComponent("SupportMi:" + u.email) + "?secret=" + secret + "&issuer=SupportMi" };
+    const expiresAt = new Date(Date.now() + 600000);
+    const encrypted = encrypt(secret);
+    const updated = await prisma.user.updateMany({
+      where: snapshotWhere(u),
+      data: { mfaPending: encrypted, mfaPendingExpiresAt: expiresAt, mfaPendingSessionId: sessionId,
+        mfaAttempts: 0, mfaLockedUntil: null },
+    });
+    if (!updated.count) throw new AppError("Security settings changed. Please try again.", 409);
+    const label = encodeURIComponent("SupportMI:" + u.email);
+    return { uri: "otpauth://totp/" + label + "?secret=" + secret + "&issuer=SupportMI", secret, expiresAt, setupId: hash(encrypted) };
   }
-  if (action === "enable") {
-    if (u.mfaSecret) throw new AppError("MFA is already enabled", 409);
-    const secret = await consumeCode(userId, code || "", true, 403);
-    await prisma.user.update({ where: { id: userId }, data: { mfaSecret: secret, mfaPending: null } });
-  } else {
-    await consumeCode(userId, code || "", false, 403);
-    await prisma.user.update({ where: { id: userId }, data: { mfaSecret: null, mfaPending: null, mfaLastStep: null } });
-  }
-  return { enabled: action === "enable" };
+
+  const pending = action === "enable";
+  if (pending && (u.mfaSecret || !u.mfaPending || !setupId || hash(u.mfaPending) !== setupId || u.mfaPendingSessionId !== sessionId ||
+    !u.mfaPendingExpiresAt || u.mfaPendingExpiresAt.getTime() <= Date.now()))
+    throw new AppError("Setup expired or unavailable. Start setup again.", 409);
+  if (!pending && !u.mfaSecret) throw new AppError("MFA is not enabled", 409);
+  const step = await verifiedStep(u, code || "", pending, 403);
+  await prisma.$transaction(async tx => {
+    const session = await tx.authSession.findFirst({
+      where: { id: sessionId, userId, revokedAt: null, challengeHash: null, expiresAt: { gt: new Date() } },
+      select: { id: true },
+    });
+    if (!session) throw new AppError("Please sign in again", 401);
+    const updated = await tx.user.updateMany({
+      where: { ...snapshotWhere(u), ...(pending ? { mfaPendingExpiresAt: { gt: new Date() } } : {}) },
+      data: {
+        mfaSecret: pending ? u.mfaPending : null, mfaPending: null, mfaPendingExpiresAt: null,
+        mfaPendingSessionId: null, mfaLastStep: pending ? step : null,
+        mfaAttempts: 0, mfaLockedUntil: null, tokenVersion: { increment: 1 },
+      },
+    });
+    if (!updated.count) throw new AppError("Security settings changed. Please try again.", 409);
+    await tx.authSession.updateMany({
+      where: { userId, id: { not: sessionId }, revokedAt: null }, data: { revokedAt: new Date() },
+    });
+  });
+  return { enabled: pending, tokenVersion: tokenVersion + 1 };
+}
+
+export async function cancelMfaSetup(userId: string, sessionId: string, setupId: string) {
+  const u = await readMfaUser(userId);
+  if (!u.mfaPending || hash(u.mfaPending) !== setupId) return;
+  await prisma.user.updateMany({
+    where: { id: userId, mfaSecret: null, mfaPending: u.mfaPending, mfaPendingSessionId: sessionId },
+    data: { mfaPending: null, mfaPendingExpiresAt: null, mfaPendingSessionId: null },
+  });
+}
+
+export function refreshMfaToken(user: JWTPayload, tokenVersion: number) {
+  const payload = { ...user, tokenVersion } as JWTPayload & Record<string, unknown>;
+  delete payload.iat; delete payload.exp; delete payload.iss; delete payload.aud;
+  return JWTService.sign(payload);
 }
 
 export async function logoutAllSessions(userId: string, password: string, code?: string) {

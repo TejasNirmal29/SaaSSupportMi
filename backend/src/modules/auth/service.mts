@@ -181,18 +181,6 @@ class AuthService {
     });
     const token = JWTService.sign(jwtPayload);
 
-    void AuditService.log({
-      action: AuditAction.LOGIN,
-      entityType: "User",
-      entityId: tech.id,
-      actorName: tech.name,
-      actorType: ActorType.USER,
-      performedByUserId: tech.id,
-      organizationId: tech.organizationId ?? undefined,
-      detail: { portal: "AGENT_PORTAL", tokenVersion },
-      ipAddress: ip,
-    }).catch(console.error);
-
     const agent = agentLoginUser(tech);
     return {
       token,
@@ -262,17 +250,6 @@ class AuthService {
         orgRole: null,
       }),
     );
-
-    void AuditService.log({
-      action: AuditAction.LOGIN,
-      entityType: "User",
-      entityId: user.id,
-      actorName: user.name,
-      actorType: ActorType.USER,
-      performedByUserId: user.id,
-      detail: { portal: "PLATFORM", tokenVersion },
-      ipAddress: ip,
-    }).catch(console.error);
 
     const { passwordHash: _, ...safeUser } = user;
     return {
@@ -412,18 +389,6 @@ class AuthService {
     });
     const token = JWTService.sign(jwtPayload);
 
-    void AuditService.log({
-      action: AuditAction.LOGIN,
-      entityType: "User",
-      entityId: user.id,
-      actorName: user.name,
-      actorType: ActorType.USER,
-      performedByUserId: user.id,
-      organizationId: user.organizationId,
-      detail: { portal: "ORG_ADMIN", tokenVersion },
-      ipAddress: ip,
-    }).catch(console.error);
-
     const { passwordHash: _, ...safeUser } = user;
     return {
       token,
@@ -485,18 +450,6 @@ class AuthService {
       orgRole: tech.orgRole ?? null,
     });
     const token = JWTService.sign(jwtPayload);
-
-    void AuditService.log({
-      action: AuditAction.LOGIN,
-      entityType: "User",
-      entityId: tech.id,
-      actorName: tech.name,
-      actorType: ActorType.USER,
-      performedByUserId: tech.id,
-      organizationId: tech.organizationId ?? undefined,
-      detail: { portal: "AGENT_PORTAL", tokenVersion },
-      ipAddress: ip,
-    }).catch(console.error);
 
     const agent = agentLoginUser(tech);
     return {

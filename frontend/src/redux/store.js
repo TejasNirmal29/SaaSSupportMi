@@ -1,4 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { setupListeners } from "@reduxjs/toolkit/query";
 import {
   persistReducer,
   persistStore,
@@ -64,3 +65,4 @@ export const store = configureStore({
 });
 
 export const persistor = persistStore(store);
+setupListeners(store.dispatch);

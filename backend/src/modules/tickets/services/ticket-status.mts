@@ -146,7 +146,7 @@ export async function closeTicket(
     });
 
     await notifyTicketEvent(tx, { ticketId: id, organizationId: ticket.organizationId,
-      event: "closed", eventId: history.id, actorId: actor.id, customerEmail: true });
+      event: "closed", eventId: history.id, actorId: actor.id, customerEmail: true, message: dto.resolution });
     const now = new Date();
     await tx.ticketVendorAssignment.updateMany({
       where: { ticketId: id, isActive: true },

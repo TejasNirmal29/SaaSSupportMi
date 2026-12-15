@@ -9,16 +9,22 @@ import { ticketTrackUrl } from "@/utils/mailer.mts";
 
 type Db = Prisma.TransactionClient;
 type Event = "created" | "assigned" | "unassigned" | "status" | "closed" | "reopened" |
-  "comment" | "reminder" | "escalation" | "vendorApproval" | "vendorCompletion";
+  "comment" | "internalComment" | "reminder" | "escalation" | "vendorApproval" | "vendorCompletion" |
+  "vendorAssigned" | "vendorDecision" | "vendorStatus" | "vendorReview";
 type TicketScope = {
   organizationId: string; createdByUserId: string | null; requestedByUserId: string | null;
   assigneeId: string | null; departmentId: string | null; branchId: string | null;
   ticketAssignments: { assigneeId: string }[];
 };
 
-function can(actor: JWTPayload, permission: typeof P.TICKETS_READ | typeof P.TICKETS_APPROVE_VENDOR) {
+function can(actor: JWTPayload, permission: Parameters<typeof hasPermission>[1]) {
   return (actor.role === "ORG_ADMIN" && (actor.isSystemAdmin || actor.orgRoleSlug === "org-owner")) ||
     hasPermission(actor.permissions, permission);
+}
+
+// Internal notes are limited to users who can both update and comment on tickets.
+export function canReadInternalNotes(actor: JWTPayload) {
+  return can(actor, P.TICKETS_UPDATE) && can(actor, P.TICKETS_COMMENT);
 }
 
 export function ticketPortalPath(role: string, id: string) {
@@ -75,7 +81,7 @@ export async function notifyTicketEvent(db: Db, input: {
     select: { id: true, name: true, email: true, role: true, isSystemAdmin: true, departmentId: true,
       branchId: true, branch: { select: { organizationId: true, isActive: true } },
       branchMemberships: { where: { branch: { organizationId: input.organizationId, isActive: true } }, select: { branchId: true } },
-      orgRole: { select: { id: true, name: true, slug: true, permissions: true, ticketVisibility: true } } },
+    orgRole: { select: { id: true, name: true, slug: true, portalAccess: true, permissions: true, ticketVisibility: true } } },
   });
   const assigned = new Set(ticket.ticketAssignments.map((a) => a.assigneeId));
   if (ticket.assigneeId) assigned.add(ticket.assigneeId);
@@ -89,13 +95,19 @@ export async function notifyTicketEvent(db: Db, input: {
     closed: { type: "TICKET_CLOSED", title: "Ticket closed" },
     reopened: { type: "TICKET_REOPENED", title: "Ticket reopened" },
     comment: { type: "TICKET_COMMENT", title: "New public comment" },
+    internalComment: { type: "TICKET_INTERNAL_COMMENT", title: "New internal note" },
     reminder: { type: "SLA_REMINDER", title: "Open ticket reminder" },
     escalation: { type: "TICKET_ESCALATION", title: "Ticket escalation" },
     vendorApproval: { type: "VENDOR_APPROVAL_REQUESTED", title: "Vendor approval requested" },
     vendorCompletion: { type: "VENDOR_COMPLETION_SUBMITTED", title: "Vendor completion submitted" },
+    vendorAssigned: { type: "VENDOR_ASSIGNED", title: "External vendor assigned" },
+    vendorDecision: { type: "VENDOR_APPROVAL_DECIDED", title: "Vendor approval decision" },
+    vendorStatus: { type: "VENDOR_STATUS_UPDATED", title: "Vendor work status updated" },
+    vendorReview: { type: "VENDOR_COMPLETION_REJECTED", title: "Vendor completion needs attention" },
   };
   const rows: Prisma.NotificationCreateManyInput[] = [];
   for (const user of users) {
+    if (user.orgRole?.portalAccess === false) continue;
     if ((user.id === input.actorId && input.event !== "vendorApproval") || input.excludeIds?.includes(user.id)) continue;
     const snapshot = resolvePermissionsFromOrgRole(user.orgRole, user.role, user.isSystemAdmin);
     const actor: JWTPayload = {
@@ -108,16 +120,22 @@ export async function notifyTicketEvent(db: Db, input: {
     const head = ticket.branch?.managerId === user.id;
     const admin = user.role === "ORG_ADMIN";
     const assignee = assigned.has(user.id);
+    const coordinator = can(actor, P.TICKETS_ASSIGN);
     const selected = {
-      created: admin || assignee,
+      created: admin || coordinator || assignee || requester.has(user.id),
       assigned: explicit.has(user.id), unassigned: explicit.has(user.id),
       status: admin || assignee || requester.has(user.id),
       closed: admin || assignee || requester.has(user.id) || head,
       reopened: admin || assignee || requester.has(user.id) || head,
       comment: assignee || requester.has(user.id),
-      reminder: assignee, escalation: admin || head,
+      internalComment: canReadInternalNotes(actor) && (assignee || coordinator),
+      reminder: assignee, escalation: admin || head || can(actor, P.TICKETS_ESCALATE),
       vendorApproval: head && can(actor, P.TICKETS_APPROVE_VENDOR),
       vendorCompletion: head || requester.has(user.id),
+      vendorAssigned: assignee || requester.has(user.id) || head,
+      vendorDecision: assignee || requester.has(user.id) || admin || explicit.has(user.id),
+      vendorStatus: assignee || requester.has(user.id) || head,
+      vendorReview: assignee || requester.has(user.id),
     }[input.event];
     if (!selected) continue;
     // Removed users may have lost ticket access. Send only a generic notice.
@@ -167,7 +185,9 @@ export async function notificationScope(actor: JWTPayload): Promise<Prisma.Notif
         id: { in: candidates.flatMap((n) => n.entityId ? [n.entityId] : []) }, deletedAt: null },
       select: { id: true },
     });
-    allowed.push({ entityType: "Ticket", entityId: { in: tickets.map((t) => t.id) } });
+    const ticketScope = { entityType: "Ticket", entityId: { in: tickets.map((t) => t.id) } };
+    allowed.push(canReadInternalNotes(actor) ? ticketScope :
+      { ...ticketScope, type: { not: "TICKET_INTERNAL_COMMENT" } });
   }
   return { ...base, OR: allowed };
 }

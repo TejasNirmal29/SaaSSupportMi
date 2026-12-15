@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import { notifyTicketEvent } from "@/modules/notifications/service.mts";
 import {
   AuditAction,
@@ -96,7 +95,7 @@ export async function assignTechnician(
     });
 
     const newAssigneeNames = newAssignees.map((t) => t.name).join(", ");
-    await tx.ticketStatusHistory.create({
+    const history = await tx.ticketStatusHistory.create({
       data: {
         ticketId: id,
         fromStatus: ticket.status,
@@ -109,7 +108,7 @@ export async function assignTechnician(
     });
 
     await notifyTicketEvent(tx, { ticketId: id, organizationId, event: "assigned",
-      eventId: crypto.randomUUID(), actorId: actor.id, customerEmail: true, userIds: newAssigneeIds });
+      eventId: history.id, actorId: actor.id, customerEmail: true, userIds: newAssigneeIds });
     return result;
   });
 
@@ -194,7 +193,7 @@ export async function removeTechnician(
     });
 
     const removedNames = removedAssignees.map((t) => t.name).join(", ");
-    await tx.ticketStatusHistory.create({
+    const history = await tx.ticketStatusHistory.create({
       data: {
         ticketId: id,
         fromStatus: ticket.status,
@@ -207,7 +206,7 @@ export async function removeTechnician(
     });
 
     await notifyTicketEvent(tx, { ticketId: id, organizationId, event: "unassigned",
-      eventId: crypto.randomUUID(), actorId: actor.id, customerEmail: true,
+      eventId: history.id, actorId: actor.id, customerEmail: true,
       userIds: ticket.ticketAssignments.filter((a) => assignmentIds.includes(a.id)).map((a) => a.assigneeId) });
     return result;
   });

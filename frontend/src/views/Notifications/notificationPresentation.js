@@ -7,6 +7,7 @@ export const notificationKinds = {
   TICKET_REOPENED: ["Reopened", "new"],
   TICKET_STATUS_CHANGED: ["Status change", "update"],
   TICKET_COMMENT: ["Public comment", "update"],
+  TICKET_INTERNAL_COMMENT: ["Internal note", "update"],
   USER_ASSIGNED: ["Assigned", "assigned"],
   USER_UNASSIGNED: ["Removed", "update"],
   TECHNICIAN_ASSIGNED: ["Assigned", "assigned"],

@@ -1,3 +1,4 @@
+import { logCompletedLogin } from "./loginAudit.mts";
 import { finishPasswordLogin } from "./security.mts";
 import { Request, Response } from "express";
 import authService from "./service.mts";
@@ -10,13 +11,19 @@ import type {
   ChangePasswordDtoType,
 } from "./dto.mts";
 
+async function completePasswordLogin<T extends { token: string }>(result: T, req: Request) {
+  const response = await finishPasswordLogin(result, req);
+  if ("token" in response) await logCompletedLogin(response.token, req.ip);
+  return response;
+}
+
 class AuthController {
   loginAsOrgMember = async (req: Request, res: Response) => {
     const result = await authService.loginAsOrgMember(
       req.body as LoginDtoType,
       req.ip,
     );
-    HttpResponse.ok(res, await finishPasswordLogin(result, req), "Login successful");
+    HttpResponse.ok(res, await completePasswordLogin(result, req), "Login successful");
   };
 
   loginAsPlatformAdmin = async (req: Request, res: Response) => {
@@ -24,7 +31,7 @@ class AuthController {
       req.body as LoginDtoType,
       req.ip,
     );
-    HttpResponse.ok(res, await finishPasswordLogin(result, req), "Login successful");
+    HttpResponse.ok(res, await completePasswordLogin(result, req), "Login successful");
   };
 
   loginAsSuperAdmin = async (req: Request, res: Response) => {
@@ -32,7 +39,7 @@ class AuthController {
       req.body as LoginDtoType,
       req.ip,
     );
-    HttpResponse.ok(res, await finishPasswordLogin(result, req), "Login successful");
+    HttpResponse.ok(res, await completePasswordLogin(result, req), "Login successful");
   };
 
   loginAsTechnician = async (req: Request, res: Response) => {
@@ -40,14 +47,14 @@ class AuthController {
       req.body as LoginDtoType,
       req.ip,
     );
-    HttpResponse.ok(res, await finishPasswordLogin(result, req), "Login successful");
+    HttpResponse.ok(res, await completePasswordLogin(result, req), "Login successful");
   };
 
   clockInTechnician = async (req: Request, res: Response) => {
     const dto = req.body as LoginDtoType;
     const ip = req.ip;
     const result = await authService.clockInTechnician(dto, ip);
-    HttpResponse.ok(res, await finishPasswordLogin(result, req), "Clock-in successful");
+    HttpResponse.ok(res, await completePasswordLogin(result, req), "Clock-in successful");
   };
 
   clockOutTechnician = async (req: Request, res: Response) => {

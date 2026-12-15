@@ -128,6 +128,7 @@ enum NotificationType {
   TICKET_STATUS_CHANGED
   TICKET_REOPENED
   TICKET_COMMENT
+  TICKET_INTERNAL_COMMENT
   USER_UNASSIGNED
   SLA_REMINDER
   TICKET_ESCALATION
@@ -636,6 +637,10 @@ model User {
   mfaSecret       String?
   mfaPending     String?
   mfaLastStep    Int?
+  mfaPendingExpiresAt DateTime?
+  mfaPendingSessionId String?
+  mfaAttempts Int @default(0)
+  mfaLockedUntil DateTime?
   authSessions   AuthSession[]
   mustSetPassword Boolean          @default(false)
   createdAt       DateTime         @default(now())

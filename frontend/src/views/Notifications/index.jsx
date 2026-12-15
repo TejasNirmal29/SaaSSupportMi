@@ -29,7 +29,7 @@ function Panel({ user, count, close, position, panelRef }) {
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState({});
   const { currentData, isFetching, isError, refetch } = useGetNotificationsQuery(
-    { page, limit: 15, filter }, { refetchOnMountOrArgChange: true });
+    { page, limit: 15, filter }, { refetchOnMountOrArgChange: true, refetchOnFocus: true, pollingInterval: 30_000, skipPollingIfUnfocused: true });
   const [markRead, { isLoading: marking }] = useMarkAsReadMutation();
   const [markAll, { isLoading: markingAll }] = useMarkAllAsReadMutation();
   const navigate = useNavigate();
@@ -95,7 +95,7 @@ function Panel({ user, count, close, position, panelRef }) {
                 <span className="mi-notifications__body">{item.body || "Open for more details."}</span>
                 <span className="mi-notifications__meta"><span className="mi-notifications__tag">{label}</span>
                   <time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString()}>{dateLabel(item.createdAt)}</time>
-                  {!item.isRead && <span className="mi-notifications__unread">Unread</span>}</span>
+                  <span className={!item.isRead ? "mi-notifications__unread" : ""}>{item.isRead ? "Read" : "Unread"}</span></span>
               </span></>;
             return <article key={item.id} className={`mi-notifications__row ${!item.isRead ? "is-unread" : ""}`}>
               {path ? <button className="mi-notifications__item" onClick={() => openItem(item, path)}>{content}</button> :

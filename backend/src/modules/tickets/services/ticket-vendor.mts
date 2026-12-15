@@ -220,6 +220,8 @@ export class TicketVendorService {
         subject: mail.subject, htmlBody: mail.html,
       }, tx);
     }
+    await notifyTicketEvent(tx, { ticketId: ticket.id, organizationId, event: "vendorAssigned",
+      eventId: assignment.id, actorId: actor.id });
     await tx.auditLog.create({
       data: {
         action: "USER_ASSIGNED", entityType: "TicketVendorAssignment", entityId: assignment.id,
@@ -393,6 +395,7 @@ export class TicketVendorService {
 
   private async executeVendorAssignment(params: {
     approvalId?: string;
+    approvalRequesterId?: string | null;
     approvalRemarks?: string | null;
     actor: JWTPayload;
     organizationId: string;
@@ -538,9 +541,11 @@ export class TicketVendorService {
         }, tx);
       }
 
+      await notifyTicketEvent(tx, { ticketId: params.ticket.id, organizationId: params.organizationId,
+        event: "vendorAssigned", eventId: assignment.id, actorId: params.actor.id });
       if (params.approvalId) await notifyTicketEvent(tx, { ticketId: params.ticket.id,
-        organizationId: params.organizationId, event: "status", eventId: params.approvalId,
-        actorId: params.actor.id, status: "Vendor approved" });
+        organizationId: params.organizationId, event: "vendorDecision", eventId: params.approvalId,
+        actorId: params.actor.id, status: "Approved", userIds: params.approvalRequesterId ? [params.approvalRequesterId] : [] });
       return { assignment, expiresAt: issued.expiresAt };
     });
 
@@ -624,8 +629,9 @@ export class TicketVendorService {
             note: `External vendor request rejected: ${data.remarks}`,
           },
         });
-        await notifyTicketEvent(tx, { ticketId, organizationId, event: "status",
-          eventId: approval.id, actorId: actor.id, status: "Vendor request rejected" });
+        await notifyTicketEvent(tx, { ticketId, organizationId, event: "vendorDecision",
+          eventId: approval.id, actorId: actor.id, status: "Rejected",
+          userIds: approval.requestedByUserId ? [approval.requestedByUserId] : [] });
       });
 
       await AuditService.log({
@@ -651,6 +657,7 @@ export class TicketVendorService {
     }
     const res = await this.executeVendorAssignment({
       approvalId: approval.id,
+      approvalRequesterId: approval.requestedByUserId,
       approvalRemarks: data.remarks,
       actor,
       organizationId,
@@ -771,7 +778,7 @@ export class TicketVendorService {
           },
         });
         await notifyTicketEvent(tx, { ticketId, organizationId, event: "closed",
-          eventId: submission.id, actorId: actor.id, customerEmail: true });
+          eventId: submission.id, actorId: actor.id, customerEmail: true, message: submission.resolutionSummary });
       });
 
       await AuditService.log({
@@ -809,7 +816,7 @@ export class TicketVendorService {
         where: { ticketId, isActive: true },
         data: { workStatus: "IN_PROGRESS" },
       });
-      await tx.ticketStatusHistory.create({
+      const history = await tx.ticketStatusHistory.create({
         data: {
           ticketId,
           fromStatus: ticket.status,
@@ -820,6 +827,9 @@ export class TicketVendorService {
           note: `${data.action === "REJECT" ? "Completion rejected" : "Additional evidence requested"}: ${data.remarks}`,
         },
       });
+      await notifyTicketEvent(tx, { ticketId, organizationId, event: "vendorReview",
+        eventId: history.id, actorId: actor.id,
+        status: data.action === "REJECT" ? "Completion rejected" : "Additional evidence requested" });
       const activeAssignment = ticket.vendorAssignments[0];
       if (activeAssignment) {
         for (const email of activeAssignment.recipientEmails) {

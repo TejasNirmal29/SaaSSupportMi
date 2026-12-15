@@ -578,7 +578,7 @@ export class ExternalTicketService {
         },
       });
       await notifyTicketEvent(tx, { ticketId: ctx.ticketId, organizationId: ctx.organizationId,
-        event: "status", eventId: history.id, status: data.workStatus.replaceAll("_", " ") });
+        event: "vendorStatus", eventId: history.id, status: data.workStatus.replaceAll("_", " ") });
     });
 
     await AuditService.log({

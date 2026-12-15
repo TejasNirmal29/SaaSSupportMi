@@ -42,6 +42,7 @@ export default function TicketCommentsPanel({ ticketId, categoryId }) {
     .trim()
     .toLowerCase();
   const canComment = hasPermission(user, P.TICKETS_COMMENT);
+  const canAddInternalNote = canComment && hasPermission(user, P.TICKETS_UPDATE);
   const [body, setBody] = useState("");
   const [isInternal, setIsInternal] = useState(false);
 
@@ -69,7 +70,7 @@ export default function TicketCommentsPanel({ ticketId, categoryId }) {
       return;
     }
     try {
-      await addComment({ id: ticketId, body: trimmed, isInternal }).unwrap();
+      await addComment({ id: ticketId, body: trimmed, isInternal: canAddInternalNote && isInternal }).unwrap();
       setBody("");
       setIsInternal(false);
       notify("success", { message: "Comment added" });
@@ -219,16 +220,17 @@ export default function TicketCommentsPanel({ ticketId, categoryId }) {
             </Flex>
           )}
           <Flex justify="space-between" align="center" style={{ marginTop: 12 }}>
-            <Flex align="center" gap={8}>
+            {canAddInternalNote && <Flex align="center" gap={8}>
               <Switch
                 size="small"
+                aria-label="Internal note"
                 checked={isInternal}
                 onChange={setIsInternal}
               />
               <Text type="secondary" style={{ fontSize: 12 }}>
                 Internal note
               </Text>
-            </Flex>
+            </Flex>}
             <Button
               type="primary"
               loading={isSubmitting}

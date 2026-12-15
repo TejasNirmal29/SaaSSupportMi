@@ -29,11 +29,13 @@ export type AggregateUser = {
 export type UserAvgAggregateOutputType = {
   tokenVersion: number | null
   mfaLastStep: number | null
+  mfaAttempts: number | null
 }
 
 export type UserSumAggregateOutputType = {
   tokenVersion: number | null
   mfaLastStep: number | null
+  mfaAttempts: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -55,6 +57,10 @@ export type UserMinAggregateOutputType = {
   mfaSecret: string | null
   mfaPending: string | null
   mfaLastStep: number | null
+  mfaPendingExpiresAt: Date | null
+  mfaPendingSessionId: string | null
+  mfaAttempts: number | null
+  mfaLockedUntil: Date | null
   mustSetPassword: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -83,6 +89,10 @@ export type UserMaxAggregateOutputType = {
   mfaSecret: string | null
   mfaPending: string | null
   mfaLastStep: number | null
+  mfaPendingExpiresAt: Date | null
+  mfaPendingSessionId: string | null
+  mfaAttempts: number | null
+  mfaLockedUntil: Date | null
   mustSetPassword: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -111,6 +121,10 @@ export type UserCountAggregateOutputType = {
   mfaSecret: number
   mfaPending: number
   mfaLastStep: number
+  mfaPendingExpiresAt: number
+  mfaPendingSessionId: number
+  mfaAttempts: number
+  mfaLockedUntil: number
   mustSetPassword: number
   createdAt: number
   updatedAt: number
@@ -125,11 +139,13 @@ export type UserCountAggregateOutputType = {
 export type UserAvgAggregateInputType = {
   tokenVersion?: true
   mfaLastStep?: true
+  mfaAttempts?: true
 }
 
 export type UserSumAggregateInputType = {
   tokenVersion?: true
   mfaLastStep?: true
+  mfaAttempts?: true
 }
 
 export type UserMinAggregateInputType = {
@@ -151,6 +167,10 @@ export type UserMinAggregateInputType = {
   mfaSecret?: true
   mfaPending?: true
   mfaLastStep?: true
+  mfaPendingExpiresAt?: true
+  mfaPendingSessionId?: true
+  mfaAttempts?: true
+  mfaLockedUntil?: true
   mustSetPassword?: true
   createdAt?: true
   updatedAt?: true
@@ -179,6 +199,10 @@ export type UserMaxAggregateInputType = {
   mfaSecret?: true
   mfaPending?: true
   mfaLastStep?: true
+  mfaPendingExpiresAt?: true
+  mfaPendingSessionId?: true
+  mfaAttempts?: true
+  mfaLockedUntil?: true
   mustSetPassword?: true
   createdAt?: true
   updatedAt?: true
@@ -207,6 +231,10 @@ export type UserCountAggregateInputType = {
   mfaSecret?: true
   mfaPending?: true
   mfaLastStep?: true
+  mfaPendingExpiresAt?: true
+  mfaPendingSessionId?: true
+  mfaAttempts?: true
+  mfaLockedUntil?: true
   mustSetPassword?: true
   createdAt?: true
   updatedAt?: true
@@ -322,6 +350,10 @@ export type UserGroupByOutputType = {
   mfaSecret: string | null
   mfaPending: string | null
   mfaLastStep: number | null
+  mfaPendingExpiresAt: Date | null
+  mfaPendingSessionId: string | null
+  mfaAttempts: number
+  mfaLockedUntil: Date | null
   mustSetPassword: boolean
   createdAt: Date
   updatedAt: Date
@@ -373,6 +405,10 @@ export type UserWhereInput = {
   mfaSecret?: Prisma.StringNullableFilter<"User"> | string | null
   mfaPending?: Prisma.StringNullableFilter<"User"> | string | null
   mfaLastStep?: Prisma.IntNullableFilter<"User"> | number | null
+  mfaPendingExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mfaPendingSessionId?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaAttempts?: Prisma.IntFilter<"User"> | number
+  mfaLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   mustSetPassword?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -425,6 +461,10 @@ export type UserOrderByWithRelationInput = {
   mfaSecret?: Prisma.SortOrderInput | Prisma.SortOrder
   mfaPending?: Prisma.SortOrderInput | Prisma.SortOrder
   mfaLastStep?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaPendingExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaPendingSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaAttempts?: Prisma.SortOrder
+  mfaLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   mustSetPassword?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -483,6 +523,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   mfaSecret?: Prisma.StringNullableFilter<"User"> | string | null
   mfaPending?: Prisma.StringNullableFilter<"User"> | string | null
   mfaLastStep?: Prisma.IntNullableFilter<"User"> | number | null
+  mfaPendingExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mfaPendingSessionId?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaAttempts?: Prisma.IntFilter<"User"> | number
+  mfaLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   mustSetPassword?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -535,6 +579,10 @@ export type UserOrderByWithAggregationInput = {
   mfaSecret?: Prisma.SortOrderInput | Prisma.SortOrder
   mfaPending?: Prisma.SortOrderInput | Prisma.SortOrder
   mfaLastStep?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaPendingExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaPendingSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaAttempts?: Prisma.SortOrder
+  mfaLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   mustSetPassword?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -571,6 +619,10 @@ export type UserScalarWhereWithAggregatesInput = {
   mfaSecret?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   mfaPending?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   mfaLastStep?: Prisma.IntNullableWithAggregatesFilter<"User"> | number | null
+  mfaPendingExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  mfaPendingSessionId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  mfaAttempts?: Prisma.IntWithAggregatesFilter<"User"> | number
+  mfaLockedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   mustSetPassword?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -599,6 +651,10 @@ export type UserCreateInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -647,6 +703,10 @@ export type UserUncheckedCreateInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -695,6 +755,10 @@ export type UserUpdateInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -743,6 +807,10 @@ export type UserUncheckedUpdateInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -791,6 +859,10 @@ export type UserCreateManyInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -819,6 +891,10 @@ export type UserUpdateManyMutationInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -843,6 +919,10 @@ export type UserUncheckedUpdateManyInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -906,6 +986,10 @@ export type UserCountOrderByAggregateInput = {
   mfaSecret?: Prisma.SortOrder
   mfaPending?: Prisma.SortOrder
   mfaLastStep?: Prisma.SortOrder
+  mfaPendingExpiresAt?: Prisma.SortOrder
+  mfaPendingSessionId?: Prisma.SortOrder
+  mfaAttempts?: Prisma.SortOrder
+  mfaLockedUntil?: Prisma.SortOrder
   mustSetPassword?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -918,6 +1002,7 @@ export type UserCountOrderByAggregateInput = {
 export type UserAvgOrderByAggregateInput = {
   tokenVersion?: Prisma.SortOrder
   mfaLastStep?: Prisma.SortOrder
+  mfaAttempts?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -939,6 +1024,10 @@ export type UserMaxOrderByAggregateInput = {
   mfaSecret?: Prisma.SortOrder
   mfaPending?: Prisma.SortOrder
   mfaLastStep?: Prisma.SortOrder
+  mfaPendingExpiresAt?: Prisma.SortOrder
+  mfaPendingSessionId?: Prisma.SortOrder
+  mfaAttempts?: Prisma.SortOrder
+  mfaLockedUntil?: Prisma.SortOrder
   mustSetPassword?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -967,6 +1056,10 @@ export type UserMinOrderByAggregateInput = {
   mfaSecret?: Prisma.SortOrder
   mfaPending?: Prisma.SortOrder
   mfaLastStep?: Prisma.SortOrder
+  mfaPendingExpiresAt?: Prisma.SortOrder
+  mfaPendingSessionId?: Prisma.SortOrder
+  mfaAttempts?: Prisma.SortOrder
+  mfaLockedUntil?: Prisma.SortOrder
   mustSetPassword?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -979,6 +1072,7 @@ export type UserMinOrderByAggregateInput = {
 export type UserSumOrderByAggregateInput = {
   tokenVersion?: Prisma.SortOrder
   mfaLastStep?: Prisma.SortOrder
+  mfaAttempts?: Prisma.SortOrder
 }
 
 export type UserCreateNestedManyWithoutOrganizationInput = {
@@ -1482,6 +1576,10 @@ export type UserCreateWithoutOrganizationInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1529,6 +1627,10 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1605,6 +1707,10 @@ export type UserScalarWhereInput = {
   mfaSecret?: Prisma.StringNullableFilter<"User"> | string | null
   mfaPending?: Prisma.StringNullableFilter<"User"> | string | null
   mfaLastStep?: Prisma.IntNullableFilter<"User"> | number | null
+  mfaPendingExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mfaPendingSessionId?: Prisma.StringNullableFilter<"User"> | string | null
+  mfaAttempts?: Prisma.IntFilter<"User"> | number
+  mfaLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   mustSetPassword?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -1633,6 +1739,10 @@ export type UserCreateWithoutOrgRoleInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1680,6 +1790,10 @@ export type UserUncheckedCreateWithoutOrgRoleInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1753,6 +1867,10 @@ export type UserCreateWithoutManagedDepartmentsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1800,6 +1918,10 @@ export type UserUncheckedCreateWithoutManagedDepartmentsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1852,6 +1974,10 @@ export type UserCreateWithoutDepartmentInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1899,6 +2025,10 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1967,6 +2097,10 @@ export type UserUpdateWithoutManagedDepartmentsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2014,6 +2148,10 @@ export type UserUncheckedUpdateWithoutManagedDepartmentsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2077,6 +2215,10 @@ export type UserCreateWithoutManagedBranchesInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2124,6 +2266,10 @@ export type UserUncheckedCreateWithoutManagedBranchesInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2176,6 +2322,10 @@ export type UserCreateWithoutBranchInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2223,6 +2373,10 @@ export type UserUncheckedCreateWithoutBranchInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2291,6 +2445,10 @@ export type UserUpdateWithoutManagedBranchesInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2338,6 +2496,10 @@ export type UserUncheckedUpdateWithoutManagedBranchesInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2401,6 +2563,10 @@ export type UserCreateWithoutBranchMembershipsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2448,6 +2614,10 @@ export type UserUncheckedCreateWithoutBranchMembershipsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2511,6 +2681,10 @@ export type UserUpdateWithoutBranchMembershipsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2558,6 +2732,10 @@ export type UserUncheckedUpdateWithoutBranchMembershipsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2605,6 +2783,10 @@ export type UserCreateWithoutDeletedCustomersInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2652,6 +2834,10 @@ export type UserUncheckedCreateWithoutDeletedCustomersInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2704,6 +2890,10 @@ export type UserCreateWithoutRestoredCustomersInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2751,6 +2941,10 @@ export type UserUncheckedCreateWithoutRestoredCustomersInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2814,6 +3008,10 @@ export type UserUpdateWithoutDeletedCustomersInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2861,6 +3059,10 @@ export type UserUncheckedUpdateWithoutDeletedCustomersInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2919,6 +3121,10 @@ export type UserUpdateWithoutRestoredCustomersInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2966,6 +3172,10 @@ export type UserUncheckedUpdateWithoutRestoredCustomersInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3013,6 +3223,10 @@ export type UserCreateWithoutCustomerImportBatchesInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3060,6 +3274,10 @@ export type UserUncheckedCreateWithoutCustomerImportBatchesInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3123,6 +3341,10 @@ export type UserUpdateWithoutCustomerImportBatchesInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3170,6 +3392,10 @@ export type UserUncheckedUpdateWithoutCustomerImportBatchesInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3217,6 +3443,10 @@ export type UserCreateWithoutAssignedTicketsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3264,6 +3494,10 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3316,6 +3550,10 @@ export type UserCreateWithoutRequestedTicketsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3363,6 +3601,10 @@ export type UserUncheckedCreateWithoutRequestedTicketsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3415,6 +3657,10 @@ export type UserCreateWithoutTicketsAssignedByMeInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3462,6 +3708,10 @@ export type UserUncheckedCreateWithoutTicketsAssignedByMeInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3514,6 +3764,10 @@ export type UserCreateWithoutCreatedTicketsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3561,6 +3815,10 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3613,6 +3871,10 @@ export type UserCreateWithoutDeletedTicketsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3660,6 +3922,10 @@ export type UserUncheckedCreateWithoutDeletedTicketsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3712,6 +3978,10 @@ export type UserCreateWithoutRestoredTicketsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3759,6 +4029,10 @@ export type UserUncheckedCreateWithoutRestoredTicketsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3822,6 +4096,10 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3869,6 +4147,10 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3927,6 +4209,10 @@ export type UserUpdateWithoutRequestedTicketsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3974,6 +4260,10 @@ export type UserUncheckedUpdateWithoutRequestedTicketsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4032,6 +4322,10 @@ export type UserUpdateWithoutTicketsAssignedByMeInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4079,6 +4373,10 @@ export type UserUncheckedUpdateWithoutTicketsAssignedByMeInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4137,6 +4435,10 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4184,6 +4486,10 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4242,6 +4548,10 @@ export type UserUpdateWithoutDeletedTicketsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4289,6 +4599,10 @@ export type UserUncheckedUpdateWithoutDeletedTicketsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4347,6 +4661,10 @@ export type UserUpdateWithoutRestoredTicketsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4394,6 +4712,10 @@ export type UserUncheckedUpdateWithoutRestoredTicketsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4441,6 +4763,10 @@ export type UserCreateWithoutTicketCommentsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4488,6 +4814,10 @@ export type UserUncheckedCreateWithoutTicketCommentsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4551,6 +4881,10 @@ export type UserUpdateWithoutTicketCommentsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4598,6 +4932,10 @@ export type UserUncheckedUpdateWithoutTicketCommentsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4645,6 +4983,10 @@ export type UserCreateWithoutTicketAttachmentsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4692,6 +5034,10 @@ export type UserUncheckedCreateWithoutTicketAttachmentsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4755,6 +5101,10 @@ export type UserUpdateWithoutTicketAttachmentsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4802,6 +5152,10 @@ export type UserUncheckedUpdateWithoutTicketAttachmentsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4849,6 +5203,10 @@ export type UserCreateWithoutSavedViewsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4896,6 +5254,10 @@ export type UserUncheckedCreateWithoutSavedViewsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4959,6 +5321,10 @@ export type UserUpdateWithoutSavedViewsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5006,6 +5372,10 @@ export type UserUncheckedUpdateWithoutSavedViewsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5053,6 +5423,10 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5100,6 +5474,10 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5152,6 +5530,10 @@ export type UserCreateWithoutAssignmentsMadeInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5199,6 +5581,10 @@ export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5262,6 +5648,10 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5309,6 +5699,10 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5367,6 +5761,10 @@ export type UserUpdateWithoutAssignmentsMadeInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5414,6 +5812,10 @@ export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5461,6 +5863,10 @@ export type UserCreateWithoutAuditLogsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5508,6 +5914,10 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5571,6 +5981,10 @@ export type UserUpdateWithoutAuditLogsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5618,6 +6032,10 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5665,6 +6083,10 @@ export type UserCreateWithoutNotificationsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5712,6 +6134,10 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5775,6 +6201,10 @@ export type UserUpdateWithoutNotificationsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5822,6 +6252,10 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5869,6 +6303,10 @@ export type UserCreateWithoutAuthSessionsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5916,6 +6354,10 @@ export type UserUncheckedCreateWithoutAuthSessionsInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5979,6 +6421,10 @@ export type UserUpdateWithoutAuthSessionsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6026,6 +6472,10 @@ export type UserUncheckedUpdateWithoutAuthSessionsInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6073,6 +6523,10 @@ export type UserCreateManyOrganizationInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6100,6 +6554,10 @@ export type UserUpdateWithoutOrganizationInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6147,6 +6605,10 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6194,6 +6656,10 @@ export type UserUncheckedUpdateManyWithoutOrganizationInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6221,6 +6687,10 @@ export type UserCreateManyOrgRoleInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6248,6 +6718,10 @@ export type UserUpdateWithoutOrgRoleInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6295,6 +6769,10 @@ export type UserUncheckedUpdateWithoutOrgRoleInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6342,6 +6820,10 @@ export type UserUncheckedUpdateManyWithoutOrgRoleInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6369,6 +6851,10 @@ export type UserCreateManyDepartmentInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6396,6 +6882,10 @@ export type UserUpdateWithoutDepartmentInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6443,6 +6933,10 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6490,6 +6984,10 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6517,6 +7015,10 @@ export type UserCreateManyBranchInput = {
   mfaSecret?: string | null
   mfaPending?: string | null
   mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6544,6 +7046,10 @@ export type UserUpdateWithoutBranchInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6591,6 +7097,10 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6638,6 +7148,10 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
   mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6867,6 +7381,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   mfaSecret?: boolean
   mfaPending?: boolean
   mfaLastStep?: boolean
+  mfaPendingExpiresAt?: boolean
+  mfaPendingSessionId?: boolean
+  mfaAttempts?: boolean
+  mfaLockedUntil?: boolean
   mustSetPassword?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -6920,6 +7438,10 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   mfaSecret?: boolean
   mfaPending?: boolean
   mfaLastStep?: boolean
+  mfaPendingExpiresAt?: boolean
+  mfaPendingSessionId?: boolean
+  mfaAttempts?: boolean
+  mfaLockedUntil?: boolean
   mustSetPassword?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -6952,6 +7474,10 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   mfaSecret?: boolean
   mfaPending?: boolean
   mfaLastStep?: boolean
+  mfaPendingExpiresAt?: boolean
+  mfaPendingSessionId?: boolean
+  mfaAttempts?: boolean
+  mfaLockedUntil?: boolean
   mustSetPassword?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -6984,6 +7510,10 @@ export type UserSelectScalar = {
   mfaSecret?: boolean
   mfaPending?: boolean
   mfaLastStep?: boolean
+  mfaPendingExpiresAt?: boolean
+  mfaPendingSessionId?: boolean
+  mfaAttempts?: boolean
+  mfaLockedUntil?: boolean
   mustSetPassword?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -6993,7 +7523,7 @@ export type UserSelectScalar = {
   branchId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "employeeId" | "city" | "address" | "joinDate" | "dob" | "isActive" | "tokenVersion" | "mfaSecret" | "mfaPending" | "mfaLastStep" | "mustSetPassword" | "createdAt" | "updatedAt" | "organizationId" | "orgRoleId" | "departmentId" | "branchId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "employeeId" | "city" | "address" | "joinDate" | "dob" | "isActive" | "tokenVersion" | "mfaSecret" | "mfaPending" | "mfaLastStep" | "mfaPendingExpiresAt" | "mfaPendingSessionId" | "mfaAttempts" | "mfaLockedUntil" | "mustSetPassword" | "createdAt" | "updatedAt" | "organizationId" | "orgRoleId" | "departmentId" | "branchId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   authSessions?: boolean | Prisma.User$authSessionsArgs<ExtArgs>
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
@@ -7084,6 +7614,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     mfaSecret: string | null
     mfaPending: string | null
     mfaLastStep: number | null
+    mfaPendingExpiresAt: Date | null
+    mfaPendingSessionId: string | null
+    mfaAttempts: number
+    mfaLockedUntil: Date | null
     mustSetPassword: boolean
     createdAt: Date
     updatedAt: Date
@@ -7559,6 +8093,10 @@ export interface UserFieldRefs {
   readonly mfaSecret: Prisma.FieldRef<"User", 'String'>
   readonly mfaPending: Prisma.FieldRef<"User", 'String'>
   readonly mfaLastStep: Prisma.FieldRef<"User", 'Int'>
+  readonly mfaPendingExpiresAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly mfaPendingSessionId: Prisma.FieldRef<"User", 'String'>
+  readonly mfaAttempts: Prisma.FieldRef<"User", 'Int'>
+  readonly mfaLockedUntil: Prisma.FieldRef<"User", 'DateTime'>
   readonly mustSetPassword: Prisma.FieldRef<"User", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>

@@ -132,6 +132,7 @@ const authMiddleware = async (
             name: true,
             slug: true,
             baseRole: true,
+            portalAccess: true,
             permissions: true,
             ticketVisibility: true,
           },
@@ -144,6 +145,10 @@ const authMiddleware = async (
         success: false,
         message: "Unauthorized: Unknown role in token",
       });
+      return;
+    }
+    if (user.role !== "PLATFORM_SUPER_ADMIN" && user.orgRole?.portalAccess === false) {
+      res.status(403).json({ success: false, message: "This role does not have portal access." });
       return;
     }
 
@@ -179,6 +184,7 @@ const authMiddleware = async (
                 name: true,
                 slug: true,
                 baseRole: true,
+                portalAccess: true,
                 permissions: true,
                 ticketVisibility: true,
               },

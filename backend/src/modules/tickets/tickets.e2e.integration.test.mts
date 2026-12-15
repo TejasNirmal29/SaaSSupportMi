@@ -15,6 +15,8 @@ import ticketService from "./service.mts";
 import ticketExportService from "./export.service.mts";
 import { trackTicket } from "../public/service.mts";
 import { prisma as globalPrisma } from "@/lib/prisma.mts";
+import { defaultPermissionsForRole } from "@/lib/permissions.mts";
+import { processTicketEmailOutbox } from "@/utils/ticketEmail.outbox.mts";
 
 const TEST_DB_URL = getIntegrationTestDatabaseUrl();
 
@@ -45,6 +47,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
 
   // Mock SMTP capture server
   let smtpServer: net.Server;
+  const smtpSockets = new Set<net.Socket>();
   let smtpPort: number;
   const capturedMails: Array<{ raw: string; to: string; subject: string; from: string }> = [];
 
@@ -82,6 +85,8 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
     // 1. Setup Mock SMTP Server
     await new Promise<void>((resolve) => {
       smtpServer = net.createServer((socket) => {
+        smtpSockets.add(socket);
+        socket.on("close", () => smtpSockets.delete(socket));
         let inData = false;
         let dataBuffer = "";
         let currentTos: string[] = [];
@@ -135,6 +140,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
         process.env.SMTP_PORT = String(smtpPort);
         process.env.SMTP_SECURE = "false";
         process.env.SMTP_USER = "test@iravya.com";
+        process.env.SMTP_PASS = "local-test-password";
         resolve();
       });
     });
@@ -359,6 +365,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       role: Role.ORG_ADMIN,
       organizationId: orgAId,
       isSystemAdmin: false,
+      permissions: defaultPermissionsForRole(Role.ORG_ADMIN, false),
     } as unknown as JWTPayload;
 
     actorTechA1 = {
@@ -413,7 +420,9 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       await testPrisma.$disconnect();
     }
     if (pool) await pool.end();
+    await globalPrisma.$disconnect();
     if (smtpServer) {
+      for (const socket of smtpSockets) socket.destroy();
       await new Promise<void>((resolve) => smtpServer.close(() => resolve()));
     }
   });
@@ -454,8 +463,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       createdTicketId = ticket.id;
       createdTicketNo = ticket.ticketNo;
 
-      // Allow asynchronous email dispatch to finish
-      await new Promise((r) => setTimeout(r, 600));
+      await processTicketEmailOutbox();
 
       const newMails = capturedMails.slice(initialMailCount);
       expect(newMails.length).toBeGreaterThanOrEqual(1);
@@ -464,7 +472,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       const custMail = newMails.find((m) => m.to.includes("rohan.deshmukh@rel-test.com"));
       expect(custMail).toBeDefined();
       expect(custMail?.subject).toContain(ticket.ticketNo);
-      expect(custMail?.raw).toContain("Track ticket status");
+      expect(custMail?.raw).toContain("Track ticket");
 
       // Verify assignee notification email
       const techMail = newMails.find((m) => m.to.includes("tech1@acme.com"));
@@ -569,18 +577,18 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       expect(reassigned).toBeDefined();
       expect(reassigned.assignee?.id).toBe(techA2Id);
 
-      await new Promise((r) => setTimeout(r, 600));
+      await processTicketEmailOutbox();
       const newMails = capturedMails.slice(initialMailCount);
 
       // Verify customer received reassignment notification
       const custMail = newMails.find((m) => m.to.includes("rohan.deshmukh@rel-test.com"));
       expect(custMail).toBeDefined();
-      expect(custMail?.subject).toContain("Assignee Reassigned");
+      expect(custMail?.subject).toContain("Ticket assignment updated");
 
       // Verify new resolver received assignment notification
       const newTechMail = newMails.find((m) => m.to.includes("tech2@acme.com"));
       expect(newTechMail).toBeDefined();
-      expect(newTechMail?.subject).toContain("Assignee Reassigned");
+      expect(newTechMail?.subject).toContain("Ticket assigned to you");
     });
   });
 
@@ -603,20 +611,13 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       expect(comment).toBeDefined();
       expect(comment.isInternal).toBe(false);
 
-      await new Promise((r) => setTimeout(r, 800));
+      await processTicketEmailOutbox();
       const newMails = capturedMails.slice(initialMailCount);
-      console.log(
-        "[DEBUG-PHASE7] captured newMails count:",
-        newMails.length,
-        "subjects:",
-        newMails.map((m) => ({ to: m.to, subject: m.subject })),
-      );
-
       const commentMail = newMails.find((m) =>
-        m.to.includes("rohan.deshmukh@rel-test.com") && (m.subject.includes("reply on ticket") || m.subject.includes("reply")),
+        m.to.includes("rohan.deshmukh@rel-test.com") && m.subject.includes("New public reply"),
       );
       expect(commentMail).toBeDefined();
-      expect(commentMail?.subject).toContain(`reply on ticket ${createdTicketNo}`);
+      expect(commentMail?.subject).toContain(createdTicketNo);
       expect(commentMail?.raw).toContain("We have dispatched replacement coolant valve");
     });
 
@@ -635,7 +636,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       expect(note).toBeDefined();
       expect(note.isInternal).toBe(true);
 
-      await new Promise((r) => setTimeout(r, 400));
+      await processTicketEmailOutbox();
       const newMails = capturedMails.slice(initialMailCount);
 
       // Must NOT dispatch email to customer
@@ -710,13 +711,22 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       expect(closed.status).toBe(TicketStatus.CLOSED);
       expect(closed.resolution).toContain("Replaced faulty pump seal");
 
-      await new Promise((r) => setTimeout(r, 600));
+      const queued = await testPrisma.ticketEmailOutbox.findFirstOrThrow({ where: {
+        ticketId: createdTicketId, recipientEmail: "rohan.deshmukh@rel-test.com", subject: { contains: "Ticket closed" },
+      } });
+      expect(queued.htmlBody).toContain("Replaced faulty pump seal");
+
+      await processTicketEmailOutbox();
       const newMails = capturedMails.slice(initialMailCount);
 
-      const resolveMail = newMails.find((m) => m.to.includes("rohan.deshmukh@rel-test.com"));
+      const resolveMail = newMails.find((m) => m.to.includes("rohan.deshmukh@rel-test.com") && m.subject.includes("Ticket closed"));
       expect(resolveMail).toBeDefined();
-      expect(resolveMail?.subject).toContain("Ticket Resolved");
-      expect(resolveMail?.raw).toContain("Replaced faulty pump seal");
+      expect(resolveMail?.subject).toContain("Ticket closed");
+      const closedEmail = await testPrisma.ticketEmailOutbox.findFirstOrThrow({ where: {
+        ticketId: createdTicketId, recipientEmail: "rohan.deshmukh@rel-test.com", subject: { contains: "Ticket closed" },
+      } });
+      // Sent outbox rows clear their HTML after delivery.
+      expect(closedEmail.status).toBe("sent");
     });
 
     it("4. Rejects invalid transition from CLOSED status", async () => {

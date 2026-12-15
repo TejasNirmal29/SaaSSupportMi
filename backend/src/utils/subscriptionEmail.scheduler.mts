@@ -9,7 +9,8 @@ export async function queueSubscriptionExpiryReminders() {
   const now = new Date();
   const subscriptions = await prisma.organizationSubscription.findMany({
     where: { status: { in: ["active", "authenticated", "trialing", "pending", "halted"] } },
-    include: { plan: { select: { name: true } }, organization: { include: { users: { where: { role: "ORG_ADMIN", isActive: true }, select: { id: true, email: true } } } } },
+    include: { plan: { select: { name: true } }, organization: { include: { users: { where: { role: "ORG_ADMIN", isActive: true,
+      OR: [{ orgRoleId: null }, { orgRole: { portalAccess: true } }] }, select: { id: true, email: true } } } } },
   });
   for (const subscription of subscriptions) {
     const end = subscription.trialEndsAt ?? subscription.currentEnd;

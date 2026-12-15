@@ -58,7 +58,7 @@ for (const theme of ["light", "dark"]) {
       await expect(panel.getByText("Ticket TEST-18 needs attention")).toBeVisible();
       await panel.getByText("Unread", { exact: true }).first().click();
       await panel.getByRole("button", { name: "Mark read" }).first().click();
-      await panel.getByText("Read", { exact: true }).click();
+      await panel.locator(".ant-segmented").getByText("Read", { exact: true }).click();
       await expect(panel.getByText("Ticket TEST-1 needs attention")).toBeVisible();
       await panel.getByRole("button", { name: "Mark all read" }).click();
       await panel.getByText("Unread", { exact: true }).first().click();
