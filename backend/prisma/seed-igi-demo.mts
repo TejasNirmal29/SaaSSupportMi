@@ -159,7 +159,10 @@ async function main() {
       phone: "9820011223",
       address: "Baner Road, Pune",
       serviceCategories: ["CCTV", "Access Control"],
-      branchAccess: { create: [{ branchId: pune.id }, { branchId: mumbai.id }] },
+      contacts: { create: [
+        { name: "Vikram Joshi", email: "helpdesk.cctv@igi-demo.local", isPrimary: true },
+        ...["coordinator", "tech", "mgmt"].map(name => ({ name, email: `${name}.cctv@igi-demo.local` })),
+      ] },
     },
   });
 
@@ -176,7 +179,10 @@ async function main() {
       phone: "9820044556",
       address: "Viman Nagar, Pune",
       serviceCategories: ["HVAC", "Electrical"],
-      branchAccess: { create: [{ branchId: pune.id }] },
+      contacts: { create: [
+        { name: "Anita Desai", email: "helpdesk.hvac@igi-demo.local", isPrimary: true },
+        { name: "tech", email: "tech.hvac@igi-demo.local" },
+      ] },
     },
   });
 

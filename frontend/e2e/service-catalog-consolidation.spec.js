@@ -22,7 +22,7 @@ test("organization settings exposes Ticket Categories without the legacy catalog
   await page.locator(".app-header .ant-avatar").click();
   await page.getByRole("menuitem", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "My organization" }).hover();
+  await page.getByRole("button", { name: "My organization" }).click();
   await page.getByRole("button", { name: "Ticket categories" }).click();
   await expect(page.getByRole("heading", { name: "Ticket Categories" })).toBeVisible();
   await page.screenshot({ path: "e2e/screenshots/service-catalog-consolidation-mobile.png", fullPage: true });

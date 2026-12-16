@@ -2,9 +2,9 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Unified Ticket Management E2E", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/auth/org/igi-demo");
-    await page.getByPlaceholder(/Work Email/i).fill("admin@igi-demo.local");
-    await page.getByPlaceholder(/Password/i).fill("Demo@12345");
+    await page.goto("/auth/org");
+    await page.getByLabel("Email", { exact: true }).fill("admin@igi-demo.local");
+    await page.getByLabel("Password", { exact: true }).fill("Demo@12345");
     await page.getByRole("button", { name: /sign in|log in/i }).click();
     await page.waitForURL(/\/(super-admin|agent)/, { timeout: 15000 });
   });

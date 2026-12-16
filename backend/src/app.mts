@@ -157,16 +157,17 @@ const server = app.listen(PORT, () => {
   console.log(`[server] Listening on http://localhost:${PORT}`);
   console.log(`[server] Environment: ${process.env.NODE_ENV ?? "development"}`);
 
-  // Scheduler failure is fatal — the app is silently broken without it.
-  // Crash loudly on start rather than run in a half-functional state.
-  try {
-    startEscalationScheduler();
-    startSubscriptionEmailScheduler();
-    startTicketEmailScheduler();
-    console.log("[scheduler] Escalation scheduler started.");
-  } catch (err) {
-    console.error("[scheduler] FATAL — could not start:", err);
-    process.exit(1);
+  // E2E tests use a disposable database and must not dispatch background mail.
+  if (!(env === "test" && process.env.E2E_DISABLE_BACKGROUND_JOBS === "true")) {
+    try {
+      startEscalationScheduler();
+      startSubscriptionEmailScheduler();
+      startTicketEmailScheduler();
+      console.log("[scheduler] Escalation scheduler started.");
+    } catch (err) {
+      console.error("[scheduler] FATAL — could not start:", err);
+      process.exit(1);
+    }
   }
 
   // Idempotent: merge new permission keys (e.g. branches:*) onto built-in roles.
