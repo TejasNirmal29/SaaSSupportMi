@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
 import { Space, Select, Tabs, Flex, DatePicker } from "antd";
 import {
@@ -17,8 +17,10 @@ import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import { useBranch } from "@contexts/BranchContext";
 import SlaPerformancePanel from "@features/reports/panels/SlaPerformancePanel";
+import VendorReportPanel from "@features/reports/VendorReportPanel";
+import { useGetReportCapabilitiesQuery } from "@redux/api/reportApi";
 import { useSelector } from "react-redux";
-import { hasPlanFeature } from "@helpers/permissions";
+import { hasPermission, hasPlanFeature, P } from "@helpers/permissions";
 
 export default function SuperAdminReports() {
   const [preset, setPreset] = useState("this_month");
@@ -26,8 +28,17 @@ export default function SuperAdminReports() {
   const [dateRange, setDateRange] = useState(null);
   const [userSearch, setUserSearch] = useState("");
   const [customerSearch, setCustomerSearch] = useState("");
+  const [vendorSearch, setVendorSearch] = useState("");
   const { branchQueryParam } = useBranch();
   const user = useSelector((state) => state.auth?.user);
+  const canViewReports = hasPermission(user, P.REPORTS_READ) && hasPlanFeature(user, "reports");
+  const { data: capabilities } = useGetReportCapabilitiesQuery(undefined, {
+    skip: !canViewReports, refetchOnMountOrArgChange: true,
+  });
+  const showVendors = canViewReports && capabilities?.vendors === true;
+  useEffect(() => {
+    if (activeTab === "vendors" && !showVendors) setActiveTab("overview");
+  }, [activeTab, showVendors]);
 
   const from = dateRange?.[0]?.startOf("day").toISOString();
   const to = dateRange?.[1]?.endOf("day").toISOString();
@@ -73,6 +84,12 @@ export default function SuperAdminReports() {
         />
       ),
     },
+    ...(showVendors ? [{
+      key: "vendors",
+      label: <Space size={6}><ShopOutlined />Vendors</Space>,
+      children: <VendorReportPanel preset={preset} from={from} to={to}
+        search={vendorSearch} onSearchChange={setVendorSearch} />,
+    }] : []),
     {
       key: "customers",
       label: (
@@ -137,12 +154,13 @@ export default function SuperAdminReports() {
               disabledDate={(current) => current && current > dayjs()}
               placeholder={["From", "To"]}
             />
-            <ReportsExportButton
+            {(activeTab !== "vendors" || hasPermission(user, P.REPORTS_EXPORT)) && <ReportsExportButton
               reportType={
                 activeTab === "overview"
                   ? "overview"
                   : activeTab === "users"
                     ? "leaderboard"
+                  : activeTab === "vendors" ? "vendors"
                     : activeTab === "customers"
                       ? "site-overview"
                       : "overview"
@@ -156,17 +174,20 @@ export default function SuperAdminReports() {
                 ...(activeTab === "customers" && customerSearch
                   ? { search: customerSearch }
                   : {}),
+                ...(activeTab === "vendors" && vendorSearch.trim()
+                  ? { search: vendorSearch.trim() } : {}),
               }}
               buttonLabel={
                 activeTab === "overview"
                   ? "Export Overview"
                   : activeTab === "users"
                     ? "Export User Performance"
+                    : activeTab === "vendors" ? "Export Vendors"
                     : activeTab === "customers"
                       ? "Export Customer Performance"
                       : "Export Overview"
               }
-            />
+            />}
           </Flex>
         ) : null}
       >

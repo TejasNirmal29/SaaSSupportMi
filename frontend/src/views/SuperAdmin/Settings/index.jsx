@@ -137,7 +137,7 @@ const GROUPS = [
   { key: "account", label: "My account", description: "Your profile" },
   {
     key: "security",
-    label: "Security & connections",
+    label: "Security",
     description: "Sign-in and access controls",
   },
   {

@@ -422,6 +422,7 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   Notification: 'Notification',
   Vendor: 'Vendor',
+  VendorImportBatch: 'VendorImportBatch',
   VendorContact: 'VendorContact',
   VendorBranchAccessArchive: 'VendorBranchAccessArchive',
   TicketVendorAssignment: 'TicketVendorAssignment',
@@ -449,7 +450,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "customerType" | "customerCategory" | "customer" | "customerImportBatch" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "vendor" | "vendorContact" | "vendorBranchAccessArchive" | "ticketVendorAssignment" | "ticketApproval" | "vendorAccessGrant" | "vendorAccessSession" | "vendorOtpChallenge" | "ticketResolutionSubmission" | "ticketEmailOutbox" | "authSession" | "supportResource" | "supportSubmission"
+    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "customerType" | "customerCategory" | "customer" | "customerImportBatch" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "vendor" | "vendorImportBatch" | "vendorContact" | "vendorBranchAccessArchive" | "ticketVendorAssignment" | "ticketApproval" | "vendorAccessGrant" | "vendorAccessSession" | "vendorOtpChallenge" | "ticketResolutionSubmission" | "ticketEmailOutbox" | "authSession" | "supportResource" | "supportSubmission"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3265,6 +3266,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    VendorImportBatch: {
+      payload: Prisma.$VendorImportBatchPayload<ExtArgs>
+      fields: Prisma.VendorImportBatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VendorImportBatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VendorImportBatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload>
+        }
+        findFirst: {
+          args: Prisma.VendorImportBatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VendorImportBatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload>
+        }
+        findMany: {
+          args: Prisma.VendorImportBatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload>[]
+        }
+        create: {
+          args: Prisma.VendorImportBatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload>
+        }
+        createMany: {
+          args: Prisma.VendorImportBatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VendorImportBatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload>[]
+        }
+        delete: {
+          args: Prisma.VendorImportBatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload>
+        }
+        update: {
+          args: Prisma.VendorImportBatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.VendorImportBatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VendorImportBatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VendorImportBatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.VendorImportBatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VendorImportBatchPayload>
+        }
+        aggregate: {
+          args: Prisma.VendorImportBatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVendorImportBatch>
+        }
+        groupBy: {
+          args: Prisma.VendorImportBatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorImportBatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VendorImportBatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VendorImportBatchCountAggregateOutputType> | number
+        }
+      }
+    }
     VendorContact: {
       payload: Prisma.$VendorContactPayload<ExtArgs>
       fields: Prisma.VendorContactFieldRefs
@@ -4699,6 +4774,8 @@ export type HelpArticleScalarFieldEnum = (typeof HelpArticleScalarFieldEnum)[key
 export const TicketScalarFieldEnum = {
   id: 'id',
   ticketNo: 'ticketNo',
+  publicId: 'publicId',
+  trackingVerificationSentAt: 'trackingVerificationSentAt',
   createRequestKey: 'createRequestKey',
   createRequestHash: 'createRequestHash',
   channel: 'channel',
@@ -4894,6 +4971,17 @@ export const VendorScalarFieldEnum = {
 } as const
 
 export type VendorScalarFieldEnum = (typeof VendorScalarFieldEnum)[keyof typeof VendorScalarFieldEnum]
+
+
+export const VendorImportBatchScalarFieldEnum = {
+  organizationId: 'organizationId',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  result: 'result',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorImportBatchScalarFieldEnum = (typeof VendorImportBatchScalarFieldEnum)[keyof typeof VendorImportBatchScalarFieldEnum]
 
 
 export const VendorContactScalarFieldEnum = {
@@ -5585,6 +5673,7 @@ export type GlobalOmitConfig = {
   auditLog?: Prisma.AuditLogOmit
   notification?: Prisma.NotificationOmit
   vendor?: Prisma.VendorOmit
+  vendorImportBatch?: Prisma.VendorImportBatchOmit
   vendorContact?: Prisma.VendorContactOmit
   vendorBranchAccessArchive?: Prisma.VendorBranchAccessArchiveOmit
   ticketVendorAssignment?: Prisma.TicketVendorAssignmentOmit

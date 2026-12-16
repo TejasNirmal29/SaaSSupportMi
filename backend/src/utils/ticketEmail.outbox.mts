@@ -176,17 +176,19 @@ export async function enqueueTicketEmail(
   }
 }
 
-export async function processTicketEmailOutbox(limit = 25): Promise<number> {
+export async function processTicketEmailOutbox(limit = 25, organizationId?: string): Promise<number> {
   const now = new Date();
   const staleBefore = new Date(now.getTime() - STALE_CLAIM_MS);
+  const scope = organizationId ? { organizationId } : {};
 
   await prisma.ticketEmailOutbox.updateMany({
-    where: { status: "sending", claimedAt: { lt: staleBefore } },
+    where: { ...scope, status: "sending", claimedAt: { lt: staleBefore } },
     data: { status: "pending", claimedAt: null },
   });
 
   const rows = await prisma.ticketEmailOutbox.findMany({
     where: {
+      ...scope,
       status: "pending",
       availableAt: { lte: now },
       attempts: { lt: MAX_ATTEMPTS },

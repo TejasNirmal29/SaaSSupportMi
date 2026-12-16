@@ -1,3 +1,4 @@
+import PublicTicketLink from "@components/PublicTicketLink";
 // src/views/SuperAdmin/Tickets/TicketView.jsx
 import { useState } from "react";
 import {
@@ -227,6 +228,7 @@ export default function AdminTicketView() {
         }
         subtitle={
           <Flex align="center" gap={8} wrap="wrap" style={{ marginTop: 4 }}>
+            <PublicTicketLink publicId={ticket.publicId} />
             <Tag
               color={status.color}
               style={{ borderRadius: 20, fontWeight: 600, fontSize: 12 }}

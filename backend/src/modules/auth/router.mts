@@ -8,6 +8,8 @@ import asyncHandler from "@/lib/asyncHandler.mts";
 import {
   LoginDto,
   OrgLoginDto,
+  EmailOrgLoginDto,
+  SelectOrganizationDto,
   PlatformLoginDto,
   ForgotPasswordDto,
   ResetPasswordDto,
@@ -32,9 +34,10 @@ router.get("/me", authMiddleware, asyncHandler(authController.getSession));
 router.post(
   "/org/login",
   authRateLimiter,
-  validate(OrgLoginDto),
+  validate(EmailOrgLoginDto),
   asyncHandler(authController.loginAsOrgMember),
 );
+router.post("/org/select", authRateLimiter, validate(SelectOrganizationDto), asyncHandler(authController.selectOrganization));
 
 // POST /auth/platform/login — platform SaaS operator
 router.post(

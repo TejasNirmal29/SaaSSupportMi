@@ -254,6 +254,7 @@ model Organization {
   branches           Branch[]
   customers          Customer[]
   customerImportBatches CustomerImportBatch[]
+  vendorImportBatches   VendorImportBatch[]
   customerTypes      CustomerType[]
   customerCategories CustomerCategory[]
   productCategories  ProductCategory[]
@@ -868,6 +869,8 @@ model HelpArticle {
 model Ticket {
   id       String         @id @default(cuid())
   ticketNo String
+  publicId String? @unique @default(dbgenerated("('SM-'::text || upper(replace(gen_random_uuid()::text, '-'::text, ''::text)))"))
+  trackingVerificationSentAt DateTime?
   createRequestKey String?
   createRequestHash String?
   channel  TicketChannel  @default(INTERNAL)
@@ -1165,6 +1168,18 @@ model Vendor {
   @@unique([organizationId, code])
   @@index([organizationId, isActive])
   @@map("vendors")
+}
+
+model VendorImportBatch {
+  organizationId String
+  idempotencyKey String
+  requestHash    String
+  result         Json
+  createdAt      DateTime @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, idempotencyKey])
+  @@map("vendor_import_batches")
 }
 
 model VendorContact {

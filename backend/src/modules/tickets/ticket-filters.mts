@@ -85,6 +85,7 @@ export function buildTicketWhere(filters: TicketFilters): Prisma.TicketWhereInpu
     whereParts.push({
       OR: [
         { ticketNo: { contains: filters.search, mode: "insensitive" } },
+        { publicId: { contains: filters.search, mode: "insensitive" } },
         { subject: { contains: filters.search, mode: "insensitive" } },
         { description: { contains: filters.search, mode: "insensitive" } },
         {

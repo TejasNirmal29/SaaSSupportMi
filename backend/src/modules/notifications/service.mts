@@ -48,7 +48,7 @@ export async function notifyTicketEvent(db: Db, input: {
 }) {
   const ticket = await db.ticket.findFirst({
     where: { id: input.ticketId, organizationId: input.organizationId, deletedAt: null },
-    select: { id: true, ticketNo: true, subject: true, organizationId: true, customerId: true,
+    select: { id: true, ticketNo: true, publicId: true, subject: true, organizationId: true, customerId: true,
       channel: true, organization: { select: { slug: true, plan: { select: { featureEmailNotifications: true } } } },
       createdByUserId: true, requestedByUserId: true, assigneeId: true, departmentId: true,
       branchId: true, branch: { select: { managerId: true } },
@@ -57,9 +57,10 @@ export async function notifyTicketEvent(db: Db, input: {
   if (!ticket) return [];
   const emailEnabled = ticket.organization.plan?.featureEmailNotifications === true;
   const queueMail = async (email: string, key: string, title: string, message: string, tracking = false) => {
-    const url = tracking ? ticketTrackUrl(ticket.organization.slug, ticket.ticketNo) : null;
+    const url = tracking ? ticketTrackUrl(ticket.organization.slug, ticket.ticketNo, ticket.publicId) : null;
     const mail = buildVendorLifecycleEmail({ subject: `SupportMi · ${title} · ${ticket.ticketNo}`,
-      title, message, ...(url ? { actionUrl: url, actionLabel: "Track ticket" } : {}) });
+      title, message: message + (tracking && ticket.publicId ? `\n\nPublic Ticket ID: ${ticket.publicId}` : ""),
+      ...(url ? { actionUrl: url, actionLabel: "Track ticket" } : {}) });
     await enqueueTicketEmail({ organizationId: input.organizationId, ticketId: ticket.id,
       dedupeKey: key, emailType: "TICKET_EVENT", recipientEmail: email, subject: mail.subject, htmlBody: mail.html }, db);
   };

@@ -38,13 +38,10 @@ export const VerifyPublicSignupDto = z.object({
 });
 
 export const TrackTicketQueryDto = z.object({
-  orgSlug: orgSlugSchema,
-  ticketNo: z
-    .string()
-    .min(3)
-    .max(40)
-    .trim()
-    .transform((s) => s.toUpperCase()),
-});
+  publicId: z.string().trim().toUpperCase().regex(/^SM-[0-9A-F]{32}$/).optional(),
+  orgSlug: orgSlugSchema.optional(),
+  ticketNo: z.string().trim().min(3).max(40).toUpperCase().optional(),
+}).refine(v => (v.publicId ? !v.orgSlug && !v.ticketNo : !!v.orgSlug && !!v.ticketNo),
+  "Provide a public ID or an organization and ticket number");
 
 export type TrackTicketQueryDtoType = z.infer<typeof TrackTicketQueryDto>;

@@ -14,6 +14,15 @@ export const OrgLoginDto = z.object({
   password: z.string().min(6, "Password too short"),
   orgSlug: orgSlugSchema,
 });
+export const EmailOrgLoginDto = z.object({
+  email: z.email("Invalid email").toLowerCase().trim(),
+  password: z.string().min(6).max(72),
+  orgSlug: orgSlugSchema.optional(),
+});
+export const SelectOrganizationDto = z.object({
+  challenge: z.string().min(1).max(16000),
+  userId: z.string().min(1).max(100),
+});
 export type OrgLoginDtoType = z.infer<typeof OrgLoginDto>;
 
 /** Agent clock-in — orgSlug optional for backward compat */
@@ -31,7 +40,7 @@ export type OrgSlugParamDtoType = z.infer<typeof OrgSlugParamDto>;
 
 export const ForgotPasswordDto = z.object({
   email: z.string().email("Invalid email").toLowerCase().trim(),
-  orgSlug: orgSlugSchema,
+  orgSlug: orgSlugSchema.optional(),
 });
 export type ForgotPasswordDtoType = z.infer<typeof ForgotPasswordDto>;
 

@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Button, Form, Input, Modal, Select, Space, Switch, Tag } from "antd";
-import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import { PlusOutlined, SearchOutlined, UploadOutlined } from "@ant-design/icons";
+import { useSelector } from "react-redux";
+import { hasPermission, P } from "@helpers/permissions";
+import VendorImportModal from "./VendorImportModal";
 import { message } from "@components/NotificationProvider";
 import ListPageLayout from "@components/ui/ListPageLayout";
 import DataTable from "@components/DataTable";
@@ -13,6 +16,9 @@ import {
 } from "../../../redux/api/vendorApi";
 
 export default function VendorsPage() {
+  const user = useSelector((state) => state.auth?.user);
+  const canWrite = hasPermission(user, P.VENDORS_WRITE);
+  const [importOpen, setImportOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -72,7 +78,7 @@ export default function VendorsPage() {
       title: "Actions",
       key: "actions",
       render: (_, record) => (
-        <Space>
+        canWrite && <Space>
           <Button size="small" onClick={() => openEdit(record)}>Edit</Button>
           {record.isActive && (
             <Button
@@ -93,16 +99,17 @@ export default function VendorsPage() {
 
   return (
     <ListPageLayout
-      title="External Vendors"
-      subtitle="Manage organization-wide external vendors and authorized contacts"
+      title="Vendors"
+      subtitle="Manage organization-wide vendors and authorized contacts"
       backPath={Constants.Paths.SUPER_ADMIN_HOME}
       roleTag="Vendor Master"
       isLoading={isLoading && vendors.length === 0}
-      extra={
+      extra={canWrite && <Space wrap>
+        <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>Import Vendors</Button>
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
           Add Vendor
         </Button>
-      }
+      </Space>}
       filters={
         <Input
           allowClear
@@ -115,9 +122,10 @@ export default function VendorsPage() {
       }
     >
       <DataTable rowKey="id" loading={isLoading} columns={columns} dataSource={vendors} />
+      {canWrite && <VendorImportModal open={importOpen} onClose={() => setImportOpen(false)} />}
 
       <Modal
-        title={editing ? "Edit Vendor" : "Add External Vendor"}
+        title={editing ? "Edit Vendor" : "Add Vendor"}
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         onOk={handleSubmit}

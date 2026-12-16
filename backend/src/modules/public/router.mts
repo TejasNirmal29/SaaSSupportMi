@@ -4,7 +4,9 @@ import { validate } from "@/lib/validator.mts";
 import HttpResponse from "@/utils/response.mts";
 import { authRateLimiter, publicTrackRateLimiter } from "@/middlewares/rate-limit.middleware.mts";
 import { EnterpriseQuoteDto, PublicSignupDto, TrackTicketQueryDto, VerifyPublicSignupDto } from "./dto.mts";
-import { trackTicket } from "./service.mts";
+import { trackTicket, requestTicketVerification, verifyTicketDetails } from "./service.mts";
+import { z } from "zod";
+import type { TrackTicketQueryDtoType } from "./dto.mts";
 import { listPublicPlans, startPublicSignup, submitEnterpriseQuote, verifyPublicSignup } from "./signup.mts";
 
 const router = Router();
@@ -30,13 +32,20 @@ router.get(
   publicTrackRateLimiter,
   validate(TrackTicketQueryDto, "query"),
   asyncHandler(async (req, res) => {
-    const query = req.parsedQuery as {
-      orgSlug: string;
-      ticketNo: string;
-    };
+    res.set("Cache-Control", "no-store");
+    const query = req.parsedQuery as TrackTicketQueryDtoType;
     const data = await trackTicket(query);
     HttpResponse.ok(res, data, "Ticket status");
   }),
 );
+router.post("/tickets/verification", publicTrackRateLimiter, validate(TrackTicketQueryDto), asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  await requestTicketVerification(req.body);
+  HttpResponse.ok(res, null, "If verification is available, a link has been sent to the contact on file.");
+}));
+router.post("/tickets/verify", publicTrackRateLimiter, validate(z.object({ token: z.string().min(1).max(4000) })), asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  HttpResponse.ok(res, await verifyTicketDetails(req.body.token), "Ticket details verified");
+}));
 
 export default router;

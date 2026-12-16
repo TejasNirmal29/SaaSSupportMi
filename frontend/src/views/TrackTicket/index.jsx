@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Button,
   Card,
@@ -21,6 +21,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import TrackShell from "@components/TrackShell";
 import { useLazyTrackTicketQuery } from "@redux/api/publicApi";
 import Helpers from "@helpers/common";
+import https from "@services/https";
 import Constants from "@constants";
 import { BRAND_PRIMARY as BRAND } from "@config/theme/tokens";
 
@@ -37,55 +38,71 @@ export default function TrackTicketPage() {
   const [errorMsg, setErrorMsg] = useState(null);
   const [hasResult, setHasResult] = useState(false);
 
-  const runLookup = useCallback(
-    async (orgSlug, ticketNo) => {
-      const slug = String(orgSlug || "")
-        .trim()
-        .toLowerCase();
-      const no = String(ticketNo || "")
-        .trim()
-        .toUpperCase();
-      if (!slug || !no) return;
+  const [lookup, setLookup] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState("");
 
-      setLoading(true);
-      setErrorMsg(null);
-      setTicket(null);
-      setSearchParams({ org: slug, ticket: no }, { replace: true });
-
-      try {
-        const res = await trigger({ orgSlug: slug, ticketNo: no }).unwrap();
-        setTicket(res?.data ?? null);
-        setHasResult(true);
-        if (!res?.data) setErrorMsg("Ticket not found.");
-      } catch (err) {
-        setTicket(null);
-        setHasResult(false);
-        setErrorMsg(Helpers.errorHandler(err) || "Ticket not found.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [trigger, setSearchParams],
-  );
+  async function runLookup(query, updateUrl = true) {
+    setLoading(true);
+    setErrorMsg(null);
+    setNotice("");
+    setTicket(null);
+    setHasResult(false);
+    if (updateUrl) {
+      setSearchParams(query.publicId ? { id: query.publicId } : { org: query.orgSlug, ticket: query.ticketNo }, { replace: true });
+    }
+    try {
+      const res = await trigger(query, false).unwrap();
+      setLookup(query);
+      setTicket(res?.data ?? null);
+      setHasResult(true);
+    } catch (err) {
+      setErrorMsg(Helpers.errorHandler(err) || "Ticket not found.");
+    } finally { setLoading(false); }
+  }
 
   useEffect(() => {
+    const id = searchParams.get("id");
     const org = searchParams.get("org");
     const ticketNo = searchParams.get("ticket");
-    if (org && ticketNo) {
-      form.setFieldsValue({ orgSlug: org, ticketNo });
-      void runLookup(org, ticketNo);
+    const proof = new URLSearchParams(window.location.hash.slice(1)).get("verify");
+    if (proof) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      setLoading(true);
+      https.post("/public/tickets/verify", { token: proof })
+        .then(res => { setTicket(res.data); setHasResult(true); })
+        .catch(err => setErrorMsg(Helpers.errorHandler(err) || "Verification link expired."))
+        .finally(() => setLoading(false));
+    } else if (id) {
+      form.setFieldsValue({ publicId: id });
+      void runLookup({ publicId: id }, false);
+    } else if (org && ticketNo) {
+      void runLookup({ orgSlug: org, ticketNo }, false);
     }
+    // Initial deep links are processed once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onFinish = (values) => {
-    void runLookup(values.orgSlug, values.ticketNo);
-  };
+  const onFinish = (values) => void runLookup({ publicId: values.publicId.trim().toUpperCase() });
+
+  async function requestVerification() {
+    if (!lookup) return;
+    setSending(true);
+    setErrorMsg(null);
+    try {
+      const res = await https.post("/public/tickets/verification", lookup);
+      setNotice(res.message || "Check the contact email for a verification link.");
+    } catch (err) { setErrorMsg(Helpers.errorHandler(err) || "Unable to request verification."); }
+    finally { setSending(false); }
+  }
 
   const resetLookup = () => {
     setTicket(null);
+    setLookup(null);
+    setNotice("");
     setErrorMsg(null);
     setHasResult(false);
+    form.resetFields();
     setSearchParams({}, { replace: true });
   };
 
@@ -153,7 +170,7 @@ export default function TrackTicketPage() {
               Track your ticket
             </Title>
             <Text type="secondary">
-              Enter your organization slug and Ticket ID to view status.
+              Enter the public Ticket ID from your confirmation email.
             </Text>
           </div>
 
@@ -176,31 +193,13 @@ export default function TrackTicketPage() {
             requiredMark={false}
             onFinish={onFinish}
           >
-            <Form.Item
-              name="orgSlug"
-              label="Organization slug"
+            <Form.Item name="publicId" label="Public Ticket ID"
+              extra="Ticket numbers look like TKT-20260723-001. Public IDs start with SM-. Use the public ID from your email or open your original tracking link."
               rules={[
-                { required: true, message: "Organization slug is required" },
-              ]}
-              normalize={(v) => String(v || "").toLowerCase()}
-            >
-              <Input
-                placeholder="e.g. acme"
-                size="large"
-                autoComplete="organization"
-              />
-            </Form.Item>
-            <Form.Item
-              name="ticketNo"
-              label="Ticket ID"
-              rules={[{ required: true, message: "Ticket ID is required" }]}
-              normalize={(v) => String(v || "").toUpperCase()}
-            >
-              <Input
-                placeholder="e.g. TKT-20260723-001"
-                size="large"
-                style={{ fontFamily: "monospace" }}
-              />
+              { required: true, message: "Public Ticket ID is required" },
+              { pattern: /^SM-[0-9A-F]{32}$/i, message: "Enter a valid public Ticket ID" },
+            ]}>
+              <Input placeholder="Public ID for ticket TKT-…" size="large" style={{ fontFamily: "monospace" }} />
             </Form.Item>
             <Button
               type="primary"
@@ -242,7 +241,7 @@ export default function TrackTicketPage() {
                   {ticket.ticketNo}
                 </Text>
                 <Title level={3} style={{ margin: "4px 0 8px" }}>
-                  {ticket.subject}
+                  {ticket.verified ? ticket.subject : "Ticket status"}
                 </Title>
                 <Space wrap>
                   <Tag color={statusMeta.antColor}>{statusMeta.label}</Tag>
@@ -263,6 +262,19 @@ export default function TrackTicketPage() {
             </Text>
           </Card>
 
+          {!ticket.verified && (
+            <Card style={{ marginBottom: 16 }}>
+              <Text>Verify your email to view the ticket conversation.</Text>
+              {ticket.canVerify ? (
+                <Button block type="primary" loading={sending} onClick={requestVerification} style={{ marginTop: 12 }}>
+                  Email verification link
+                </Button>
+              ) : <div><Text type="secondary">No contact email is available. Contact your support team.</Text></div>}
+              {notice && <div style={{ marginTop: 12 }}><Text type="success">{notice}</Text></div>}
+              {errorMsg && <div><Text type="danger">{errorMsg}</Text></div>}
+            </Card>
+          )}
+          {ticket.verified && <>
           <Card
             title={
               <Space>
@@ -353,6 +365,7 @@ export default function TrackTicketPage() {
               />
             )}
           </Card>
+          </>}
         </>
       )}
     </TrackShell>

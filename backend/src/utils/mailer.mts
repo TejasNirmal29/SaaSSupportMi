@@ -5,7 +5,9 @@ import { APP_NAME, APP_COMPANY, appPublicUrl, mailFromHeader } from "@/lib/appBr
 export function ticketTrackUrl(
   orgSlug?: string | null,
   ticketNo?: string | null,
+  publicId?: string | null,
 ): string | null {
+  if (publicId) return appPublicUrl(`/track?${new URLSearchParams({ id: publicId })}`);
   if (!orgSlug || !ticketNo) return null;
   const qs = new URLSearchParams({
     org: String(orgSlug).toLowerCase(),
@@ -329,6 +331,12 @@ export interface TechnicianReminderPayload {
 // ══════════════════════════════════════════════════════════════════════════════
 
 class MailService {
+  async sendTicketVerification(recipient: string, url: string): Promise<void> {
+    const body = `<p>Use this link to view your ticket conversation. It expires in 15 minutes.</p>
+      ${ctaButton("View ticket details", url)}<p>If you did not request this link, you can ignore this email.</p>`;
+    await sendMail(recipient, `Verify ticket access | ${APP_NAME}`, layout("Verify ticket access", body));
+  }
+
   /** Send already-rendered HTML from durable lifecycle outboxes. */
   async sendRenderedMail(
     recipient: string | string[],

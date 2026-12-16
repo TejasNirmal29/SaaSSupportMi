@@ -1,5 +1,7 @@
 import { logCompletedLogin } from "./loginAudit.mts";
 import { finishPasswordLogin } from "./security.mts";
+import { matchOrgCredentials, createOrgSelection, consumeOrgSelection } from "./orgLoginSelection.mts";
+import { AppError } from "@/middlewares/error.middleware.mts";
 import { Request, Response } from "express";
 import authService from "./service.mts";
 import HttpResponse from "@/utils/response.mts";
@@ -19,10 +21,29 @@ async function completePasswordLogin<T extends { token: string }>(result: T, req
 
 class AuthController {
   loginAsOrgMember = async (req: Request, res: Response) => {
+    res.set("Cache-Control", "no-store");
+    if (!req.body.orgSlug) {
+      const matches = await matchOrgCredentials(req.body.email, req.body.password);
+      if (!matches.length) throw new AppError("Invalid credentials", 401);
+      if (matches.length > 1) {
+        HttpResponse.ok(res, await createOrgSelection(matches, req), "Select your organization");
+        return;
+      }
+      const result = await authService.loginVerifiedOrgAccount(matches[0].id, matches[0].tokenVersion);
+      HttpResponse.ok(res, await completePasswordLogin(result, req), "Login successful");
+      return;
+    }
     const result = await authService.loginAsOrgMember(
       req.body as LoginDtoType,
       req.ip,
     );
+    HttpResponse.ok(res, await completePasswordLogin(result, req), "Login successful");
+  };
+
+  selectOrganization = async (req: Request, res: Response) => {
+    res.set("Cache-Control", "no-store");
+    const account = await consumeOrgSelection(req.body.challenge, req.body.userId);
+    const result = await authService.loginVerifiedOrgAccount(account.id, account.tokenVersion);
     HttpResponse.ok(res, await completePasswordLogin(result, req), "Login successful");
   };
 

@@ -27,6 +27,8 @@ export type AggregateTicket = {
 export type TicketMinAggregateOutputType = {
   id: string | null
   ticketNo: string | null
+  publicId: string | null
+  trackingVerificationSentAt: Date | null
   createRequestKey: string | null
   createRequestHash: string | null
   channel: $Enums.TicketChannel | null
@@ -69,6 +71,8 @@ export type TicketMinAggregateOutputType = {
 export type TicketMaxAggregateOutputType = {
   id: string | null
   ticketNo: string | null
+  publicId: string | null
+  trackingVerificationSentAt: Date | null
   createRequestKey: string | null
   createRequestHash: string | null
   channel: $Enums.TicketChannel | null
@@ -111,6 +115,8 @@ export type TicketMaxAggregateOutputType = {
 export type TicketCountAggregateOutputType = {
   id: number
   ticketNo: number
+  publicId: number
+  trackingVerificationSentAt: number
   createRequestKey: number
   createRequestHash: number
   channel: number
@@ -156,6 +162,8 @@ export type TicketCountAggregateOutputType = {
 export type TicketMinAggregateInputType = {
   id?: true
   ticketNo?: true
+  publicId?: true
+  trackingVerificationSentAt?: true
   createRequestKey?: true
   createRequestHash?: true
   channel?: true
@@ -198,6 +206,8 @@ export type TicketMinAggregateInputType = {
 export type TicketMaxAggregateInputType = {
   id?: true
   ticketNo?: true
+  publicId?: true
+  trackingVerificationSentAt?: true
   createRequestKey?: true
   createRequestHash?: true
   channel?: true
@@ -240,6 +250,8 @@ export type TicketMaxAggregateInputType = {
 export type TicketCountAggregateInputType = {
   id?: true
   ticketNo?: true
+  publicId?: true
+  trackingVerificationSentAt?: true
   createRequestKey?: true
   createRequestHash?: true
   channel?: true
@@ -356,6 +368,8 @@ export type TicketGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 export type TicketGroupByOutputType = {
   id: string
   ticketNo: string
+  publicId: string | null
+  trackingVerificationSentAt: Date | null
   createRequestKey: string | null
   createRequestHash: string | null
   channel: $Enums.TicketChannel
@@ -420,6 +434,8 @@ export type TicketWhereInput = {
   NOT?: Prisma.TicketWhereInput | Prisma.TicketWhereInput[]
   id?: Prisma.StringFilter<"Ticket"> | string
   ticketNo?: Prisma.StringFilter<"Ticket"> | string
+  publicId?: Prisma.StringNullableFilter<"Ticket"> | string | null
+  trackingVerificationSentAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
   createRequestKey?: Prisma.StringNullableFilter<"Ticket"> | string | null
   createRequestHash?: Prisma.StringNullableFilter<"Ticket"> | string | null
   channel?: Prisma.EnumTicketChannelFilter<"Ticket"> | $Enums.TicketChannel
@@ -484,6 +500,8 @@ export type TicketWhereInput = {
 export type TicketOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   ticketNo?: Prisma.SortOrder
+  publicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingVerificationSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createRequestKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createRequestHash?: Prisma.SortOrderInput | Prisma.SortOrder
   channel?: Prisma.SortOrder
@@ -547,12 +565,14 @@ export type TicketOrderByWithRelationInput = {
 
 export type TicketWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  publicId?: string
   organizationId_ticketNo?: Prisma.TicketOrganizationIdTicketNoCompoundUniqueInput
   organizationId_createRequestKey?: Prisma.TicketOrganizationIdCreateRequestKeyCompoundUniqueInput
   AND?: Prisma.TicketWhereInput | Prisma.TicketWhereInput[]
   OR?: Prisma.TicketWhereInput[]
   NOT?: Prisma.TicketWhereInput | Prisma.TicketWhereInput[]
   ticketNo?: Prisma.StringFilter<"Ticket"> | string
+  trackingVerificationSentAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
   createRequestKey?: Prisma.StringNullableFilter<"Ticket"> | string | null
   createRequestHash?: Prisma.StringNullableFilter<"Ticket"> | string | null
   channel?: Prisma.EnumTicketChannelFilter<"Ticket"> | $Enums.TicketChannel
@@ -612,11 +632,13 @@ export type TicketWhereUniqueInput = Prisma.AtLeast<{
   approvals?: Prisma.TicketApprovalListRelationFilter
   accessGrants?: Prisma.VendorAccessGrantListRelationFilter
   resolutionSubmissions?: Prisma.TicketResolutionSubmissionListRelationFilter
-}, "id" | "organizationId_ticketNo" | "organizationId_createRequestKey">
+}, "id" | "publicId" | "organizationId_ticketNo" | "organizationId_createRequestKey">
 
 export type TicketOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   ticketNo?: Prisma.SortOrder
+  publicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingVerificationSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createRequestKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createRequestHash?: Prisma.SortOrderInput | Prisma.SortOrder
   channel?: Prisma.SortOrder
@@ -666,6 +688,8 @@ export type TicketScalarWhereWithAggregatesInput = {
   NOT?: Prisma.TicketScalarWhereWithAggregatesInput | Prisma.TicketScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Ticket"> | string
   ticketNo?: Prisma.StringWithAggregatesFilter<"Ticket"> | string
+  publicId?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
+  trackingVerificationSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Ticket"> | Date | string | null
   createRequestKey?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   createRequestHash?: Prisma.StringNullableWithAggregatesFilter<"Ticket"> | string | null
   channel?: Prisma.EnumTicketChannelWithAggregatesFilter<"Ticket"> | $Enums.TicketChannel
@@ -709,6 +733,8 @@ export type TicketScalarWhereWithAggregatesInput = {
 export type TicketCreateInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -762,6 +788,8 @@ export type TicketCreateInput = {
 export type TicketUncheckedCreateInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -815,6 +843,8 @@ export type TicketUncheckedCreateInput = {
 export type TicketUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -868,6 +898,8 @@ export type TicketUpdateInput = {
 export type TicketUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -921,6 +953,8 @@ export type TicketUncheckedUpdateInput = {
 export type TicketCreateManyInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -964,6 +998,8 @@ export type TicketCreateManyInput = {
 export type TicketUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -996,6 +1032,8 @@ export type TicketUpdateManyMutationInput = {
 export type TicketUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -1059,6 +1097,8 @@ export type TicketOrganizationIdCreateRequestKeyCompoundUniqueInput = {
 export type TicketCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   ticketNo?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
+  trackingVerificationSentAt?: Prisma.SortOrder
   createRequestKey?: Prisma.SortOrder
   createRequestHash?: Prisma.SortOrder
   channel?: Prisma.SortOrder
@@ -1102,6 +1142,8 @@ export type TicketCountOrderByAggregateInput = {
 export type TicketMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   ticketNo?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
+  trackingVerificationSentAt?: Prisma.SortOrder
   createRequestKey?: Prisma.SortOrder
   createRequestHash?: Prisma.SortOrder
   channel?: Prisma.SortOrder
@@ -1144,6 +1186,8 @@ export type TicketMaxOrderByAggregateInput = {
 export type TicketMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   ticketNo?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
+  trackingVerificationSentAt?: Prisma.SortOrder
   createRequestKey?: Prisma.SortOrder
   createRequestHash?: Prisma.SortOrder
   channel?: Prisma.SortOrder
@@ -1841,6 +1885,8 @@ export type TicketUpdateOneRequiredWithoutResolutionSubmissionsNestedInput = {
 export type TicketCreateWithoutOrganizationInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -1893,6 +1939,8 @@ export type TicketCreateWithoutOrganizationInput = {
 export type TicketUncheckedCreateWithoutOrganizationInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -1974,6 +2022,8 @@ export type TicketScalarWhereInput = {
   NOT?: Prisma.TicketScalarWhereInput | Prisma.TicketScalarWhereInput[]
   id?: Prisma.StringFilter<"Ticket"> | string
   ticketNo?: Prisma.StringFilter<"Ticket"> | string
+  publicId?: Prisma.StringNullableFilter<"Ticket"> | string | null
+  trackingVerificationSentAt?: Prisma.DateTimeNullableFilter<"Ticket"> | Date | string | null
   createRequestKey?: Prisma.StringNullableFilter<"Ticket"> | string | null
   createRequestHash?: Prisma.StringNullableFilter<"Ticket"> | string | null
   channel?: Prisma.EnumTicketChannelFilter<"Ticket"> | $Enums.TicketChannel
@@ -2017,6 +2067,8 @@ export type TicketScalarWhereInput = {
 export type TicketCreateWithoutDepartmentInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2069,6 +2121,8 @@ export type TicketCreateWithoutDepartmentInput = {
 export type TicketUncheckedCreateWithoutDepartmentInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2147,6 +2201,8 @@ export type TicketUpdateManyWithWhereWithoutDepartmentInput = {
 export type TicketCreateWithoutBranchInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2199,6 +2255,8 @@ export type TicketCreateWithoutBranchInput = {
 export type TicketUncheckedCreateWithoutBranchInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2277,6 +2335,8 @@ export type TicketUpdateManyWithWhereWithoutBranchInput = {
 export type TicketCreateWithoutCreatedByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2329,6 +2389,8 @@ export type TicketCreateWithoutCreatedByUserInput = {
 export type TicketUncheckedCreateWithoutCreatedByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2391,6 +2453,8 @@ export type TicketCreateManyCreatedByUserInputEnvelope = {
 export type TicketCreateWithoutAssigneeInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2443,6 +2507,8 @@ export type TicketCreateWithoutAssigneeInput = {
 export type TicketUncheckedCreateWithoutAssigneeInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2505,6 +2571,8 @@ export type TicketCreateManyAssigneeInputEnvelope = {
 export type TicketCreateWithoutRequestedByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2557,6 +2625,8 @@ export type TicketCreateWithoutRequestedByUserInput = {
 export type TicketUncheckedCreateWithoutRequestedByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2619,6 +2689,8 @@ export type TicketCreateManyRequestedByUserInputEnvelope = {
 export type TicketCreateWithoutAssignedByInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2671,6 +2743,8 @@ export type TicketCreateWithoutAssignedByInput = {
 export type TicketUncheckedCreateWithoutAssignedByInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2733,6 +2807,8 @@ export type TicketCreateManyAssignedByInputEnvelope = {
 export type TicketCreateWithoutDeletedByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2785,6 +2861,8 @@ export type TicketCreateWithoutDeletedByUserInput = {
 export type TicketUncheckedCreateWithoutDeletedByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2847,6 +2925,8 @@ export type TicketCreateManyDeletedByUserInputEnvelope = {
 export type TicketCreateWithoutRestoredByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -2899,6 +2979,8 @@ export type TicketCreateWithoutRestoredByUserInput = {
 export type TicketUncheckedCreateWithoutRestoredByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3057,6 +3139,8 @@ export type TicketUpdateManyWithWhereWithoutRestoredByUserInput = {
 export type TicketCreateWithoutCustomerInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3109,6 +3193,8 @@ export type TicketCreateWithoutCustomerInput = {
 export type TicketUncheckedCreateWithoutCustomerInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3187,6 +3273,8 @@ export type TicketUpdateManyWithWhereWithoutCustomerInput = {
 export type TicketCreateWithoutCategoryInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3239,6 +3327,8 @@ export type TicketCreateWithoutCategoryInput = {
 export type TicketUncheckedCreateWithoutCategoryInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3317,6 +3407,8 @@ export type TicketUpdateManyWithWhereWithoutCategoryInput = {
 export type TicketCreateWithoutCommentsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3369,6 +3461,8 @@ export type TicketCreateWithoutCommentsInput = {
 export type TicketUncheckedCreateWithoutCommentsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3437,6 +3531,8 @@ export type TicketUpdateToOneWithWhereWithoutCommentsInput = {
 export type TicketUpdateWithoutCommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -3489,6 +3585,8 @@ export type TicketUpdateWithoutCommentsInput = {
 export type TicketUncheckedUpdateWithoutCommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -3541,6 +3639,8 @@ export type TicketUncheckedUpdateWithoutCommentsInput = {
 export type TicketCreateWithoutAttachmentsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3593,6 +3693,8 @@ export type TicketCreateWithoutAttachmentsInput = {
 export type TicketUncheckedCreateWithoutAttachmentsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3661,6 +3763,8 @@ export type TicketUpdateToOneWithWhereWithoutAttachmentsInput = {
 export type TicketUpdateWithoutAttachmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -3713,6 +3817,8 @@ export type TicketUpdateWithoutAttachmentsInput = {
 export type TicketUncheckedUpdateWithoutAttachmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -3765,6 +3871,8 @@ export type TicketUncheckedUpdateWithoutAttachmentsInput = {
 export type TicketCreateWithoutTicketAssignmentsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3817,6 +3925,8 @@ export type TicketCreateWithoutTicketAssignmentsInput = {
 export type TicketUncheckedCreateWithoutTicketAssignmentsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -3885,6 +3995,8 @@ export type TicketUpdateToOneWithWhereWithoutTicketAssignmentsInput = {
 export type TicketUpdateWithoutTicketAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -3937,6 +4049,8 @@ export type TicketUpdateWithoutTicketAssignmentsInput = {
 export type TicketUncheckedUpdateWithoutTicketAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -3989,6 +4103,8 @@ export type TicketUncheckedUpdateWithoutTicketAssignmentsInput = {
 export type TicketCreateWithoutStatusHistoryInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -4041,6 +4157,8 @@ export type TicketCreateWithoutStatusHistoryInput = {
 export type TicketUncheckedCreateWithoutStatusHistoryInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -4109,6 +4227,8 @@ export type TicketUpdateToOneWithWhereWithoutStatusHistoryInput = {
 export type TicketUpdateWithoutStatusHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -4161,6 +4281,8 @@ export type TicketUpdateWithoutStatusHistoryInput = {
 export type TicketUncheckedUpdateWithoutStatusHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -4213,6 +4335,8 @@ export type TicketUncheckedUpdateWithoutStatusHistoryInput = {
 export type TicketCreateWithoutEscalationsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -4265,6 +4389,8 @@ export type TicketCreateWithoutEscalationsInput = {
 export type TicketUncheckedCreateWithoutEscalationsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -4333,6 +4459,8 @@ export type TicketUpdateToOneWithWhereWithoutEscalationsInput = {
 export type TicketUpdateWithoutEscalationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -4385,6 +4513,8 @@ export type TicketUpdateWithoutEscalationsInput = {
 export type TicketUncheckedUpdateWithoutEscalationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -4437,6 +4567,8 @@ export type TicketUncheckedUpdateWithoutEscalationsInput = {
 export type TicketCreateWithoutAuditLogsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -4489,6 +4621,8 @@ export type TicketCreateWithoutAuditLogsInput = {
 export type TicketUncheckedCreateWithoutAuditLogsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -4557,6 +4691,8 @@ export type TicketUpdateToOneWithWhereWithoutAuditLogsInput = {
 export type TicketUpdateWithoutAuditLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -4609,6 +4745,8 @@ export type TicketUpdateWithoutAuditLogsInput = {
 export type TicketUncheckedUpdateWithoutAuditLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -4661,6 +4799,8 @@ export type TicketUncheckedUpdateWithoutAuditLogsInput = {
 export type TicketCreateWithoutVendorAssignmentsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -4713,6 +4853,8 @@ export type TicketCreateWithoutVendorAssignmentsInput = {
 export type TicketUncheckedCreateWithoutVendorAssignmentsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -4781,6 +4923,8 @@ export type TicketUpdateToOneWithWhereWithoutVendorAssignmentsInput = {
 export type TicketUpdateWithoutVendorAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -4833,6 +4977,8 @@ export type TicketUpdateWithoutVendorAssignmentsInput = {
 export type TicketUncheckedUpdateWithoutVendorAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -4885,6 +5031,8 @@ export type TicketUncheckedUpdateWithoutVendorAssignmentsInput = {
 export type TicketCreateWithoutApprovalsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -4937,6 +5085,8 @@ export type TicketCreateWithoutApprovalsInput = {
 export type TicketUncheckedCreateWithoutApprovalsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -5005,6 +5155,8 @@ export type TicketUpdateToOneWithWhereWithoutApprovalsInput = {
 export type TicketUpdateWithoutApprovalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5057,6 +5209,8 @@ export type TicketUpdateWithoutApprovalsInput = {
 export type TicketUncheckedUpdateWithoutApprovalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5109,6 +5263,8 @@ export type TicketUncheckedUpdateWithoutApprovalsInput = {
 export type TicketCreateWithoutAccessGrantsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -5161,6 +5317,8 @@ export type TicketCreateWithoutAccessGrantsInput = {
 export type TicketUncheckedCreateWithoutAccessGrantsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -5229,6 +5387,8 @@ export type TicketUpdateToOneWithWhereWithoutAccessGrantsInput = {
 export type TicketUpdateWithoutAccessGrantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5281,6 +5441,8 @@ export type TicketUpdateWithoutAccessGrantsInput = {
 export type TicketUncheckedUpdateWithoutAccessGrantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5333,6 +5495,8 @@ export type TicketUncheckedUpdateWithoutAccessGrantsInput = {
 export type TicketCreateWithoutResolutionSubmissionsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -5385,6 +5549,8 @@ export type TicketCreateWithoutResolutionSubmissionsInput = {
 export type TicketUncheckedCreateWithoutResolutionSubmissionsInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -5453,6 +5619,8 @@ export type TicketUpdateToOneWithWhereWithoutResolutionSubmissionsInput = {
 export type TicketUpdateWithoutResolutionSubmissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5505,6 +5673,8 @@ export type TicketUpdateWithoutResolutionSubmissionsInput = {
 export type TicketUncheckedUpdateWithoutResolutionSubmissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5557,6 +5727,8 @@ export type TicketUncheckedUpdateWithoutResolutionSubmissionsInput = {
 export type TicketCreateManyOrganizationInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -5599,6 +5771,8 @@ export type TicketCreateManyOrganizationInput = {
 export type TicketUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5651,6 +5825,8 @@ export type TicketUpdateWithoutOrganizationInput = {
 export type TicketUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5703,6 +5879,8 @@ export type TicketUncheckedUpdateWithoutOrganizationInput = {
 export type TicketUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5745,6 +5923,8 @@ export type TicketUncheckedUpdateManyWithoutOrganizationInput = {
 export type TicketCreateManyDepartmentInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -5787,6 +5967,8 @@ export type TicketCreateManyDepartmentInput = {
 export type TicketUpdateWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5839,6 +6021,8 @@ export type TicketUpdateWithoutDepartmentInput = {
 export type TicketUncheckedUpdateWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5891,6 +6075,8 @@ export type TicketUncheckedUpdateWithoutDepartmentInput = {
 export type TicketUncheckedUpdateManyWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -5933,6 +6119,8 @@ export type TicketUncheckedUpdateManyWithoutDepartmentInput = {
 export type TicketCreateManyBranchInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -5975,6 +6163,8 @@ export type TicketCreateManyBranchInput = {
 export type TicketUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6027,6 +6217,8 @@ export type TicketUpdateWithoutBranchInput = {
 export type TicketUncheckedUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6079,6 +6271,8 @@ export type TicketUncheckedUpdateWithoutBranchInput = {
 export type TicketUncheckedUpdateManyWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6121,6 +6315,8 @@ export type TicketUncheckedUpdateManyWithoutBranchInput = {
 export type TicketCreateManyCreatedByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -6163,6 +6359,8 @@ export type TicketCreateManyCreatedByUserInput = {
 export type TicketCreateManyAssigneeInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -6205,6 +6403,8 @@ export type TicketCreateManyAssigneeInput = {
 export type TicketCreateManyRequestedByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -6247,6 +6447,8 @@ export type TicketCreateManyRequestedByUserInput = {
 export type TicketCreateManyAssignedByInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -6289,6 +6491,8 @@ export type TicketCreateManyAssignedByInput = {
 export type TicketCreateManyDeletedByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -6331,6 +6535,8 @@ export type TicketCreateManyDeletedByUserInput = {
 export type TicketCreateManyRestoredByUserInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -6373,6 +6579,8 @@ export type TicketCreateManyRestoredByUserInput = {
 export type TicketUpdateWithoutCreatedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6425,6 +6633,8 @@ export type TicketUpdateWithoutCreatedByUserInput = {
 export type TicketUncheckedUpdateWithoutCreatedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6477,6 +6687,8 @@ export type TicketUncheckedUpdateWithoutCreatedByUserInput = {
 export type TicketUncheckedUpdateManyWithoutCreatedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6519,6 +6731,8 @@ export type TicketUncheckedUpdateManyWithoutCreatedByUserInput = {
 export type TicketUpdateWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6571,6 +6785,8 @@ export type TicketUpdateWithoutAssigneeInput = {
 export type TicketUncheckedUpdateWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6623,6 +6839,8 @@ export type TicketUncheckedUpdateWithoutAssigneeInput = {
 export type TicketUncheckedUpdateManyWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6665,6 +6883,8 @@ export type TicketUncheckedUpdateManyWithoutAssigneeInput = {
 export type TicketUpdateWithoutRequestedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6717,6 +6937,8 @@ export type TicketUpdateWithoutRequestedByUserInput = {
 export type TicketUncheckedUpdateWithoutRequestedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6769,6 +6991,8 @@ export type TicketUncheckedUpdateWithoutRequestedByUserInput = {
 export type TicketUncheckedUpdateManyWithoutRequestedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6811,6 +7035,8 @@ export type TicketUncheckedUpdateManyWithoutRequestedByUserInput = {
 export type TicketUpdateWithoutAssignedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6863,6 +7089,8 @@ export type TicketUpdateWithoutAssignedByInput = {
 export type TicketUncheckedUpdateWithoutAssignedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6915,6 +7143,8 @@ export type TicketUncheckedUpdateWithoutAssignedByInput = {
 export type TicketUncheckedUpdateManyWithoutAssignedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -6957,6 +7187,8 @@ export type TicketUncheckedUpdateManyWithoutAssignedByInput = {
 export type TicketUpdateWithoutDeletedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7009,6 +7241,8 @@ export type TicketUpdateWithoutDeletedByUserInput = {
 export type TicketUncheckedUpdateWithoutDeletedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7061,6 +7295,8 @@ export type TicketUncheckedUpdateWithoutDeletedByUserInput = {
 export type TicketUncheckedUpdateManyWithoutDeletedByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7103,6 +7339,8 @@ export type TicketUncheckedUpdateManyWithoutDeletedByUserInput = {
 export type TicketUpdateWithoutRestoredByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7155,6 +7393,8 @@ export type TicketUpdateWithoutRestoredByUserInput = {
 export type TicketUncheckedUpdateWithoutRestoredByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7207,6 +7447,8 @@ export type TicketUncheckedUpdateWithoutRestoredByUserInput = {
 export type TicketUncheckedUpdateManyWithoutRestoredByUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7249,6 +7491,8 @@ export type TicketUncheckedUpdateManyWithoutRestoredByUserInput = {
 export type TicketCreateManyCustomerInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -7291,6 +7535,8 @@ export type TicketCreateManyCustomerInput = {
 export type TicketUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7343,6 +7589,8 @@ export type TicketUpdateWithoutCustomerInput = {
 export type TicketUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7395,6 +7643,8 @@ export type TicketUncheckedUpdateWithoutCustomerInput = {
 export type TicketUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7437,6 +7687,8 @@ export type TicketUncheckedUpdateManyWithoutCustomerInput = {
 export type TicketCreateManyCategoryInput = {
   id?: string
   ticketNo: string
+  publicId?: string | null
+  trackingVerificationSentAt?: Date | string | null
   createRequestKey?: string | null
   createRequestHash?: string | null
   channel?: $Enums.TicketChannel
@@ -7479,6 +7731,8 @@ export type TicketCreateManyCategoryInput = {
 export type TicketUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7531,6 +7785,8 @@ export type TicketUpdateWithoutCategoryInput = {
 export type TicketUncheckedUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7583,6 +7839,8 @@ export type TicketUncheckedUpdateWithoutCategoryInput = {
 export type TicketUncheckedUpdateManyWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketNo?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channel?: Prisma.EnumTicketChannelFieldUpdateOperationsInput | $Enums.TicketChannel
@@ -7737,6 +7995,8 @@ export type TicketCountOutputTypeCountResolutionSubmissionsArgs<ExtArgs extends 
 export type TicketSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   ticketNo?: boolean
+  publicId?: boolean
+  trackingVerificationSentAt?: boolean
   createRequestKey?: boolean
   createRequestHash?: boolean
   channel?: boolean
@@ -7802,6 +8062,8 @@ export type TicketSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type TicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   ticketNo?: boolean
+  publicId?: boolean
+  trackingVerificationSentAt?: boolean
   createRequestKey?: boolean
   createRequestHash?: boolean
   channel?: boolean
@@ -7856,6 +8118,8 @@ export type TicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
 export type TicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   ticketNo?: boolean
+  publicId?: boolean
+  trackingVerificationSentAt?: boolean
   createRequestKey?: boolean
   createRequestHash?: boolean
   channel?: boolean
@@ -7910,6 +8174,8 @@ export type TicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 export type TicketSelectScalar = {
   id?: boolean
   ticketNo?: boolean
+  publicId?: boolean
+  trackingVerificationSentAt?: boolean
   createRequestKey?: boolean
   createRequestHash?: boolean
   channel?: boolean
@@ -7950,7 +8216,7 @@ export type TicketSelectScalar = {
   closedAt?: boolean
 }
 
-export type TicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketNo" | "createRequestKey" | "createRequestHash" | "channel" | "status" | "priority" | "source" | "organizationId" | "customerId" | "secondaryPhone" | "categoryId" | "subject" | "description" | "serviceLocation" | "assigneeId" | "requestedByUserId" | "assignedById" | "departmentId" | "branchId" | "resolution" | "proofPhotoUrls" | "dueAt" | "slaDueAt" | "firstRespondedAt" | "createdByUserId" | "closedByActorId" | "closedByActorType" | "deletedAt" | "deletedByUserId" | "deleteReason" | "restoredAt" | "restoredByUserId" | "fulfillmentType" | "vendorWorkStatus" | "approvalStatus" | "pendingClosureValidation" | "createdAt" | "updatedAt" | "closedAt", ExtArgs["result"]["ticket"]>
+export type TicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketNo" | "publicId" | "trackingVerificationSentAt" | "createRequestKey" | "createRequestHash" | "channel" | "status" | "priority" | "source" | "organizationId" | "customerId" | "secondaryPhone" | "categoryId" | "subject" | "description" | "serviceLocation" | "assigneeId" | "requestedByUserId" | "assignedById" | "departmentId" | "branchId" | "resolution" | "proofPhotoUrls" | "dueAt" | "slaDueAt" | "firstRespondedAt" | "createdByUserId" | "closedByActorId" | "closedByActorType" | "deletedAt" | "deletedByUserId" | "deleteReason" | "restoredAt" | "restoredByUserId" | "fulfillmentType" | "vendorWorkStatus" | "approvalStatus" | "pendingClosureValidation" | "createdAt" | "updatedAt" | "closedAt", ExtArgs["result"]["ticket"]>
 export type TicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Ticket$customerArgs<ExtArgs>
@@ -8030,6 +8296,8 @@ export type $TicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     ticketNo: string
+    publicId: string | null
+    trackingVerificationSentAt: Date | null
     createRequestKey: string | null
     createRequestHash: string | null
     channel: $Enums.TicketChannel
@@ -8517,6 +8785,8 @@ export interface Prisma__TicketClient<T, Null = never, ExtArgs extends runtime.T
 export interface TicketFieldRefs {
   readonly id: Prisma.FieldRef<"Ticket", 'String'>
   readonly ticketNo: Prisma.FieldRef<"Ticket", 'String'>
+  readonly publicId: Prisma.FieldRef<"Ticket", 'String'>
+  readonly trackingVerificationSentAt: Prisma.FieldRef<"Ticket", 'DateTime'>
   readonly createRequestKey: Prisma.FieldRef<"Ticket", 'String'>
   readonly createRequestHash: Prisma.FieldRef<"Ticket", 'String'>
   readonly channel: Prisma.FieldRef<"Ticket", 'TicketChannel'>

@@ -186,3 +186,26 @@ export const CustomerReportQueryDto = z
   });
 
 export type CustomerReportQueryDtoType = z.infer<typeof CustomerReportQueryDto>;
+
+const vendorPageNumber = (fallback: number, max: number) =>
+  z.string().regex(/^[1-9]\d*$/).optional()
+    .transform(v => v === undefined ? fallback : Number(v))
+    .pipe(z.number().int().positive().max(max));
+
+export const VendorReportQueryDto = z.object({
+  preset: PresetEnum,
+  from: isoDate,
+  to: isoDate,
+  branchId: z.string().min(1).max(100).optional(),
+  vendorId: z.string().cuid().optional(),
+  search: z.string().trim().min(1).max(100).optional(),
+  page: vendorPageNumber(1, 1000000),
+  limit: vendorPageNumber(20, 100),
+}).refine((d) => Boolean(d.from) === Boolean(d.to), {
+  message: "Provide both from and to", path: ["from"],
+}).refine((d) => !(d.from && d.to && d.from > d.to), {
+  message: "'from' must be before 'to'", path: ["from"],
+}).refine((d) => !(d.preset && (d.from || d.to)), {
+  message: "Use either a preset or a custom date range", path: ["preset"],
+});
+export type VendorReportQuery = z.infer<typeof VendorReportQueryDto>;

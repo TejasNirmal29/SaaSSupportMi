@@ -344,7 +344,7 @@ export async function createTicket(
     );
   }
 
-  void AuditService.log({
+  await AuditService.log({
     action: AuditAction.TICKET_CREATED,
     entityType: "Ticket",
     entityId: ticket.id,

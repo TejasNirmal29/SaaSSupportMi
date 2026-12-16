@@ -136,6 +136,24 @@ function getResetBaseUrl(): string {
 }
 
 class AuthService {
+  /** Build a session only for an account already verified by the password or selection flow. */
+  async loginVerifiedOrgAccount(id: string, tokenVersion: number) {
+    const user = await authRepository.findUserById(id);
+    if (!user || !user.isActive || user.mustSetPassword || !user.organizationId ||
+        user.tokenVersion !== tokenVersion || !["ORG_ADMIN", "EMPLOYEE"].includes(user.role) ||
+        user.orgRole?.portalAccess === false) throw new AppError("Invalid credentials", 401);
+    const org = await resolveOrgPlanContext(user.organizationId);
+    const payload = buildJwtPayload({ id: user.id, name: user.name, role: user.role,
+      isSystemAdmin: user.isSystemAdmin, superAdminLevel: user.superAdminLevel, tokenVersion,
+      organizationId: org.organizationId, planCode: org.planCode, features: org.features, orgRole: user.orgRole ?? null });
+    return { token: JWTService.sign(payload), greeting: buildGreeting(user.name), user: {
+      id: user.id, name: user.name, email: user.email, role: user.role, organizationId: user.organizationId,
+      employeeId: user.employeeId, planCode: org.planCode, features: org.features,
+      orgRoleId: payload.orgRoleId, orgRoleName: payload.orgRoleName, orgRoleSlug: payload.orgRoleSlug,
+      permissions: payload.permissions, ticketVisibility: payload.ticketVisibility,
+    } };
+  }
+
   // ── Technician clock-in (public endpoint, accepts credentials) ──────────────
   //
   // This endpoint is for the clock-in terminal / kiosk flow — it validates
@@ -208,13 +226,12 @@ class AuthService {
     ip?: string,
   ): Promise<LoginResult> {
     let user = await authRepository.findPlatformAdminByEmail(dto.email);
+    let repairDriftedOperator = false;
     if (!user) {
       user = await authRepository.findDriftedPlatformOperatorByEmail(dto.email);
-      if (user) {
-        user = await authRepository.repairDriftedPlatformOperator(user.id);
-      }
+      repairDriftedOperator = !!user;
     }
-    if (!user || user.role !== "PLATFORM_SUPER_ADMIN")
+    if (!user || (!repairDriftedOperator && user.role !== "PLATFORM_SUPER_ADMIN"))
       throw new AppError("Invalid credentials", 401);
     if (!user.isActive) throw new AppError("Account is deactivated", 403);
 
@@ -223,6 +240,7 @@ class AuthService {
       user.passwordHash,
     );
     if (!valid) throw new AppError("Invalid credentials", 401);
+    if (repairDriftedOperator) user = await authRepository.repairDriftedPlatformOperator(user.id);
 
     // Canonical platform SA has no org — repair drift so middleware stays consistent
     if (user.organizationId) {
@@ -275,6 +293,10 @@ class AuthService {
 
     const orgUser = await authRepository.findUserByEmailInOrg(dto.email, orgId);
     if (!orgUser) throw new AppError("Invalid credentials", 401);
+
+    // Legacy role reconciliation must never run for an unauthenticated caller.
+    if (!await BcryptService.comparePassword(dto.password, orgUser.passwordHash))
+      throw new AppError("Invalid credentials", 401);
 
     // Portal is driven by User.role — repair drift vs OrgRole / owner flags
     const slug = orgUser.orgRole?.slug ?? "";
@@ -499,6 +521,19 @@ class AuthService {
     dto: ForgotPasswordDtoType,
   ): Promise<ForgotPasswordResult> {
     const SAFE_MSG = "If that email exists, a reset link has been sent.";
+    if (!dto.orgSlug) {
+      const accounts = await prisma.user.findMany({ where: { email: dto.email, isActive: true,
+        role: { in: ["ORG_ADMIN", "EMPLOYEE"] }, organization: { status: { not: "SUSPENDED" } } },
+        select: { id: true, email: true, name: true, tokenVersion: true, organization: { select: { name: true } } } });
+      for (const account of accounts) {
+        const token = JWTService.signPasswordResetToken({ userId: account.id, email: account.email,
+          actorType: "USER", tokenVersion: account.tokenVersion });
+        const link = `${getResetBaseUrl()}?token=${token}`;
+        void MailService.sendPasswordReset(account.email, `${account.name} (${account.organization?.name ?? "SupportMi"})`, link, passwordResetExpiryLabel())
+          .catch(() => console.error("[mail] Password reset send failed."));
+      }
+      return { message: SAFE_MSG };
+    }
     const organizationId = await authRepository.findOrganizationIdBySlug(
       dto.orgSlug,
     );

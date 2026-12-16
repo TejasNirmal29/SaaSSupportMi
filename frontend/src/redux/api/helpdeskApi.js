@@ -21,7 +21,7 @@ export const helpdeskApi = baseApi.injectEndpoints({
         body,
       }),
       transformResponse: unwrap,
-      invalidatesTags: ["HelpdeskSettings", "Helpdesk"],
+      invalidatesTags: ["HelpdeskSettings", "Helpdesk", "ReportCapabilities"],
     }),
     listSavedViews: builder.query({
       query: () => ({ url: "/helpdesk/saved-views", method: "GET" }),

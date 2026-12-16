@@ -208,6 +208,11 @@ export type Notification = Prisma.NotificationModel
  */
 export type Vendor = Prisma.VendorModel
 /**
+ * Model VendorImportBatch
+ *
+ */
+export type VendorImportBatch = Prisma.VendorImportBatchModel
+/**
  * Model VendorContact
  * 
  */

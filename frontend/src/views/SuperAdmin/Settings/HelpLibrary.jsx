@@ -12,9 +12,9 @@ const faq = [
   ["Tickets", "How do I handle an SLA alert?", "Open SLA Alerts to review tickets approaching or exceeding their targets. Check the ticket details and coordinate with the assigned team."],
   ["Teams & branches", "How do I add a team member?", "Open Teams or your organization’s team settings and use the available add-member action. Assign the appropriate role and branch. An administrator can help if you lack permission."],
   ["Teams & branches", "How do I change ticket categories?", "Open Settings, then My organization and Ticket categories. Administrators with the required permissions can manage the categories used for tickets."],
-  ["Account & security", "How do I change my password?", "Open Settings, then Security & connections and Change password. Follow the prompts to confirm your current password and choose a new one."],
-  ["Account & security", "How do I enable MFA?", "Open Settings, then Security & connections and MFA authentication. Set up your authenticator and verify the six-digit code."],
-  ["Account & security", "How do I sign out another device?", "Open Settings, then Security & connections and Devices & Sessions. Sign out the device you no longer use, or choose Log out all devices and confirm your identity."],
+  ["Account & security", "How do I change my password?", "Open Settings, then Security and Change password. Follow the prompts to confirm your current password and choose a new one."],
+  ["Account & security", "How do I enable MFA?", "Open Settings, then Security and MFA authentication. Set up your authenticator and verify the six-digit code."],
+  ["Account & security", "How do I sign out another device?", "Open Settings, then Security and Devices & Sessions. Sign out the device you no longer use, or choose Log out all devices and confirm your identity."],
   ["Reports & billing", "Where can I review reports?", "Open Reports to review the available ticket and team reporting views. Access depends on your role and plan."],
   ["Reports & billing", "Where can I manage my subscription?", "Open Settings, then My organization and Billing & subscription. An authorized organization administrator can review plan and payment options."],
 ];

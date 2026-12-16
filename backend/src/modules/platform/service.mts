@@ -849,7 +849,7 @@ class PlatformService {
         }),
         ...(dto.isActive !== undefined && { isActive: dto.isActive }),
         ...(passwordHash && { passwordHash }),
-        ...(dto.isSystemAdmin !== undefined || dto.isActive === false
+        ...(passwordHash || dto.isSystemAdmin !== undefined || dto.isActive === false
           ? { tokenVersion: { increment: 1 } }
           : {}),
       },

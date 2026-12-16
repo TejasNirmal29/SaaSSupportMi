@@ -10,6 +10,7 @@ export default function PageShell({
   roleTag,
   children,
   extra,
+  bounded = false,
 }) {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
@@ -19,7 +20,8 @@ export default function PageShell({
     <Flex
       vertical
       className="full-height-with-header"
-      style={{ background: "var(--background)", minHeight: 0 }}
+      style={{ background: "var(--background)", minHeight: 0,
+        ...(bounded ? { height: "calc(100dvh - var(--header-height))", overflow: "hidden" } : {}) }}
     >
       <PageHeader
         title={title}
@@ -42,7 +44,7 @@ export default function PageShell({
           maxWidth: "var(--max-width)",
           margin: "0 auto",
           minHeight: 0,
-          overflowY: "auto",
+          overflowY: bounded ? "hidden" : "auto",
           boxSizing: "border-box",
         }}
       >

@@ -5,6 +5,9 @@ import { logout } from "@redux/features/auth/slice";
 
 const AUTH_LOGIN_PATHS = [
   "auth/org/login",
+  "auth/org/select",
+  "public/tickets/verify",
+  "public/tickets/verification",
   "auth/platform/login",
   "auth/admin/login",
   "auth/technician/login",

@@ -3,10 +3,12 @@ import asyncHandler from "@/lib/asyncHandler.mts";
 import authMiddleware, { requirePermission, requireRole, type AuthRequest } from "@/middlewares/authMiddleware.mts";
 import { P } from "@/lib/permissions.mts";
 import { vendorService } from "./service.mts";
+import vendorImportRouter from "./import-router.mts";
 
 const router = Router();
 
 router.use(authMiddleware, requireRole("ORG_ADMIN", "EMPLOYEE"));
+router.use(vendorImportRouter);
 
 router.get(
   "/",

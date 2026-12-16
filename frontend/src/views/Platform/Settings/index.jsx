@@ -19,7 +19,7 @@ export default function PlatformSettings() {
         roleTag="Platform"
         backPath={Constants.Paths.PLATFORM_HOME}
       >
-        <Card title="Security & connections" style={{ marginBottom: 20 }}>
+        <Card title="Security" style={{ marginBottom: 20 }}>
           <Space wrap style={{ marginBottom: 16 }}>
             <Button onClick={() => setSecurity("mfa")} type={security === "mfa" ? "primary" : "default"}>MFA authentication</Button>
             <Button onClick={() => setSecurity("devices")} type={security === "devices" ? "primary" : "default"}>Devices & Sessions</Button>

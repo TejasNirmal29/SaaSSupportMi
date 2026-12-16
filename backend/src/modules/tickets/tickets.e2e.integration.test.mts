@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { PrismaClient, Role, TicketChannel, TicketPriority, TicketStatus } from "@prisma/client.ts";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
@@ -13,7 +13,8 @@ import { updateStatus, closeTicket } from "./services/ticket-status.mts";
 import { createComment, listComments } from "./services/ticket-comments.mts";
 import ticketService from "./service.mts";
 import ticketExportService from "./export.service.mts";
-import { trackTicket } from "../public/service.mts";
+import { trackTicket, requestTicketVerification, verifyTicketDetails } from "../public/service.mts";
+import MailService from "@/utils/mailer.mts";
 import { prisma as globalPrisma } from "@/lib/prisma.mts";
 import { defaultPermissionsForRole } from "@/lib/permissions.mts";
 import { processTicketEmailOutbox } from "@/utils/ticketEmail.outbox.mts";
@@ -153,6 +154,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
 
     // 3. Clean up any previous test remnants
     await testPrisma.ticketComment.deleteMany({ where: { ticket: { organizationId: { in: [orgAId, orgBId] } } } });
+    await testPrisma.ticketEmailOutbox.deleteMany({ where: { organizationId: { in: [orgAId, orgBId] } } });
     await testPrisma.ticketAssignment.deleteMany({ where: { ticket: { organizationId: { in: [orgAId, orgBId] } } } });
     await testPrisma.ticketStatusHistory.deleteMany({ where: { ticket: { organizationId: { in: [orgAId, orgBId] } } } });
     await testPrisma.ticket.deleteMany({ where: { organizationId: { in: [orgAId, orgBId] } } });
@@ -164,23 +166,13 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
     await testPrisma.user.deleteMany({ where: { organizationId: { in: [orgAId, orgBId] } } });
     await testPrisma.organization.deleteMany({ where: { id: { in: [orgAId, orgBId] } } });
 
-    // 4. Create Plan with all features enabled
-    let plan = await testPrisma.plan.findFirst({ where: { code: "ENTERPRISE" } });
-    if (!plan) {
-      plan = await testPrisma.plan.create({
-        data: {
-          id: "plan_test_enterprise",
-          code: "ENTERPRISE",
-          name: "Enterprise Plan",
-          maxContacts: 1000,
-          maxAgents: 100,
-          featureAssignAgents: true,
-          featureEmailNotifications: true,
-          featureMultiBranch: true,
-          featureSla: true,
-        },
-      });
-    }
+    // Use a dedicated plan so pre-existing seeded plans cannot disable SLA or email.
+    const plan = await testPrisma.plan.upsert({
+      where: { code: "TEST-TICKET-E2E" },
+      update: { featureAssignAgents: true, featureEmailNotifications: true, featureMultiBranch: true, featureSla: true },
+      create: { code: "TEST-TICKET-E2E", name: "Ticket acceptance tests", maxContacts: 1000, maxAgents: 100,
+        featureAssignAgents: true, featureEmailNotifications: true, featureMultiBranch: true, featureSla: true },
+    });
 
     // 5. Seed Organization A
     await testPrisma.organization.create({
@@ -406,6 +398,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
 
   afterAll(async () => {
     if (testPrisma) {
+      await testPrisma.ticketEmailOutbox.deleteMany({ where: { organizationId: { in: [orgAId, orgBId] } } });
       await testPrisma.ticketComment.deleteMany({ where: { ticket: { organizationId: { in: [orgAId, orgBId] } } } });
       await testPrisma.ticketAssignment.deleteMany({ where: { ticket: { organizationId: { in: [orgAId, orgBId] } } } });
       await testPrisma.ticketStatusHistory.deleteMany({ where: { ticket: { organizationId: { in: [orgAId, orgBId] } } } });
@@ -417,6 +410,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       await testPrisma.branch.deleteMany({ where: { organizationId: { in: [orgAId, orgBId] } } });
       await testPrisma.user.deleteMany({ where: { organizationId: { in: [orgAId, orgBId] } } });
       await testPrisma.organization.deleteMany({ where: { id: { in: [orgAId, orgBId] } } });
+      await testPrisma.plan.deleteMany({ where: { code: "TEST-TICKET-E2E" } });
       await testPrisma.$disconnect();
     }
     if (pool) await pool.end();
@@ -463,7 +457,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       createdTicketId = ticket.id;
       createdTicketNo = ticket.ticketNo;
 
-      await processTicketEmailOutbox();
+      await processTicketEmailOutbox(25, orgAId);
 
       const newMails = capturedMails.slice(initialMailCount);
       expect(newMails.length).toBeGreaterThanOrEqual(1);
@@ -577,7 +571,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       expect(reassigned).toBeDefined();
       expect(reassigned.assignee?.id).toBe(techA2Id);
 
-      await processTicketEmailOutbox();
+      await processTicketEmailOutbox(25, orgAId);
       const newMails = capturedMails.slice(initialMailCount);
 
       // Verify customer received reassignment notification
@@ -611,7 +605,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       expect(comment).toBeDefined();
       expect(comment.isInternal).toBe(false);
 
-      await processTicketEmailOutbox();
+      await processTicketEmailOutbox(25, orgAId);
       const newMails = capturedMails.slice(initialMailCount);
       const commentMail = newMails.find((m) =>
         m.to.includes("rohan.deshmukh@rel-test.com") && m.subject.includes("New public reply"),
@@ -636,7 +630,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       expect(note).toBeDefined();
       expect(note.isInternal).toBe(true);
 
-      await processTicketEmailOutbox();
+      await processTicketEmailOutbox(25, orgAId);
       const newMails = capturedMails.slice(initialMailCount);
 
       // Must NOT dispatch email to customer
@@ -644,7 +638,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       expect(leakedMail).toBeUndefined();
     });
 
-    it("3. Public tracking endpoint displays public comments but strictly EXCLUDES internal notes", async () => {
+    it("3. Verified tracking displays public comments and excludes internal notes", async () => {
       const trackData = await trackTicket({
         orgSlug: "acme-test",
         ticketNo: createdTicketNo,
@@ -653,17 +647,23 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       expect(trackData).toBeDefined();
       expect(trackData.ticketNo).toBe(createdTicketNo);
 
-      // Verify public comment is present
-      const publicComment = trackData.comments.find((c) =>
+      expect(trackData).not.toHaveProperty("comments");
+      const send = vi.spyOn(MailService, "sendTicketVerification").mockResolvedValue(undefined);
+      try {
+      await requestTicketVerification({ orgSlug: "acme-test", ticketNo: createdTicketNo });
+      const link = send.mock.calls[0][1];
+      const verified = await verifyTicketDetails(new URLSearchParams(new URL(link).hash.slice(1)).get("verify")!);
+      const publicComment = verified.comments.find((c) =>
         c.body.includes("We have dispatched replacement coolant valve"),
       );
       expect(publicComment).toBeDefined();
 
       // Verify internal note is NEVER included
-      const secretNote = trackData.comments.find((c) =>
+      const secretNote = verified.comments.find((c) =>
         c.body.includes("CONFIDENTIAL INTERNAL NOTE"),
       );
       expect(secretNote).toBeUndefined();
+      } finally { send.mockRestore(); }
     });
   });
 
@@ -716,7 +716,7 @@ describe("SupportMI SaaS — Complete Ticket Module Independent End-to-End Accep
       } });
       expect(queued.htmlBody).toContain("Replaced faulty pump seal");
 
-      await processTicketEmailOutbox();
+      await processTicketEmailOutbox(25, orgAId);
       const newMails = capturedMails.slice(initialMailCount);
 
       const resolveMail = newMails.find((m) => m.to.includes("rohan.deshmukh@rel-test.com") && m.subject.includes("Ticket closed"));

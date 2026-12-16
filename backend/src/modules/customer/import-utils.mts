@@ -81,7 +81,7 @@ export function normalizeCompanyKey(value: unknown): string {
   return String(value ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en-IN");
 }
 
-function decodeCsv(buffer: Buffer): string {
+export function decodeCsv(buffer: Buffer): string {
   try {
     if (buffer.length >= 2 && buffer[0] === 0xff && buffer[1] === 0xfe) {
       return new TextDecoder("utf-16le", { fatal: true }).decode(buffer.subarray(2));
@@ -99,7 +99,7 @@ function decodeCsv(buffer: Buffer): string {
   }
 }
 
-function parseCsv(text: string): string[][] {
+export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -132,7 +132,7 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
-function cellText(value: unknown): string {
+export function cellText(value: unknown): string {
   if (value == null) return "";
   if (value instanceof Date) return value.toISOString();
   if (typeof value === "object") {

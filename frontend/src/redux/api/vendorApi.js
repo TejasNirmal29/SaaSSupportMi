@@ -6,17 +6,27 @@ export const vendorApi = baseApi.injectEndpoints({
       query: (params = {}) => ({ url: "/vendors", params }),
       providesTags: ["Vendors"],
     }),
+    previewVendorImport: builder.mutation({
+      query: body => ({ url: "/vendors/import/preview", method: "POST", body }),
+    }),
+    validateVendorImport: builder.mutation({
+      query: body => ({ url: "/vendors/import/validate", method: "POST", body }),
+    }),
+    importVendors: builder.mutation({
+      query: body => ({ url: "/vendors/import", method: "POST", body }),
+      invalidatesTags: ["Vendors", "VendorReports"],
+    }),
     createVendor: builder.mutation({
       query: (body) => ({ url: "/vendors", method: "POST", body }),
-      invalidatesTags: ["Vendors"],
+      invalidatesTags: ["Vendors", "VendorReports"],
     }),
     updateVendor: builder.mutation({
       query: ({ id, ...body }) => ({ url: `/vendors/${id}`, method: "PATCH", body }),
-      invalidatesTags: ["Vendors"],
+      invalidatesTags: ["Vendors", "VendorReports"],
     }),
     deactivateVendor: builder.mutation({
       query: (id) => ({ url: `/vendors/${id}`, method: "DELETE" }),
-      invalidatesTags: ["Vendors"],
+      invalidatesTags: ["Vendors", "VendorReports"],
     }),
     assignTicketToVendor: builder.mutation({
       query: ({ ticketId, ...body }) => ({ url: `/tickets/${ticketId}/assign-vendor`, method: "POST", body }),
@@ -71,6 +81,9 @@ export const vendorApi = baseApi.injectEndpoints({
 
 export const {
   useGetVendorsQuery,
+  usePreviewVendorImportMutation,
+  useValidateVendorImportMutation,
+  useImportVendorsMutation,
   useCreateVendorMutation,
   useUpdateVendorMutation,
   useDeactivateVendorMutation,

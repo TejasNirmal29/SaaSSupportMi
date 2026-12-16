@@ -12,6 +12,7 @@ import { buildVendorAssignmentEmail, buildVendorLifecycleEmail } from "@/utils/v
 import { appPublicUrl } from "@/lib/appBranding.mts";
 import { assertActorCanUseBranch } from "@/lib/ticketAccess.mts";
 import { fetchAndAuthorizeTicket } from "./ticket-shared.mts";
+import { vendorEligibleWhere } from "../vendor-eligible.mts";
 
 export function hashToken(raw: string): string {
   return crypto.createHash("sha256").update(raw).digest("hex");
@@ -89,7 +90,46 @@ async function issueGrantsAndEmails(
   return { expiresAt, emailsToQueue };
 }
 
+async function lockVendorTicket(tx: any, organizationId: string, ticketId: string) {
+  const locked = await tx.$queryRaw`SELECT id FROM tickets WHERE id = ${ticketId}
+    AND "organizationId" = ${organizationId} AND "deletedAt" IS NULL FOR UPDATE`;
+  if (!locked.length) throw new AppError("Ticket not found", 404);
+}
+
+function canAssignVendor(actor: JWTPayload) {
+  return (actor.role === "ORG_ADMIN" && (actor.isSystemAdmin || actor.orgRoleSlug === "org-owner")) ||
+    actor.permissions?.includes("tickets:assign_vendor");
+}
+
+async function assertAssignmentSnapshot(tx: any, ticketId: string, expected: string[]) {
+  const current = await tx.ticketVendorAssignment.findMany({ where: { ticketId, isActive: true }, select: { id: true } });
+  if (current.map((a: { id: string }) => a.id).sort().join(",") !== [...expected].sort().join(",")) {
+    throw new AppError("Vendor assignment changed. Refresh the ticket and try again.", 409);
+  }
+}
+
 export class TicketVendorService {
+  /** Assign an eligible existing ticket without creating or replacing a ticket. */
+  async assignExistingInternalTicket(actor: JWTPayload, ticketId: string, raw: unknown, ipAddress?: string) {
+    const organizationId = requireOrganizationId(actor.organizationId);
+    const data = assignVendorSchema.parse(raw);
+    if (data.previewOnly || data.sharedAttachmentIds.length) {
+      throw new AppError("This workflow does not share attachments or support preview mode", 422);
+    }
+    const scope = await vendorEligibleWhere(actor);
+    return prisma.$transaction(async tx => {
+      await lockVendorTicket(tx, organizationId, ticketId);
+      const ticket = await tx.ticket.findFirst({
+        where: { AND: [scope, { id: ticketId }] },
+        include: {
+          branch: { include: { manager: { select: { name: true, email: true, phone: true } } } },
+          category: { select: { name: true } },
+        },
+      });
+      if (!ticket) throw new AppError("Ticket is unavailable or is no longer eligible for vendor assignment", 409);
+      return this.createFulfillmentForNewTicketTx(tx, actor, organizationId, ticket, data, ipAddress);
+    }, { timeout: 30000 });
+  }
   /** Create the vendor approval/assignment side of a new ticket inside the caller's transaction. */
   async createFulfillmentForNewTicketTx(
     tx: any,
@@ -100,7 +140,7 @@ export class TicketVendorService {
     ipAddress?: string,
   ) {
     const data = assignVendorSchema.parse(raw);
-    if (!actor.permissions?.includes("tickets:assign_vendor")) {
+    if (!canAssignVendor(actor)) {
       throw new AppError("Forbidden: insufficient permission to assign vendors", 403);
     }
     const [org, vendor] = await Promise.all([
@@ -235,6 +275,7 @@ export class TicketVendorService {
   }
 
   async assignToExternalVendor(actor: JWTPayload, ticketId: string, raw: unknown, ipAddress?: string) {
+    if (!canAssignVendor(actor)) throw new AppError("Forbidden: insufficient permission to assign vendors", 403);
     const organizationId = requireOrganizationId(actor.organizationId);
     const data = assignVendorSchema.parse(raw);
     await fetchAndAuthorizeTicket(ticketId, actor);
@@ -246,6 +287,7 @@ export class TicketVendorService {
         include: {
           branch: { include: { manager: { select: { id: true, name: true, email: true, phone: true } } } },
           category: { select: { name: true } },
+          vendorAssignments: { where: { isActive: true }, select: { id: true } },
           attachments: { where: { id: { in: data.sharedAttachmentIds } }, select: { id: true, fileName: true } },
         },
       }),
@@ -307,6 +349,10 @@ export class TicketVendorService {
         throw new AppError("Branch Head email is required for vendor approval", 409);
       }
       const approval = await prisma.$transaction(async (tx: any) => {
+        await lockVendorTicket(tx, organizationId, ticket.id);
+        await assertAssignmentSnapshot(tx, ticket.id, ticket.vendorAssignments.map(a => a.id));
+        const pending = await tx.ticketApproval.findFirst({ where: { ticketId: ticket.id, status: "PENDING_APPROVAL" }, select: { id: true } });
+        if (pending) throw new AppError("A vendor approval is already pending", 409);
         const created = await tx.ticketApproval.create({
           data: {
             organizationId,
@@ -386,6 +432,7 @@ export class TicketVendorService {
       recipientEmails: recipients,
       instructions: data.instructions ?? null,
       sharedAttachmentIds: data.sharedAttachmentIds,
+      expectedAssignmentIds: ticket.vendorAssignments.map(a => a.id),
       validityDays: evSettings.accessValidityDays,
       ipAddress,
     });
@@ -415,11 +462,29 @@ export class TicketVendorService {
     recipientEmails: string[];
     instructions?: string | null;
     sharedAttachmentIds: string[];
+    expectedAssignmentIds?: string[];
     validityDays: number;
     ipAddress?: string;
   }) {
     const now = new Date();
     const txRes = await prisma.$transaction(async (tx: any) => {
+      await lockVendorTicket(tx, params.organizationId, params.ticket.id);
+      if (params.expectedAssignmentIds) await assertAssignmentSnapshot(tx, params.ticket.id, params.expectedAssignmentIds);
+      const current = await tx.ticket.findUnique({ where: { id: params.ticket.id }, select: { status: true } });
+      if (!current || current.status === "CLOSED") throw new AppError("Cannot assign a closed ticket to a vendor", 409);
+      const vendor = await tx.vendor.findFirst({
+        where: { id: params.vendor.id, organizationId: params.organizationId, isActive: true },
+        include: { contacts: { where: { isActive: true } } },
+      });
+      const allowed = new Set(vendor ? [vendor.email, ...vendor.additionalEmails, ...vendor.contacts.map((c: any) => c.email)]
+        .map((email: string) => email.toLowerCase()) : []);
+      if (!vendor || params.recipientEmails.some(email => !allowed.has(email.toLowerCase()))) {
+        throw new AppError("Vendor or authorized recipients are no longer available", 409);
+      }
+      if (!params.approvalId) {
+        const pending = await tx.ticketApproval.findFirst({ where: { ticketId: params.ticket.id, status: "PENDING_APPROVAL" }, select: { id: true } });
+        if (pending) throw new AppError("A vendor approval is already pending", 409);
+      }
       if (params.approvalId) {
         const claimed = await tx.ticketApproval.updateMany({
           where: { id: params.approvalId, status: "PENDING_APPROVAL" },

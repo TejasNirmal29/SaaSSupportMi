@@ -3,6 +3,15 @@ import { baseApi } from "@redux/api/baseApi";
 
 export const reportsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getReportCapabilities: builder.query({
+      query: () => "/reports/capabilities",
+      transformResponse: (response) => response.data,
+      providesTags: ["ReportCapabilities"],
+    }),
+    getVendorReport: builder.query({
+      query: (params) => ({ url: "/reports/vendors", params }),
+      providesTags: ["VendorReports"],
+    }),
     // GET /reports/overview — super admin cross-entity KPIs
     getOverview: builder.query({
       query: (params = {}) => ({ url: "/reports/overview", params }),
@@ -72,6 +81,8 @@ export const reportsApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetReportCapabilitiesQuery,
+  useGetVendorReportQuery,
   useGetOverviewQuery,
   useGetTechReportQuery,
   useGetCustomerReportQuery,

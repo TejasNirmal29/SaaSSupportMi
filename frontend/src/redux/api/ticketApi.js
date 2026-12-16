@@ -3,6 +3,15 @@ import { baseApi } from "@redux/api/baseApi";
 
 export const ticketApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    listVendorEligibleTickets: builder.query({
+      query: (params) => ({ url: "/tickets/vendor-eligible", params }),
+      transformResponse: (res) => res.data,
+      providesTags: ["Tickets"],
+    }),
+    assignExistingVendor: builder.mutation({
+      query: ({ id, ...body }) => ({ url: `/tickets/${id}/assign-existing-vendor`, method: "POST", body }),
+      invalidatesTags: ["Tickets", "VendorReports"],
+    }),
     // ── Create ─────────────────────────────────────────────────────────────────
     // POST /tickets  (ORG_ADMIN + EMPLOYEE)
     createTicket: builder.mutation({
@@ -191,6 +200,8 @@ export const ticketApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useListVendorEligibleTicketsQuery,
+  useAssignExistingVendorMutation,
   useCreateTicketMutation,
   useListTicketsQuery,
   useGetTicketQuery,

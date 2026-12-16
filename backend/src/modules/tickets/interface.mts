@@ -16,6 +16,7 @@ export interface IAssignee {
 export interface ITicket {
   id: string;
   ticketNo: string;
+  publicId?: string | null;
   channel: $Enums.TicketChannel;
   status: TicketStatus;
   priority: TicketPriority;

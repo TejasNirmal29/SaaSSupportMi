@@ -2,6 +2,7 @@
 import { Router } from "express";
 import ticketController from "./controller.mts";
 import { ticketVendorService } from "./services/ticket-vendor.mts";
+import { listVendorEligibleTickets, vendorEligibleQuery } from "./vendor-eligible.mts";
 import authMiddleware, {
   requireRole,
   requirePermission,
@@ -65,6 +66,17 @@ router.get(
   requirePermission(P.TICKETS_READ),
   validate(TicketListQueryDto, "query"),
   asyncHandler(ticketController.exportTicketsPdf),
+);
+
+router.get(
+  "/vendor-eligible",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_READ),
+  requirePermission(P.TICKETS_ASSIGN_VENDOR),
+  asyncHandler(async (req, res) => {
+    const query = vendorEligibleQuery.parse(req.query);
+    res.json({ success: true, data: await listVendorEligibleTickets((req as AuthRequest).user, query) });
+  }),
 );
 
 router.get(
@@ -231,6 +243,20 @@ router.post(
       req.body?.recipientEmail,
       req.ip,
       true,
+    );
+    res.json({ success: true, data });
+  }),
+);
+
+router.post(
+  "/:id/assign-existing-vendor",
+  requireRole("ORG_ADMIN", "EMPLOYEE"),
+  requirePermission(P.TICKETS_READ),
+  requirePermission(P.TICKETS_ASSIGN_VENDOR),
+  validate(IdParamDto, "params"),
+  asyncHandler(async (req, res) => {
+    const data = await ticketVendorService.assignExistingInternalTicket(
+      (req as AuthRequest).user, String(req.params.id), req.body, req.ip,
     );
     res.json({ success: true, data });
   }),

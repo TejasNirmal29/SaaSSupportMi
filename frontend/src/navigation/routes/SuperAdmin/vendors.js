@@ -6,7 +6,7 @@ const vendorRoutes = [
     component: lazy(() => import("@views/SuperAdmin/Vendors")),
     protected: true,
     roles: ["ORG_ADMIN", "EMPLOYEE"],
-    permission: "vendors:read",
+    permissionKey: "vendors:read",
   },
 ];
 

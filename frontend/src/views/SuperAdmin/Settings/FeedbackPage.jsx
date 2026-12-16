@@ -99,7 +99,7 @@ export default function FeedbackPage() {
           {notice && <div className="feedback-page__alert is-success" role="status">{notice}</div>}
           <div className="feedback-page__footer">
             <span><SafetyCertificateOutlined aria-hidden="true" /> Your feedback is used to improve SupportMi.</span>
-            <button type="submit" disabled={isLoading}><SendOutlined aria-hidden="true" /> {isLoading ? "Submitting…" : "Submit feedback"}</button>
+            <button type="submit" disabled={isLoading}><SendOutlined aria-hidden="true" style={{ color: '#ffffff' }} /> {isLoading ? "Submitting…" : "Submit feedback"}</button>
           </div>
         </form>
       </section>

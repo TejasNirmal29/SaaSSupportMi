@@ -22,7 +22,7 @@ import { prisma } from "@/lib/prisma.mts";
 
 type ReportBranchScope = string | string[] | null;
 
-async function resolveReportBranchScope(
+export async function resolveReportBranchScope(
   actor: JWTPayload,
   requestedBranchId?: string,
 ): Promise<ReportBranchScope> {
@@ -50,7 +50,7 @@ async function resolveReportBranchScope(
   return null;
 }
 
-function resolvePeriod(query: {
+export function resolvePeriod(query: {
   preset?: string;
   from?: Date;
   to?: Date;

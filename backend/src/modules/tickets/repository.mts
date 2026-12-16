@@ -60,6 +60,7 @@ export const ticketInclude = {
 export const ticketListSelect = {
   id: true,
   ticketNo: true,
+  publicId: true,
   channel: true,
   fulfillmentType: true,
   status: true,

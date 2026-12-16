@@ -1,15 +1,17 @@
 // src/views/agent/tickets/CreateTicket.jsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { Form, Input, Select, Button, Row, Col, Segmented, Alert } from "antd";
+import { Form, Input, Select, Button, Row, Col, Alert } from "antd";
 import { useNavigate } from "react-router-dom";
 import { PhoneOutlined, EnvironmentOutlined } from "@ant-design/icons";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
+import TicketCreateLayout from "@components/TicketCreateLayout";
+import VendorRequestSource from "@components/VendorRequestSource";
 import { useNotifier } from "@components/NotificationProvider";
 import CustomerSearchSelect from "@components/CustomerSearchSelect";
 import TicketCategorySelect from "@components/TicketCategorySelect";
-import { useCreateTicketMutation } from "@redux/api/ticketApi";
+import { useCreateTicketMutation, useAssignExistingVendorMutation } from "@redux/api/ticketApi";
 import { useGetTicketSettingsQuery } from "@redux/api/helpdeskApi";
 import { useGetVendorsQuery } from "@redux/api/vendorApi";
 import Services from "@services";
@@ -52,14 +54,18 @@ export default function EmployeeCreateTicket() {
 
   const channel = Form.useWatch("channel", form) ?? "INTERNAL";
   const [ticketType, setTicketType] = useState("INTERNAL");
+  const [requestSource, setRequestSource] = useState("new");
+  const usingExisting = ticketType === "VENDOR" && requestSource === "existing";
+  const submitLock = useRef(false);
+  const createRequestKey = useRef(null);
   const { data: ticketSettings } = useGetTicketSettingsQuery();
   const customerTicketsEnabled = ticketSettings?.ticketRules?.customerEnabled !== false;
   const user = useSelector((state) => state.auth?.user ?? state.AUTH?.user);
   const vendorTicketsEnabled = ticketSettings?.externalVendor?.enabled === true && hasPermission(user, P.TICKETS_ASSIGN_VENDOR);
   const ticketTypeOptions = [
     { label: "Internal Ticket", value: "INTERNAL" },
-    ...(customerTicketsEnabled ? [{ label: "Customer Ticket", value: "CUSTOMER" }] : []),
     ...(vendorTicketsEnabled ? [{ label: "Vendor Ticket", value: "VENDOR" }] : []),
+    ...(customerTicketsEnabled ? [{ label: "Customer Ticket", value: "CUSTOMER" }] : []),
   ];
   const [selectedVendorId, setSelectedVendorId] = useState(null);
   const { data: vendorsRes } = useGetVendorsQuery(
@@ -76,6 +82,7 @@ export default function EmployeeCreateTicket() {
   const { createBranchId } = useBranch();
 
   const [createTicket, { isLoading: isSubmitting }] = useCreateTicketMutation();
+  const [assignExisting, { isLoading: isAssigning }] = useAssignExistingVendorMutation();
 
   useEffect(() => {
     let active = true;
@@ -119,6 +126,8 @@ export default function EmployeeCreateTicket() {
   }, [customerTicketsEnabled, vendorTicketsEnabled, ticketType, form]);
 
   const handleTicketTypeChange = (value) => {
+    setRequestSource("new");
+    form.setFieldValue("existingTicketId", undefined);
     setTicketType(value);
     const nextChannel = value === "CUSTOMER" ? "EXTERNAL" : "INTERNAL";
     form.setFieldValue("channel", nextChannel);
@@ -140,8 +149,19 @@ export default function EmployeeCreateTicket() {
   };
 
   const onFinish = async (values) => {
+    if (submitLock.current) return;
+    submitLock.current = true;
     try {
+      if (usingExisting) {
+        await assignExisting({ id: values.existingTicketId, vendorId: values.vendorId,
+          recipientEmails: values.vendorRecipientEmails, instructions: values.vendorInstructions || undefined }).unwrap();
+        notify("success", { message: "Vendor request submitted" });
+        navigate(`/agent/tickets/${values.existingTicketId}`);
+        return;
+      }
+      createRequestKey.current ??= window.crypto.randomUUID();
       const created = await createTicket({
+        createRequestKey: createRequestKey.current,
         channel: values.channel,
         subject: values.subject.trim(),
         description: values.description.trim(),
@@ -175,6 +195,8 @@ export default function EmployeeCreateTicket() {
         message: "Failed to create ticket",
         description: Helpers.errorHandler(err),
       });
+    } finally {
+      submitLock.current = false;
     }
   };
 
@@ -182,10 +204,12 @@ export default function EmployeeCreateTicket() {
   return (
     <AppLayout>
       <PageShell
+        bounded
         title="Raise Ticket"
         subtitle="Log a new service request"
         backPath="/agent/home"
       >
+        <TicketCreateLayout options={ticketTypeOptions} value={ticketType} onChange={handleTicketTypeChange}>
         <Form
           form={form}
           layout="vertical"
@@ -196,24 +220,15 @@ export default function EmployeeCreateTicket() {
             source: "INTERNAL",
           }}
         >
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: 16,
-              border: "1px solid #e5e7eb",
-              padding: 32,
-            }}
-          >
-            {/* 1 ── Channel ──────────────────────────────────────────────────── */}
-            <SectionLabel>Ticket Type</SectionLabel>
+          <div className="ticket-create-form">
             <Form.Item name="channel" hidden><Input /></Form.Item>
-            <div style={{ marginBottom: 16 }}>
-              <Segmented value={ticketType} options={ticketTypeOptions} onChange={handleTicketTypeChange} block />
-            </div>
 
             {ticketType === "VENDOR" && (
               <>
                 <Alert type="info" showIcon style={{ marginBottom: 16 }} message="Vendor ticket" description="Assign this ticket to an external vendor. If Branch Head approval is enabled, the request will be sent for approval first." />
+                <VendorRequestSource source={requestSource} onChange={source => {
+                  setRequestSource(source); form.setFieldValue("existingTicketId", undefined);
+                }} />
                 <Row gutter={16}>
                   <Col xs={24} md={12}>
                     <Form.Item name="vendorId" label="External Vendor" rules={[{ required: true, message: "Select a vendor" }]}>
@@ -244,16 +259,17 @@ export default function EmployeeCreateTicket() {
               />
             )}
 
-            {channel === "INTERNAL" && (
+            {ticketType === "INTERNAL" && (
               <Alert
                 type="info"
                 showIcon
                 style={{ marginBottom: 16 }}
                 message="Internal request"
-                description="Raised for staff — no customer is required. Requester will show on the ticket."
+                description="Raised for staff. No customer is required; the requester will show on the ticket."
               />
             )}
 
+            {!usingExisting && <>
             <HR />
 
             {/* 2 ── Details ──────────────────────────────────────────────────── */}
@@ -410,6 +426,7 @@ export default function EmployeeCreateTicket() {
               
             </Row>
 
+            </>}
             {/* Actions */}
             <div
               style={{
@@ -432,7 +449,7 @@ export default function EmployeeCreateTicket() {
                 type="primary"
                 size="large"
                 htmlType="submit"
-                loading={isSubmitting}
+                loading={isSubmitting || isAssigning}
                 style={{
                   background: BRAND,
                   borderColor: BRAND,
@@ -441,11 +458,12 @@ export default function EmployeeCreateTicket() {
                   fontWeight: 600,
                 }}
               >
-                Submit Ticket
+                {usingExisting ? "Assign to Vendor" : "Submit Ticket"}
               </Button>
             </div>
           </div>
         </Form>
+        </TicketCreateLayout>
       </PageShell>
     </AppLayout>
   );

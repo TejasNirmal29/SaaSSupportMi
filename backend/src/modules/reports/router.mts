@@ -1,5 +1,6 @@
 import { Router } from "express";
 import reportsController from "./controller.mts";
+import { vendorReport, exportVendorReport, reportCapabilities } from "./vendor-report-controller.mts";
 import authMiddleware, {
   requireRole,
   requirePermission,
@@ -11,6 +12,7 @@ import {
   TechReportQueryDto,
   OverviewQueryDto,
   CustomerReportQueryDto,
+  VendorReportQueryDto,
 } from "./dto.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
 import { assertFeature, requireOrganizationId } from "@/lib/planLimits.mts";
@@ -33,6 +35,14 @@ const requireReportsFeature = async (
 const router = Router();
 router.use(authMiddleware);
 router.use(asyncHandler(requireReportsFeature));
+
+router.get("/capabilities", requireRole("ORG_ADMIN"), requirePermission(P.REPORTS_READ),
+  asyncHandler(reportCapabilities));
+router.get("/vendors", requireRole("ORG_ADMIN"), requirePermission(P.REPORTS_READ),
+  validate(VendorReportQueryDto, "query"), asyncHandler(vendorReport));
+router.get("/export/vendors/:format", requireRole("ORG_ADMIN"),
+  requirePermission(P.REPORTS_READ), requirePermission(P.REPORTS_EXPORT),
+  validate(VendorReportQueryDto, "query"), asyncHandler(exportVendorReport));
 
 router.get(
   "/export/overview/excel",

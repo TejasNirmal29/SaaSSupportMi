@@ -4,8 +4,21 @@
 }
 .mi-notifications__bell {
   width: 40px; height: 40px; border: 0; border-radius: 50%;
-  background: rgba(255,255,255,.12); color: inherit; font-size: 19px;
+  background: rgba(255,255,255,.12); color: #fff; font-size: 19px;
   display: inline-grid; place-items: center;
+}
+.mi-notifications__bell .anticon-bell,
+.mi-notifications__bell .anticon-bell svg,
+.mi-notifications__bell .anticon-bell svg path {
+  color: #fff !important;
+  fill: #fff !important;
+}
+.mi-notifications__bell .ant-badge-count {
+  font-size: 10px;
+  line-height: 14px;
+  height: 14px;
+  min-width: 14px;
+  padding: 0 3px;
 }
 .mi-notifications {
   --notice-bg: var(--surface-elevated, #ffffff);

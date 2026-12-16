@@ -89,6 +89,7 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   Notification: 'Notification',
   Vendor: 'Vendor',
+  VendorImportBatch: 'VendorImportBatch',
   VendorContact: 'VendorContact',
   VendorBranchAccessArchive: 'VendorBranchAccessArchive',
   TicketVendorAssignment: 'TicketVendorAssignment',
@@ -626,6 +627,8 @@ export type HelpArticleScalarFieldEnum = (typeof HelpArticleScalarFieldEnum)[key
 export const TicketScalarFieldEnum = {
   id: 'id',
   ticketNo: 'ticketNo',
+  publicId: 'publicId',
+  trackingVerificationSentAt: 'trackingVerificationSentAt',
   createRequestKey: 'createRequestKey',
   createRequestHash: 'createRequestHash',
   channel: 'channel',
@@ -821,6 +824,17 @@ export const VendorScalarFieldEnum = {
 } as const
 
 export type VendorScalarFieldEnum = (typeof VendorScalarFieldEnum)[keyof typeof VendorScalarFieldEnum]
+
+
+export const VendorImportBatchScalarFieldEnum = {
+  organizationId: 'organizationId',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  result: 'result',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorImportBatchScalarFieldEnum = (typeof VendorImportBatchScalarFieldEnum)[keyof typeof VendorImportBatchScalarFieldEnum]
 
 
 export const VendorContactScalarFieldEnum = {
