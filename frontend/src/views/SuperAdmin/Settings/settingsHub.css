@@ -1,0 +1,132 @@
+/* Settings uses the same compact category rail and quiet content surface on every section. */
+.settings-hub {
+  grid-template-columns: 256px minmax(0, 1fr);
+  gap: 32px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+}
+
+.settings-hub .settings-hub__navigation {
+  top: 0;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 18px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .10);
+}
+
+.settings-hub .settings-hub__group {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.settings-hub .settings-hub__group > .anticon {
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.settings-hub .settings-hub__group.is-active {
+  color: #fff;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.settings-hub .settings-hub__submenu {
+  width: min(300px, calc(100vw - 32px));
+  max-height: min(560px, calc(100dvh - 24px));
+  padding: 8px;
+  gap: 2px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .14);
+}
+
+.settings-hub .settings-hub__submenu .settings-hub__row {
+  min-height: 44px;
+  padding: 8px 10px;
+  gap: 10px;
+  border-radius: 9px;
+}
+
+.settings-hub .settings-hub__submenu .settings-hub__row-icon {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+  font-size: 17px;
+}
+
+.settings-hub .settings-hub__row-title {
+  font-weight: 500;
+}
+
+.settings-hub .settings-hub__submenu .settings-hub__row.is-selected {
+  background: var(--accent-selected);
+  color: var(--primary);
+}
+
+.settings-hub .settings-hub__content {
+  padding: 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-muted) 45%, var(--surface));
+}
+
+.settings-hub__organization {
+  max-width: 820px;
+}
+
+.settings-hub__intro {
+  margin: 0 0 22px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.settings-hub .settings-hub__usage {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-hub__usage .ant-card {
+  border: 1px solid var(--card-border);
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+}
+
+@media (max-width: 767px) {
+  .settings-hub {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .settings-hub .settings-hub__navigation {
+    position: static;
+    display: flex;
+    padding: 8px;
+  }
+
+  .settings-hub .settings-hub__submenu {
+    position: static;
+    width: 100%;
+    max-height: 48dvh;
+    margin: 4px 0;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .settings-hub .settings-hub__content {
+    padding: 12px;
+    scroll-margin-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-hub .settings-hub__submenu,
+  .settings-hub .settings-hub__group,
+  .settings-hub .settings-hub__row {
+    animation: none;
+    transition: none;
+  }
+}

@@ -105,7 +105,7 @@ export default function CatalogTable({
 
   return (
     <>
-      <Card bordered={false} style={{ marginBottom: 16, borderRadius: 10 }}>
+      <div style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
           {/* Left side: search + any extra filter (e.g. category dropdown) */}
           <Space wrap>
@@ -128,7 +128,7 @@ export default function CatalogTable({
             </Button>
           )}
         </div>
-      </Card>
+      </div>
 
       <DataTable
         dataSource={data}

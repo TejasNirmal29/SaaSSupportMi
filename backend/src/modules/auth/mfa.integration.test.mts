@@ -1,5 +1,5 @@
 import { globalErrorHandler } from "@/middlewares/error.middleware.mts";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { Server } from "node:http";
 import crypto, { randomUUID } from "node:crypto";
@@ -9,6 +9,8 @@ import BcryptService from "@/lib/brcypt.mts";
 import JWTService, { type JWTPayload } from "@/lib/jwt.mts";
 import { securityRouter } from "./security.router.mts";
 import { finishPasswordLogin } from "./security.mts";
+import MailService from "@/utils/mailer.mts";
+import { approveMfaRecovery, listMfaRecoveryRequests } from "./mfaRecovery.mts";
 
 function codeFor(secret: string, time = Date.now()) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -38,6 +40,7 @@ describe("MFA security with isolated PostgreSQL", () => {
   };
   beforeAll(async () => {
     if (process.env.DATABASE_URL !== getIntegrationTestDatabaseUrl()) throw Error("Integration database mismatch");
+    vi.spyOn(MailService, "sendSecurityAlert").mockResolvedValue(undefined);
     const plan = await prisma.plan.create({ data: { code: "MFA-" + suffix, name: "MFA test", featureMfa: true } });
     planId = plan.id;
     const org = await prisma.organization.create({ data: { name: "MFA test", slug: "mfa-" + suffix, planId, monthKey: 202612 } });
@@ -71,6 +74,7 @@ describe("MFA security with isolated PostgreSQL", () => {
     if (accounts.length) await prisma.user.deleteMany({ where: { id: { in: accounts.map(a => a.id) } } });
     if (orgId) await prisma.organization.deleteMany({ where: { id: orgId } });
     if (planId) await prisma.plan.deleteMany({ where: { id: planId } });
+    vi.restoreAllMocks();
   });
   it("enrolls, challenges and disables each supported role", async () => {
     for (const account of accounts) {
@@ -120,4 +124,56 @@ describe("MFA security with isolated PostgreSQL", () => {
       await prisma.plan.update({ where: { id: planId }, data: { featureMfa: true } });
     }
   });
+  it("requires independent admin approval and re-enrollment after lost MFA", async () => {
+    const admin = accounts[1], target = accounts[2];
+    await prisma.user.update({ where: { id: admin.id }, data: { isSystemAdmin: true } });
+    async function enable(account: typeof admin) {
+      const setup = await call("/mfa", { action: "setup", password }, account.token);
+      expect(setup.status).toBe(200);
+      const { secret, setupId } = setup.body.data;
+      const result = await call("/mfa", { action: "enable", setupId, code: codeFor(secret) }, account.token);
+      expect(result.status).toBe(200);
+      account.token = result.body.data.token;
+      return { secret, codes: result.body.data.backupCodes as string[] };
+    }
+    const adminMfa = await enable(admin);
+    const targetMfa = await enable(target);
+    expect(targetMfa.codes).toHaveLength(10);
+    async function login(account: typeof admin) {
+      const user = await prisma.user.findUniqueOrThrow({ where: { id: account.id }, select: { tokenVersion: true } });
+      return finishPasswordLogin({ token: JWTService.sign({ ...account.payload, tokenVersion: user.tokenVersion }) },
+        { get: () => "test", ip: "127.0.0.1" } as any);
+    }
+    const first = await login(target);
+    if (!("challenge" in first)) throw Error("Missing challenge");
+    expect((await call("/verify", { challenge: first.challenge, backupCode: targetMfa.codes[0] })).status).toBe(200);
+    const lost = await login(target);
+    if (!("challenge" in lost)) throw Error("Missing challenge");
+    expect((await call("/verify", { challenge: lost.challenge, backupCode: targetMfa.codes[0] })).status).toBe(401);
+    expect((await call("/mfa-recovery/request", { challenge: lost.challenge })).status).toBe(200);
+    expect((await call("/mfa-recovery/requests", undefined, target.token)).status).toBe(403);
+    const list = await call("/mfa-recovery/requests", undefined, admin.token);
+    expect(list.status).toBe(200);
+    const request = list.body.data.find((r: any) => r.user.name === "EMPLOYEE");
+    expect(request).toBeTruthy();
+    expect(await listMfaRecoveryRequests("another-organization")).toEqual([]);
+    await expect(approveMfaRecovery("another-organization", admin.id, "other-session", request.id,
+      password, "000000", "CASE-123")).rejects.toThrow("Administrator MFA is required");
+    const approval = await call(`/mfa-recovery/requests/${request.id}/approve`, { password,
+      code: codeFor(adminMfa.secret, Date.now() + 30000), identityVerified: true, verificationRef: "CASE-123" }, admin.token);
+    expect(approval.status).toBe(200);
+    expect((await call("/", undefined, target.token)).status).toBe(401);
+    const next = await login(target);
+    expect("mfaEnrollmentRequired" in next).toBe(true);
+    if (!("challenge" in next)) throw Error("Missing enrollment challenge");
+    expect((await call("/verify", { challenge: next.challenge, backupCode: targetMfa.codes[1] })).status).toBe(401);
+    const setup = await call("/mfa-recovery/enroll", { challenge: next.challenge });
+    expect(setup.status).toBe(200);
+    const enrolled = await call("/mfa-recovery/enroll", { challenge: next.challenge, setupId: setup.body.data.setupId,
+      code: codeFor(setup.body.data.secret) });
+    expect(enrolled.status).toBe(200);
+    expect(enrolled.body.data.backupCodes).toHaveLength(10);
+    expect((await call("/", undefined, enrolled.body.data.token)).status).toBe(200);
+    expect((await call("/mfa-recovery/enroll", { challenge: next.challenge })).status).toBe(401);
+  }, 30000);
 });

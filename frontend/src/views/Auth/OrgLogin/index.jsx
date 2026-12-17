@@ -34,6 +34,7 @@ export default function OrgLogin() {
     navigate(homePathForRole(completed.data?.user?.role), { replace: true });
   }
   function report(error) {
+    if (error?.message === "Recovery requested" || error?.message === "Verification cancelled" || error?.message === "Enrollment cancelled") return;
     notify("error", { message: "Login Failed", description: Helpers.errorHandler(error) });
   }
   async function onFinish(values) {

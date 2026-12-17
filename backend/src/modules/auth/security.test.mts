@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 
 const db = vi.hoisted(() => {
-  const state: { user: any; sessions: any[] } = { user: null, sessions: [] };
+  const state: { user: any; sessions: any[]; backups: any[] } = { user: null, sessions: [], backups: [] };
   const matches = (row: any, where: any): boolean => Object.entries(where).every(([key, value]: [string, any]) => {
     const actual = row[key];
     if (value instanceof Date) return actual instanceof Date && +actual === +value;
@@ -19,6 +19,11 @@ const db = vi.hoisted(() => {
       row[key] = value && typeof value === "object" && "increment" in value ? row[key] + value.increment : value;
   };
   const prisma = {
+    mfaBackupCode: {
+      deleteMany: async ({ where }: any) => { const count = state.backups.length; state.backups = state.backups.filter(r => !matches(r, where)); return { count: count - state.backups.length }; },
+      createMany: async ({ data }: any) => { state.backups.push(...data); return { count: data.length }; },
+      findFirst: async ({ where }: any) => state.backups.find(r => matches(r, where)) || null,
+    },
     user: {
       findUniqueOrThrow: async ({ where }: any) => {
         if (state.user?.id !== where.id) throw Error("Missing user");
@@ -47,13 +52,14 @@ const db = vi.hoisted(() => {
     },
     $transaction: async (fn: any) => {
       const saved = structuredClone(state);
-      try { return await fn(prisma); } catch (e) { state.user = saved.user; state.sessions = saved.sessions; throw e; }
+      try { return await fn(prisma); } catch (e) { state.user = saved.user; state.sessions = saved.sessions; state.backups = saved.backups; throw e; }
     },
   };
   return { state, prisma };
 });
 vi.mock("@/lib/orgContext.mts", () => ({ resolveOrgPlanContext: async (id: string | null) => ({ organizationId: id, planCode: null, features: null }) }));
 vi.mock("@/lib/prisma.mts", () => ({ prisma: db.prisma }));
+vi.mock("./securityAlerts.mts", () => ({ notifyAccountSecurity: async () => {} }));
 vi.mock("@/lib/brcypt.mts", () => ({ default: { comparePassword: async (a: string, b: string) => a === b } }));
 vi.mock("@/lib/jwt.mts", async () => {
   const jwt = (await import("jsonwebtoken")).default;
@@ -95,6 +101,7 @@ beforeEach(() => {
     passwordHash: "password", role: "EMPLOYEE", isActive: true, tokenVersion: 0, mfaSecret: null, mfaPending: null,
     mfaLastStep: null, mfaPendingExpiresAt: null, mfaPendingSessionId: null, mfaAttempts: 0, mfaLockedUntil: null };
   db.state.sessions = [{ id: "session-0", userId: "user-1", challengeHash: null, revokedAt: null, expiresAt: new Date(Date.now() + 3600000) }];
+  db.state.backups = [];
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 
@@ -139,6 +146,22 @@ describe("authenticator enrollment", () => {
   });
 });
 describe("MFA login and disable", () => {
+  it("stores only hashes and consumes a backup code once", async () => {
+    const setupResult = await setup();
+    if (!("secret" in setupResult)) throw Error("Missing setup");
+    const enabled = await changeMfa("user-1", undefined, "enable", codeFor(setupResult.secret!), "session-0", 0, setupResult.setupId);
+    if (!("backupCodes" in enabled) || !enabled.backupCodes) throw Error("Missing backup codes");
+    expect(enabled.backupCodes).toHaveLength(10);
+    expect(db.state.backups).toHaveLength(10);
+    expect(JSON.stringify(db.state.backups)).not.toContain(enabled.backupCodes[0]);
+    const login = await finishPasswordLogin({ token: jwt.sign({ ...payload, tokenVersion: 1 }, process.env.JWT_SECRET!) }, req);
+    if (!("challenge" in login)) throw Error("Missing challenge");
+    expect((await verifyLoginChallenge(login.challenge, enabled.backupCodes[0], true)).token).toBeTruthy();
+    const second = await finishPasswordLogin({ token: jwt.sign({ ...payload, tokenVersion: 1 }, process.env.JWT_SECRET!) }, req);
+    if (!("challenge" in second)) throw Error("Missing challenge");
+    await expect(verifyLoginChallenge(second.challenge, enabled.backupCodes[0], true)).rejects.toThrow("Invalid backup code");
+    expect(db.state.backups).toHaveLength(9);
+  });
   it("challenges password login and consumes the challenge and code once", async () => {
     const plain = await finishPasswordLogin({ token: jwt.sign(payload, process.env.JWT_SECRET!) }, req);
     expect("token" in plain).toBe(true);

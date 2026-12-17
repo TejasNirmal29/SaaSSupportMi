@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Flex, Typography, Grid, Card, Tooltip, Modal, Button } from "antd";
@@ -10,6 +11,7 @@ import Constants from "@constants";
 import DashboardSearch from "@components/DashboardSearch";
 import { hasPermission, hasPlanFeature, P } from "@helpers/permissions";
 import { useGetReportCapabilitiesQuery } from "@redux/api/reportApi";
+import https from "@services/https";
 
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -41,6 +43,13 @@ export function HomePageShell({
 }) {
   const [modal, contextHolder] = Modal.useModal();
   const user = useSelector(state => state.auth.user);
+  const [recoveryRequired, setRecoveryRequired] = useState(false);
+  useEffect(() => {
+    let active = true;
+    if (user?.role === "ORG_ADMIN") void https.get("/auth/security/recovery")
+      .then(r => { if (active) setRecoveryRequired(r.data.adminReminder && !r.data.verified); }).catch(() => {});
+    return () => { active = false; };
+  }, [user?.id, user?.role]);
   const canReadReports = user?.role === "ORG_ADMIN" && hasPermission(user, P.REPORTS_READ) && hasPlanFeature(user, "reports");
   const { data: capabilities } = useGetReportCapabilitiesQuery(undefined, { skip: !canReadReports });
   const screens = useBreakpoint();
@@ -96,6 +105,12 @@ export function HomePageShell({
       }}
     >
       {contextHolder}
+      {recoveryRequired && user?.role === "ORG_ADMIN" && <Card style={{ width: "min(92%, 680px)", margin: "16px auto" }}>
+        <Flex align="center" justify="space-between" gap={12} wrap>
+          <Text>Complete your account recovery setup to meet your organization’s security policy.</Text>
+          <Button onClick={() => navigate("/super-admin/settings?section=recovery")}>Set recovery email</Button>
+        </Flex>
+      </Card>}
 
       {/* Top-right: clock status pill — only when clock-in feature is enabled */}
       {role !== "superadmin" && CLOCK_IN_ENABLED && (
@@ -172,16 +187,6 @@ export function HomePageShell({
           null
         )}
       </div>
-
-      {role === "superadmin" && (
-        <Button
-          className="home-help-button"
-          icon={<QuestionCircleOutlined />}
-          onClick={() => navigate(Constants.Paths.ADMIN_HELP_GUIDES)}
-        >
-          Help &amp; Guidelines
-        </Button>
-      )}
     </Flex>
   );
 }

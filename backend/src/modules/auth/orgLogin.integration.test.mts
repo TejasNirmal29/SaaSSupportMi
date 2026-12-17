@@ -36,6 +36,7 @@ describe("email organization login", () => {
     return { status: response.status, body: await response.json() as any };
   };
   beforeAll(async () => {
+    vi.spyOn(MailService, "sendSecurityAlert").mockResolvedValue(undefined);
     if (process.env.DATABASE_URL !== getIntegrationTestDatabaseUrl()) throw Error("Integration database mismatch");
     const plan = await prisma.plan.create({ data: { code: `LOGIN-${suffix}`, name: "Login test", featureMfa: true } });
     planId = plan.id;

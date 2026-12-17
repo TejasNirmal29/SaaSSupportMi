@@ -132,6 +132,16 @@ export type BranchMembership = Prisma.BranchMembershipModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model MfaBackupCode
+ *
+ */
+export type MfaBackupCode = Prisma.MfaBackupCodeModel
+/**
+ * Model MfaRecoveryRequest
+ *
+ */
+export type MfaRecoveryRequest = Prisma.MfaRecoveryRequestModel
+/**
  * Model RecoveryEmailChallenge
  *
  */

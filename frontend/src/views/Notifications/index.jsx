@@ -144,7 +144,7 @@ export default function NotificationBell() {
   return <>
     <button ref={bell} className="mi-notifications__bell" aria-label={`Notifications, ${count} unread`}
       aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-      <Badge count={count} size="small" offset={[-2, 2]}><BellOutlined style={{ color: "#fff" }} /></Badge>
+      <Badge count={count} size="small" offset={[4, -4]}><BellOutlined style={{ color: "#fff" }} /></Badge>
     </button>
     {open && <Panel user={user} count={count} close={() => { setOpen(false); bell.current?.focus(); }} position={position} panelRef={panel} />}
   </>;

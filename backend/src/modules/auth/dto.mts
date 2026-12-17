@@ -60,6 +60,7 @@ export type ResetPasswordDtoType = z.infer<typeof ResetPasswordDto>;
 
 export const ChangePasswordDto = z.object({
   currentPassword: z.string().min(6),
+  mfaCode: z.string().regex(/^\d{6}$/).optional(),
   password: z
     .string()
     .min(8)

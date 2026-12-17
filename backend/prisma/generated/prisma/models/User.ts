@@ -66,6 +66,7 @@ export type UserMinAggregateOutputType = {
   mfaPendingSessionId: string | null
   mfaAttempts: number | null
   mfaLockedUntil: Date | null
+  mfaReenrollmentRequired: boolean | null
   mustSetPassword: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -101,6 +102,7 @@ export type UserMaxAggregateOutputType = {
   mfaPendingSessionId: string | null
   mfaAttempts: number | null
   mfaLockedUntil: Date | null
+  mfaReenrollmentRequired: boolean | null
   mustSetPassword: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -136,6 +138,7 @@ export type UserCountAggregateOutputType = {
   mfaPendingSessionId: number
   mfaAttempts: number
   mfaLockedUntil: number
+  mfaReenrollmentRequired: number
   mustSetPassword: number
   createdAt: number
   updatedAt: number
@@ -187,6 +190,7 @@ export type UserMinAggregateInputType = {
   mfaPendingSessionId?: true
   mfaAttempts?: true
   mfaLockedUntil?: true
+  mfaReenrollmentRequired?: true
   mustSetPassword?: true
   createdAt?: true
   updatedAt?: true
@@ -222,6 +226,7 @@ export type UserMaxAggregateInputType = {
   mfaPendingSessionId?: true
   mfaAttempts?: true
   mfaLockedUntil?: true
+  mfaReenrollmentRequired?: true
   mustSetPassword?: true
   createdAt?: true
   updatedAt?: true
@@ -257,6 +262,7 @@ export type UserCountAggregateInputType = {
   mfaPendingSessionId?: true
   mfaAttempts?: true
   mfaLockedUntil?: true
+  mfaReenrollmentRequired?: true
   mustSetPassword?: true
   createdAt?: true
   updatedAt?: true
@@ -379,6 +385,7 @@ export type UserGroupByOutputType = {
   mfaPendingSessionId: string | null
   mfaAttempts: number
   mfaLockedUntil: Date | null
+  mfaReenrollmentRequired: boolean
   mustSetPassword: boolean
   createdAt: Date
   updatedAt: Date
@@ -437,6 +444,7 @@ export type UserWhereInput = {
   mfaPendingSessionId?: Prisma.StringNullableFilter<"User"> | string | null
   mfaAttempts?: Prisma.IntFilter<"User"> | number
   mfaLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFilter<"User"> | boolean
   mustSetPassword?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -445,6 +453,8 @@ export type UserWhereInput = {
   departmentId?: Prisma.StringNullableFilter<"User"> | string | null
   branchId?: Prisma.StringNullableFilter<"User"> | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeListRelationFilter
+  mfaBackupCodes?: Prisma.MfaBackupCodeListRelationFilter
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestListRelationFilter
   authSessions?: Prisma.AuthSessionListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   orgRole?: Prisma.XOR<Prisma.OrgRoleNullableScalarRelationFilter, Prisma.OrgRoleWhereInput> | null
@@ -497,6 +507,7 @@ export type UserOrderByWithRelationInput = {
   mfaPendingSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
   mfaAttempts?: Prisma.SortOrder
   mfaLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaReenrollmentRequired?: Prisma.SortOrder
   mustSetPassword?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -505,6 +516,8 @@ export type UserOrderByWithRelationInput = {
   departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
   branchId?: Prisma.SortOrderInput | Prisma.SortOrder
   recoveryChallenges?: Prisma.RecoveryEmailChallengeOrderByRelationAggregateInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeOrderByRelationAggregateInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestOrderByRelationAggregateInput
   authSessions?: Prisma.AuthSessionOrderByRelationAggregateInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
   orgRole?: Prisma.OrgRoleOrderByWithRelationInput
@@ -563,6 +576,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   mfaPendingSessionId?: Prisma.StringNullableFilter<"User"> | string | null
   mfaAttempts?: Prisma.IntFilter<"User"> | number
   mfaLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFilter<"User"> | boolean
   mustSetPassword?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -571,6 +585,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   departmentId?: Prisma.StringNullableFilter<"User"> | string | null
   branchId?: Prisma.StringNullableFilter<"User"> | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeListRelationFilter
+  mfaBackupCodes?: Prisma.MfaBackupCodeListRelationFilter
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestListRelationFilter
   authSessions?: Prisma.AuthSessionListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   orgRole?: Prisma.XOR<Prisma.OrgRoleNullableScalarRelationFilter, Prisma.OrgRoleWhereInput> | null
@@ -623,6 +639,7 @@ export type UserOrderByWithAggregationInput = {
   mfaPendingSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
   mfaAttempts?: Prisma.SortOrder
   mfaLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  mfaReenrollmentRequired?: Prisma.SortOrder
   mustSetPassword?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -666,6 +683,7 @@ export type UserScalarWhereWithAggregatesInput = {
   mfaPendingSessionId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   mfaAttempts?: Prisma.IntWithAggregatesFilter<"User"> | number
   mfaLockedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   mustSetPassword?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -701,10 +719,13 @@ export type UserCreateInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -757,6 +778,7 @@ export type UserUncheckedCreateInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -765,6 +787,8 @@ export type UserUncheckedCreateInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -813,10 +837,13 @@ export type UserUpdateInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -869,6 +896,7 @@ export type UserUncheckedUpdateInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -877,6 +905,8 @@ export type UserUncheckedUpdateInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -925,6 +955,7 @@ export type UserCreateManyInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -960,6 +991,7 @@ export type UserUpdateManyMutationInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -991,6 +1023,7 @@ export type UserUncheckedUpdateManyInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1061,6 +1094,7 @@ export type UserCountOrderByAggregateInput = {
   mfaPendingSessionId?: Prisma.SortOrder
   mfaAttempts?: Prisma.SortOrder
   mfaLockedUntil?: Prisma.SortOrder
+  mfaReenrollmentRequired?: Prisma.SortOrder
   mustSetPassword?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1103,6 +1137,7 @@ export type UserMaxOrderByAggregateInput = {
   mfaPendingSessionId?: Prisma.SortOrder
   mfaAttempts?: Prisma.SortOrder
   mfaLockedUntil?: Prisma.SortOrder
+  mfaReenrollmentRequired?: Prisma.SortOrder
   mustSetPassword?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1138,6 +1173,7 @@ export type UserMinOrderByAggregateInput = {
   mfaPendingSessionId?: Prisma.SortOrder
   mfaAttempts?: Prisma.SortOrder
   mfaLockedUntil?: Prisma.SortOrder
+  mfaReenrollmentRequired?: Prisma.SortOrder
   mustSetPassword?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1370,6 +1406,34 @@ export type UserUpdateOneRequiredWithoutBranchMembershipsNestedInput = {
 
 export type NullableEnumSuperAdminLevelFieldUpdateOperationsInput = {
   set?: $Enums.SuperAdminLevel | null
+}
+
+export type UserCreateNestedOneWithoutMfaBackupCodesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMfaBackupCodesInput, Prisma.UserUncheckedCreateWithoutMfaBackupCodesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMfaBackupCodesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMfaBackupCodesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMfaBackupCodesInput, Prisma.UserUncheckedCreateWithoutMfaBackupCodesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMfaBackupCodesInput
+  upsert?: Prisma.UserUpsertWithoutMfaBackupCodesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMfaBackupCodesInput, Prisma.UserUpdateWithoutMfaBackupCodesInput>, Prisma.UserUncheckedUpdateWithoutMfaBackupCodesInput>
+}
+
+export type UserCreateNestedOneWithoutMfaRecoveryRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMfaRecoveryRequestsInput, Prisma.UserUncheckedCreateWithoutMfaRecoveryRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMfaRecoveryRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMfaRecoveryRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMfaRecoveryRequestsInput, Prisma.UserUncheckedCreateWithoutMfaRecoveryRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMfaRecoveryRequestsInput
+  upsert?: Prisma.UserUpsertWithoutMfaRecoveryRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMfaRecoveryRequestsInput, Prisma.UserUpdateWithoutMfaRecoveryRequestsInput>, Prisma.UserUncheckedUpdateWithoutMfaRecoveryRequestsInput>
 }
 
 export type UserCreateNestedOneWithoutRecoveryChallengesInput = {
@@ -1676,10 +1740,13 @@ export type UserCreateWithoutOrganizationInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
@@ -1731,6 +1798,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1738,6 +1806,8 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -1815,6 +1885,7 @@ export type UserScalarWhereInput = {
   mfaPendingSessionId?: Prisma.StringNullableFilter<"User"> | string | null
   mfaAttempts?: Prisma.IntFilter<"User"> | number
   mfaLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFilter<"User"> | boolean
   mustSetPassword?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -1850,10 +1921,13 @@ export type UserCreateWithoutOrgRoleInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
@@ -1905,6 +1979,7 @@ export type UserUncheckedCreateWithoutOrgRoleInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1912,6 +1987,8 @@ export type UserUncheckedCreateWithoutOrgRoleInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -1986,10 +2063,13 @@ export type UserCreateWithoutManagedDepartmentsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -2041,6 +2121,7 @@ export type UserUncheckedCreateWithoutManagedDepartmentsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2049,6 +2130,8 @@ export type UserUncheckedCreateWithoutManagedDepartmentsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2101,10 +2184,13 @@ export type UserCreateWithoutDepartmentInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -2156,6 +2242,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2163,6 +2250,8 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   orgRoleId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2232,10 +2321,13 @@ export type UserUpdateWithoutManagedDepartmentsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -2287,6 +2379,7 @@ export type UserUncheckedUpdateWithoutManagedDepartmentsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2295,6 +2388,8 @@ export type UserUncheckedUpdateWithoutManagedDepartmentsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2358,10 +2453,13 @@ export type UserCreateWithoutManagedBranchesInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -2413,6 +2511,7 @@ export type UserUncheckedCreateWithoutManagedBranchesInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2421,6 +2520,8 @@ export type UserUncheckedCreateWithoutManagedBranchesInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2473,10 +2574,13 @@ export type UserCreateWithoutBranchInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -2528,6 +2632,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2535,6 +2640,8 @@ export type UserUncheckedCreateWithoutBranchInput = {
   orgRoleId?: string | null
   departmentId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -2604,10 +2711,13 @@ export type UserUpdateWithoutManagedBranchesInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -2659,6 +2769,7 @@ export type UserUncheckedUpdateWithoutManagedBranchesInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2667,6 +2778,8 @@ export type UserUncheckedUpdateWithoutManagedBranchesInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -2730,10 +2843,13 @@ export type UserCreateWithoutBranchMembershipsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -2785,6 +2901,7 @@ export type UserUncheckedCreateWithoutBranchMembershipsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2793,6 +2910,8 @@ export type UserUncheckedCreateWithoutBranchMembershipsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
@@ -2856,10 +2975,13 @@ export type UserUpdateWithoutBranchMembershipsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -2911,6 +3033,7 @@ export type UserUncheckedUpdateWithoutBranchMembershipsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2919,7 +3042,505 @@ export type UserUncheckedUpdateWithoutBranchMembershipsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  ticketsAssignedByMe?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignmentsMade?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  ticketComments?: Prisma.TicketCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  ticketAttachments?: Prisma.TicketAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  deletedTickets?: Prisma.TicketUncheckedUpdateManyWithoutDeletedByUserNestedInput
+  restoredTickets?: Prisma.TicketUncheckedUpdateManyWithoutRestoredByUserNestedInput
+  deletedCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutDeletedByUserNestedInput
+  restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
+  customerImportBatches?: Prisma.CustomerImportBatchUncheckedUpdateManyWithoutActorNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
+  managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
+}
+
+export type UserCreateWithoutMfaBackupCodesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  recoveryEmail?: string | null
+  recoveryEmailVerifiedAt?: Date | string | null
+  recoveryEmailVersion?: number
+  mfaSecret?: string | null
+  mfaPending?: string | null
+  mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
+  mustSetPassword?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
+  requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
+  ticketsAssignedByMe?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssigneeInput
+  assignmentsMade?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  ticketComments?: Prisma.TicketCommentCreateNestedManyWithoutAuthorInput
+  ticketAttachments?: Prisma.TicketAttachmentCreateNestedManyWithoutUploadedByInput
+  deletedTickets?: Prisma.TicketCreateNestedManyWithoutDeletedByUserInput
+  restoredTickets?: Prisma.TicketCreateNestedManyWithoutRestoredByUserInput
+  deletedCustomers?: Prisma.CustomerCreateNestedManyWithoutDeletedByUserInput
+  restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
+  customerImportBatches?: Prisma.CustomerImportBatchCreateNestedManyWithoutActorInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
+  managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
+}
+
+export type UserUncheckedCreateWithoutMfaBackupCodesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  recoveryEmail?: string | null
+  recoveryEmailVerifiedAt?: Date | string | null
+  recoveryEmailVersion?: number
+  mfaSecret?: string | null
+  mfaPending?: string | null
+  mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
+  mustSetPassword?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  orgRoleId?: string | null
+  departmentId?: string | null
+  branchId?: string | null
+  recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
+  requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
+  ticketsAssignedByMe?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  assignmentsMade?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  ticketComments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutAuthorInput
+  ticketAttachments?: Prisma.TicketAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  deletedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutDeletedByUserInput
+  restoredTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRestoredByUserInput
+  deletedCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutDeletedByUserInput
+  restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
+  customerImportBatches?: Prisma.CustomerImportBatchUncheckedCreateNestedManyWithoutActorInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
+  managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
+}
+
+export type UserCreateOrConnectWithoutMfaBackupCodesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMfaBackupCodesInput, Prisma.UserUncheckedCreateWithoutMfaBackupCodesInput>
+}
+
+export type UserUpsertWithoutMfaBackupCodesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMfaBackupCodesInput, Prisma.UserUncheckedUpdateWithoutMfaBackupCodesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMfaBackupCodesInput, Prisma.UserUncheckedCreateWithoutMfaBackupCodesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMfaBackupCodesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMfaBackupCodesInput, Prisma.UserUncheckedUpdateWithoutMfaBackupCodesInput>
+}
+
+export type UserUpdateWithoutMfaBackupCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recoveryEmailVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
+  requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
+  ticketsAssignedByMe?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssigneeNestedInput
+  assignmentsMade?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  ticketComments?: Prisma.TicketCommentUpdateManyWithoutAuthorNestedInput
+  ticketAttachments?: Prisma.TicketAttachmentUpdateManyWithoutUploadedByNestedInput
+  deletedTickets?: Prisma.TicketUpdateManyWithoutDeletedByUserNestedInput
+  restoredTickets?: Prisma.TicketUpdateManyWithoutRestoredByUserNestedInput
+  deletedCustomers?: Prisma.CustomerUpdateManyWithoutDeletedByUserNestedInput
+  restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
+  customerImportBatches?: Prisma.CustomerImportBatchUpdateManyWithoutActorNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
+  managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMfaBackupCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recoveryEmailVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  ticketsAssignedByMe?: Prisma.TicketUncheckedUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignmentsMade?: Prisma.TicketAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  ticketComments?: Prisma.TicketCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  ticketAttachments?: Prisma.TicketAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  deletedTickets?: Prisma.TicketUncheckedUpdateManyWithoutDeletedByUserNestedInput
+  restoredTickets?: Prisma.TicketUncheckedUpdateManyWithoutRestoredByUserNestedInput
+  deletedCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutDeletedByUserNestedInput
+  restoredCustomers?: Prisma.CustomerUncheckedUpdateManyWithoutRestoredByUserNestedInput
+  customerImportBatches?: Prisma.CustomerImportBatchUncheckedUpdateManyWithoutActorNestedInput
+  savedViews?: Prisma.TicketSavedViewUncheckedUpdateManyWithoutUserNestedInput
+  managedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUncheckedUpdateManyWithoutManagerNestedInput
+}
+
+export type UserCreateWithoutMfaRecoveryRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  recoveryEmail?: string | null
+  recoveryEmailVerifiedAt?: Date | string | null
+  recoveryEmailVersion?: number
+  mfaSecret?: string | null
+  mfaPending?: string | null
+  mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
+  mustSetPassword?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  branchMemberships?: Prisma.BranchMembershipCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssigneeInput
+  requestedTickets?: Prisma.TicketCreateNestedManyWithoutRequestedByUserInput
+  ticketsAssignedByMe?: Prisma.TicketCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentCreateNestedManyWithoutAssigneeInput
+  assignmentsMade?: Prisma.TicketAssignmentCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  ticketComments?: Prisma.TicketCommentCreateNestedManyWithoutAuthorInput
+  ticketAttachments?: Prisma.TicketAttachmentCreateNestedManyWithoutUploadedByInput
+  deletedTickets?: Prisma.TicketCreateNestedManyWithoutDeletedByUserInput
+  restoredTickets?: Prisma.TicketCreateNestedManyWithoutRestoredByUserInput
+  deletedCustomers?: Prisma.CustomerCreateNestedManyWithoutDeletedByUserInput
+  restoredCustomers?: Prisma.CustomerCreateNestedManyWithoutRestoredByUserInput
+  customerImportBatches?: Prisma.CustomerImportBatchCreateNestedManyWithoutActorInput
+  savedViews?: Prisma.TicketSavedViewCreateNestedManyWithoutUserInput
+  managedDepartments?: Prisma.DepartmentCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchCreateNestedManyWithoutManagerInput
+}
+
+export type UserUncheckedCreateWithoutMfaRecoveryRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  superAdminLevel?: $Enums.SuperAdminLevel | null
+  isSystemAdmin?: boolean
+  employeeId?: string | null
+  city?: string | null
+  address?: string | null
+  joinDate?: Date | string | null
+  dob?: Date | string | null
+  isActive?: boolean
+  tokenVersion?: number
+  recoveryEmail?: string | null
+  recoveryEmailVerifiedAt?: Date | string | null
+  recoveryEmailVersion?: number
+  mfaSecret?: string | null
+  mfaPending?: string | null
+  mfaLastStep?: number | null
+  mfaPendingExpiresAt?: Date | string | null
+  mfaPendingSessionId?: string | null
+  mfaAttempts?: number
+  mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
+  mustSetPassword?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  orgRoleId?: string | null
+  departmentId?: string | null
+  branchId?: string | null
+  recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
+  requestedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRequestedByUserInput
+  ticketsAssignedByMe?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedByInput
+  ticketAssignments?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  assignmentsMade?: Prisma.TicketAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutPerformedByUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  ticketComments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutAuthorInput
+  ticketAttachments?: Prisma.TicketAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  deletedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutDeletedByUserInput
+  restoredTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutRestoredByUserInput
+  deletedCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutDeletedByUserInput
+  restoredCustomers?: Prisma.CustomerUncheckedCreateNestedManyWithoutRestoredByUserInput
+  customerImportBatches?: Prisma.CustomerImportBatchUncheckedCreateNestedManyWithoutActorInput
+  savedViews?: Prisma.TicketSavedViewUncheckedCreateNestedManyWithoutUserInput
+  managedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutManagerInput
+  managedBranches?: Prisma.BranchUncheckedCreateNestedManyWithoutManagerInput
+}
+
+export type UserCreateOrConnectWithoutMfaRecoveryRequestsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMfaRecoveryRequestsInput, Prisma.UserUncheckedCreateWithoutMfaRecoveryRequestsInput>
+}
+
+export type UserUpsertWithoutMfaRecoveryRequestsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMfaRecoveryRequestsInput, Prisma.UserUncheckedUpdateWithoutMfaRecoveryRequestsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMfaRecoveryRequestsInput, Prisma.UserUncheckedCreateWithoutMfaRecoveryRequestsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMfaRecoveryRequestsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMfaRecoveryRequestsInput, Prisma.UserUncheckedUpdateWithoutMfaRecoveryRequestsInput>
+}
+
+export type UserUpdateWithoutMfaRecoveryRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recoveryEmailVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  branchMemberships?: Prisma.BranchMembershipUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssigneeNestedInput
+  requestedTickets?: Prisma.TicketUpdateManyWithoutRequestedByUserNestedInput
+  ticketsAssignedByMe?: Prisma.TicketUpdateManyWithoutAssignedByNestedInput
+  ticketAssignments?: Prisma.TicketAssignmentUpdateManyWithoutAssigneeNestedInput
+  assignmentsMade?: Prisma.TicketAssignmentUpdateManyWithoutAssignedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutPerformedByUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  ticketComments?: Prisma.TicketCommentUpdateManyWithoutAuthorNestedInput
+  ticketAttachments?: Prisma.TicketAttachmentUpdateManyWithoutUploadedByNestedInput
+  deletedTickets?: Prisma.TicketUpdateManyWithoutDeletedByUserNestedInput
+  restoredTickets?: Prisma.TicketUpdateManyWithoutRestoredByUserNestedInput
+  deletedCustomers?: Prisma.CustomerUpdateManyWithoutDeletedByUserNestedInput
+  restoredCustomers?: Prisma.CustomerUpdateManyWithoutRestoredByUserNestedInput
+  customerImportBatches?: Prisma.CustomerImportBatchUpdateManyWithoutActorNestedInput
+  savedViews?: Prisma.TicketSavedViewUpdateManyWithoutUserNestedInput
+  managedDepartments?: Prisma.DepartmentUpdateManyWithoutManagerNestedInput
+  managedBranches?: Prisma.BranchUpdateManyWithoutManagerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMfaRecoveryRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
+  isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recoveryEmailVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mfaPendingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
   requestedTickets?: Prisma.TicketUncheckedUpdateManyWithoutRequestedByUserNestedInput
@@ -2966,9 +3587,12 @@ export type UserCreateWithoutRecoveryChallengesInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -3021,6 +3645,7 @@ export type UserUncheckedCreateWithoutRecoveryChallengesInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3028,6 +3653,8 @@ export type UserUncheckedCreateWithoutRecoveryChallengesInput = {
   orgRoleId?: string | null
   departmentId?: string | null
   branchId?: string | null
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3092,9 +3719,12 @@ export type UserUpdateWithoutRecoveryChallengesInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -3147,6 +3777,7 @@ export type UserUncheckedUpdateWithoutRecoveryChallengesInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3154,6 +3785,8 @@ export type UserUncheckedUpdateWithoutRecoveryChallengesInput = {
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3202,10 +3835,13 @@ export type UserCreateWithoutDeletedCustomersInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -3257,6 +3893,7 @@ export type UserUncheckedCreateWithoutDeletedCustomersInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3265,6 +3902,8 @@ export type UserUncheckedCreateWithoutDeletedCustomersInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3317,10 +3956,13 @@ export type UserCreateWithoutRestoredCustomersInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -3372,6 +4014,7 @@ export type UserUncheckedCreateWithoutRestoredCustomersInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3380,6 +4023,8 @@ export type UserUncheckedCreateWithoutRestoredCustomersInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3443,10 +4088,13 @@ export type UserUpdateWithoutDeletedCustomersInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -3498,6 +4146,7 @@ export type UserUncheckedUpdateWithoutDeletedCustomersInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3506,6 +4155,8 @@ export type UserUncheckedUpdateWithoutDeletedCustomersInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3564,10 +4215,13 @@ export type UserUpdateWithoutRestoredCustomersInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -3619,6 +4273,7 @@ export type UserUncheckedUpdateWithoutRestoredCustomersInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3627,6 +4282,8 @@ export type UserUncheckedUpdateWithoutRestoredCustomersInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3674,10 +4331,13 @@ export type UserCreateWithoutCustomerImportBatchesInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -3729,6 +4389,7 @@ export type UserUncheckedCreateWithoutCustomerImportBatchesInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3737,6 +4398,8 @@ export type UserUncheckedCreateWithoutCustomerImportBatchesInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -3800,10 +4463,13 @@ export type UserUpdateWithoutCustomerImportBatchesInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -3855,6 +4521,7 @@ export type UserUncheckedUpdateWithoutCustomerImportBatchesInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3863,6 +4530,8 @@ export type UserUncheckedUpdateWithoutCustomerImportBatchesInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -3910,10 +4579,13 @@ export type UserCreateWithoutAssignedTicketsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -3965,6 +4637,7 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3973,6 +4646,8 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -4025,10 +4700,13 @@ export type UserCreateWithoutRequestedTicketsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -4080,6 +4758,7 @@ export type UserUncheckedCreateWithoutRequestedTicketsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4088,6 +4767,8 @@ export type UserUncheckedCreateWithoutRequestedTicketsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -4140,10 +4821,13 @@ export type UserCreateWithoutTicketsAssignedByMeInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -4195,6 +4879,7 @@ export type UserUncheckedCreateWithoutTicketsAssignedByMeInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4203,6 +4888,8 @@ export type UserUncheckedCreateWithoutTicketsAssignedByMeInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -4255,10 +4942,13 @@ export type UserCreateWithoutCreatedTicketsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -4310,6 +5000,7 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4318,6 +5009,8 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
@@ -4370,10 +5063,13 @@ export type UserCreateWithoutDeletedTicketsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -4425,6 +5121,7 @@ export type UserUncheckedCreateWithoutDeletedTicketsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4433,6 +5130,8 @@ export type UserUncheckedCreateWithoutDeletedTicketsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -4485,10 +5184,13 @@ export type UserCreateWithoutRestoredTicketsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -4540,6 +5242,7 @@ export type UserUncheckedCreateWithoutRestoredTicketsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4548,6 +5251,8 @@ export type UserUncheckedCreateWithoutRestoredTicketsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -4611,10 +5316,13 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -4666,6 +5374,7 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4674,6 +5383,8 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -4732,10 +5443,13 @@ export type UserUpdateWithoutRequestedTicketsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -4787,6 +5501,7 @@ export type UserUncheckedUpdateWithoutRequestedTicketsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4795,6 +5510,8 @@ export type UserUncheckedUpdateWithoutRequestedTicketsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -4853,10 +5570,13 @@ export type UserUpdateWithoutTicketsAssignedByMeInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -4908,6 +5628,7 @@ export type UserUncheckedUpdateWithoutTicketsAssignedByMeInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4916,6 +5637,8 @@ export type UserUncheckedUpdateWithoutTicketsAssignedByMeInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -4974,10 +5697,13 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -5029,6 +5755,7 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5037,6 +5764,8 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -5095,10 +5824,13 @@ export type UserUpdateWithoutDeletedTicketsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -5150,6 +5882,7 @@ export type UserUncheckedUpdateWithoutDeletedTicketsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5158,6 +5891,8 @@ export type UserUncheckedUpdateWithoutDeletedTicketsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -5216,10 +5951,13 @@ export type UserUpdateWithoutRestoredTicketsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -5271,6 +6009,7 @@ export type UserUncheckedUpdateWithoutRestoredTicketsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5279,6 +6018,8 @@ export type UserUncheckedUpdateWithoutRestoredTicketsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -5326,10 +6067,13 @@ export type UserCreateWithoutTicketCommentsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -5381,6 +6125,7 @@ export type UserUncheckedCreateWithoutTicketCommentsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5389,6 +6134,8 @@ export type UserUncheckedCreateWithoutTicketCommentsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -5452,10 +6199,13 @@ export type UserUpdateWithoutTicketCommentsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -5507,6 +6257,7 @@ export type UserUncheckedUpdateWithoutTicketCommentsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5515,6 +6266,8 @@ export type UserUncheckedUpdateWithoutTicketCommentsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -5562,10 +6315,13 @@ export type UserCreateWithoutTicketAttachmentsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -5617,6 +6373,7 @@ export type UserUncheckedCreateWithoutTicketAttachmentsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5625,6 +6382,8 @@ export type UserUncheckedCreateWithoutTicketAttachmentsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -5688,10 +6447,13 @@ export type UserUpdateWithoutTicketAttachmentsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -5743,6 +6505,7 @@ export type UserUncheckedUpdateWithoutTicketAttachmentsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5751,6 +6514,8 @@ export type UserUncheckedUpdateWithoutTicketAttachmentsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -5798,10 +6563,13 @@ export type UserCreateWithoutSavedViewsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -5853,6 +6621,7 @@ export type UserUncheckedCreateWithoutSavedViewsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5861,6 +6630,8 @@ export type UserUncheckedCreateWithoutSavedViewsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -5924,10 +6695,13 @@ export type UserUpdateWithoutSavedViewsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -5979,6 +6753,7 @@ export type UserUncheckedUpdateWithoutSavedViewsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5987,6 +6762,8 @@ export type UserUncheckedUpdateWithoutSavedViewsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -6034,10 +6811,13 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -6089,6 +6869,7 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6097,6 +6878,8 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -6149,10 +6932,13 @@ export type UserCreateWithoutAssignmentsMadeInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -6204,6 +6990,7 @@ export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6212,6 +6999,8 @@ export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -6275,10 +7064,13 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -6330,6 +7122,7 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6338,6 +7131,8 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -6396,10 +7191,13 @@ export type UserUpdateWithoutAssignmentsMadeInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -6451,6 +7249,7 @@ export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6459,6 +7258,8 @@ export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -6506,10 +7307,13 @@ export type UserCreateWithoutAuditLogsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -6561,6 +7365,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6569,6 +7374,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -6632,10 +7439,13 @@ export type UserUpdateWithoutAuditLogsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -6687,6 +7497,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6695,6 +7506,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -6742,10 +7555,13 @@ export type UserCreateWithoutNotificationsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
@@ -6797,6 +7613,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6805,6 +7622,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
@@ -6868,10 +7687,13 @@ export type UserUpdateWithoutNotificationsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -6923,6 +7745,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6931,6 +7754,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -6978,10 +7803,13 @@ export type UserCreateWithoutAuthSessionsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestCreateNestedManyWithoutUserInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   orgRole?: Prisma.OrgRoleCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
@@ -7033,6 +7861,7 @@ export type UserUncheckedCreateWithoutAuthSessionsInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7041,6 +7870,8 @@ export type UserUncheckedCreateWithoutAuthSessionsInput = {
   departmentId?: string | null
   branchId?: string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedCreateNestedManyWithoutUserInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedCreateNestedManyWithoutUserInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
   branchMemberships?: Prisma.BranchMembershipUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByUserInput
   assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssigneeInput
@@ -7104,10 +7935,13 @@ export type UserUpdateWithoutAuthSessionsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
@@ -7159,6 +7993,7 @@ export type UserUncheckedUpdateWithoutAuthSessionsInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7167,6 +8002,8 @@ export type UserUncheckedUpdateWithoutAuthSessionsInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
   assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -7214,6 +8051,7 @@ export type UserCreateManyOrganizationInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7248,10 +8086,13 @@ export type UserUpdateWithoutOrganizationInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
@@ -7303,6 +8144,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7310,6 +8152,8 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -7358,6 +8202,7 @@ export type UserUncheckedUpdateManyWithoutOrganizationInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7392,6 +8237,7 @@ export type UserCreateManyOrgRoleInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7426,10 +8272,13 @@ export type UserUpdateWithoutOrgRoleInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
@@ -7481,6 +8330,7 @@ export type UserUncheckedUpdateWithoutOrgRoleInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7488,6 +8338,8 @@ export type UserUncheckedUpdateWithoutOrgRoleInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -7536,6 +8388,7 @@ export type UserUncheckedUpdateManyWithoutOrgRoleInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7570,6 +8423,7 @@ export type UserCreateManyDepartmentInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7604,10 +8458,13 @@ export type UserUpdateWithoutDepartmentInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -7659,6 +8516,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7666,6 +8524,8 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -7714,6 +8574,7 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7748,6 +8609,7 @@ export type UserCreateManyBranchInput = {
   mfaPendingSessionId?: string | null
   mfaAttempts?: number
   mfaLockedUntil?: Date | string | null
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7782,10 +8644,13 @@ export type UserUpdateWithoutBranchInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   orgRole?: Prisma.OrgRoleUpdateOneWithoutUsersNestedInput
@@ -7837,6 +8702,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7844,6 +8710,8 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   orgRoleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryChallenges?: Prisma.RecoveryEmailChallengeUncheckedUpdateManyWithoutUserNestedInput
+  mfaBackupCodes?: Prisma.MfaBackupCodeUncheckedUpdateManyWithoutUserNestedInput
+  mfaRecoveryRequests?: Prisma.MfaRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
   branchMemberships?: Prisma.BranchMembershipUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByUserNestedInput
@@ -7892,6 +8760,7 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
   mfaPendingSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mfaAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   mfaLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaReenrollmentRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustSetPassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7907,6 +8776,8 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
 
 export type UserCountOutputType = {
   recoveryChallenges: number
+  mfaBackupCodes: number
+  mfaRecoveryRequests: number
   authSessions: number
   branchMemberships: number
   createdTickets: number
@@ -7931,6 +8802,8 @@ export type UserCountOutputType = {
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recoveryChallenges?: boolean | UserCountOutputTypeCountRecoveryChallengesArgs
+  mfaBackupCodes?: boolean | UserCountOutputTypeCountMfaBackupCodesArgs
+  mfaRecoveryRequests?: boolean | UserCountOutputTypeCountMfaRecoveryRequestsArgs
   authSessions?: boolean | UserCountOutputTypeCountAuthSessionsArgs
   branchMemberships?: boolean | UserCountOutputTypeCountBranchMembershipsArgs
   createdTickets?: boolean | UserCountOutputTypeCountCreatedTicketsArgs
@@ -7968,6 +8841,20 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
  */
 export type UserCountOutputTypeCountRecoveryChallengesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.RecoveryEmailChallengeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMfaBackupCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MfaBackupCodeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMfaRecoveryRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MfaRecoveryRequestWhereInput
 }
 
 /**
@@ -8137,6 +9024,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   mfaPendingSessionId?: boolean
   mfaAttempts?: boolean
   mfaLockedUntil?: boolean
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -8145,6 +9033,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   departmentId?: boolean
   branchId?: boolean
   recoveryChallenges?: boolean | Prisma.User$recoveryChallengesArgs<ExtArgs>
+  mfaBackupCodes?: boolean | Prisma.User$mfaBackupCodesArgs<ExtArgs>
+  mfaRecoveryRequests?: boolean | Prisma.User$mfaRecoveryRequestsArgs<ExtArgs>
   authSessions?: boolean | Prisma.User$authSessionsArgs<ExtArgs>
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
   orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
@@ -8198,6 +9088,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   mfaPendingSessionId?: boolean
   mfaAttempts?: boolean
   mfaLockedUntil?: boolean
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -8237,6 +9128,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   mfaPendingSessionId?: boolean
   mfaAttempts?: boolean
   mfaLockedUntil?: boolean
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -8276,6 +9168,7 @@ export type UserSelectScalar = {
   mfaPendingSessionId?: boolean
   mfaAttempts?: boolean
   mfaLockedUntil?: boolean
+  mfaReenrollmentRequired?: boolean
   mustSetPassword?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -8285,9 +9178,11 @@ export type UserSelectScalar = {
   branchId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "employeeId" | "city" | "address" | "joinDate" | "dob" | "isActive" | "tokenVersion" | "recoveryEmail" | "recoveryEmailVerifiedAt" | "recoveryEmailVersion" | "mfaSecret" | "mfaPending" | "mfaLastStep" | "mfaPendingExpiresAt" | "mfaPendingSessionId" | "mfaAttempts" | "mfaLockedUntil" | "mustSetPassword" | "createdAt" | "updatedAt" | "organizationId" | "orgRoleId" | "departmentId" | "branchId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "employeeId" | "city" | "address" | "joinDate" | "dob" | "isActive" | "tokenVersion" | "recoveryEmail" | "recoveryEmailVerifiedAt" | "recoveryEmailVersion" | "mfaSecret" | "mfaPending" | "mfaLastStep" | "mfaPendingExpiresAt" | "mfaPendingSessionId" | "mfaAttempts" | "mfaLockedUntil" | "mfaReenrollmentRequired" | "mustSetPassword" | "createdAt" | "updatedAt" | "organizationId" | "orgRoleId" | "departmentId" | "branchId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recoveryChallenges?: boolean | Prisma.User$recoveryChallengesArgs<ExtArgs>
+  mfaBackupCodes?: boolean | Prisma.User$mfaBackupCodesArgs<ExtArgs>
+  mfaRecoveryRequests?: boolean | Prisma.User$mfaRecoveryRequestsArgs<ExtArgs>
   authSessions?: boolean | Prisma.User$authSessionsArgs<ExtArgs>
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
   orgRole?: boolean | Prisma.User$orgRoleArgs<ExtArgs>
@@ -8331,6 +9226,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "User"
   objects: {
     recoveryChallenges: Prisma.$RecoveryEmailChallengePayload<ExtArgs>[]
+    mfaBackupCodes: Prisma.$MfaBackupCodePayload<ExtArgs>[]
+    mfaRecoveryRequests: Prisma.$MfaRecoveryRequestPayload<ExtArgs>[]
     authSessions: Prisma.$AuthSessionPayload<ExtArgs>[]
     organization: Prisma.$OrganizationPayload<ExtArgs> | null
     orgRole: Prisma.$OrgRolePayload<ExtArgs> | null
@@ -8385,6 +9282,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     mfaPendingSessionId: string | null
     mfaAttempts: number
     mfaLockedUntil: Date | null
+    mfaReenrollmentRequired: boolean
     mustSetPassword: boolean
     createdAt: Date
     updatedAt: Date
@@ -8790,6 +9688,8 @@ readonly fields: UserFieldRefs;
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   recoveryChallenges<T extends Prisma.User$recoveryChallengesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recoveryChallengesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecoveryEmailChallengePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mfaBackupCodes<T extends Prisma.User$mfaBackupCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mfaBackupCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MfaBackupCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mfaRecoveryRequests<T extends Prisma.User$mfaRecoveryRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mfaRecoveryRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MfaRecoveryRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   authSessions<T extends Prisma.User$authSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organization<T extends Prisma.User$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   orgRole<T extends Prisma.User$orgRoleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$orgRoleArgs<ExtArgs>>): Prisma.Prisma__OrgRoleClient<runtime.Types.Result.GetResult<Prisma.$OrgRolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -8868,6 +9768,7 @@ export interface UserFieldRefs {
   readonly mfaPendingSessionId: Prisma.FieldRef<"User", 'String'>
   readonly mfaAttempts: Prisma.FieldRef<"User", 'Int'>
   readonly mfaLockedUntil: Prisma.FieldRef<"User", 'DateTime'>
+  readonly mfaReenrollmentRequired: Prisma.FieldRef<"User", 'Boolean'>
   readonly mustSetPassword: Prisma.FieldRef<"User", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -9297,6 +10198,54 @@ export type User$recoveryChallengesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.RecoveryEmailChallengeScalarFieldEnum | Prisma.RecoveryEmailChallengeScalarFieldEnum[]
+}
+
+/**
+ * User.mfaBackupCodes
+ */
+export type User$mfaBackupCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MfaBackupCode
+   */
+  select?: Prisma.MfaBackupCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MfaBackupCode
+   */
+  omit?: Prisma.MfaBackupCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MfaBackupCodeInclude<ExtArgs> | null
+  where?: Prisma.MfaBackupCodeWhereInput
+  orderBy?: Prisma.MfaBackupCodeOrderByWithRelationInput | Prisma.MfaBackupCodeOrderByWithRelationInput[]
+  cursor?: Prisma.MfaBackupCodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MfaBackupCodeScalarFieldEnum | Prisma.MfaBackupCodeScalarFieldEnum[]
+}
+
+/**
+ * User.mfaRecoveryRequests
+ */
+export type User$mfaRecoveryRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MfaRecoveryRequest
+   */
+  select?: Prisma.MfaRecoveryRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MfaRecoveryRequest
+   */
+  omit?: Prisma.MfaRecoveryRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MfaRecoveryRequestInclude<ExtArgs> | null
+  where?: Prisma.MfaRecoveryRequestWhereInput
+  orderBy?: Prisma.MfaRecoveryRequestOrderByWithRelationInput | Prisma.MfaRecoveryRequestOrderByWithRelationInput[]
+  cursor?: Prisma.MfaRecoveryRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MfaRecoveryRequestScalarFieldEnum | Prisma.MfaRecoveryRequestScalarFieldEnum[]
 }
 
 /**

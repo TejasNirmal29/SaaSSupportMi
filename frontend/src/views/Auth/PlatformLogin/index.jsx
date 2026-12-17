@@ -41,7 +41,7 @@ export default function PlatformLogin() {
           password: values.password,
         }),
       ).unwrap();
-      res = await completeMfaIfNeeded(res, dispatch);
+      res = await completeMfaIfNeeded(res, dispatch, false);
       notify("success", {
         message: "Access Granted",
         description: res.data?.greeting || "Welcome to the Platform Portal",

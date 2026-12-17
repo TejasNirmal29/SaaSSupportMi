@@ -69,6 +69,8 @@ export const ModelName = {
   Branch: 'Branch',
   BranchMembership: 'BranchMembership',
   User: 'User',
+  MfaBackupCode: 'MfaBackupCode',
+  MfaRecoveryRequest: 'MfaRecoveryRequest',
   RecoveryEmailChallenge: 'RecoveryEmailChallenge',
   CustomerType: 'CustomerType',
   CustomerCategory: 'CustomerCategory',
@@ -493,6 +495,7 @@ export const UserScalarFieldEnum = {
   mfaPendingSessionId: 'mfaPendingSessionId',
   mfaAttempts: 'mfaAttempts',
   mfaLockedUntil: 'mfaLockedUntil',
+  mfaReenrollmentRequired: 'mfaReenrollmentRequired',
   mustSetPassword: 'mustSetPassword',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -503,6 +506,32 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const MfaBackupCodeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  codeHash: 'codeHash',
+  createdAt: 'createdAt'
+} as const
+
+export type MfaBackupCodeScalarFieldEnum = (typeof MfaBackupCodeScalarFieldEnum)[keyof typeof MfaBackupCodeScalarFieldEnum]
+
+
+export const MfaRecoveryRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  tokenVersion: 'tokenVersion',
+  status: 'status',
+  approvedBy: 'approvedBy',
+  verificationRef: 'verificationRef',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  resolvedAt: 'resolvedAt'
+} as const
+
+export type MfaRecoveryRequestScalarFieldEnum = (typeof MfaRecoveryRequestScalarFieldEnum)[keyof typeof MfaRecoveryRequestScalarFieldEnum]
 
 
 export const RecoveryEmailChallengeScalarFieldEnum = {
