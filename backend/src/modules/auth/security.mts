@@ -7,6 +7,8 @@ import JWTService, { type JWTPayload } from "@/lib/jwt.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import BcryptService from "@/lib/brcypt.mts";
 import type { Request } from "express";
+import { backupCodeHash, replaceBackupCodes } from "./mfaBackup.mts";
+import { notifyAccountSecurity } from "./securityAlerts.mts";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const key = () => crypto.createHash("sha256").update("supportmi-mfa-v1:" + (process.env.MFA_ENCRYPTION_KEY || process.env.JWT_SECRET)).digest();
@@ -43,15 +45,16 @@ function agent(req: Request) {
 }
 export async function finishPasswordLogin<T extends { token: string }>(result: T, req: Request) {
   const payload = cleanPayload(result.token);
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: payload.id }, select: { mfaSecret: true, tokenVersion: true, isActive: true } });
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: payload.id }, select: { mfaSecret: true, mfaReenrollmentRequired: true, tokenVersion: true, isActive: true } });
   if (!user.isActive || user.tokenVersion !== payload.tokenVersion) throw new AppError("Please log in again", 401);
-  const nonce = user.mfaSecret ? crypto.randomBytes(32).toString("hex") : null;
+  const nonce = user.mfaSecret || user.mfaReenrollmentRequired ? crypto.randomBytes(32).toString("hex") : null;
   const session = await prisma.authSession.create({ data: {
     userId: payload.id, userAgent: agent(req), ipAddress: req.ip?.slice(0, 64) || null, challengeHash: nonce ? hash(nonce) : null,
     expiresAt: new Date(Date.now() + (nonce ? 300000 : 366 * 86400000)),
   } });
   if (nonce) {
-    const challenge = jwt.sign({ payload, nonce, sessionId: session.id }, challengeKey(), { audience: "supportmi-mfa", expiresIn: "5m", algorithm: "HS256" });
+    const challenge = jwt.sign({ payload, nonce, sessionId: session.id, reenroll: user.mfaReenrollmentRequired }, challengeKey(), { audience: "supportmi-mfa", expiresIn: "5m", algorithm: "HS256" });
+    if (user.mfaReenrollmentRequired) return { mfaEnrollmentRequired: true as const, challenge };
     return { mfaRequired: true as const, challenge };
   }
   const token = JWTService.sign({ ...payload, sessionId: session.id });
@@ -82,8 +85,10 @@ const snapshotWhere = (u: MfaUser) => ({
   mfaAttempts: u.mfaAttempts, mfaLockedUntil: u.mfaLockedUntil,
 });
 function checkLock(u: MfaUser) {
-  if (u.mfaLockedUntil && u.mfaLockedUntil.getTime() > Date.now())
-    throw new AppError("Too many verification attempts. Try again later.", 429);
+  if (u.mfaLockedUntil && u.mfaLockedUntil.getTime() > Date.now()) {
+    const minutes = Math.ceil((u.mfaLockedUntil.getTime() - Date.now()) / 60000);
+    throw new AppError(`Too many verification attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`, 429);
+  }
 }
 async function recordFailure(u: MfaUser, message: string, status: number): Promise<never> {
   const attempts = (u.mfaLockedUntil ? 0 : u.mfaAttempts) + 1;
@@ -92,7 +97,7 @@ async function recordFailure(u: MfaUser, message: string, status: number): Promi
     data: { mfaAttempts: attempts, mfaLockedUntil: attempts >= 5 ? new Date(Date.now() + 300000) : null },
   });
   if (!updated.count) throw new AppError("Security settings changed. Please try again.", 409);
-  if (attempts >= 5) throw new AppError("Too many verification attempts. Try again later.", 429);
+  if (attempts >= 5) throw new AppError("Too many verification attempts. Try again in 5 minutes.", 429);
   throw new AppError(message, status);
 }
 async function verifiedStep(u: MfaUser, code: string, pending: boolean, status: number) {
@@ -113,8 +118,8 @@ async function consumeCode(userId: string, code: string, pending = false, errorS
   return pending ? u.mfaPending! : u.mfaSecret!;
 }
 
-export async function verifyLoginChallenge(challenge: string, code: string) {
-  let data: { payload: JWTPayload; nonce: string; sessionId: string };
+async function readChallenge(challenge: string) {
+  let data: { payload: JWTPayload; nonce: string; sessionId: string; reenroll?: boolean };
   try { data = jwt.verify(challenge, challengeKey(), { audience: "supportmi-mfa", algorithms: ["HS256"] }) as typeof data; }
   catch { throw new AppError("Invalid or expired challenge", 401); }
   if (!data.payload?.id || !data.sessionId || !data.nonce) throw new AppError("Invalid challenge", 401);
@@ -124,18 +129,30 @@ export async function verifyLoginChallenge(challenge: string, code: string) {
   };
   const session = await prisma.authSession.findFirst({ where: sessionWhere, select: { id: true } });
   const u = await readMfaUser(data.payload.id);
-  if (!session || !u.isActive || !u.mfaSecret || u.tokenVersion !== data.payload.tokenVersion ||
+  if (!session || !u.isActive || u.tokenVersion !== data.payload.tokenVersion ||
     u.role !== data.payload.role || u.organizationId !== data.payload.organizationId)
     throw new AppError("Invalid or expired challenge", 401);
   const org = await resolveOrgPlanContext(u.organizationId);
-  const step = await verifiedStep(u, code, false, 401);
-  const token = JWTService.sign({ ...data.payload, planCode: org.planCode, features: org.features, sessionId: session.id });
+  return { data, sessionWhere, u, org };
+}
+
+export async function verifyLoginChallenge(challenge: string, code: string, useBackup = false) {
+  const { data, sessionWhere, u, org } = await readChallenge(challenge);
+  if (data.reenroll || !u.mfaSecret) throw new AppError("Invalid challenge", 401);
+  checkLock(u);
+  const codeHash = useBackup ? backupCodeHash(code) : null;
+  if (useBackup && (!codeHash || !await prisma.mfaBackupCode.findFirst({ where: { userId: u.id, codeHash }, select: { id: true } })))
+    return recordFailure(u, "Invalid backup code", 401);
+  const step = useBackup ? null : await verifiedStep(u, code, false, 401);
+  const token = JWTService.sign({ ...data.payload, planCode: org.planCode, features: org.features, sessionId: data.sessionId });
   const exp = (jwt.decode(token) as { exp: number }).exp;
   await prisma.$transaction(async tx => {
     const userUpdate = await tx.user.updateMany({
-      where: snapshotWhere(u), data: { mfaLastStep: step, mfaAttempts: 0, mfaLockedUntil: null },
+      where: snapshotWhere(u), data: { ...(!useBackup ? { mfaLastStep: step } : {}), mfaAttempts: 0, mfaLockedUntil: null },
     });
     if (!userUpdate.count) throw new AppError("Authentication code already used", 401);
+    if (useBackup && !(await tx.mfaBackupCode.deleteMany({ where: { userId: u.id, codeHash: codeHash! } })).count)
+      throw new AppError("Backup code already used", 401);
     const consumed = await tx.authSession.updateMany({
       where: sessionWhere, data: { challengeHash: null, expiresAt: new Date(exp * 1000) },
     });
@@ -145,6 +162,61 @@ export async function verifyLoginChallenge(challenge: string, code: string) {
     where: { id: u.id }, select: { role: true },
   });
   return { token, user: { ...data.payload, id: u.id, name: u.name, email: u.email, role: user.role, organizationId: u.organizationId } };
+}
+
+export async function requestMfaRecovery(challenge: string) {
+  const { data, u } = await readChallenge(challenge);
+  if (data.reenroll || !u.mfaSecret || !u.organizationId || u.role === "PLATFORM_SUPER_ADMIN")
+    throw new AppError("Recovery unavailable. Contact support.", 403);
+  const created = await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM "users" WHERE id = ${u.id} FOR UPDATE`;
+    const fresh = await tx.user.findFirst({ where: { id: u.id, tokenVersion: u.tokenVersion, isActive: true,
+      organizationId: u.organizationId, mfaSecret: { not: null } }, select: { id: true } });
+    if (!fresh) throw new AppError("Recovery unavailable", 401);
+    const existing = await tx.mfaRecoveryRequest.findFirst({ where: { userId: u.id, tokenVersion: u.tokenVersion,
+      status: "pending", expiresAt: { gt: new Date() } }, select: { id: true } });
+    if (existing) return false;
+    await tx.mfaRecoveryRequest.create({ data: { userId: u.id, organizationId: u.organizationId!,
+      tokenVersion: u.tokenVersion, expiresAt: new Date(Date.now() + 86400000) } });
+    return true;
+  });
+  if (created) void notifyAccountSecurity(u.id, "An MFA recovery request was submitted. An administrator must verify your identity before resetting MFA.");
+}
+
+export async function reenrollment(challenge: string, code?: string, setupId?: string) {
+  const { data, sessionWhere, u, org } = await readChallenge(challenge);
+  // The flag is read separately so an old challenge cannot enroll after policy changes.
+  const current = await prisma.user.findUniqueOrThrow({ where: { id: u.id }, select: { mfaReenrollmentRequired: true } });
+  if (!data.reenroll || !current.mfaReenrollmentRequired || u.mfaSecret) throw new AppError("Invalid enrollment challenge", 401);
+  checkLock(u);
+  if (code === undefined) {
+    const secret = encode(crypto.randomBytes(20));
+    const encrypted = encrypt(secret);
+    const updated = await prisma.user.updateMany({ where: { ...snapshotWhere(u), mfaReenrollmentRequired: true }, data: {
+      mfaPending: encrypted, mfaPendingSessionId: data.sessionId, mfaPendingExpiresAt: new Date(Date.now() + 300000),
+    } });
+    if (!updated.count) throw new AppError("Enrollment changed. Sign in again.", 409);
+    const label = encodeURIComponent("SupportMI:" + u.email);
+    return { secret, uri: "otpauth://totp/" + label + "?secret=" + secret + "&issuer=SupportMI", setupId: hash(encrypted) };
+  }
+  if (!u.mfaPending || hash(u.mfaPending) !== setupId || u.mfaPendingSessionId !== data.sessionId ||
+    !u.mfaPendingExpiresAt || u.mfaPendingExpiresAt <= new Date()) throw new AppError("Enrollment expired", 401);
+  const step = await verifiedStep(u, code, true, 401);
+  const token = JWTService.sign({ ...data.payload, tokenVersion: u.tokenVersion + 1,
+    planCode: org.planCode, features: org.features, sessionId: data.sessionId });
+  const tokenExp = (jwt.decode(token) as { exp: number }).exp;
+  const codes = await prisma.$transaction(async tx => {
+    const updated = await tx.user.updateMany({ where: { ...snapshotWhere(u), mfaReenrollmentRequired: true,
+      mfaPendingExpiresAt: { gt: new Date() } }, data: { mfaSecret: u.mfaPending, mfaPending: null,
+      mfaPendingSessionId: null, mfaPendingExpiresAt: null, mfaLastStep: step, mfaReenrollmentRequired: false,
+      mfaAttempts: 0, mfaLockedUntil: null, tokenVersion: { increment: 1 } } });
+    if (!updated.count) throw new AppError("Enrollment already used", 401);
+    if (!(await tx.authSession.updateMany({ where: sessionWhere, data: { challengeHash: null, expiresAt: new Date(tokenExp * 1000) } })).count)
+      throw new AppError("Challenge already used", 401);
+    return replaceBackupCodes(tx, u.id);
+  });
+  void notifyAccountSecurity(u.id, "Your authenticator was enrolled after account recovery.");
+  return { token, user: { ...data.payload, tokenVersion: u.tokenVersion + 1 }, backupCodes: codes };
 }
 
 export function canEnrollMfa(role: string, features: { mfa?: boolean } | null | undefined) {
@@ -198,7 +270,7 @@ export async function changeMfa(
     throw new AppError("Setup expired or unavailable. Start setup again.", 409);
   if (!pending && !u.mfaSecret) throw new AppError("MFA is not enabled", 409);
   const step = await verifiedStep(u, code || "", pending, 403);
-  await prisma.$transaction(async tx => {
+  const backupCodes = await prisma.$transaction(async tx => {
     const session = await tx.authSession.findFirst({
       where: { id: sessionId, userId, revokedAt: null, challengeHash: null, expiresAt: { gt: new Date() } },
       select: { id: true },
@@ -216,8 +288,26 @@ export async function changeMfa(
     await tx.authSession.updateMany({
       where: { userId, id: { not: sessionId }, revokedAt: null }, data: { revokedAt: new Date() },
     });
+    if (pending) return replaceBackupCodes(tx, userId);
+    await tx.mfaBackupCode.deleteMany({ where: { userId } });
+    return undefined;
   });
-  return { enabled: pending, tokenVersion: tokenVersion + 1 };
+  void notifyAccountSecurity(userId, pending ? "Your authenticator was enabled." : "Your authenticator was disabled.");
+  return { enabled: pending, tokenVersion: tokenVersion + 1, backupCodes };
+}
+
+export async function regenerateBackupCodes(userId: string, sessionId: string, password: string, code: string) {
+  const proof = await verifyRecoveryReauthentication(userId, password, code);
+  if (!proof.mfaSecret) throw new AppError("MFA is not enabled", 409);
+  const codes = await prisma.$transaction(async tx => {
+    const updated = await tx.user.updateMany({ where: { id: userId, isActive: true, tokenVersion: proof.tokenVersion,
+      passwordHash: proof.passwordHash, mfaSecret: proof.mfaSecret }, data: { mfaAttempts: 0 } });
+    if (!updated.count || !await tx.authSession.findFirst({ where: { id: sessionId, userId, revokedAt: null,
+      challengeHash: null, expiresAt: { gt: new Date() } }, select: { id: true } })) throw new AppError("Please sign in again", 401);
+    return replaceBackupCodes(tx, userId);
+  });
+  void notifyAccountSecurity(userId, "Your MFA backup codes were regenerated.");
+  return codes;
 }
 
 export async function cancelMfaSetup(userId: string, sessionId: string, setupId: string) {

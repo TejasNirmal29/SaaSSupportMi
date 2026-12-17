@@ -127,104 +127,85 @@ const AuditTrailPage = () => {
   };
 
   const tableHeader = (
-    <Card
-      size="small"
-      style={{ borderRadius: 18, border: "1px solid #e5e7eb" }}
-      styles={{ body: { padding: 16 } }}
-    >
-      <Flex vertical gap={12}>
-        <Flex justify="space-between" align="center" wrap gap={12}>
-          <div>
-            <Text strong style={{ fontSize: 16, display: "block" }}>
-              Audit filters
-            </Text>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              Search by action, entity, actor, or date range.
-            </Text>
-          </div>
-        </Flex>
-
-        <Space size={12} wrap align="start">
-          <Input
-            allowClear
-            prefix={<SearchOutlined />}
-            placeholder="Search user, entity, ticket, IP..."
-            value={filters.search}
-            onChange={(e) => {
-              setFilters((prev) => ({ ...prev, search: e.target.value }));
-              setPage(1);
-            }}
-            style={{ width: 280, borderRadius: 12 }}
-          />
-          <Select
-            allowClear
-            showSearch
-            placeholder="Action"
-            value={filters.action}
-            onChange={(value) => {
-              setFilters((prev) => ({ ...prev, action: value }));
-              setPage(1);
-            }}
-            options={actionOptions.map((value) => ({
-              label: formatAction(value),
-              value,
-            }))}
-            style={{ width: 220 }}
-            popupMatchSelectWidth={false}
-            optionFilterProp="label"
-          />
-          <Select
-            allowClear
-            showSearch
-            placeholder="Entity type"
-            value={filters.entityType}
-            onChange={(value) => {
-              setFilters((prev) => ({ ...prev, entityType: value }));
-              setPage(1);
-            }}
-            options={entityTypeOptions.map((value) => ({
-              label: formatEntityType(value),
-              value,
-            }))}
-            style={{ width: 180 }}
-            optionFilterProp="label"
-          />
-          <Select
-            allowClear
-            showSearch
-            placeholder="Actor type"
-            value={filters.actorType}
-            onChange={(value) => {
-              setFilters((prev) => ({ ...prev, actorType: value }));
-              setPage(1);
-            }}
-            options={actorTypeOptions.map((value) => ({
-              label: formatActorType(value),
-              value,
-            }))}
-            style={{ width: 180 }}
-            optionFilterProp="label"
-          />
-          <DatePicker.RangePicker
-            value={filters.dateRange}
-            onChange={(value) => {
-              setFilters((prev) => ({ ...prev, dateRange: value ?? null }));
-              setPage(1);
-            }}
-            allowClear
-            style={{ width: 280, borderRadius: 12 }}
-            placeholder={["From date", "To date"]}
-          />
-          <Tag
-            onClick={handleReset}
-            color="default"
-            style={{ cursor: "pointer", margin: 0, lineHeight: "30px", borderRadius: 999, padding: "0 10px" }}
-          >
-            Clear filters
-          </Tag>
-        </Space>
-      </Flex>
-    </Card>
+    <Flex gap={8} wrap="wrap" align="center" style={{ marginBottom: 16, width: "100%" }}>
+      <Input
+        allowClear
+        prefix={<SearchOutlined />}
+        placeholder="Search user, entity, ticket, IP..."
+        value={filters.search}
+        onChange={(e) => {
+          setFilters((prev) => ({ ...prev, search: e.target.value }));
+          setPage(1);
+        }}
+        style={{ flex: "1 1 200px", minWidth: 180, borderRadius: 10 }}
+      />
+      <Select
+        allowClear
+        showSearch
+        placeholder="Action"
+        value={filters.action}
+        onChange={(value) => {
+          setFilters((prev) => ({ ...prev, action: value }));
+          setPage(1);
+        }}
+        options={actionOptions.map((value) => ({
+          label: formatAction(value),
+          value,
+        }))}
+        style={{ flex: "1 1 150px", minWidth: 140 }}
+        popupMatchSelectWidth={false}
+        optionFilterProp="label"
+      />
+      <Select
+        allowClear
+        showSearch
+        placeholder="Entity type"
+        value={filters.entityType}
+        onChange={(value) => {
+          setFilters((prev) => ({ ...prev, entityType: value }));
+          setPage(1);
+        }}
+        options={entityTypeOptions.map((value) => ({
+          label: formatEntityType(value),
+          value,
+        }))}
+        style={{ flex: "1 1 140px", minWidth: 130 }}
+        optionFilterProp="label"
+      />
+      <Select
+        allowClear
+        showSearch
+        placeholder="Actor type"
+        value={filters.actorType}
+        onChange={(value) => {
+          setFilters((prev) => ({ ...prev, actorType: value }));
+          setPage(1);
+        }}
+        options={actorTypeOptions.map((value) => ({
+          label: formatActorType(value),
+          value,
+        }))}
+        style={{ flex: "1 1 135px", minWidth: 130 }}
+        optionFilterProp="label"
+      />
+      <DatePicker.RangePicker
+        value={filters.dateRange}
+        onChange={(value) => {
+          setFilters((prev) => ({ ...prev, dateRange: value ?? null }));
+          setPage(1);
+        }}
+        allowClear
+        style={{ flex: "1 1 220px", minWidth: 200, borderRadius: 10 }}
+        placeholder={["From date", "To date"]}
+      />
+      <Tag
+        onClick={handleReset}
+        color="default"
+        style={{ cursor: "pointer", margin: 0, lineHeight: "30px", borderRadius: 999, padding: "0 10px", flexShrink: 0 }}
+      >
+        Clear filters
+      </Tag>
+    </Flex>
   );
 
   const columns = useMemo(

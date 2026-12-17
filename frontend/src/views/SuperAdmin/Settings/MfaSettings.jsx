@@ -4,6 +4,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { completeLogin } from "@redux/features/auth/slice";
 import { useGetSecurityStatusQuery } from "@redux/api/settingsApi";
 import https from "@services/https";
+import { showBackupCodes } from "@helpers/completeMfaLogin";
+import MfaRecoveryRequests from "./MfaRecoveryRequests";
 
 function errorText(error) {
   return error?.messages?.[0] || error?.message || "Request failed. Please try again.";
@@ -21,6 +23,8 @@ export default function MfaSettings() {
   const [code, setCode] = useState("");
   const [setupForm] = Form.useForm();
   const [disableForm] = Form.useForm();
+  const [backupForm] = Form.useForm();
+  const [backupOpen, setBackupOpen] = useState(false);
   const pending = useRef(false);
 
   useEffect(() => () => {
@@ -68,6 +72,7 @@ export default function MfaSettings() {
       setCode("");
       applyChange(response.data);
       message.success("Authenticator MFA enabled.");
+      if (response.data.backupCodes?.length) await showBackupCodes(response.data.backupCodes);
     } catch (e) { setError(errorText(e)); setCode(""); }
     finally { setBusy(false); }
   }
@@ -106,6 +111,16 @@ export default function MfaSettings() {
     } catch { message.error("Could not copy the setup key."); }
   }
 
+  async function regenerate(values) {
+    setBusy(true); setError("");
+    try {
+      const response = await https.post("/auth/security/mfa/backup-codes", values);
+      setBackupOpen(false); backupForm.resetFields();
+      await showBackupCodes(response.data.backupCodes);
+    } catch (e) { setError(errorText(e)); backupForm.resetFields(); }
+    finally { setBusy(false); }
+  }
+
   const enabled = security.data?.data?.enabled;
   const canSetup = security.data?.data?.canSetup === true;
   const otpRules = [{ required: true, pattern: /^\d{6}$/, message: "Enter a six-digit code." }];
@@ -121,6 +136,7 @@ export default function MfaSettings() {
         ? <Button danger onClick={() => { setError(""); setDisableOpen(true); }}>Disable MFA</Button>
         : canSetup ? <Button type="primary" onClick={() => { setError(""); setSetupOpen(true); }}>Set up authenticator</Button>
           : <Typography.Text type="secondary">Authenticator setup is unavailable on your current plan.</Typography.Text>)}
+      {enabled && <div style={{ marginTop: 12 }}><Button onClick={() => { setError(""); setBackupOpen(true); }}>Regenerate backup codes</Button></div>}
     </>}
     {setup && <Card title="Set up your authenticator" style={{ marginTop: 16 }}>
       <Space direction="vertical" size="middle" style={{ width: "100%" }}>
@@ -158,5 +174,15 @@ export default function MfaSettings() {
       </Form>
       {error && <Alert type="error" message={error} />}
     </Modal>
+    <Modal title="Regenerate MFA backup codes" open={backupOpen} onCancel={() => { setBackupOpen(false); backupForm.resetFields(); setError(""); }}
+      onOk={() => backupForm.submit()} confirmLoading={busy} okText="Regenerate">
+      <Typography.Paragraph>Existing backup codes will stop working. Confirm your password and authenticator code.</Typography.Paragraph>
+      <Form form={backupForm} layout="vertical" onFinish={regenerate}>
+        <Form.Item name="password" label="Current password" rules={[{ required: true }]}><Input.Password autoComplete="current-password" /></Form.Item>
+        <Form.Item name="code" label="Authenticator code" rules={otpRules}><Input inputMode="numeric" maxLength={6} autoComplete="one-time-code" /></Form.Item>
+      </Form>
+      {error && <Alert type="error" message={error} />}
+    </Modal>
+    {user?.role === "ORG_ADMIN" && user?.isSystemAdmin && <MfaRecoveryRequests />}
   </Card>;
 }

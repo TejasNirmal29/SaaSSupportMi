@@ -98,7 +98,7 @@ export async function verifyRecoveryEmail(userId: string, organizationId: string
     return { ok: true, previous: user.recoveryEmail, primary: user.email, email: challenge.targetEmail } as const;
   });
   if (!result.ok) throw new AppError(result.error, result.status);
-  const recipients = [...new Set([result.primary, result.previous].filter((v): v is string => Boolean(v)))];
+  const recipients = [...new Set([result.primary, result.previous, result.email].filter((v): v is string => Boolean(v)))];
   await Promise.allSettled(recipients.map(email => MailService.sendRecoveryEmailChanged(email)));
   return { verified: true, recoveryEmail: result.email };
 }

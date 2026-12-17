@@ -75,6 +75,14 @@ try {
     if (viewport.width > 768) await help.hover(); else await help.click();
     await page.getByRole("button", { name: "FAQ", exact: true }).click();
     await page.waitForURL("**/super-admin/settings?section=faq");
+    assert.match(await page.getByRole("button", { name: "Help & support" }).getAttribute("class"), /is-active/);
+    await page.getByRole("button", { name: "Help & support" }).click();
+    assert.equal(await page.getByRole("button", { name: "FAQ", exact: true }).getAttribute("aria-current"), "page");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.getByRole("button", { name: "Help & support" }).getAttribute("aria-expanded"), "false");
+    await page.goto(base + "?section=devices");
+    assert.match(await page.getByRole("button", { name: "Security & connections" }).getAttribute("class"), /is-active/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "Settings navigation horizontal overflow");
     console.log("Settings, session actions and help screens passed at " + viewport.width + "px");
     await page.close();
   }

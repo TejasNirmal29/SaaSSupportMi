@@ -16,6 +16,7 @@ import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import Constants from "@constants";
 import { homePathForRole } from "@helpers/permissions";
+import { useGetSecurityStatusQuery } from "@redux/api/settingsApi";
 
 const { Text, Title } = Typography;
 
@@ -26,6 +27,7 @@ export default function ChangePassword() {
   const user = useSelector((state) => state.auth.user);
   const notify = useNotifier();
   const [loading, setLoading] = useState(false);
+  const security = useGetSecurityStatusQuery();
   const returnPath = user?.role === "ORG_ADMIN"
     ? Constants.Paths.ADMIN_SETTINGS
     : homePathForRole(user?.role) || "/";
@@ -112,6 +114,12 @@ export default function ChangePassword() {
                 />
               </Form.Item>
 
+              {security.data?.data?.enabled && <Form.Item name="mfaCode" label="Authenticator code"
+                rules={[{ required: true, pattern: /^\d{6}$/, message: "Enter a six-digit code" }]}>
+                <Input inputMode="numeric" maxLength={6} autoComplete="one-time-code" />
+              </Form.Item>}
+              {security.isError && <Text type="danger">Could not load security settings. Reload to try again.</Text>}
+
               <Form.Item
                 name="password"
                 label="New Password"
@@ -178,6 +186,7 @@ export default function ChangePassword() {
 
               <Button
                 type="primary"
+                disabled={security.isLoading || security.isError}
                 htmlType="submit"
                 block
                 loading={loading}

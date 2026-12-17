@@ -646,6 +646,9 @@ model User {
   mfaPendingSessionId String?
   mfaAttempts Int @default(0)
   mfaLockedUntil DateTime?
+  mfaReenrollmentRequired Boolean @default(false)
+  mfaBackupCodes MfaBackupCode[]
+  mfaRecoveryRequests MfaRecoveryRequest[]
   authSessions   AuthSession[]
   mustSetPassword Boolean          @default(false)
   createdAt       DateTime         @default(now())
@@ -697,6 +700,33 @@ model User {
   @@index([departmentId])
   @@index([branchId])
   @@map("users")
+}
+
+model MfaBackupCode {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String   @unique
+  createdAt DateTime @default(now())
+  @@index([userId])
+  @@map("mfa_backup_codes")
+}
+
+model MfaRecoveryRequest {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String
+  tokenVersion   Int
+  status         String   @default("pending")
+  approvedBy     String?
+  verificationRef String?
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+  resolvedAt     DateTime?
+  @@index([organizationId, status, expiresAt])
+  @@index([userId, status])
+  @@map("mfa_recovery_requests")
 }
 
 model RecoveryEmailChallenge {

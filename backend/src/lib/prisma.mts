@@ -92,7 +92,7 @@ const adapter = new PrismaPg(pool as any);
 
 export const prisma = new PrismaClient({
   adapter,
-  omit: { user: { mfaSecret: true, mfaPending: true } },
+  omit: { user: { mfaSecret: true, mfaPending: true }, mfaBackupCode: { codeHash: true } },
   log: isQuietLogEnv
     ? ["warn", "error"]
     : ["warn", "error"],

@@ -35,6 +35,8 @@ import { appPublicUrl } from "@/lib/appBranding.mts";
 import { resolveOrgPlanContext } from "@/lib/orgContext.mts";
 import { resolvePermissionsFromOrgRole } from "@/lib/permissions.mts";
 import type { Role, SuperAdminLevel } from "@prisma/client.ts";
+import { notifyAccountSecurity } from "./securityAlerts.mts";
+import { verifyRecoveryReauthentication } from "./security.mts";
 async function resolveOrganizationIdFromSlug(
   orgSlug: string | undefined,
   required: boolean,
@@ -620,6 +622,7 @@ class AuthService {
       payload.recoveryEmailVersion === undefined ? undefined : { email: payload.email, version: payload.recoveryEmailVersion },
     );
     if (!updated) throw new AppError("Invalid or expired reset token", 401);
+    void notifyAccountSecurity(user.id, "Your password was reset. All sessions have been signed out.");
 
     return { message: "Password reset successful" };
   }
@@ -638,11 +641,8 @@ class AuthService {
       throw new AppError("User not found", 404);
     }
 
-    const valid = await BcryptService.comparePassword(
-      dto.currentPassword,
-      user.passwordHash,
-    );
-    if (!valid) throw new AppError("Current password is incorrect", 400);
+    const proof = await verifyRecoveryReauthentication(user.id, dto.currentPassword, dto.mfaCode);
+    if (proof.tokenVersion !== actor.tokenVersion) throw new AppError("Please sign in again", 401);
 
     if (dto.currentPassword === dto.password)
       throw new AppError(
@@ -651,7 +651,13 @@ class AuthService {
       );
 
     const passwordHash = await BcryptService.hashPassword(dto.password);
-    await authRepository.updateUserPasswordAndRotateToken(user.id, passwordHash);
+    await prisma.$transaction(async tx => {
+      const changed = await tx.user.updateMany({ where: { id: user.id, isActive: true, tokenVersion: proof.tokenVersion,
+        passwordHash: proof.passwordHash, mfaSecret: proof.mfaSecret }, data: { passwordHash, tokenVersion: { increment: 1 } } });
+      if (!changed.count) throw new AppError("Security settings changed. Please sign in again.", 409);
+      await tx.authSession.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
+    });
+    void notifyAccountSecurity(user.id, "Your password was changed.");
 
     void AuditService.log({
       action: isEmployee

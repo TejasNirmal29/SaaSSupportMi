@@ -36,6 +36,7 @@ describe("recovery email security", () => {
   beforeAll(async () => {
     if (process.env.DATABASE_URL !== getIntegrationTestDatabaseUrl()) throw Error("Integration database mismatch");
     vi.stubEnv("RECOVERY_EMAIL_OTP_SECRET", "test-recovery-secret-".repeat(4));
+    vi.spyOn(MailService, "sendSecurityAlert").mockResolvedValue(undefined);
     const plan = await prisma.plan.create({ data: { code: `REC-${suffix}`, name: "Recovery test", featureMfa: true } });
     planId = plan.id;
     const hash = await BcryptService.hashPassword(password);

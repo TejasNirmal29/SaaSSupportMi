@@ -331,6 +331,11 @@ export interface TechnicianReminderPayload {
 // ══════════════════════════════════════════════════════════════════════════════
 
 class MailService {
+  async sendSecurityAlert(recipients: string[], event: string): Promise<void> {
+    const body = `<p>${escape(event)}</p><p>If you did not make this change, contact your organization administrator or support immediately.</p>`;
+    // Deliver separately so primary and recovery addresses are not disclosed to each other.
+    await Promise.all(recipients.map(recipient => sendMail(recipient, `Account security alert | ${APP_NAME}`, layout("Account security alert", body))));
+  }
   async sendRecoveryEmailCode(recipient: string, code: string): Promise<void> {
     await sendMail(recipient, `Verify recovery email | ${APP_NAME}`, layout("Verify your recovery email",
       `<p>Enter this code in your account settings to verify your recovery email.</p>

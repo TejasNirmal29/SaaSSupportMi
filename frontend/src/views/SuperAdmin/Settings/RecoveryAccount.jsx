@@ -110,7 +110,7 @@ export default function RecoveryAccount() {
     <Card style={{ maxWidth: 640, marginTop: 16 }}>
       <Typography.Text strong><SafetyCertificateOutlined /> How does account recovery work?</Typography.Text>
       <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>
-        On the Forgot Password page, enter your verified recovery email to receive a reset link. You can also use your login email. Resetting your password keeps MFA enabled. If you lose your authenticator, contact your administrator or support for identity verification.
+        Enter your login or verified recovery email on Forgot Password to receive a reset link. Security alerts also go to your verified recovery address. Resetting your password keeps MFA enabled. If you lose your authenticator, use a saved backup code or request administrator identity verification from the sign-in screen.
       </Typography.Paragraph>
     </Card>
   </div>;

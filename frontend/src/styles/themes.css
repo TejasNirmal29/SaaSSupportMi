@@ -130,7 +130,7 @@
 .app-container--home .home-page-shell {
   max-width: none;
   min-height: calc(100dvh - var(--home-header-height));
-  padding: 88px 24px 84px !important;
+  padding: 36px 24px 64px !important;
 }
 
 .home-dashboard-content {
@@ -277,7 +277,7 @@
   }
 
   .app-container--home .home-page-shell {
-    padding: 64px 16px 82px !important;
+    padding: 28px 16px 64px !important;
   }
 
   .home-dashboard-content {
@@ -684,8 +684,14 @@
   }
 }
 
+.full-height-with-header:has(.settings-hub),
+.settings-hub {
+  background: #ffffff !important;
+}
+
 .settings-hub__content {
   min-width: 0;
+  overflow: visible;
 }
 
 .settings-hub__content-header {

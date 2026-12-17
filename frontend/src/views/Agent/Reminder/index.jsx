@@ -32,22 +32,18 @@ export default function EmployeeReminders() {
         backPath="/agent/home"
       >
         <Flex vertical gap={16}>
-          <Card>
-            <Flex justify="space-between">
-              <Input
-                prefix={<SearchOutlined />}
-                placeholder="Search your tickets..."
-                onChange={(e) =>
-                  setParams({
-                    ...params,
-                    search: e.target.value,
-                    page: 1,
-                  })
-                }
-                style={{ width: 300 }}
-              />
-            </Flex>
-          </Card>
+          <Input
+            prefix={<SearchOutlined />}
+            placeholder="Search your tickets..."
+            onChange={(e) =>
+              setParams({
+                ...params,
+                search: e.target.value,
+                page: 1,
+              })
+            }
+            style={{ width: 300 }}
+          />
 
           <Card bodyStyle={{ padding: 0 }}>
             <ReminderTable
