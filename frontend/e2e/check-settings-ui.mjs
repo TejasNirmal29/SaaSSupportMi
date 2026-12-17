@@ -28,7 +28,7 @@ try {
       else if (path.endsWith("/auth/security/logout-all")) { allAttempts++; status = allAttempts === 1 ? 403 : 200; data = { revoked: true }; }
       else if (path.endsWith("/support/videos")) data = { playlistUrl: "https://www.youtube.com/playlist?list=PLIWBPG9C7s6c", source: "snapshot", videos: [{ id: "hHLq8-TwrUo", title: "Support MI - Settings | User Guide", duration: "2:13" }] };
       else if (path.endsWith("/support/submissions") && method === "POST") { submitted = route.request().postDataJSON(); data = { id: "feedback-test" }; }
-      else if (path.endsWith("/support/contact")) data = { phone: "+91 253 239 5513", email: "info@raccainfotech.com" };
+      else if (path.endsWith("/support/contact")) data = { phone: "+91 9326730094", email: "bhakti.mane@raccainfotech.com" };
       return route.fulfill({ status, contentType: "application/json", headers, body: JSON.stringify(status === 200 ? { success: true, data } : { success: false, message: "Incorrect password" }) });
     });
     const base = "http://127.0.0.1:5179/super-admin/settings";

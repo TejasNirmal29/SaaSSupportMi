@@ -22,13 +22,13 @@ for (const width of [1280, 390]) {
     await page.goto("/auth/org");
     await page.getByLabel("Email", { exact: true }).fill("user@example.test");
     await page.getByLabel("Password", { exact: true }).fill("Example123!");
-    await page.getByRole("button", { name: "Sign In", exact: true }).click();
+    await page.locator('form button[type="submit"]').click();
     await page.getByRole("button", { name: "Lost authenticator?" }).click();
     await expect.poll(() => requested).toBe(true);
-    await expect(page.getByRole("dialog", { name: "Verify your sign-in" })).toBeHidden();
+    await expect(page.getByText("Verify your sign-in", { exact: true })).toBeHidden();
     await page.getByLabel("Email", { exact: true }).fill("user@example.test");
     await page.getByLabel("Password", { exact: true }).fill("Example123!");
-    await page.getByRole("button", { name: "Sign In", exact: true }).click();
+    await page.locator('form button[type="submit"]').click();
     await page.getByText("Backup code", { exact: true }).click();
     await page.getByRole("textbox", { name: "Backup code", exact: true }).fill("01234567-89abcdef-01234567-89abcdef");
     await page.getByRole("button", { name: "Verify", exact: true }).click();

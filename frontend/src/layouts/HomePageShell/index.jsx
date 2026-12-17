@@ -5,7 +5,6 @@ import { Flex, Typography, Grid, Card, Tooltip, Modal, Button } from "antd";
 import {
   ClockCircleOutlined,
   ExclamationCircleOutlined,
-  QuestionCircleOutlined,
 } from "@ant-design/icons";
 import Constants from "@constants";
 import DashboardSearch from "@components/DashboardSearch";

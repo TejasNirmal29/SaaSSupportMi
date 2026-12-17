@@ -1,7 +1,7 @@
 // src/pages/super-admin/catalog/components/CatalogTable.jsx
 import React, { useState, useMemo, useCallback } from "react";
 import {
-  Input, Button, Card, Space,
+  Input, Button, Space,
   Popconfirm, Tooltip,
 } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
