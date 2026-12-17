@@ -156,6 +156,17 @@ export async function securityStatus(userId: string) {
   return { enabled: !!u.mfaSecret };
 }
 
+/** Reauthenticate a sensitive settings change using the same MFA replay protection as login. */
+export async function verifyRecoveryReauthentication(userId: string, password: string, code?: string) {
+  const user = await readMfaUser(userId);
+  if (!user.isActive) throw new AppError("Please sign in again", 401);
+  checkLock(user);
+  if (!await BcryptService.comparePassword(password, user.passwordHash))
+    return recordFailure(user, "Incorrect password", 403);
+  if (user.mfaSecret) await consumeCode(userId, code || "", false, 403);
+  return { tokenVersion: user.tokenVersion, passwordHash: user.passwordHash, mfaSecret: user.mfaSecret };
+}
+
 export async function changeMfa(
   userId: string, password: string | undefined, action: "setup" | "enable" | "disable",
   code: string | undefined, sessionId: string, tokenVersion: number, setupId?: string,

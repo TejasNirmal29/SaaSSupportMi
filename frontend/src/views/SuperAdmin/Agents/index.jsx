@@ -30,6 +30,7 @@ import Helper from "@helpers/common.js";
 import Constants from "@constants";
 import { useSelector } from "react-redux";
 import { hasPermission, P } from "@helpers/permissions";
+import { useSearchAction } from "@hooks/useSearchAction";
 
 const { Text } = Typography;
 
@@ -51,6 +52,7 @@ const AgentList = () => {
   const [debouncedSearch] = useDebounce(search, 600);
   const [pagination, setPagination] = useState({ page: 1, limit: 10 });
   const [importOpen, setImportOpen] = useState(false);
+  useSearchAction("import", canImport, () => setImportOpen(true));
 
   // API Hooks
   const { data: response, isLoading, isFetching, isError, error, refetch } =

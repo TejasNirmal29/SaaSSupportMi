@@ -80,6 +80,7 @@ app.use(
         "req.body.token",
         "req.body.otp",
         "req.body.code",
+        "req.body.mfaCode",
         "req.body.challenge",
         "req.body.newPassword",
         "req.body.confirmPassword",

@@ -11,6 +11,7 @@ import { AppError } from "@/middlewares/error.middleware.mts";
 import AuditService from "@/utils/audit.service.mts";
 import { ActorType, AuditAction } from "@prisma/client.ts";
 import { changeMfa, securityStatus, verifyLoginChallenge, logoutAllSessions, cancelMfaSetup, refreshMfaToken, canEnrollMfa } from "./security.mts";
+import { recoveryStatus, requestRecoveryEmail, verifyRecoveryEmail } from "./recoveryEmail.mts";
 
 export const securityRouter = Router();
 securityRouter.post("/verify", authRateLimiter, validate(z.object({ challenge: z.string().max(4000), code: z.string().regex(/^\d{6}$/) })), asyncHandler(async (req,res) => {
@@ -20,6 +21,41 @@ securityRouter.post("/verify", authRateLimiter, validate(z.object({ challenge: z
   HttpResponse.ok(res, result, "Login successful");
 }));
 securityRouter.use(auth);
+function recoveryIdentity(req: import("express").Request) {
+  const { id, organizationId, sessionId, role } = req.user;
+  if (!organizationId || !sessionId || (role !== "ORG_ADMIN" && role !== "EMPLOYEE"))
+    throw new AppError("Organization account required", 403);
+  return { id, organizationId, sessionId };
+}
+securityRouter.get("/recovery", asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const { id, organizationId } = recoveryIdentity(req);
+  HttpResponse.ok(res, await recoveryStatus(id, organizationId));
+}));
+securityRouter.post("/recovery/request", authRateLimiter, validate(z.object({
+  email: z.string().trim().toLowerCase().max(254).email(), password: z.string().min(1).max(72),
+  mfaCode: z.string().regex(/^\d{6}$/).optional(),
+})), asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const { id, organizationId, sessionId } = recoveryIdentity(req);
+  const result = await requestRecoveryEmail(id, organizationId, sessionId,
+    req.body.email, req.body.password, req.body.mfaCode);
+  await AuditService.log({ action: AuditAction.USER_UPDATED, entityType: "User", entityId: id,
+    actorName: req.user.name, actorType: ActorType.USER, performedByUserId: id, organizationId,
+    ipAddress: req.ip, detail: { event: "recovery_email_requested" } });
+  HttpResponse.ok(res, result);
+}));
+securityRouter.post("/recovery/verify", authRateLimiter, validate(z.object({
+  challengeId: z.string().uuid(), code: z.string().regex(/^\d{6}$/),
+})), asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const { id, organizationId, sessionId } = recoveryIdentity(req);
+  const result = await verifyRecoveryEmail(id, organizationId, sessionId, req.body.challengeId, req.body.code);
+  await AuditService.log({ action: AuditAction.USER_UPDATED, entityType: "User", entityId: id,
+    actorName: req.user.name, actorType: ActorType.USER, performedByUserId: id, organizationId,
+    ipAddress: req.ip, detail: { event: "recovery_email_verified" } });
+  HttpResponse.ok(res, result);
+}));
 securityRouter.get("/", asyncHandler(async (req,res) => {
   res.set("Cache-Control", "no-store");
   HttpResponse.ok(res, { ...await securityStatus(req.user.id), canSetup: canEnrollMfa(req.user.role, req.user.features) });

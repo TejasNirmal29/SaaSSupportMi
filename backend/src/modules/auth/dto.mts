@@ -41,6 +41,7 @@ export type OrgSlugParamDtoType = z.infer<typeof OrgSlugParamDto>;
 export const ForgotPasswordDto = z.object({
   email: z.string().email("Invalid email").toLowerCase().trim(),
   orgSlug: orgSlugSchema.optional(),
+  useRecoveryEmail: z.boolean().optional(),
 });
 export type ForgotPasswordDtoType = z.infer<typeof ForgotPasswordDto>;
 

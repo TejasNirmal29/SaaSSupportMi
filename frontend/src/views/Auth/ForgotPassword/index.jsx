@@ -44,7 +44,7 @@ export default function ForgotPassword() {
     <AuthPage maxWidth={380}>
       <AuthHeader
         title="Forgot Password"
-        subtitle="Enter your email to receive a reset link."
+        subtitle="Enter your login or verified recovery email to receive a reset link."
       />
 
       <Form layout="vertical" onFinish={onFinish} requiredMark={false}>

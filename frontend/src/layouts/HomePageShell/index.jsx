@@ -1,13 +1,15 @@
-import { useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { Flex, Typography, Grid, Card, Tooltip, Modal, Input, Button, Empty } from "antd";
+import { Flex, Typography, Grid, Card, Tooltip, Modal, Button } from "antd";
 import {
   ClockCircleOutlined,
   ExclamationCircleOutlined,
-  SearchOutlined,
   QuestionCircleOutlined,
 } from "@ant-design/icons";
 import Constants from "@constants";
+import DashboardSearch from "@components/DashboardSearch";
+import { hasPermission, hasPlanFeature, P } from "@helpers/permissions";
+import { useGetReportCapabilitiesQuery } from "@redux/api/reportApi";
 
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -38,17 +40,13 @@ export function HomePageShell({
   role,
 }) {
   const [modal, contextHolder] = Modal.useModal();
-  const [search, setSearch] = useState("");
+  const user = useSelector(state => state.auth.user);
+  const canReadReports = user?.role === "ORG_ADMIN" && hasPermission(user, P.REPORTS_READ) && hasPlanFeature(user, "reports");
+  const { data: capabilities } = useGetReportCapabilitiesQuery(undefined, { skip: !canReadReports });
   const screens = useBreakpoint();
   const navigate = useNavigate();
 
-  const filteredItems = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
-    if (!query) return items ?? [];
-    return (items ?? []).filter((item) =>
-      `${item.label ?? ""} ${item.desc ?? ""}`.toLocaleLowerCase().includes(query),
-    );
-  }, [items, search]);
+  const filteredItems = items ?? [];
 
   // Mobile: always 2 columns
   // Tablet (md): up to 2 columns
@@ -149,16 +147,7 @@ export function HomePageShell({
         </div>
       )}
       <div className="home-dashboard-content">
-        <Input
-          className="home-search-input w-[100%]"
-          allowClear
-          size="large"
-          prefix={<SearchOutlined />}
-          placeholder="Search dashboard..."
-          aria-label="Search dashboard modules"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        <DashboardSearch user={user} capabilities={capabilities} />
 
         {filteredItems.length ? (
           <div
@@ -180,11 +169,7 @@ export function HomePageShell({
             ))}
           </div>
         ) : (
-          <Empty
-            className="home-search-empty"
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description={`No modules match “${search.trim()}”`}
-          />
+          null
         )}
       </div>
 

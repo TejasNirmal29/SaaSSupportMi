@@ -21,6 +21,7 @@ import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
 import { P } from "@helpers/permissions";
 import { useListPageState } from "@hooks/useListPageState";
+import { useSearchAction } from "@hooks/useSearchAction";
 
 const { Text, Paragraph } = Typography;
 
@@ -270,6 +271,7 @@ export default function OrgRolesPage() {
     });
     setModalOpen(true);
   };
+  useSearchAction("add", true, openCreate);
 
   const openEdit = (role) => {
     setEditing(role);

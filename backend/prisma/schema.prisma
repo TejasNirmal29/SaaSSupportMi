@@ -635,6 +635,10 @@ model User {
   dob             DateTime?        @db.Date
   isActive        Boolean          @default(true)
   tokenVersion    Int              @default(0)
+  recoveryEmail   String?          @db.VarChar(254)
+  recoveryEmailVerifiedAt DateTime?
+  recoveryEmailVersion Int         @default(0)
+  recoveryChallenges RecoveryEmailChallenge[]
   mfaSecret       String?
   mfaPending     String?
   mfaLastStep    Int?
@@ -685,6 +689,7 @@ model User {
   @@unique([organizationId, phone])
   @@unique([organizationId, employeeId])
   @@index([email])
+  @@index([recoveryEmail])
   @@index([phone])
   @@index([role, isActive])
   @@index([organizationId])
@@ -692,6 +697,23 @@ model User {
   @@index([departmentId])
   @@index([branchId])
   @@map("users")
+}
+
+model RecoveryEmailChallenge {
+  id             String   @id
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId      String
+  tokenVersion   Int
+  targetEmail    String   @db.VarChar(254)
+  codeHash       String
+  attempts       Int      @default(0)
+  expiresAt      DateTime
+  consumedAt     DateTime?
+  createdAt      DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("recovery_email_challenges")
 }
 
 // ─── Contacts (ticket requesters / companies) ───────────────────────────────

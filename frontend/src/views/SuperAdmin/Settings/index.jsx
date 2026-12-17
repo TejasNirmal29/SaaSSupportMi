@@ -112,6 +112,7 @@ const SECURITY_LINKS = [
   },
   { key: "mfa", label: "MFA authentication", icon: <SafetyCertificateOutlined /> },
   { key: "devices", label: "Devices & Sessions", icon: <CloudOutlined /> },
+  { key: "recovery", label: "Recover your account", icon: <SafetyCertificateOutlined /> },
 ];
 
 const HELP_LINKS = [
@@ -137,7 +138,7 @@ const GROUPS = [
   { key: "account", label: "My account", description: "Your profile" },
   {
     key: "security",
-    label: "Security",
+    label: "Security & connections",
     description: "Sign-in and access controls",
   },
   {
@@ -286,7 +287,7 @@ export default function OrgAdminSettings() {
           </nav>
 
           <main className="settings-hub__content">
-            {["feedback", "videos", "faq", "expert", "mfa", "devices"].includes(section) ?
+            {["feedback", "videos", "faq", "expert", "mfa", "devices", "recovery"].includes(section) ?
               <SettingsSection key={section} section={section} /> :
             <Card className="settings-hub__panel" bordered={false}>
               <div className="settings-hub__panel-heading">

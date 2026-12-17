@@ -331,6 +331,18 @@ export interface TechnicianReminderPayload {
 // ══════════════════════════════════════════════════════════════════════════════
 
 class MailService {
+  async sendRecoveryEmailCode(recipient: string, code: string): Promise<void> {
+    await sendMail(recipient, `Verify recovery email | ${APP_NAME}`, layout("Verify your recovery email",
+      `<p>Enter this code in your account settings to verify your recovery email.</p>
+       <p style="font-size:24px;font-weight:700;letter-spacing:4px">${escape(code)}</p>
+       <p>This code expires in 10 minutes. If you did not request it, ignore this email.</p>`));
+  }
+
+  async sendRecoveryEmailChanged(recipient: string): Promise<void> {
+    await sendMail(recipient, `Recovery email updated | ${APP_NAME}`, layout("Recovery email updated",
+      "<p>Your account recovery email was updated. If you did not make this change, contact your organization administrator immediately.</p>"));
+  }
+
   async sendTicketVerification(recipient: string, url: string): Promise<void> {
     const body = `<p>Use this link to view your ticket conversation. It expires in 15 minutes.</p>
       ${ctaButton("View ticket details", url)}<p>If you did not request this link, you can ignore this email.</p>`;

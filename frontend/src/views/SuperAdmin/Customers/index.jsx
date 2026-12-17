@@ -27,6 +27,7 @@ import {
 } from "@redux/api/customerApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { useSearchAction } from "@hooks/useSearchAction";
 
 const { Text } = Typography;
 const PRIMARY_COLOR = "#701a40";
@@ -43,6 +44,7 @@ export default function CustomerList() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [importOpen, setImportOpen] = useState(false);
+  useSearchAction("import", canImport, () => setImportOpen(true));
 
   const { data: response, isLoading, isFetching, isError, error, refetch } =
     useListCustomersQuery({

@@ -154,16 +154,21 @@ class AuthRepository {
     userId: string,
     tokenVersion: number,
     passwordHash: string,
+    recovery?: { email: string; version: number },
   ): Promise<boolean> {
-    const updated = await prisma.user.updateMany({
-      where: { id: userId, tokenVersion, isActive: true },
-      data: {
-        passwordHash,
-        mustSetPassword: false,
-        tokenVersion: { increment: 1 },
-      },
+    return prisma.$transaction(async tx => {
+      const updated = await tx.user.updateMany({
+        where: { id: userId, tokenVersion, isActive: true, ...(recovery ? {
+          recoveryEmail: recovery.email, recoveryEmailVersion: recovery.version,
+          recoveryEmailVerifiedAt: { not: null }, role: { in: ["ORG_ADMIN", "EMPLOYEE"] },
+          organization: { status: { not: "SUSPENDED" } },
+        } : {}) },
+        data: { passwordHash, mustSetPassword: false, tokenVersion: { increment: 1 } },
+      });
+      if (!updated.count) return false;
+      await tx.authSession.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+      return true;
     });
-    return updated.count === 1;
   }
 
   async findTechnicianByEmail(

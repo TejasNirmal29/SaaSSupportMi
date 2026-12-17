@@ -21,6 +21,7 @@ import { useListPageState } from "@hooks/useListPageState";
 import Constants from "@constants";
 import { hasPermission, P } from "@helpers/permissions";
 import { useSelector } from "react-redux";
+import { useSearchAction } from "@hooks/useSearchAction";
 
 export default function DepartmentsPage() {
   const notify = useNotifier();
@@ -99,6 +100,7 @@ export default function DepartmentsPage() {
     form.setFieldsValue({ isActive: true });
     setModalOpen(true);
   };
+  useSearchAction("add", canWrite, openCreate);
 
   const openEdit = (row) => {
     setEditing(row);

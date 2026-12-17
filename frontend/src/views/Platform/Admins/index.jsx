@@ -23,6 +23,7 @@ import {
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { useSearchAction } from "@hooks/useSearchAction";
 
 const { Text } = Typography;
 
@@ -35,6 +36,7 @@ export default function PlatformAdmins() {
   const [toggleOperator] = useTogglePlatformOperatorMutation();
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
+  useSearchAction("add", me?.role === "PLATFORM_SUPER_ADMIN", () => setOpen(true));
 
   const rows = data?.data ?? [];
 

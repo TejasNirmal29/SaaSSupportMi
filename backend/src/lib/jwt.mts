@@ -61,6 +61,7 @@ export interface PasswordResetTokenPayload {
   actorType: "USER" | "TECHNICIAN"; // TECHNICIAN = legacy alias (verify only)
   /** Bound to user.tokenVersion — invalidated after use / other session rotate */
   tokenVersion: number;
+  recoveryEmailVersion?: number;
 }
 
 const DURATION_RE = /^\d+(\s*(s|m|h|d|w|y))?$/i;
@@ -164,6 +165,7 @@ class JWTService {
     email: string;
     actorType: "USER";
     tokenVersion: number;
+    recoveryEmailVersion?: number;
   }): string {
     return jwt.sign(
       {
@@ -172,6 +174,7 @@ class JWTService {
         type: "password_reset",
         actorType: payload.actorType,
         tokenVersion: payload.tokenVersion,
+        ...(payload.recoveryEmailVersion === undefined ? {} : { recoveryEmailVersion: payload.recoveryEmailVersion }),
       } satisfies PasswordResetTokenPayload,
       passwordResetConfig.secret,
       {

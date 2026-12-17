@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
 import { Space, Select, Tabs, Flex, DatePicker } from "antd";
 import {
@@ -24,7 +25,7 @@ import { hasPermission, hasPlanFeature, P } from "@helpers/permissions";
 
 export default function SuperAdminReports() {
   const [preset, setPreset] = useState("this_month");
-  const [activeTab, setActiveTab] = useState("overview");
+  const [params, setParams] = useSearchParams();
   const [dateRange, setDateRange] = useState(null);
   const [userSearch, setUserSearch] = useState("");
   const [customerSearch, setCustomerSearch] = useState("");
@@ -36,9 +37,15 @@ export default function SuperAdminReports() {
     skip: !canViewReports, refetchOnMountOrArgChange: true,
   });
   const showVendors = canViewReports && capabilities?.vendors === true;
-  useEffect(() => {
-    if (activeTab === "vendors" && !showVendors) setActiveTab("overview");
-  }, [activeTab, showVendors]);
+  const requestedTab = params.get("tab");
+  const availableTabs = ["overview", "users", "customers", ...(showVendors ? ["vendors"] : []),
+    ...(hasPlanFeature(user, "sla") ? ["sla"] : [])];
+  const activeTab = availableTabs.includes(requestedTab) ? requestedTab : "overview";
+  const setActiveTab = tab => {
+    const next = new URLSearchParams(params);
+    next.set("tab", tab);
+    setParams(next);
+  };
 
   const from = dateRange?.[0]?.startOf("day").toISOString();
   const to = dateRange?.[1]?.endOf("day").toISOString();

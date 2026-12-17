@@ -1,5 +1,6 @@
 import { useMemo, useState, useCallback, useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { useSearchAction } from "@hooks/useSearchAction";
 import dayjs from "dayjs";
 import {
   Button,
@@ -385,6 +386,7 @@ export default function PlatformPlans() {
     setEditing(null);
     form.setFieldsValue({ ...emptyForm });
   };
+  useSearchAction("create", true, openCreate);
 
   const openEdit = useCallback(
     (plan) => {

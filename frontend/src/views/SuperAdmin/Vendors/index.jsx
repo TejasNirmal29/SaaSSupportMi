@@ -8,6 +8,7 @@ import { message } from "@components/NotificationProvider";
 import ListPageLayout from "@components/ui/ListPageLayout";
 import DataTable from "@components/DataTable";
 import Constants from "@constants";
+import { useSearchAction } from "@hooks/useSearchAction";
 import {
   useGetVendorsQuery,
   useCreateVendorMutation,
@@ -37,6 +38,8 @@ export default function VendorsPage() {
     form.setFieldsValue({ isActive: true });
     setModalOpen(true);
   };
+  useSearchAction("add", canWrite, openCreate);
+  useSearchAction("import", canWrite, () => setImportOpen(true));
 
   const openEdit = (record) => {
     setEditing(record);

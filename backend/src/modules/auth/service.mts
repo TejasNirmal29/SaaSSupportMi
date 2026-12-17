@@ -521,15 +521,23 @@ class AuthService {
     dto: ForgotPasswordDtoType,
   ): Promise<ForgotPasswordResult> {
     const SAFE_MSG = "If that email exists, a reset link has been sent.";
-    if (!dto.orgSlug) {
-      const accounts = await prisma.user.findMany({ where: { email: dto.email, isActive: true,
+    if (!dto.orgSlug || dto.useRecoveryEmail) {
+      const accounts = await prisma.user.findMany({ where: {
+        OR: [
+          ...(!dto.useRecoveryEmail ? [{ email: { equals: dto.email, mode: "insensitive" as const } }] : []),
+          { recoveryEmail: { equals: dto.email, mode: "insensitive" }, recoveryEmailVerifiedAt: { not: null } },
+        ], isActive: true,
         role: { in: ["ORG_ADMIN", "EMPLOYEE"] }, organization: { status: { not: "SUSPENDED" } } },
-        select: { id: true, email: true, name: true, tokenVersion: true, organization: { select: { name: true } } } });
+        select: { id: true, email: true, name: true, tokenVersion: true, recoveryEmail: true,
+          recoveryEmailVersion: true, organization: { select: { name: true } } } });
       for (const account of accounts) {
-        const token = JWTService.signPasswordResetToken({ userId: account.id, email: account.email,
-          actorType: "USER", tokenVersion: account.tokenVersion });
+        const usingRecovery = account.email.trim().toLowerCase() !== dto.email &&
+          account.recoveryEmail?.trim().toLowerCase() === dto.email;
+        const token = JWTService.signPasswordResetToken({ userId: account.id, email: dto.email,
+          actorType: "USER", tokenVersion: account.tokenVersion,
+          ...(usingRecovery ? { recoveryEmailVersion: account.recoveryEmailVersion } : {}) });
         const link = `${getResetBaseUrl()}?token=${token}`;
-        void MailService.sendPasswordReset(account.email, `${account.name} (${account.organization?.name ?? "SupportMi"})`, link, passwordResetExpiryLabel())
+        void MailService.sendPasswordReset(dto.email, `${account.name} (${account.organization?.name ?? "SupportMi"})`, link, passwordResetExpiryLabel())
           .catch(() => console.error("[mail] Password reset send failed."));
       }
       return { message: SAFE_MSG };
@@ -609,6 +617,7 @@ class AuthService {
       user.id,
       payload.tokenVersion,
       newHash,
+      payload.recoveryEmailVersion === undefined ? undefined : { email: payload.email, version: payload.recoveryEmailVersion },
     );
     if (!updated) throw new AppError("Invalid or expired reset token", 401);
 
