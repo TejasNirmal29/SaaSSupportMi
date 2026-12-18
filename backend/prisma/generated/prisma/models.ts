@@ -10,6 +10,7 @@
  */
 export type * from './models/Plan.ts'
 export type * from './models/Organization.ts'
+export type * from './models/BillingRequest.ts'
 export type * from './models/OrganizationSubscription.ts'
 export type * from './models/OrganizationBillingOperation.ts'
 export type * from './models/SubscriptionEmailOutbox.ts'

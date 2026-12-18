@@ -41,7 +41,10 @@ export const CreateOrganizationDto = z.object({
     .or(z.string().regex(/^\d{4}-\d{2}-\d{2}(T.*)?$/))
     .nullable()
     .optional(),
-  billingCountry: z.string().trim().default("IN").optional(),
+  billingCountry: z.string().trim().toUpperCase().optional(),
+  billingInterval: z.enum(["monthly", "yearly"]).default("monthly"),
+  currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY"]).default("INR"),
+  billingMode: z.enum(["unpaid", "platform_managed"]).optional(),
   billingState: z.string().trim().nullable().optional(),
   gstin: z.string().trim().nullable().optional(),
 });
@@ -85,6 +88,7 @@ const planFeatureFields = {
 const planLimitFields = {
   maxAgents: z.number().int().positive().nullable().optional(),
   maxOrgAdmins: z.number().int().positive().nullable().optional(),
+  maxBranches: z.number().int().positive().nullable().optional(),
   maxTicketsMonth: z.number().int().positive().nullable().optional(),
   maxContacts: z.number().int().positive().nullable().optional(),
   storageMb: z.number().int().positive().nullable().optional(),
@@ -143,6 +147,10 @@ export const PlanCodeParamDto = z.object({
 
 export const AssignPlanDto = z.object({
   planCode: planCodeSchema,
+  billingInterval: z.enum(["monthly", "yearly"]).default("monthly"),
+  currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY"]).default("INR"),
+  billingMode: z.enum(["unpaid", "platform_managed"]).default("platform_managed"),
+  forcePlanOverride: z.boolean().default(false),
   subscriptionEndsOn: z
     .string()
     .datetime({ offset: true })
@@ -164,6 +172,7 @@ export const CreateEnterprisePlanOfferDto = z.object({
   name: z.string().min(2).max(80).trim(),
   description: z.string().max(500).trim().optional().nullable(),
   amount: z.number().positive().max(100000000),
+  monthlyBaseAmount: z.number().positive().max(100000000).optional(),
   currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY"]),
   billingInterval: z.enum(["monthly", "yearly"]),
   maxAgents: z.number().int().positive().nullable().optional(),

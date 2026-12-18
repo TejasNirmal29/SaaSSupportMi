@@ -161,9 +161,11 @@ export default function Organizations() {
         key: "validity",
         width: 130,
         render: (_, row) =>
-          row.subscriptionEndsOn ? (
+          row.subscription?.status === "unpaid" ? (
+            <Text type="warning" style={{ fontSize: 12 }}>Awaiting payment</Text>
+          ) : (row.subscription?.currentEnd ?? row.subscriptionEndsOn) ? (
             <Text style={{ fontSize: 12 }}>
-              {dayjs(row.subscriptionEndsOn).format("DD MMM YYYY")}
+              {dayjs(row.subscription?.currentEnd ?? row.subscriptionEndsOn).format("DD MMM YYYY")}
             </Text>
           ) : (
             <Text type="secondary" style={{ fontSize: 12 }}>

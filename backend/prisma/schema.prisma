@@ -183,6 +183,7 @@ model Plan {
 
   maxAgents       Int?
   maxOrgAdmins    Int?
+  maxBranches     Int?
   maxTicketsMonth Int?
   /// Active contacts / customers quota
   maxContacts     Int?
@@ -227,7 +228,7 @@ model Organization {
   name   String
   slug   String             @unique
   status OrganizationStatus @default(ACTIVE)
-  billingCountry String     @default("IN")
+  billingCountry String     @default("UNKNOWN")
   billingState   String?
   gstin           String?
 
@@ -263,6 +264,7 @@ model Organization {
   auditLogs          AuditLog[]
   notifications      Notification[]
   billingOperations  OrganizationBillingOperation[]
+  billingRequests    BillingRequest[]
   subscriptionEmails SubscriptionEmailOutbox[]
   enterprisePlanOffers OrganizationPlanOffer[]
   idCounters         IdCounter[]
@@ -276,6 +278,23 @@ model Organization {
   @@index([status])
   @@index([planId])
   @@map("organizations")
+}
+
+model BillingRequest {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  key            String
+  requestHash    String
+  status         String       @default("processing")
+  responseStatus Int?
+  response       Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, key])
+  @@index([organizationId, status])
+  @@map("billing_requests")
 }
 
 model OrganizationSubscription {
@@ -627,6 +646,7 @@ model User {
   role            Role             @default(ORG_ADMIN)
   superAdminLevel SuperAdminLevel?
   isSystemAdmin   Boolean          @default(false)
+  billingWelcomeSeenAt DateTime?
   /// Display id for employees e.g. EMP-0001
   employeeId      String?
   city            String?
@@ -921,7 +941,7 @@ model HelpArticle {
 model Ticket {
   id       String         @id @default(cuid())
   ticketNo String
-  publicId String? @unique @default(dbgenerated("('SM-'::text || upper(replace(gen_random_uuid()::text, '-'::text, ''::text)))"))
+  publicId String? @unique @default(dbgenerated("('SM-'::text || upper(replace((gen_random_uuid())::text, '-'::text, ''::text)))"))
   trackingVerificationSentAt DateTime?
   createRequestKey String?
   createRequestHash String?

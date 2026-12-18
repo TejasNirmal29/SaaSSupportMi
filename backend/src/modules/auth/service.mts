@@ -32,7 +32,7 @@ import type {
 import { AuditAction, ActorType } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
 import { appPublicUrl } from "@/lib/appBranding.mts";
-import { resolveOrgPlanContext } from "@/lib/orgContext.mts";
+import { isOrganizationBillingOnly, resolveOrgPlanContext } from "@/lib/orgContext.mts";
 import { resolvePermissionsFromOrgRole } from "@/lib/permissions.mts";
 import type { Role, SuperAdminLevel } from "@prisma/client.ts";
 import { notifyAccountSecurity } from "./securityAlerts.mts";
@@ -150,6 +150,7 @@ class AuthService {
       organizationId: org.organizationId, planCode: org.planCode, features: org.features, orgRole: user.orgRole ?? null });
     return { token: JWTService.sign(payload), greeting: buildGreeting(user.name), user: {
       id: user.id, name: user.name, email: user.email, role: user.role, organizationId: user.organizationId,
+      isSystemAdmin: user.isSystemAdmin,
       employeeId: user.employeeId, planCode: org.planCode, features: org.features,
       orgRoleId: payload.orgRoleId, orgRoleName: payload.orgRoleName, orgRoleSlug: payload.orgRoleSlug,
       permissions: payload.permissions, ticketVisibility: payload.ticketVisibility,
@@ -748,6 +749,8 @@ class AuthService {
       user: {
         ...safeUser,
         planCode: orgCtx.planCode,
+        billingOnly: role === "ORG_ADMIN" && user.isSystemAdmin
+          ? await isOrganizationBillingOnly(user.organizationId) : false,
         features: orgCtx.features,
         orgRoleId: rbac.orgRoleId,
         orgRoleName: rbac.orgRoleName,

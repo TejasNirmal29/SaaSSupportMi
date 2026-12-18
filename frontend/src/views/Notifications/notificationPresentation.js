@@ -32,6 +32,6 @@ export function notificationPath(user, item) {
   }
   if (item.type === "SUBSCRIPTION_EXPIRING" && user.role === "ORG_ADMIN") return "/super-admin/billing";
   if (item.type === "ENTERPRISE_QUOTE_REQUEST" && user.role === "PLATFORM_SUPER_ADMIN")
-    return `${Constants.Paths.PLATFORM_PLANS}#enterprise-quotes`;
+    return Constants.Paths.PLATFORM_PLANS;
   return null;
 }

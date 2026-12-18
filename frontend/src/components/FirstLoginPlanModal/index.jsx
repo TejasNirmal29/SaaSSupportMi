@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { Button, Modal, Segmented, Tag, Typography } from "antd";
+import { Button, Modal, Segmented, Tag, Typography, message } from "antd";
 import { ArrowRightOutlined, CheckOutlined, CloseOutlined, CrownOutlined, SafetyCertificateOutlined, TeamOutlined } from "@ant-design/icons";
 import { useGetPublicPlansQuery } from "@redux/api/publicApi";
+import { useGetBillingWelcomeQuery, useDismissBillingWelcomeMutation } from "@redux/api/billingApi";
 import { PLAN_FEATURE_DEFS } from "@config/planFeatures";
 
 const { Paragraph, Text, Title } = Typography;
-const DISMISSED_PREFIX = "supportmi:first-login-plans:";
 
 function priceFor(plan, interval) {
   const price = plan?.prices?.find((item) => item.currency === "INR" && item.billingInterval === interval);
@@ -30,33 +30,35 @@ function planFeatures(plan) {
 export default function FirstLoginPlanModal() {
   const navigate = useNavigate();
   const { token, user } = useSelector((state) => state.auth);
-  const [open, setOpen] = useState(false);
+  const eligible = Boolean(token && user?.role === "ORG_ADMIN" && user?.isSystemAdmin);
+  const { data: welcome } = useGetBillingWelcomeQuery(undefined, { skip: !eligible });
+  const [dismissWelcome, { isLoading: dismissing }] = useDismissBillingWelcomeMutation();
+  const [dismissedUserId, setDismissedUserId] = useState(null);
+  const open = eligible && Boolean(welcome?.data?.show) && dismissedUserId !== user?.id;
   const [interval, setInterval] = useState("monthly");
-  const { data } = useGetPublicPlansQuery(undefined, { skip: !token });
+  const { data } = useGetPublicPlansQuery(undefined, { skip: !open });
   const plans = useMemo(() => (data?.data ?? []).filter((plan) => ["BASIC", "BUSINESS", "ENTERPRISE"].includes(plan.code)).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)), [data]);
 
-  useEffect(() => {
-    if (!token || !user?.id || user.role !== "ORG_ADMIN" || !user.createdAt) return;
-    const createdAt = new Date(user.createdAt).getTime();
-    const isNewAccount = Number.isFinite(createdAt) && Date.now() - createdAt < 48 * 60 * 60 * 1000;
-    if (isNewAccount && !localStorage.getItem(`${DISMISSED_PREFIX}${user.id}`)) setOpen(true);
-  }, [token, user?.id, user?.role, user?.createdAt]);
-
-  const close = () => {
-    if (user?.id) localStorage.setItem(`${DISMISSED_PREFIX}${user.id}`, "1");
-    setOpen(false);
+  const close = async () => {
+    try {
+      await dismissWelcome().unwrap();
+      setDismissedUserId(user?.id);
+      return true;
+    } catch {
+      message.error("Could not save your preference. Please try again.");
+      return false;
+    }
   };
 
-  const goToBilling = (planCode) => {
-    close();
-    navigate(`/super-admin/billing?plan=${planCode}&interval=${interval}`);
+  const goToBilling = async (planCode) => {
+    if (await close()) navigate(`/super-admin/billing?plan=${planCode}&interval=${interval}`);
   };
 
   return (
-    <Modal open={open} onCancel={close} footer={null} width={1360} centered destroyOnClose closeIcon={<CloseOutlined />} className="first-login-plan-modal">
+    <Modal open={open} onCancel={close} closable={!dismissing} maskClosable={!dismissing} footer={null} width={1360} centered destroyOnClose closeIcon={<CloseOutlined />} className="first-login-plan-modal">
       <div style={{ textAlign: "center", padding: "8px 0 18px" }}>
         <Title level={2} style={{ margin: 0, color: "#24243a", fontFamily: "Georgia, serif" }}>Welcome to SupportMi! 🎉</Title>
-        <Paragraph style={{ maxWidth: 760, margin: "14px auto 18px", color: "#596178", fontSize: 16 }}>Welcome to SupportMi. Review the plans below and choose the option that best fits your organization.</Paragraph>
+        <Paragraph style={{ maxWidth: 760, margin: "14px auto 18px", color: "#596178", fontSize: 16 }}>Your 30-day Basic trial is active until {new Date(welcome?.data?.trialEndsAt).toLocaleDateString("en-IN")}. Continue the trial or review a paid plan.</Paragraph>
         <Segmented value={interval} onChange={setInterval} options={[{ label: "Monthly Billing", value: "monthly" }, { label: <span>Annual Billing <Tag color="green" bordered={false}>Save 5%</Tag></span>, value: "yearly" }]} />
       </div>
       <div className="first-login-plan-grid">

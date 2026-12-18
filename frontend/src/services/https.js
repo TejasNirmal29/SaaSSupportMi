@@ -73,6 +73,8 @@ function parseError(messages, status) {
       fromMessage || fromMessages || fromError || "Request failed";
     payload = {
       messages: Array.isArray(normalized) ? normalized : [normalized],
+      ...(Array.isArray(messages.violations) ? { violations: messages.violations } : {}),
+      ...(messages.billingOnly === true ? { billingOnly: true } : {}),
     };
   } else {
     payload = { messages: ["Something went wrong!"] };
@@ -93,10 +95,7 @@ function parseBody(response) {
   if (response.status >= 500) {
     return parseError("Internal Server Error", response.status);
   }
-  return parseError(
-    response.data.messages ?? response.data.message ?? "Request failed",
-    response.status,
-  );
+  return parseError(response.data ?? "Request failed", response.status);
 }
 
 const https = axios.create({
@@ -142,6 +141,13 @@ https.interceptors.response.use(
       return parseError(error?.response?.data || "Unauthorized", 401);
     }
     if (error?.response) {
+      if (status === 403 && error.response.data?.billingOnly === true) {
+        const user = store.getState().auth?.user;
+        if (user?.role === "ORG_ADMIN" && user?.isSystemAdmin &&
+            window.location.pathname !== "/super-admin/billing") {
+          window.location.replace("/super-admin/billing");
+        }
+      }
       return parseError(error.response.data, status);
     }
     return parseError(error?.message || "Network error", 0);

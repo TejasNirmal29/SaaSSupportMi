@@ -2,6 +2,12 @@ import { baseApi } from "@redux/api/baseApi";
 
 export const billingApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getBillingWelcome: builder.query({
+      query: () => ({ url: "/orgPlan/billing/welcome" }),
+    }),
+    dismissBillingWelcome: builder.mutation({
+      query: () => ({ url: "/orgPlan/billing/welcome/dismiss", method: "POST", body: {} }),
+    }),
     getBilling: builder.query({
       query: () => ({ url: "/orgPlan/billing" }),
       providesTags: ["OrgBilling"],
@@ -118,6 +124,8 @@ export const billingApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetBillingWelcomeQuery,
+  useDismissBillingWelcomeMutation,
   useGetBillingQuery,
   useGetBillingPlansQuery,
   useGetEnterpriseOffersQuery,

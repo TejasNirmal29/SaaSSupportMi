@@ -28,6 +28,11 @@ export type Plan = Prisma.PlanModel
  */
 export type Organization = Prisma.OrganizationModel
 /**
+ * Model BillingRequest
+ *
+ */
+export type BillingRequest = Prisma.BillingRequestModel
+/**
  * Model OrganizationSubscription
  *
  */

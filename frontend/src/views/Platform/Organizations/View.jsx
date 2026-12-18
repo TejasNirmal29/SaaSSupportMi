@@ -11,6 +11,7 @@ import {
   Select,
   Space,
   Spin,
+  Switch,
   Table,
   Tag,
   Typography,
@@ -79,6 +80,7 @@ export default function OrganizationView() {
   const [assignPlan, { isLoading: assigningPlan }] = useAssignPlanMutation();
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [assignForm] = Form.useForm();
+  const assignBillingMode = Form.useWatch("billingMode", assignForm);
   const org = data?.data;
   const suspended = org?.status === "SUSPENDED";
 
@@ -154,7 +156,11 @@ export default function OrganizationView() {
       await assignPlan({
         id,
         planCode: values.planCode,
-        subscriptionEndsOn: values.subscriptionEndsOn
+        billingInterval: values.billingInterval,
+        currency: values.currency,
+        billingMode: values.billingMode,
+        forcePlanOverride: Boolean(values.forcePlanOverride),
+        subscriptionEndsOn: values.billingMode === "platform_managed" && values.subscriptionEndsOn
           ? values.subscriptionEndsOn.toISOString()
           : null,
       }).unwrap();
@@ -193,10 +199,15 @@ export default function OrganizationView() {
               <Button
                 icon={<EditOutlined />}
                 onClick={() => {
+                  assignForm.resetFields();
                   assignForm.setFieldsValue({
                     planCode: plan.code,
-                    subscriptionEndsOn: org.subscriptionEndsOn
-                      ? dayjs(org.subscriptionEndsOn)
+                    billingInterval: org.subscription?.billingInterval ?? "monthly",
+                    currency: org.subscription?.currency ?? "INR",
+                    billingMode: org.subscription?.status === "unpaid" ? "unpaid" : "platform_managed",
+                    forcePlanOverride: false,
+                    subscriptionEndsOn: (org.subscription?.currentEnd ?? org.subscriptionEndsOn)
+                      ? dayjs(org.subscription?.currentEnd ?? org.subscriptionEndsOn)
                       : null,
                   });
                   setAssignModalOpen(true);
@@ -257,10 +268,14 @@ export default function OrganizationView() {
                   )}
                 </Descriptions.Item>
                 <Descriptions.Item label="Validity">
-                  {org.subscriptionEndsOn
-                    ? dayjs(org.subscriptionEndsOn).format("DD MMM YYYY")
-                    : "Ongoing / Managed"}
+                  {org.subscription?.status === "unpaid" ? "Awaiting payment" :
+                    (org.subscription?.currentEnd ?? org.subscriptionEndsOn)
+                      ? dayjs(org.subscription?.currentEnd ?? org.subscriptionEndsOn).format("DD MMM YYYY")
+                      : "Ongoing / Managed"}
                 </Descriptions.Item>
+                {org.subscription && <Descriptions.Item label="Billing period">
+                  {org.subscription.billingInterval} · {org.subscription.currency}
+                </Descriptions.Item>}
                 <Descriptions.Item label="Created">
                   {dayjs(org.createdAt).format("DD MMM YYYY HH:mm")}
                 </Descriptions.Item>
@@ -336,6 +351,7 @@ export default function OrganizationView() {
         <Form
           form={assignForm}
           layout="vertical"
+          initialValues={{ billingInterval: "monthly", currency: "INR", billingMode: "platform_managed", forcePlanOverride: false }}
           onFinish={handleAssignPlan}
         >
           <Form.Item
@@ -349,7 +365,19 @@ export default function OrganizationView() {
               loading={plansLoading}
             />
           </Form.Item>
-          <Form.Item
+          <Form.Item name="billingInterval" label="Billing period">
+            <Select options={[{ value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }]} />
+          </Form.Item>
+          <Form.Item name="currency" label="Currency">
+            <Select options={["INR", "USD", "EUR", "GBP", "JPY"].map(value => ({ value, label: value }))} />
+          </Form.Item>
+          <Form.Item name="billingMode" label="Billing mode">
+            <Select options={[{ value: "platform_managed", label: "Platform managed / offline" }, { value: "unpaid", label: "Unpaid — require checkout" }]} />
+          </Form.Item>
+          <Form.Item name="forcePlanOverride" label="Force plan override" valuePropName="checked" extra="Cancels any active Razorpay mandate immediately before assigning the plan.">
+            <Switch />
+          </Form.Item>
+          {assignBillingMode === "platform_managed" && <Form.Item
             name="subscriptionEndsOn"
             label="Subscription validity ends on (optional)"
             extra="Set any expiration date for this organization. Leave blank for ongoing / perpetual customized access without Razorpay."
@@ -359,7 +387,7 @@ export default function OrganizationView() {
               placeholder="Select expiration date"
               format="DD MMM YYYY"
             />
-          </Form.Item>
+          </Form.Item>}
         </Form>
       </Modal>
     </AppLayout>
