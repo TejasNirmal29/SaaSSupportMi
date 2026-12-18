@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Plan: 'Plan',
   Organization: 'Organization',
+  BillingRequest: 'BillingRequest',
   OrganizationSubscription: 'OrganizationSubscription',
   OrganizationBillingOperation: 'OrganizationBillingOperation',
   SubscriptionEmailOutbox: 'SubscriptionEmailOutbox',
@@ -132,6 +133,7 @@ export const PlanScalarFieldEnum = {
   sortOrder: 'sortOrder',
   maxAgents: 'maxAgents',
   maxOrgAdmins: 'maxOrgAdmins',
+  maxBranches: 'maxBranches',
   maxTicketsMonth: 'maxTicketsMonth',
   maxContacts: 'maxContacts',
   storageMb: 'storageMb',
@@ -177,6 +179,21 @@ export const OrganizationScalarFieldEnum = {
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
+
+
+export const BillingRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  key: 'key',
+  requestHash: 'requestHash',
+  status: 'status',
+  responseStatus: 'responseStatus',
+  response: 'response',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingRequestScalarFieldEnum = (typeof BillingRequestScalarFieldEnum)[keyof typeof BillingRequestScalarFieldEnum]
 
 
 export const OrganizationSubscriptionScalarFieldEnum = {
@@ -478,6 +495,7 @@ export const UserScalarFieldEnum = {
   role: 'role',
   superAdminLevel: 'superAdminLevel',
   isSystemAdmin: 'isSystemAdmin',
+  billingWelcomeSeenAt: 'billingWelcomeSeenAt',
   employeeId: 'employeeId',
   city: 'city',
   address: 'address',

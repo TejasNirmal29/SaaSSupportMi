@@ -6,6 +6,7 @@ import {
 import { PrismaPg } from "@prisma/adapter-pg";
 import Bcrypt from "../src/lib/brcypt.mts";
 import dotenv from "dotenv";
+import { annualBasePrice } from "../src/modules/orgPlan/money.mts";
 import { seedOrgCategories } from "../src/lib/orgCategorySeed.mts";
 import { seedOrgRoles, seedOrgStructure, syncBuiltInRolePermissions } from "../src/lib/orgRoleSeed.mts";
 
@@ -155,12 +156,6 @@ const PLANS = [
   },
 ];
 
-const INR_YEARLY_BASE_PRICES: Record<string, number> = {
-  BASIC: 9999,
-  BUSINESS: 24999,
-  ENTERPRISE: 49999,
-  CUSTOM: 0,
-};
 
 /** Ensure demo org owner exists with ORG_ADMIN portal role (idempotent). */
 async function upsertDemoOrgAdmin(
@@ -246,7 +241,7 @@ async function main() {
     const plan = await prisma.plan.findUniqueOrThrow({ where: { code } });
     for (const [billingInterval, amount] of [
       ["monthly", plan.monthlyPriceInr],
-      ["yearly", INR_YEARLY_BASE_PRICES[code]],
+      ["yearly", annualBasePrice(plan.monthlyPriceInr, "INR")],
     ] as const) {
       await prisma.planPrice.upsert({
         where: {

@@ -130,10 +130,10 @@ export const platformApi = baseApi.injectEndpoints({
     }),
 
     assignPlan: builder.mutation({
-      query: ({ id, planCode, subscriptionEndsOn }) => ({
+      query: ({ id, ...body }) => ({
         url: `/platform/organizations/${id}/assign-plan`,
         method: "POST",
-        body: { planCode, subscriptionEndsOn },
+        body,
       }),
       invalidatesTags: (_r, _e, { id }) => [
         { type: "Organizations", id: "LIST" },

@@ -14,7 +14,9 @@ const axiosBaseQuery =
         method,
         data: data ?? body,
         params,
-        headers,
+        headers: method.toUpperCase() === "POST" && url.startsWith("/orgPlan/billing/") && !url.endsWith("/welcome/dismiss")
+          ? { ...headers, "Idempotency-Key": crypto.randomUUID() }
+          : headers,
         timeout,
       });
       return { data: result };

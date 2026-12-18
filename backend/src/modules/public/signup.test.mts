@@ -199,12 +199,14 @@ vi.mock("@/modules/orgPlan/billing.mts", () => ({
   ensureTaxedRazorpayPlanPrice: mocks.ensureTaxedPlan,
   fetchRazorpaySubscription: mocks.fetchSubscription,
   getRazorpayPayment: mocks.paymentLookup,
+  matchesCapturedPayment: (payment: any, amount: number, currency: string) =>
+    payment?.status === "captured" && !payment.amount_refunded && payment.amount === amount * 100 && payment.currency === currency,
   getRazorpayKeyId: () => "rzp_test_key",
   verifyRazorpayPlanPrice: mocks.verifyPlan,
   verifySubscriptionSignature: () => true,
 }));
 
-import { startPublicSignup, submitEnterpriseQuote } from "./signup.mts";
+import { startPublicSignup, submitEnterpriseQuote, verifyPublicSignup } from "./signup.mts";
 
 const input = {
   organizationName: "Acme Support", organizationSlug: "acme-support", adminName: "Ada Admin",
@@ -226,7 +228,7 @@ function pendingSignup(overrides: Record<string, unknown> = {}) {
     currency: "INR", billingInterval: "monthly", price: 100, billingCountry: "IN", billingState: null, gstin: null,
     taxableAmount: 100, taxRateBps: 1800, taxAmount: 18, grossAmount: 118, taxJurisdiction: "IN",
     status: "pending", expiresAt: new Date(Date.now() + 30 * 60_000),
-    trialEndsAt: null, createdAt, razorpaySubscriptionId: null, organizationId: null, ...overrides,
+    trialEndsAt: new Date(createdAt.getTime() + 30 * 86_400_000), createdAt, razorpaySubscriptionId: null, organizationId: null, ...overrides,
   };
 }
 
@@ -297,6 +299,11 @@ describe("public signup (plan-less, no Razorpay)", () => {
     expect(createArgs.data.trialEndsAt).toBeInstanceOf(Date);
 
     expect(mocks.createSubscription).not.toHaveBeenCalled();
+    expect(mocks.ensureTaxedPlan).not.toHaveBeenCalled();
+    expect(mocks.subscriptionCreate).toHaveBeenCalledWith({ data: expect.objectContaining({
+      razorpaySubscriptionId: "trial_org_new", status: "trialing", paymentMethod: "complimentary_trial",
+      trialEndsAt: expect.any(Date),
+    }) });
     expect(mocks.organizationCreate).toHaveBeenCalledOnce();
     expect(mocks.userCreate).toHaveBeenCalledOnce();
     expect(mocks.pendingUpdate).toHaveBeenCalledWith({
@@ -308,6 +315,12 @@ describe("public signup (plan-less, no Razorpay)", () => {
       organization: { name: input.organizationName, slug: input.organizationSlug },
       adminEmail: input.adminEmail,
     });
+  });
+
+  it("defaults to Basic when the signup form omits the plan code", async () => {
+    const { planCode: _planCode, ...form } = input;
+    mocks.pendingFindUnique.mockResolvedValue(pendingSignup({ id: "signup_new" }));
+    await expect(startPublicSignup(form)).resolves.toMatchObject({ completed: true });
   });
 
   it("resumes a matching open pending signup and finalizes it without calling Razorpay", async () => {
@@ -327,20 +340,49 @@ describe("public signup (plan-less, no Razorpay)", () => {
     });
   });
 
-  it("restores a cleared passwordHash on an open pending signup before finalizing", async () => {
-    // Simulates a row left behind after a failed reconciliation.
+  it("rejects an open signup with a cleared password hash", async () => {
     const pending = pendingSignup({ id: "signup_resume", status: "pending", passwordHash: null });
     mocks.pendingFindFirst.mockResolvedValue(pending);
     mocks.pendingFindUnique.mockResolvedValue({ ...pending, passwordHash: "bcrypt-hash" });
 
-    const result = await startPublicSignup(input);
+    await expect(startPublicSignup(input)).rejects.toThrow(/cannot be resumed/);
+    expect(mocks.pendingUpdate).not.toHaveBeenCalled();
+    expect(mocks.organizationCreate).not.toHaveBeenCalled();
+  });
 
-    expect(mocks.pendingUpdate).toHaveBeenCalledWith({
-      where: { id: "signup_resume" },
-      data: { passwordHash: "bcrypt-hash", status: "pending" },
+  it("requires the original password to resume a pending signup", async () => {
+    mocks.pendingFindFirst.mockResolvedValue(pendingSignup());
+    mocks.comparePassword.mockResolvedValue(false);
+    await expect(startPublicSignup(input)).rejects.toThrow(/cannot be resumed/);
+    expect(mocks.organizationCreate).not.toHaveBeenCalled();
+  });
+
+  it("finishes a legacy paid signup only after verifying the full captured payment", async () => {
+    const pending = pendingSignup({ trialEndsAt: null, razorpaySubscriptionId: "sub_old" });
+    mocks.pendingFindUnique.mockResolvedValue(pending);
+    mocks.fetchSubscription.mockResolvedValue({
+      id: "sub_old", plan_id: "plan_provider", quantity: 1, status: "active",
+      notes: { supportmi_signup_id: pending.id }, current_start: 1800000000, current_end: 1900000000,
     });
-    expect(mocks.organizationCreate).toHaveBeenCalledOnce();
-    expect(result).toMatchObject({ completed: true });
+    mocks.paymentLookup.mockResolvedValue({
+      id: "pay_old", subscription_id: "sub_old", status: "captured", currency: "INR", amount: 11800,
+    });
+    await verifyPublicSignup({ signupId: pending.id, razorpayPaymentId: "pay_old", razorpaySubscriptionId: "sub_old", razorpaySignature: "sig" });
+    expect(mocks.subscriptionCreate).toHaveBeenCalledWith({ data: expect.objectContaining({
+      razorpaySubscriptionId: "sub_old", status: "active", lastPaymentId: "pay_old",
+    }) });
+  });
+
+  it("rejects a legacy paid signup with an authorization-only payment", async () => {
+    const pending = pendingSignup({ trialEndsAt: null, razorpaySubscriptionId: "sub_old" });
+    mocks.pendingFindUnique.mockResolvedValue(pending);
+    mocks.fetchSubscription.mockResolvedValue({
+      id: "sub_old", plan_id: "plan_provider", quantity: 1, status: "active", notes: { supportmi_signup_id: pending.id },
+    });
+    mocks.paymentLookup.mockResolvedValue({ id: "pay_old", subscription_id: "sub_old", status: "authorized", currency: "INR", amount: 500 });
+    await expect(verifyPublicSignup({ signupId: pending.id, razorpayPaymentId: "pay_old", razorpaySubscriptionId: "sub_old", razorpaySignature: "sig" }))
+      .rejects.toThrow(/payment has not been verified/);
+    expect(mocks.organizationCreate).not.toHaveBeenCalled();
   });
 
   it("rejects a signup when an open pending record belongs to a different identity", async () => {

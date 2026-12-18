@@ -305,14 +305,15 @@ class OrgStructureService {
     const organizationId = requireOrganizationId(actor.organizationId);
     await assertFeature(organizationId, "multiBranch");
     await assertManagerInOrg(dto.managerId, organizationId);
-    const branch = await prisma.branch.create({
-      data: {
-        organizationId,
-        name: dto.name,
-        code: dto.code || null,
-        address: dto.address || null,
-        managerId: dto.managerId || null,
-      },
+    const branch = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT "id" FROM "organizations" WHERE "id" = ${organizationId} FOR UPDATE`;
+      const org = await tx.organization.findUniqueOrThrow({ where: { id: organizationId }, include: { plan: true } });
+      const count = await tx.branch.count({ where: { organizationId, isActive: true } });
+      if (org.plan.maxBranches != null && count >= org.plan.maxBranches) {
+        throw new AppError(`${org.plan.name} allows ${org.plan.maxBranches} active branches.`, 403);
+      }
+      return tx.branch.create({ data: { organizationId, name: dto.name, code: dto.code || null,
+        address: dto.address || null, managerId: dto.managerId || null } });
     });
     void AuditService.log({
       action: AuditAction.BRANCH_CREATED,

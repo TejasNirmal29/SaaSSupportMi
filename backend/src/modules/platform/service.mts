@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma.mts";
+import { annualBasePrice } from "@/modules/orgPlan/money.mts";
+import { resolveEnterprisePricing } from "@/modules/orgPlan/enterprisePricing.mts";
 import { createHash, randomUUID } from "node:crypto";
 import BcryptService from "@/lib/brcypt.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
@@ -7,7 +9,10 @@ import { seedOrgCategories } from "@/lib/orgCategorySeed.mts";
 import { seedOrgRoles, seedOrgStructure } from "@/lib/orgRoleSeed.mts";
 import { amountToRazorpaySubunits } from "@/modules/orgPlan/billingMath.mts";
 import { calculateSubscriptionTax } from "@/modules/orgPlan/subscriptionTax.mts";
-import { createRazorpayPlanPrice, verifyRazorpayPlanPrice } from "@/modules/orgPlan/billing.mts";
+import { cancelRazorpayForPlatformOverride, createRazorpayPlanPrice, verifyRazorpayPlanPrice } from "@/modules/orgPlan/billing.mts";
+import { assertPlanQuota } from "@/modules/orgPlan/planQuota.mts";
+import { hasSubscriptionAccess } from "@/lib/subscriptionAccess.mts";
+import { resolveProvisioningTerms } from "./provisioning.mts";
 import {
   AuditAction,
   ActorType,
@@ -57,8 +62,9 @@ class PlatformService {
   }
 
   async createEnterpriseOffer(dto: CreateEnterprisePlanOfferDtoType, actor: JWTPayload) {
+    dto = resolveEnterprisePricing(dto);
     const requestHash = createHash("sha256")
-      .update(JSON.stringify(Object.entries(dto).filter(([key]) => key !== "idempotencyKey").sort(([left], [right]) => left.localeCompare(right))))
+      .update(JSON.stringify(Object.entries(dto).filter(([key]) => key !== "idempotencyKey" && !(key === "monthlyBaseAmount" && dto.billingInterval === "monthly")).sort(([left], [right]) => left.localeCompare(right))))
       .digest("hex");
     amountToRazorpaySubunits(dto.amount, dto.currency);
     const [organization, template] = await Promise.all([
@@ -100,10 +106,11 @@ class PlatformService {
           sortOrder: Math.max(template!.sortOrder + 1000, 1000),
           maxAgents: dto.maxAgents === undefined ? template!.maxAgents : dto.maxAgents,
           maxOrgAdmins: dto.maxOrgAdmins === undefined ? template!.maxOrgAdmins : dto.maxOrgAdmins,
+          maxBranches: template!.maxBranches,
           maxTicketsMonth: dto.maxTicketsMonth === undefined ? template!.maxTicketsMonth : dto.maxTicketsMonth,
           maxContacts: dto.maxContacts === undefined ? template!.maxContacts : dto.maxContacts,
           storageMb: dto.storageMb === undefined ? template!.storageMb : dto.storageMb,
-          monthlyPriceInr: dto.currency === "INR" && dto.billingInterval === "monthly" ? Math.round(dto.amount) : 0,
+          monthlyPriceInr: dto.currency === "INR" ? Math.round(dto.monthlyBaseAmount!) : 0,
           trialDays: 0, isActive: true, isPublic: false,
           featureTicketing: dto.featureTicketing ?? template!.featureTicketing,
           featureAssignAgents: dto.featureAssignAgents ?? template!.featureAssignAgents,
@@ -117,7 +124,9 @@ class PlatformService {
           featureLiveChat: dto.featureLiveChat ?? template!.featureLiveChat,
         } });
         planId = plan.id;
-        await tx.planPrice.create({ data: { planId, billingInterval: dto.billingInterval, currency: dto.currency, amount: dto.amount } });
+        for (const [billingInterval, amount] of [["monthly", dto.monthlyBaseAmount!], ["yearly", annualBasePrice(dto.monthlyBaseAmount!, dto.currency)]] as const) {
+          await tx.planPrice.create({ data: { planId, billingInterval, currency: dto.currency, amount } });
+        }
       }
       const offer = await tx.organizationPlanOffer.create({ data: {
         idempotencyKey: dto.idempotencyKey, requestHash, organizationId: organization.id, planId, billingInterval: dto.billingInterval,
@@ -139,6 +148,7 @@ class PlatformService {
   }
 
   async updateEnterpriseOffer(id: string, dto: UpdateEnterprisePlanOfferDtoType, actor: JWTPayload) {
+    dto = resolveEnterprisePricing(dto);
     amountToRazorpaySubunits(dto.amount, dto.currency);
     const organization = await prisma.organization.findUnique({
       where: { id: dto.organizationId },
@@ -168,7 +178,7 @@ class PlatformService {
 
       const template = await tx.plan.findUnique({ where: { code: "ENTERPRISE" } });
       if (!template) throw new AppError("The Enterprise base plan is missing. Restore it before editing a custom offer.", 409);
-      const monthlyPriceInr = dto.currency === "INR" && dto.billingInterval === "monthly" ? Math.round(dto.amount) : 0;
+      const monthlyPriceInr = dto.currency === "INR" ? Math.round(dto.monthlyBaseAmount!) : 0;
       const planChanges = {
         name: dto.name,
         description: dto.description ?? null,
@@ -176,6 +186,7 @@ class PlatformService {
         monthlyPriceInr,
         maxAgents: dto.maxAgents === undefined ? existing.plan.maxAgents : dto.maxAgents,
         maxOrgAdmins: dto.maxOrgAdmins === undefined ? existing.plan.maxOrgAdmins : dto.maxOrgAdmins,
+        maxBranches: existing.plan.maxBranches,
         maxTicketsMonth: dto.maxTicketsMonth === undefined ? existing.plan.maxTicketsMonth : dto.maxTicketsMonth,
         maxContacts: dto.maxContacts === undefined ? existing.plan.maxContacts : dto.maxContacts,
         storageMb: dto.storageMb === undefined ? existing.plan.storageMb : dto.storageMb,
@@ -209,7 +220,9 @@ class PlatformService {
         await tx.plan.update({ where: { id: existing.planId }, data: planChanges });
       }
       await tx.planPrice.deleteMany({ where: { planId } });
-      await tx.planPrice.create({ data: { planId, billingInterval: dto.billingInterval, currency: dto.currency, amount: dto.amount } });
+      for (const [billingInterval, amount] of [["monthly", dto.monthlyBaseAmount!], ["yearly", annualBasePrice(dto.monthlyBaseAmount!, dto.currency)]] as const) {
+        await tx.planPrice.create({ data: { planId, billingInterval, currency: dto.currency, amount } });
+      }
       await tx.razorpayTaxPlanMapping.deleteMany({ where: { planId } });
       return tx.organizationPlanOffer.update({
         where: { id },
@@ -252,7 +265,20 @@ class PlatformService {
 
   private async savePlanPrices(planId: string, rows: CreatePlanDtoType["priceMappings"] | UpdatePlanDtoType["priceMappings"]) {
     if (!rows) return;
-    for (const row of rows) {
+    const normalized = rows.map(row => ({ ...row }));
+    for (const monthly of rows.filter(row => row.billingInterval === "monthly" && row.amount != null)) {
+      const amount = annualBasePrice(monthly.amount!, monthly.currency);
+      const annual = normalized.find(row => row.currency === monthly.currency && row.billingInterval === "yearly");
+      if (annual) {
+        if (annual.amount !== amount) {
+          annual.amount = amount;
+          annual.razorpayPlanId = null;
+        }
+      } else {
+        normalized.push({ currency: monthly.currency, billingInterval: "yearly", amount, razorpayPlanId: null });
+      }
+    }
+    for (const row of normalized) {
       const where = { planId_billingInterval_currency: { planId, billingInterval: row.billingInterval, currency: row.currency } };
       if (row.amount == null) {
         if (row.razorpayPlanId) throw new AppError("Configure a price before linking a Razorpay plan ID.", 409);
@@ -306,6 +332,7 @@ class PlatformService {
         sortOrder: planDto.sortOrder ?? 0,
         maxAgents: planDto.maxAgents ?? null,
         maxOrgAdmins: planDto.maxOrgAdmins ?? null,
+        maxBranches: planDto.maxBranches ?? null,
         maxTicketsMonth: planDto.maxTicketsMonth ?? null,
         maxContacts: planDto.maxContacts ?? null,
         storageMb: planDto.storageMb ?? null,
@@ -314,7 +341,7 @@ class PlatformService {
       },
     });
     try {
-      await this.savePlanPrices(plan.id, priceMappings);
+      await this.savePlanPrices(plan.id, priceMappings ?? [{ currency: "INR", billingInterval: "monthly", amount: plan.monthlyPriceInr }]);
     } catch (error) {
       // A provider failure must not leave a locally-created plan visible.
       await prisma.plan.delete({ where: { id: plan.id } }).catch(() => undefined);
@@ -359,7 +386,7 @@ class PlatformService {
         ...(planDto.monthlyPriceInr !== undefined && planDto.monthlyPriceInr !== existing.monthlyPriceInr ? { razorpayPlanId: null } : {}),
       },
     });
-    await this.savePlanPrices(plan.id, priceMappings);
+    await this.savePlanPrices(plan.id, priceMappings ?? (planDto.monthlyPriceInr !== undefined ? [{ currency: "INR", billingInterval: "monthly", amount: planDto.monthlyPriceInr }] : undefined));
 
     void AuditService.log({
       action: AuditAction.PLAN_UPDATED,
@@ -429,6 +456,12 @@ class PlatformService {
     const orgs = await prisma.organization.findMany({
       include: {
         plan: true,
+        subscriptions: {
+          where: { status: { notIn: ["created", "failed"] } },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          take: 1,
+          select: { status: true, currency: true, billingInterval: true, currentEnd: true, paymentMethod: true },
+        },
         _count: {
           select: {
             customers: true,
@@ -475,6 +508,7 @@ class PlatformService {
       slug: o.slug,
       status: o.status,
       subscriptionEndsOn: o.subscriptionEndsOn,
+      subscription: o.subscriptions[0] ?? null,
       monthKey: o.monthKey,
       ticketCountMonth:
         o.monthKey === monthKey ? o.ticketCountMonth : 0,
@@ -522,6 +556,12 @@ class PlatformService {
       where: { id },
       include: {
         plan: true,
+        subscriptions: {
+          where: { status: { notIn: ["created", "failed"] } },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          take: 1,
+          select: { status: true, currency: true, billingInterval: true, currentEnd: true, paymentMethod: true },
+        },
         users: {
           where: { role: Role.ORG_ADMIN },
           select: {
@@ -557,8 +597,10 @@ class PlatformService {
     ]);
     const monthKey = currentUtcMonthKey();
 
+    const { subscriptions, ...organization } = org;
     return {
-      ...org,
+      ...organization,
+      subscription: subscriptions[0] ?? null,
       storageUsedBytes: org.storageUsedBytes.toString(),
       usage: {
         agents: agentCount,
@@ -578,6 +620,13 @@ class PlatformService {
   ) {
     const plan = await prisma.plan.findUnique({ where: { code: dto.planCode } });
     if (!plan) throw new AppError("Plan not found", 404);
+    const price = await prisma.planPrice.findUnique({ where: { planId_billingInterval_currency: {
+      planId: plan.id, billingInterval: dto.billingInterval, currency: dto.currency,
+    } } });
+    const terms = resolveProvisioningTerms({
+      plan, price, currency: dto.currency, billingInterval: dto.billingInterval,
+      billingMode: dto.billingMode, endsOn: dto.subscriptionEndsOn, defaultFreeYear: true,
+    });
 
     const slugTaken = await prisma.organization.findUnique({
       where: { slug: dto.slug },
@@ -594,15 +643,24 @@ class PlatformService {
           name: dto.name,
           slug: dto.slug,
           status: dto.status ?? OrganizationStatus.ACTIVE,
-          billingCountry: dto.billingCountry ?? "IN",
+          billingCountry: dto.billingCountry || "UNKNOWN",
           billingState: dto.billingState ?? null,
           gstin: dto.gstin ?? null,
-          subscriptionEndsOn: dto.subscriptionEndsOn ? new Date(dto.subscriptionEndsOn) : null,
+          subscriptionEndsOn: null,
           planId: plan.id,
           monthKey,
           ticketCountMonth: 0,
         },
       });
+
+      const { billingMode, end, amount } = terms;
+      const tax = calculateSubscriptionTax({ baseAmount: amount, currency: dto.currency, country: dto.billingCountry });
+      await tx.organizationSubscription.create({ data: {
+        organizationId: created.id, planId: plan.id, razorpaySubscriptionId: `manual_${randomUUID()}`,
+        razorpayPlanId: "platform_managed", currency: dto.currency, billingInterval: dto.billingInterval,
+        price: amount, ...tax, status: billingMode === "unpaid" ? "unpaid" : "active",
+        currentStart: now, currentEnd: end, paymentMethod: "platform_managed",
+      } });
 
       await seedOrgCategories(tx, created.id);
       const roleMap = await seedOrgRoles(tx, created.id);
@@ -680,6 +738,10 @@ class PlatformService {
 
     const plan = dto.planCode ? await prisma.plan.findUnique({ where: { code: dto.planCode.toUpperCase() } }) : null;
     if (dto.planCode && !plan) throw new AppError("Plan not found", 404);
+    if (plan && plan.id !== existing.planId) throw new AppError("Use Assign Plan to change an organization’s subscription.", 409);
+    if (dto.subscriptionEndsOn !== undefined) {
+      throw new AppError("Use Assign Plan to change subscription validity.", 409);
+    }
     const updated = await prisma.organization.update({
       where: { id },
       data: {
@@ -759,8 +821,61 @@ class PlatformService {
     subscriptionEndsOn: string | null | undefined,
     actor: JWTPayload,
     ip?: string,
+    options: { billingInterval: string; currency: string; billingMode: "unpaid" | "platform_managed"; forcePlanOverride: boolean } = {
+      billingInterval: "monthly", currency: "INR", billingMode: "platform_managed", forcePlanOverride: false,
+    },
   ) {
-    return this.updateOrganization(id, { planCode, subscriptionEndsOn }, actor, ip);
+    const plan = await prisma.plan.findUnique({ where: { code: planCode.toUpperCase() } });
+    if (!plan) throw new AppError("Plan not found", 404);
+    await assertPlanQuota(id, plan);
+    const price = await prisma.planPrice.findUnique({ where: { planId_billingInterval_currency: {
+      planId: plan.id, billingInterval: options.billingInterval, currency: options.currency,
+    } } });
+    const { amount, end } = resolveProvisioningTerms({
+      plan, price, currency: options.currency, billingInterval: options.billingInterval,
+      billingMode: options.billingMode, endsOn: subscriptionEndsOn,
+    });
+    await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT "id" FROM "organizations" WHERE "id" = ${id} FOR UPDATE`;
+      const org = await tx.organization.findUnique({ where: { id } });
+      if (!org) throw new AppError("Organization not found", 404);
+      const open = await tx.organizationBillingOperation.findFirst({ where: { organizationId: id, status: { in: ["creating", "pending", "authorized", "payment_captured", "reconciliation_required"] } } });
+      if (open) throw new AppError("Resolve open billing operations before assigning a plan.", 409);
+      const current = await tx.organizationSubscription.findFirst({ where: { organizationId: id, status: { notIn: ["created", "failed"] } }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
+      const pending = await tx.organizationSubscription.findMany({ where: { organizationId: id, status: "created" } });
+      const active = hasSubscriptionAccess(current);
+      if (active && !options.forcePlanOverride) throw new AppError("An active subscription exists. Enable Force plan override to replace it.", 409);
+      if (pending.length && !options.forcePlanOverride) throw new AppError("A checkout is open. Cancel it or enable Force plan override.", 409);
+      for (const checkout of pending) {
+        if (checkout.razorpaySubscriptionId.startsWith("sub_")) await cancelRazorpayForPlatformOverride(checkout.razorpaySubscriptionId);
+        await tx.organizationSubscription.update({ where: { id: checkout.id }, data: {
+          status: "cancelled", paymentMethod: "platform_override_retired", checkoutExpiresAt: null,
+        } });
+      }
+      if (current?.razorpaySubscriptionId.startsWith("sub_") &&
+          (!["cancelled", "completed", "expired"].includes(current.status) || options.forcePlanOverride)) {
+        if (!options.forcePlanOverride) throw new AppError("Force plan override is required to cancel the existing mandate.", 409);
+        await cancelRazorpayForPlatformOverride(current.razorpaySubscriptionId);
+      }
+      if (current) await tx.organizationSubscription.update({ where: { id: current.id }, data: {
+        status: "cancelled", paymentMethod: "platform_override_retired", trialEndsAt: null, currentEnd: null, cancelAtCycleEnd: false, lastWebhookAt: new Date(),
+      } });
+      const tax = calculateSubscriptionTax({ baseAmount: amount, currency: options.currency, country: org.billingCountry });
+      await tx.organizationSubscription.create({ data: {
+        organizationId: id, planId: plan.id, razorpaySubscriptionId: `manual_${randomUUID()}`, razorpayPlanId: "platform_managed",
+        currency: options.currency, billingInterval: options.billingInterval, price: amount, ...tax,
+        status: options.billingMode === "unpaid" ? "unpaid" : "active", currentStart: new Date(),
+        currentEnd: options.billingMode === "unpaid" ? null : end, paymentMethod: "platform_managed",
+      } });
+      await tx.organization.update({ where: { id }, data: { planId: plan.id, isNew: false, subscriptionEndsOn: null } });
+        await tx.auditLog.create({ data: {
+          action: AuditAction.ORG_UPDATED, entityType: "Organization", entityId: id,
+          actorName: actor.name, actorType: ActorType.USER, performedByUserId: actor.id,
+          organizationId: id, ipAddress: ip ?? null,
+          detail: { planCode, ...options, previousPlanId: current?.planId ?? null, subscriptionEndsOn: end?.toISOString() ?? null },
+        } });
+    }, { timeout: 45_000, maxWait: 10_000 });
+    return this.getOrganization(id);
   }
 
   async listOperators() {

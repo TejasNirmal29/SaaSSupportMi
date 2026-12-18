@@ -62,7 +62,7 @@ export async function getSupportVideos() {
 
 export function getSupportContact() {
   return {
-    email: process.env.SUPPORT_EMAIL?.trim() || "info@raccainfotech.com",
-    phone: process.env.SUPPORT_PHONE?.trim() || "+91 253 239 5513",
+    email: process.env.SUPPORT_EMAIL?.trim() || "bhakti.mane@raccainfotech.com",
+    phone: process.env.SUPPORT_PHONE?.trim() || "+91 9326730094",
   };
 }

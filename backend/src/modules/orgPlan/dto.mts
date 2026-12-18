@@ -15,6 +15,7 @@ export const VerifyBillingCheckoutDto = z.object({
 export const StartPlanChangeDto = StartBillingCheckoutDto.extend({
   mode: z.enum(["now", "renewal"]),
   offerId: z.string().cuid().optional(),
+  confirmInPlaceOperationId: z.string().min(1).max(64).optional(),
 });
 
 export const VerifyBillingOperationDto = z.object({

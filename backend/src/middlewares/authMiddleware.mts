@@ -9,6 +9,7 @@ import type { Role, TicketVisibility } from "@prisma/client.ts";
 import {
   assertOrganizationSubscriptionAccess,
   resolveOrgPlanContext,
+  SubscriptionAccessError,
 } from "@/lib/orgContext.mts";
 import type { PlanFeatures } from "@/lib/jwt.mts";
 import {
@@ -264,8 +265,18 @@ const authMiddleware = async (
       const requestPath = req.originalUrl.split("?")[0];
       const isBillingRequest = requestPath.includes("/orgPlan/billing");
       const isSessionRefresh = requestPath.endsWith("/auth/me") || requestPath.includes("/auth/security");
-      if (!isBillingRequest && !isSessionRefresh) {
-        await assertOrganizationSubscriptionAccess(dbOrganizationId);
+        if (!isBillingRequest && !isSessionRefresh) {
+          try {
+            await assertOrganizationSubscriptionAccess(dbOrganizationId);
+          } catch (error) {
+            // The primary admin can inspect and reduce seats while billing is blocked.
+            const recoveryPath = /\/(?:agents|technicians)(?:\/[a-zA-Z0-9_-]+)?$/.test(requestPath) ||
+              /\/orgStructure\/branches(?:\/[a-zA-Z0-9_-]+)?$/.test(requestPath);
+            const prune = req.method === "DELETE" || (req.method === "PATCH" &&
+              req.body?.isActive === false && Object.keys(req.body).length === 1);
+            const read = req.method === "GET" || req.method === "HEAD";
+            if (!(error instanceof SubscriptionAccessError && dbRole === "ORG_ADMIN" && dbIsSystemAdmin && recoveryPath && (read || prune))) throw error;
+          }
       }
     } catch (err) {
       next(err);

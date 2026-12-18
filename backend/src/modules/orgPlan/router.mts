@@ -1,5 +1,5 @@
 import { Router } from "express";
-import authMiddleware, { requireRole } from "@/middlewares/authMiddleware.mts";
+import authMiddleware, { requireRole, requireSystemAdmin } from "@/middlewares/authMiddleware.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
@@ -8,6 +8,8 @@ import {
   requireOrganizationId,
 } from "@/lib/planLimits.mts";
 import { validate } from "@/lib/validator.mts";
+import { prisma } from "@/lib/prisma.mts";
+import { billingIdempotency } from "./billingIdempotency.mts";
 import { StartBillingCheckoutDto, StartPlanChangeDto, VerifyBillingCheckoutDto, VerifyBillingOperationDto, VerifyBillingPaymentDto, ReconcileBillingOperationDto, AbortBillingOperationDto } from "./dto.mts";
 import {
   cancelOrganizationSubscription,
@@ -32,6 +34,14 @@ const router = Router();
 
 router.use(authMiddleware, requireRole("ORG_ADMIN", "EMPLOYEE"));
 
+// Billing mutations are reserved for the organization’s primary administrator.
+// Read endpoints remain available to organization administrators.
+router.use("/billing", (req, res, next) => {
+  if (req.method === "GET" || req.method === "HEAD") return next();
+  return requireSystemAdmin(req, res, next);
+});
+router.use("/billing", billingIdempotency);
+
 router.get(
   "/",
   asyncHandler(async (req, res) => {
@@ -41,8 +51,8 @@ router.get(
   }),
 );
 
-router.get("/billing/plans", asyncHandler(async (_req, res) => {
-  HttpResponse.ok(res, await listBillablePlans(), "Available subscription plans");
+router.get("/billing/plans", requireRole("ORG_ADMIN"), asyncHandler(async (req, res) => {
+  HttpResponse.ok(res, await listBillablePlans(requireOrganizationId((req as AuthRequest).user.organizationId)), "Available subscription plans");
 }));
 
 router.get("/billing/enterprise-offers", requireRole("ORG_ADMIN"), asyncHandler(async (req, res) => {
@@ -50,11 +60,26 @@ router.get("/billing/enterprise-offers", requireRole("ORG_ADMIN"), asyncHandler(
   HttpResponse.ok(res, await listOrganizationPlanOffers(orgId), "Organization Enterprise offers");
 }));
 
-router.get("/billing", asyncHandler(async (req, res) => {
+router.get("/billing", requireRole("ORG_ADMIN"), asyncHandler(async (req, res) => {
   const orgId = requireOrganizationId((req as AuthRequest).user.organizationId);
-  console.log("it log                               ",await getOrganizationBilling(orgId));
-  
   HttpResponse.ok(res, await getOrganizationBilling(orgId), "Organization billing");
+}));
+
+router.get("/billing/welcome", requireSystemAdmin, asyncHandler(async (req, res) => {
+  const user = (req as AuthRequest).user;
+  const organizationId = requireOrganizationId(user.organizationId);
+  const [account, trial] = await Promise.all([
+    prisma.user.findFirst({ where: { id: user.id, organizationId }, select: { billingWelcomeSeenAt: true } }),
+    prisma.organizationSubscription.findFirst({ where: { organizationId, status: "trialing", trialEndsAt: { gt: new Date() }, paymentMethod: "complimentary_trial" }, select: { trialEndsAt: true } }),
+  ]);
+  HttpResponse.ok(res, { show: Boolean(account && !account.billingWelcomeSeenAt && trial), trialEndsAt: trial?.trialEndsAt ?? null }, "Trial welcome");
+}));
+
+router.post("/billing/welcome/dismiss", asyncHandler(async (req, res) => {
+  const user = (req as AuthRequest).user;
+  const organizationId = requireOrganizationId(user.organizationId);
+  await prisma.user.updateMany({ where: { id: user.id, organizationId, billingWelcomeSeenAt: null }, data: { billingWelcomeSeenAt: new Date() } });
+  HttpResponse.ok(res, null, "Trial welcome dismissed");
 }));
 
 router.post("/billing/checkout", requireRole("ORG_ADMIN"), validate(StartBillingCheckoutDto), asyncHandler(async (req, res) => {
@@ -83,8 +108,8 @@ router.post("/billing/renew/cancel", requireRole("ORG_ADMIN"), asyncHandler(asyn
 router.post("/billing/plan-change", requireRole("ORG_ADMIN"), validate(StartPlanChangeDto), asyncHandler(async (req, res) => {
   const user = (req as AuthRequest).user;
   const orgId = requireOrganizationId(user.organizationId);
-  const { planCode, currency, billingInterval, mode, offerId } = req.body as { planCode: string; currency: string; billingInterval: string; mode: "now" | "renewal"; offerId?: string };
-  HttpResponse.created(res, await startOrganizationPlanChange(orgId, user.id, planCode, currency, billingInterval, mode, offerId), "Plan change checkout started");
+  const { planCode, currency, billingInterval, mode, offerId, confirmInPlaceOperationId } = req.body as { planCode: string; currency: string; billingInterval: string; mode: "now" | "renewal"; offerId?: string; confirmInPlaceOperationId?: string };
+  HttpResponse.created(res, await startOrganizationPlanChange(orgId, user.id, planCode, currency, billingInterval, mode, offerId, confirmInPlaceOperationId), "Plan change checkout started");
 }));
 
 router.post("/billing/operation/verify", requireRole("ORG_ADMIN"), validate(VerifyBillingOperationDto), asyncHandler(async (req, res) => {

@@ -116,9 +116,10 @@ class PlatformController {
   };
 
   assignPlan = async (req: Request, res: Response) => {
-    const { planCode, subscriptionEndsOn } = req.body as {
+    const { planCode, subscriptionEndsOn, billingInterval, currency, billingMode, forcePlanOverride } = req.body as {
       planCode: string;
       subscriptionEndsOn?: string | null;
+      billingInterval: string; currency: string; billingMode: "unpaid" | "platform_managed"; forcePlanOverride: boolean;
     };
     const org = await platformService.assignPlan(
       req.params.id as string,
@@ -126,6 +127,7 @@ class PlatformController {
       subscriptionEndsOn,
       (req as AuthRequest).user,
       req.ip,
+      { billingInterval, currency, billingMode, forcePlanOverride },
     );
     HttpResponse.ok(res, org, "Plan assigned");
   };

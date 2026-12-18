@@ -42,6 +42,8 @@ export const globalErrorHandler = (
     res.status(err.statusCode).json({
       success: false,
       message: err.message,
+      ...("billingOnly" in err && err.billingOnly === true ? { billingOnly: true } : {}),
+      ...("violations" in err && Array.isArray(err.violations) ? { violations: err.violations } : {}),
     });
     return;
   }

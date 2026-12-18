@@ -33,6 +33,7 @@ export default function CreateOrganization() {
   const navigate = useNavigate();
   const notify = useNotifier();
   const [form] = Form.useForm();
+  const billingMode = Form.useWatch("billingMode", form);
 
   const { data: plansRes, isLoading: plansLoading } = useListPlansQuery();
   const [createOrganization, { isLoading }] = useCreateOrganizationMutation();
@@ -50,10 +51,13 @@ export default function CreateOrganization() {
         name: values.name.trim(),
         slug,
         planCode: values.planCode,
-        billingCountry: values.billingCountry?.trim().toUpperCase() || "IN",
+        billingInterval: values.billingInterval,
+        currency: values.currency,
+        billingMode: values.billingMode,
+        billingCountry: values.billingCountry?.trim().toUpperCase() || "UNKNOWN",
         billingState: values.billingState?.trim() || null,
         gstin: values.gstin?.trim() || null,
-        subscriptionEndsOn: values.subscriptionEndsOn
+        subscriptionEndsOn: values.billingMode === "platform_managed" && values.subscriptionEndsOn
           ? values.subscriptionEndsOn.toISOString()
           : null,
         adminName: values.adminName.trim(),
@@ -87,6 +91,7 @@ export default function CreateOrganization() {
           <Form
             form={form}
             layout="vertical"
+            initialValues={{ billingInterval: "monthly", currency: "INR" }}
             onFinish={onFinish}
             requiredMark="optional"
           >
@@ -145,14 +150,39 @@ export default function CreateOrganization() {
                     placeholder="Select plan"
                     options={planOptions}
                     loading={plansLoading}
+                    onChange={(code) => {
+                      const plan = plans.find(p => p.code === code);
+                      form.setFieldsValue({
+                        billingMode: plan?.monthlyPriceInr === 0 ? "platform_managed" : "unpaid",
+                        subscriptionEndsOn: null,
+                      });
+                    }}
                   />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
+                <Form.Item name="billingMode" label="Billing mode">
+                  <Select placeholder="Choose provisioning mode" options={[
+                    { value: "unpaid", label: "Unpaid — require checkout" },
+                    { value: "platform_managed", label: "Platform managed / offline" },
+                  ]} />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
+                <Form.Item name="billingInterval" label="Billing period">
+                  <Select options={[{ value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }]} />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
+                <Form.Item name="currency" label="Currency">
+                  <Select options={["INR", "USD", "EUR", "GBP", "JPY"].map(value => ({ value, label: value }))} />
+                </Form.Item>
+              </Col>
+              {billingMode === "platform_managed" && <Col xs={24} md={12}>
                 <Form.Item
                   name="subscriptionEndsOn"
                   label="Subscription validity ends on (optional)"
-                  extra="Leave blank for ongoing / perpetual customized access."
+                  extra="₹0 plans default to one year. Set a date for a different validity period."
                 >
                   <DatePicker
                     style={{ width: "100%" }}
@@ -160,7 +190,7 @@ export default function CreateOrganization() {
                     format="DD MMM YYYY"
                   />
                 </Form.Item>
-              </Col>
+              </Col>}
             </Row>
 
             <Text

@@ -1,8 +1,10 @@
+import { fromMinor, roundRatio, toMinor } from "./money.mts";
+
 export function amountToRazorpaySubunits(amount: number, currency: string): number {
   if (!Number.isFinite(amount) || amount <= 0) throw new RangeError("Amount must be positive.");
-  const subunits = Math.round(amount * (currency.toUpperCase() === "JPY" ? 1 : 100));
-  if (!Number.isSafeInteger(subunits) || subunits <= 0) throw new RangeError("Amount is below the minimum payable unit.");
-  return subunits;
+  const subunits = toMinor(amount, currency);
+  if (subunits <= 0n) throw new RangeError("Amount is below the minimum payable unit.");
+  return Number(subunits);
 }
 
 export function addBillingInterval(start: Date, interval: "monthly" | "yearly"): Date {
@@ -31,18 +33,23 @@ export function calculateProratedUpgradeAmount(input: {
   if (remainingMs <= 0) return 0;
   const currentInterval = input.currentInterval ?? "monthly";
   const targetInterval = input.targetInterval ?? currentInterval;
-  let amount: number;
+  const current = toMinor(input.currentPrice, input.currency);
+  const target = toMinor(input.targetPrice, input.currency);
+  // Bill whole remaining days, including the current partial day.
+  const dayMs = 86_400_000;
+  const duration = BigInt(Math.ceil(durationMs / dayMs));
+  const remaining = BigInt(Math.min(Number(duration), Math.ceil(remainingMs / dayMs)));
+  let amount: bigint;
   if (currentInterval === targetInterval) {
-    amount = Math.max(0, input.targetPrice - input.currentPrice) * Math.min(1, remainingMs / durationMs);
+    amount = target > current ? roundRatio((target - current) * remaining, duration) : 0n;
   } else {
     // Credit the actual paid source period; only the future target cycle uses
     // the standard 30-day month or 365-day year convention.
-    const intervalDays = (interval: "monthly" | "yearly") => interval === "yearly" ? 365 : 30;
-    const currentDaily = input.currentPrice / (durationMs / 86_400_000);
-    const targetDaily = input.targetPrice / intervalDays(targetInterval);
-    amount = Math.max(0, targetDaily - currentDaily) * (Math.min(remainingMs, durationMs) / 86_400_000);
+    const targetDays = targetInterval === "yearly" ? 365n : 30n;
+    const difference = target * duration - current * targetDays;
+    amount = difference > 0n ? roundRatio(difference * remaining, duration * targetDays) : 0n;
   }
-  return input.currency.toUpperCase() === "JPY" ? Math.ceil(amount) : Math.round(amount * 100) / 100;
+  return fromMinor(amount, input.currency);
 }
 
 export function calculateTrialUpgradeAmount(input: {
@@ -63,6 +70,6 @@ export function calculateTrialUpgradeAmount(input: {
   const elapsedTrialDays = Math.max(0, Math.floor((now.getTime() - input.trialStart.getTime()) / dayMs));
   const targetCycleDays = input.targetInterval === "yearly" ? 365 : 30;
   const remainingTrialDays = Math.max(0, Math.min(targetCycleDays, trialDays - elapsedTrialDays));
-  const amount = input.targetPrice * remainingTrialDays / targetCycleDays;
-  return input.currency.toUpperCase() === "JPY" ? Math.ceil(amount) : Math.round(amount * 100) / 100;
+  const amount = roundRatio(toMinor(input.targetPrice, input.currency) * BigInt(remainingTrialDays), BigInt(targetCycleDays));
+  return fromMinor(amount, input.currency);
 }

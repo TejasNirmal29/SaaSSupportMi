@@ -318,8 +318,6 @@ import {
   Col,
   Form,
   Input,
-  InputNumber,
-  Modal,
   Row,
   Select,
   Typography,
@@ -335,7 +333,6 @@ import {
 import { useNavigate } from "react-router-dom";
 import {
   useStartPublicSignupMutation,
-  useSubmitEnterpriseQuoteMutation,
 } from "@redux/api/publicApi";
 import {
   normalizeSlug,
@@ -353,10 +350,6 @@ export default function SignupPage() {
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const [startSignup, { isLoading: starting }] = useStartPublicSignupMutation();
-  const [submitQuote, { isLoading: submittingQuote }] =
-    useSubmitEnterpriseQuoteMutation();
-  const [quoteOpen, setQuoteOpen] = useState(false);
-  const [quoteForm] = Form.useForm();
   const [complete, setComplete] = useState(null);
 
   // Defaults kept so the backend's enum validation passes.
@@ -389,19 +382,6 @@ export default function SignupPage() {
         organization,
         adminEmail: payload?.adminEmail ?? values.adminEmail,
       });
-    } catch (error) {
-      message.error(Helpers.errorHandler(error));
-    }
-  };
-
-  const onQuote = async (values) => {
-    try {
-      await submitQuote({ ...values, billingInterval, currency }).unwrap();
-      setQuoteOpen(false);
-      quoteForm.resetFields();
-      message.success(
-        "Enterprise quote request sent. SupportMi will contact you.",
-      );
     } catch (error) {
       message.error(Helpers.errorHandler(error));
     }
@@ -676,95 +656,6 @@ export default function SignupPage() {
               </Button>
             </Form>
           </Card>
-          <Modal
-            title="Request an Enterprise quote"
-            open={quoteOpen}
-            onCancel={() => setQuoteOpen(false)}
-            footer={null}
-            destroyOnClose
-          >
-            <Form form={quoteForm} layout="vertical" onFinish={onQuote}>
-              <Form.Item
-                name="organizationName"
-                label="Organization"
-                rules={[{ required: true, min: 2 }]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="contactName"
-                label="Contact name"
-                rules={[{ required: true, min: 2 }]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="contactEmail"
-                label="Work email"
-                rules={[{ required: true, type: "email" }]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="phone"
-                label="Mobile number"
-                rules={[{ required: true, pattern: /^[6-9]\d{9}$/ }]}
-              >
-                <Input maxLength={10} />
-              </Form.Item>
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item
-                    name="requestedUsers"
-                    label="Users"
-                    rules={[{ required: true }]}
-                  >
-                    <InputNumber min={1} style={{ width: "100%" }} />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="requestedAdmins"
-                    label="Super admins"
-                    rules={[{ required: true }]}
-                  >
-                    <InputNumber min={1} style={{ width: "100%" }} />
-                  </Form.Item>
-                </Col>
-              </Row>
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item
-                    name="expectedTicketsPerMonth"
-                    label="Tickets per month"
-                    rules={[{ required: true }]}
-                  >
-                    <InputNumber min={1} style={{ width: "100%" }} />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="requestedStorageGb"
-                    label="Storage (GB)"
-                    rules={[{ required: true }]}
-                  >
-                    <InputNumber min={1} style={{ width: "100%" }} />
-                  </Form.Item>
-                </Col>
-              </Row>
-              <Form.Item name="requirements" label="Requirements">
-                <Input.TextArea maxLength={2000} rows={3} />
-              </Form.Item>
-              <Button
-                type="primary"
-                htmlType="submit"
-                loading={submittingQuote}
-                block
-              >
-                Send quote request
-              </Button>
-            </Form>
-          </Modal>
         </div>
       </div>
     </>

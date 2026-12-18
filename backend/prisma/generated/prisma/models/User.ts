@@ -49,6 +49,7 @@ export type UserMinAggregateOutputType = {
   role: $Enums.Role | null
   superAdminLevel: $Enums.SuperAdminLevel | null
   isSystemAdmin: boolean | null
+  billingWelcomeSeenAt: Date | null
   employeeId: string | null
   city: string | null
   address: string | null
@@ -85,6 +86,7 @@ export type UserMaxAggregateOutputType = {
   role: $Enums.Role | null
   superAdminLevel: $Enums.SuperAdminLevel | null
   isSystemAdmin: boolean | null
+  billingWelcomeSeenAt: Date | null
   employeeId: string | null
   city: string | null
   address: string | null
@@ -121,6 +123,7 @@ export type UserCountAggregateOutputType = {
   role: number
   superAdminLevel: number
   isSystemAdmin: number
+  billingWelcomeSeenAt: number
   employeeId: number
   city: number
   address: number
@@ -173,6 +176,7 @@ export type UserMinAggregateInputType = {
   role?: true
   superAdminLevel?: true
   isSystemAdmin?: true
+  billingWelcomeSeenAt?: true
   employeeId?: true
   city?: true
   address?: true
@@ -209,6 +213,7 @@ export type UserMaxAggregateInputType = {
   role?: true
   superAdminLevel?: true
   isSystemAdmin?: true
+  billingWelcomeSeenAt?: true
   employeeId?: true
   city?: true
   address?: true
@@ -245,6 +250,7 @@ export type UserCountAggregateInputType = {
   role?: true
   superAdminLevel?: true
   isSystemAdmin?: true
+  billingWelcomeSeenAt?: true
   employeeId?: true
   city?: true
   address?: true
@@ -368,6 +374,7 @@ export type UserGroupByOutputType = {
   role: $Enums.Role
   superAdminLevel: $Enums.SuperAdminLevel | null
   isSystemAdmin: boolean
+  billingWelcomeSeenAt: Date | null
   employeeId: string | null
   city: string | null
   address: string | null
@@ -427,6 +434,7 @@ export type UserWhereInput = {
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   superAdminLevel?: Prisma.EnumSuperAdminLevelNullableFilter<"User"> | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFilter<"User"> | boolean
+  billingWelcomeSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   employeeId?: Prisma.StringNullableFilter<"User"> | string | null
   city?: Prisma.StringNullableFilter<"User"> | string | null
   address?: Prisma.StringNullableFilter<"User"> | string | null
@@ -490,6 +498,7 @@ export type UserOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   superAdminLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   isSystemAdmin?: Prisma.SortOrder
+  billingWelcomeSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   employeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -559,6 +568,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   superAdminLevel?: Prisma.EnumSuperAdminLevelNullableFilter<"User"> | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFilter<"User"> | boolean
+  billingWelcomeSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   employeeId?: Prisma.StringNullableFilter<"User"> | string | null
   city?: Prisma.StringNullableFilter<"User"> | string | null
   address?: Prisma.StringNullableFilter<"User"> | string | null
@@ -622,6 +632,7 @@ export type UserOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   superAdminLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   isSystemAdmin?: Prisma.SortOrder
+  billingWelcomeSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   employeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -666,6 +677,7 @@ export type UserScalarWhereWithAggregatesInput = {
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   superAdminLevel?: Prisma.EnumSuperAdminLevelNullableWithAggregatesFilter<"User"> | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  billingWelcomeSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   employeeId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   city?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   address?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -702,6 +714,7 @@ export type UserCreateInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -761,6 +774,7 @@ export type UserUncheckedCreateInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -820,6 +834,7 @@ export type UserUpdateInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -879,6 +894,7 @@ export type UserUncheckedUpdateInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -938,6 +954,7 @@ export type UserCreateManyInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -974,6 +991,7 @@ export type UserUpdateManyMutationInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1006,6 +1024,7 @@ export type UserUncheckedUpdateManyInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1077,6 +1096,7 @@ export type UserCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   superAdminLevel?: Prisma.SortOrder
   isSystemAdmin?: Prisma.SortOrder
+  billingWelcomeSeenAt?: Prisma.SortOrder
   employeeId?: Prisma.SortOrder
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -1120,6 +1140,7 @@ export type UserMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   superAdminLevel?: Prisma.SortOrder
   isSystemAdmin?: Prisma.SortOrder
+  billingWelcomeSeenAt?: Prisma.SortOrder
   employeeId?: Prisma.SortOrder
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -1156,6 +1177,7 @@ export type UserMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   superAdminLevel?: Prisma.SortOrder
   isSystemAdmin?: Prisma.SortOrder
+  billingWelcomeSeenAt?: Prisma.SortOrder
   employeeId?: Prisma.SortOrder
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -1723,6 +1745,7 @@ export type UserCreateWithoutOrganizationInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -1781,6 +1804,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -1868,6 +1892,7 @@ export type UserScalarWhereInput = {
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   superAdminLevel?: Prisma.EnumSuperAdminLevelNullableFilter<"User"> | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFilter<"User"> | boolean
+  billingWelcomeSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   employeeId?: Prisma.StringNullableFilter<"User"> | string | null
   city?: Prisma.StringNullableFilter<"User"> | string | null
   address?: Prisma.StringNullableFilter<"User"> | string | null
@@ -1904,6 +1929,7 @@ export type UserCreateWithoutOrgRoleInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -1962,6 +1988,7 @@ export type UserUncheckedCreateWithoutOrgRoleInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2046,6 +2073,7 @@ export type UserCreateWithoutManagedDepartmentsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2104,6 +2132,7 @@ export type UserUncheckedCreateWithoutManagedDepartmentsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2167,6 +2196,7 @@ export type UserCreateWithoutDepartmentInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2225,6 +2255,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2304,6 +2335,7 @@ export type UserUpdateWithoutManagedDepartmentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2362,6 +2394,7 @@ export type UserUncheckedUpdateWithoutManagedDepartmentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2436,6 +2469,7 @@ export type UserCreateWithoutManagedBranchesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2494,6 +2528,7 @@ export type UserUncheckedCreateWithoutManagedBranchesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2557,6 +2592,7 @@ export type UserCreateWithoutBranchInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2615,6 +2651,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2694,6 +2731,7 @@ export type UserUpdateWithoutManagedBranchesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2752,6 +2790,7 @@ export type UserUncheckedUpdateWithoutManagedBranchesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2826,6 +2865,7 @@ export type UserCreateWithoutBranchMembershipsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2884,6 +2924,7 @@ export type UserUncheckedCreateWithoutBranchMembershipsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -2958,6 +2999,7 @@ export type UserUpdateWithoutBranchMembershipsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3016,6 +3058,7 @@ export type UserUncheckedUpdateWithoutBranchMembershipsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3074,6 +3117,7 @@ export type UserCreateWithoutMfaBackupCodesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -3132,6 +3176,7 @@ export type UserUncheckedCreateWithoutMfaBackupCodesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -3206,6 +3251,7 @@ export type UserUpdateWithoutMfaBackupCodesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3264,6 +3310,7 @@ export type UserUncheckedUpdateWithoutMfaBackupCodesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3322,6 +3369,7 @@ export type UserCreateWithoutMfaRecoveryRequestsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -3380,6 +3428,7 @@ export type UserUncheckedCreateWithoutMfaRecoveryRequestsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -3454,6 +3503,7 @@ export type UserUpdateWithoutMfaRecoveryRequestsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3512,6 +3562,7 @@ export type UserUncheckedUpdateWithoutMfaRecoveryRequestsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3570,6 +3621,7 @@ export type UserCreateWithoutRecoveryChallengesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -3628,6 +3680,7 @@ export type UserUncheckedCreateWithoutRecoveryChallengesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -3702,6 +3755,7 @@ export type UserUpdateWithoutRecoveryChallengesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3760,6 +3814,7 @@ export type UserUncheckedUpdateWithoutRecoveryChallengesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3818,6 +3873,7 @@ export type UserCreateWithoutDeletedCustomersInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -3876,6 +3932,7 @@ export type UserUncheckedCreateWithoutDeletedCustomersInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -3939,6 +3996,7 @@ export type UserCreateWithoutRestoredCustomersInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -3997,6 +4055,7 @@ export type UserUncheckedCreateWithoutRestoredCustomersInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -4071,6 +4130,7 @@ export type UserUpdateWithoutDeletedCustomersInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4129,6 +4189,7 @@ export type UserUncheckedUpdateWithoutDeletedCustomersInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4198,6 +4259,7 @@ export type UserUpdateWithoutRestoredCustomersInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4256,6 +4318,7 @@ export type UserUncheckedUpdateWithoutRestoredCustomersInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4314,6 +4377,7 @@ export type UserCreateWithoutCustomerImportBatchesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -4372,6 +4436,7 @@ export type UserUncheckedCreateWithoutCustomerImportBatchesInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -4446,6 +4511,7 @@ export type UserUpdateWithoutCustomerImportBatchesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4504,6 +4570,7 @@ export type UserUncheckedUpdateWithoutCustomerImportBatchesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4562,6 +4629,7 @@ export type UserCreateWithoutAssignedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -4620,6 +4688,7 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -4683,6 +4752,7 @@ export type UserCreateWithoutRequestedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -4741,6 +4811,7 @@ export type UserUncheckedCreateWithoutRequestedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -4804,6 +4875,7 @@ export type UserCreateWithoutTicketsAssignedByMeInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -4862,6 +4934,7 @@ export type UserUncheckedCreateWithoutTicketsAssignedByMeInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -4925,6 +4998,7 @@ export type UserCreateWithoutCreatedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -4983,6 +5057,7 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -5046,6 +5121,7 @@ export type UserCreateWithoutDeletedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -5104,6 +5180,7 @@ export type UserUncheckedCreateWithoutDeletedTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -5167,6 +5244,7 @@ export type UserCreateWithoutRestoredTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -5225,6 +5303,7 @@ export type UserUncheckedCreateWithoutRestoredTicketsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -5299,6 +5378,7 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5357,6 +5437,7 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5426,6 +5507,7 @@ export type UserUpdateWithoutRequestedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5484,6 +5566,7 @@ export type UserUncheckedUpdateWithoutRequestedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5553,6 +5636,7 @@ export type UserUpdateWithoutTicketsAssignedByMeInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5611,6 +5695,7 @@ export type UserUncheckedUpdateWithoutTicketsAssignedByMeInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5680,6 +5765,7 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5738,6 +5824,7 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5807,6 +5894,7 @@ export type UserUpdateWithoutDeletedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5865,6 +5953,7 @@ export type UserUncheckedUpdateWithoutDeletedTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5934,6 +6023,7 @@ export type UserUpdateWithoutRestoredTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5992,6 +6082,7 @@ export type UserUncheckedUpdateWithoutRestoredTicketsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6050,6 +6141,7 @@ export type UserCreateWithoutTicketCommentsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -6108,6 +6200,7 @@ export type UserUncheckedCreateWithoutTicketCommentsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -6182,6 +6275,7 @@ export type UserUpdateWithoutTicketCommentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6240,6 +6334,7 @@ export type UserUncheckedUpdateWithoutTicketCommentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6298,6 +6393,7 @@ export type UserCreateWithoutTicketAttachmentsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -6356,6 +6452,7 @@ export type UserUncheckedCreateWithoutTicketAttachmentsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -6430,6 +6527,7 @@ export type UserUpdateWithoutTicketAttachmentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6488,6 +6586,7 @@ export type UserUncheckedUpdateWithoutTicketAttachmentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6546,6 +6645,7 @@ export type UserCreateWithoutSavedViewsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -6604,6 +6704,7 @@ export type UserUncheckedCreateWithoutSavedViewsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -6678,6 +6779,7 @@ export type UserUpdateWithoutSavedViewsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6736,6 +6838,7 @@ export type UserUncheckedUpdateWithoutSavedViewsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6794,6 +6897,7 @@ export type UserCreateWithoutTicketAssignmentsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -6852,6 +6956,7 @@ export type UserUncheckedCreateWithoutTicketAssignmentsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -6915,6 +7020,7 @@ export type UserCreateWithoutAssignmentsMadeInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -6973,6 +7079,7 @@ export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -7047,6 +7154,7 @@ export type UserUpdateWithoutTicketAssignmentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7105,6 +7213,7 @@ export type UserUncheckedUpdateWithoutTicketAssignmentsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7174,6 +7283,7 @@ export type UserUpdateWithoutAssignmentsMadeInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7232,6 +7342,7 @@ export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7290,6 +7401,7 @@ export type UserCreateWithoutAuditLogsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -7348,6 +7460,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -7422,6 +7535,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7480,6 +7594,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7538,6 +7653,7 @@ export type UserCreateWithoutNotificationsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -7596,6 +7712,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -7670,6 +7787,7 @@ export type UserUpdateWithoutNotificationsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7728,6 +7846,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7786,6 +7905,7 @@ export type UserCreateWithoutAuthSessionsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -7844,6 +7964,7 @@ export type UserUncheckedCreateWithoutAuthSessionsInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -7918,6 +8039,7 @@ export type UserUpdateWithoutAuthSessionsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7976,6 +8098,7 @@ export type UserUncheckedUpdateWithoutAuthSessionsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8034,6 +8157,7 @@ export type UserCreateManyOrganizationInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -8069,6 +8193,7 @@ export type UserUpdateWithoutOrganizationInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8127,6 +8252,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8185,6 +8311,7 @@ export type UserUncheckedUpdateManyWithoutOrganizationInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8220,6 +8347,7 @@ export type UserCreateManyOrgRoleInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -8255,6 +8383,7 @@ export type UserUpdateWithoutOrgRoleInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8313,6 +8442,7 @@ export type UserUncheckedUpdateWithoutOrgRoleInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8371,6 +8501,7 @@ export type UserUncheckedUpdateManyWithoutOrgRoleInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8406,6 +8537,7 @@ export type UserCreateManyDepartmentInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -8441,6 +8573,7 @@ export type UserUpdateWithoutDepartmentInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8499,6 +8632,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8557,6 +8691,7 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8592,6 +8727,7 @@ export type UserCreateManyBranchInput = {
   role?: $Enums.Role
   superAdminLevel?: $Enums.SuperAdminLevel | null
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: Date | string | null
   employeeId?: string | null
   city?: string | null
   address?: string | null
@@ -8627,6 +8763,7 @@ export type UserUpdateWithoutBranchInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8685,6 +8822,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8743,6 +8881,7 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   superAdminLevel?: Prisma.NullableEnumSuperAdminLevelFieldUpdateOperationsInput | $Enums.SuperAdminLevel | null
   isSystemAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingWelcomeSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9007,6 +9146,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   role?: boolean
   superAdminLevel?: boolean
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: boolean
   employeeId?: boolean
   city?: boolean
   address?: boolean
@@ -9071,6 +9211,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   superAdminLevel?: boolean
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: boolean
   employeeId?: boolean
   city?: boolean
   address?: boolean
@@ -9111,6 +9252,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   superAdminLevel?: boolean
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: boolean
   employeeId?: boolean
   city?: boolean
   address?: boolean
@@ -9151,6 +9293,7 @@ export type UserSelectScalar = {
   role?: boolean
   superAdminLevel?: boolean
   isSystemAdmin?: boolean
+  billingWelcomeSeenAt?: boolean
   employeeId?: boolean
   city?: boolean
   address?: boolean
@@ -9178,7 +9321,7 @@ export type UserSelectScalar = {
   branchId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "employeeId" | "city" | "address" | "joinDate" | "dob" | "isActive" | "tokenVersion" | "recoveryEmail" | "recoveryEmailVerifiedAt" | "recoveryEmailVersion" | "mfaSecret" | "mfaPending" | "mfaLastStep" | "mfaPendingExpiresAt" | "mfaPendingSessionId" | "mfaAttempts" | "mfaLockedUntil" | "mfaReenrollmentRequired" | "mustSetPassword" | "createdAt" | "updatedAt" | "organizationId" | "orgRoleId" | "departmentId" | "branchId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "superAdminLevel" | "isSystemAdmin" | "billingWelcomeSeenAt" | "employeeId" | "city" | "address" | "joinDate" | "dob" | "isActive" | "tokenVersion" | "recoveryEmail" | "recoveryEmailVerifiedAt" | "recoveryEmailVersion" | "mfaSecret" | "mfaPending" | "mfaLastStep" | "mfaPendingExpiresAt" | "mfaPendingSessionId" | "mfaAttempts" | "mfaLockedUntil" | "mfaReenrollmentRequired" | "mustSetPassword" | "createdAt" | "updatedAt" | "organizationId" | "orgRoleId" | "departmentId" | "branchId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recoveryChallenges?: boolean | Prisma.User$recoveryChallengesArgs<ExtArgs>
   mfaBackupCodes?: boolean | Prisma.User$mfaBackupCodesArgs<ExtArgs>
@@ -9262,6 +9405,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     role: $Enums.Role
     superAdminLevel: $Enums.SuperAdminLevel | null
     isSystemAdmin: boolean
+    billingWelcomeSeenAt: Date | null
     /**
      * Display id for employees e.g. EMP-0001
      */
@@ -9751,6 +9895,7 @@ export interface UserFieldRefs {
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly superAdminLevel: Prisma.FieldRef<"User", 'SuperAdminLevel'>
   readonly isSystemAdmin: Prisma.FieldRef<"User", 'Boolean'>
+  readonly billingWelcomeSeenAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly employeeId: Prisma.FieldRef<"User", 'String'>
   readonly city: Prisma.FieldRef<"User", 'String'>
   readonly address: Prisma.FieldRef<"User", 'String'>

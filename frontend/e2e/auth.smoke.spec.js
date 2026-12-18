@@ -28,7 +28,8 @@ test.describe("organization sign in", () => {
     await page.getByRole("button", { name: "Sign In" }).click();
     await expect(page.getByText("Select your organization")).toBeVisible();
     await page.getByRole("button", { name: "Company B — Agent" }).click();
-    await expect(page.getByText("Verify authenticator code")).toBeVisible();
+    await expect(page.getByRole("dialog").getByText("Verify your sign-in")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Authenticator code" })).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
   });
 

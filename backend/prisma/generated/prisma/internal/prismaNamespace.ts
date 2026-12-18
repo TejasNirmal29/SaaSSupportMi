@@ -386,6 +386,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Plan: 'Plan',
   Organization: 'Organization',
+  BillingRequest: 'BillingRequest',
   OrganizationSubscription: 'OrganizationSubscription',
   OrganizationBillingOperation: 'OrganizationBillingOperation',
   SubscriptionEmailOutbox: 'SubscriptionEmailOutbox',
@@ -453,7 +454,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "organization" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "mfaBackupCode" | "mfaRecoveryRequest" | "recoveryEmailChallenge" | "customerType" | "customerCategory" | "customer" | "customerImportBatch" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "vendor" | "vendorImportBatch" | "vendorContact" | "vendorBranchAccessArchive" | "ticketVendorAssignment" | "ticketApproval" | "vendorAccessGrant" | "vendorAccessSession" | "vendorOtpChallenge" | "ticketResolutionSubmission" | "ticketEmailOutbox" | "authSession" | "supportResource" | "supportSubmission"
+    modelProps: "plan" | "organization" | "billingRequest" | "organizationSubscription" | "organizationBillingOperation" | "subscriptionEmailOutbox" | "planPrice" | "razorpayTaxPlanMapping" | "organizationSubscriptionCharge" | "razorpayWebhookEvent" | "pendingOrganizationSignup" | "enterpriseQuoteRequest" | "organizationPlanOffer" | "idCounter" | "orgRole" | "department" | "branch" | "branchMembership" | "user" | "mfaBackupCode" | "mfaRecoveryRequest" | "recoveryEmailChallenge" | "customerType" | "customerCategory" | "customer" | "customerImportBatch" | "productCategory" | "issueType" | "jobType" | "ticketCategory" | "helpArticle" | "ticket" | "ticketComment" | "ticketAttachment" | "ticketSavedView" | "cannedResponse" | "ticketAssignment" | "ticketStatusHistory" | "ticketEscalation" | "auditLog" | "notification" | "vendor" | "vendorImportBatch" | "vendorContact" | "vendorBranchAccessArchive" | "ticketVendorAssignment" | "ticketApproval" | "vendorAccessGrant" | "vendorAccessSession" | "vendorOtpChallenge" | "ticketResolutionSubmission" | "ticketEmailOutbox" | "authSession" | "supportResource" | "supportSubmission"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -602,6 +603,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.OrganizationCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.OrganizationCountAggregateOutputType> | number
+        }
+      }
+    }
+    BillingRequest: {
+      payload: Prisma.$BillingRequestPayload<ExtArgs>
+      fields: Prisma.BillingRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BillingRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BillingRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.BillingRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BillingRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload>
+        }
+        findMany: {
+          args: Prisma.BillingRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload>[]
+        }
+        create: {
+          args: Prisma.BillingRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload>
+        }
+        createMany: {
+          args: Prisma.BillingRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BillingRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.BillingRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload>
+        }
+        update: {
+          args: Prisma.BillingRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.BillingRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BillingRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BillingRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.BillingRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.BillingRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBillingRequest>
+        }
+        groupBy: {
+          args: Prisma.BillingRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillingRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BillingRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillingRequestCountAggregateOutputType> | number
         }
       }
     }
@@ -4501,6 +4576,7 @@ export const PlanScalarFieldEnum = {
   sortOrder: 'sortOrder',
   maxAgents: 'maxAgents',
   maxOrgAdmins: 'maxOrgAdmins',
+  maxBranches: 'maxBranches',
   maxTicketsMonth: 'maxTicketsMonth',
   maxContacts: 'maxContacts',
   storageMb: 'storageMb',
@@ -4546,6 +4622,21 @@ export const OrganizationScalarFieldEnum = {
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
+
+
+export const BillingRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  key: 'key',
+  requestHash: 'requestHash',
+  status: 'status',
+  responseStatus: 'responseStatus',
+  response: 'response',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingRequestScalarFieldEnum = (typeof BillingRequestScalarFieldEnum)[keyof typeof BillingRequestScalarFieldEnum]
 
 
 export const OrganizationSubscriptionScalarFieldEnum = {
@@ -4847,6 +4938,7 @@ export const UserScalarFieldEnum = {
   role: 'role',
   superAdminLevel: 'superAdminLevel',
   isSystemAdmin: 'isSystemAdmin',
+  billingWelcomeSeenAt: 'billingWelcomeSeenAt',
   employeeId: 'employeeId',
   city: 'city',
   address: 'address',
@@ -5908,6 +6000,7 @@ export type PrismaClientOptions = ({
 export type GlobalOmitConfig = {
   plan?: Prisma.PlanOmit
   organization?: Prisma.OrganizationOmit
+  billingRequest?: Prisma.BillingRequestOmit
   organizationSubscription?: Prisma.OrganizationSubscriptionOmit
   organizationBillingOperation?: Prisma.OrganizationBillingOperationOmit
   subscriptionEmailOutbox?: Prisma.SubscriptionEmailOutboxOmit
