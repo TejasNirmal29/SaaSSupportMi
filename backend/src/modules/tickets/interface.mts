@@ -18,6 +18,8 @@ export interface ITicket {
   ticketNo: string;
   publicId?: string | null;
   channel: $Enums.TicketChannel;
+  fulfillmentType?: "INTERNAL_TEAM" | "EXTERNAL_VENDOR";
+  vendorAssignments?: Array<{ id: string; isActive?: boolean }>;
   status: TicketStatus;
   priority: TicketPriority;
   source: $Enums.TicketSource;

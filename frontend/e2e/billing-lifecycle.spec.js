@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-async function openBilling(page, { primary = true, status = "trialing", includeEnterprise = false, inPlaceRequests, businessCurrent = false, billingOnly = false, cancelled = false, renewalScheduled = false } = {}) {
+async function openBilling(page, { primary = true, status = "trialing", includeEnterprise = false, inPlaceRequests, businessCurrent = false, billingOnly = false, cancelled = false, renewalScheduled = false, quotaReconciliation = false } = {}) {
   const user = { id: "admin", name: "Billing Admin", organizationId: "org", role: "ORG_ADMIN",
     isSystemAdmin: primary, billingOnly, features: {}, permissions: [] };
   await page.addInitScript((sessionUser) => {
@@ -39,8 +39,9 @@ async function openBilling(page, { primary = true, status = "trialing", includeE
         billingInterval: "monthly", effectiveAt: end, plan: enterprise,
       };
     } else if (path.endsWith("/auth/me")) data = { user };
-    else if (path.endsWith("/orgPlan/billing")) data = { subscription, assignedPlan, invoices: [], operations: renewalScheduled
-      ? [{ operation: "renewal", status: "authorized", startAt: end, amount: 1180, currency: "INR", billingInterval: "monthly" }] : [] };
+    else if (path.endsWith("/orgPlan/billing")) data = { subscription, assignedPlan, invoices: [], operations: quotaReconciliation
+      ? [{ operation: "checkout_reconciliation", status: "reconciliation_required", quotaViolations: [{ resource: "Customers", used: 11, limit: 10 }] }]
+      : renewalScheduled ? [{ operation: "renewal", status: "authorized", startAt: end, amount: 1180, currency: "INR", billingInterval: "monthly" }] : [] };
     else if (path.endsWith("/orgPlan/billing/plans") || path.endsWith("/public/plans")) data = businessCurrent
       ? [plan, business, enterprise] : includeEnterprise ? [plan, enterprise] : [plan];
     else if (path.includes("/branches")) data = { branches: [], canViewAll: true };
@@ -48,6 +49,13 @@ async function openBilling(page, { primary = true, status = "trialing", includeE
   });
   await page.goto(billingOnly ? "/super-admin/home" : "/super-admin/billing");
 }
+
+test("captured checkout over quota warns against paying again", async ({ page }) => {
+  await openBilling(page, { status: "expired", businessCurrent: true, quotaReconciliation: true });
+  await expect(page.getByText("Payment received. Plan activation needs review.")).toBeVisible();
+  await expect(page.getByText("Customers — 11 / 10")).toBeVisible();
+  await expect(page.getByText(/Do not pay again/)).toBeVisible();
+});
 
 test("scheduled renewal replaces the cancellation notice", async ({ page }) => {
   await openBilling(page, { status: "active", businessCurrent: true, cancelled: true, renewalScheduled: true });

@@ -10,6 +10,7 @@ import {
   DatePicker,
 } from "antd";
 import { useNavigate } from "react-router-dom";
+import dayjs from "dayjs";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
 import Constants from "@constants";
@@ -19,6 +20,8 @@ import {
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { availablePlanPeriods, hasPlatformPlanPrice, isPlatformCustomPlan, platformProvisioningOptions, platformPeriodOptions } from "@helpers/platformPlanPricing";
+import PlatformPlanPriceSummary, { renderPlatformPlanOption } from "@components/PlatformPlanPriceSummary";
 import {
   normalizeSlug,
   normalizeSlugInput,
@@ -33,16 +36,18 @@ export default function CreateOrganization() {
   const navigate = useNavigate();
   const notify = useNotifier();
   const [form] = Form.useForm();
-  const billingMode = Form.useWatch("billingMode", form);
+  const billingInterval = Form.useWatch("billingInterval", form) ?? "monthly";
+  const currency = "INR";
+  const selectedCode = Form.useWatch("planCode", form);
 
   const { data: plansRes, isLoading: plansLoading } = useListPlansQuery();
   const [createOrganization, { isLoading }] = useCreateOrganizationMutation();
 
   const plans = (plansRes?.data ?? []).filter((p) => p.isActive !== false);
-  const planOptions = plans.map((p) => ({
-    label: `${p.name} (${p.code})${p.monthlyPriceInr === 0 ? " · ₹0 / Custom" : ` · ₹${Number(p.monthlyPriceInr).toLocaleString("en-IN")}/mo`}`,
-    value: p.code,
-  }));
+  const planOptions = platformProvisioningOptions(plans, currency);
+  const customSelected = isPlatformCustomPlan({ code: selectedCode });
+  const selectedPlan = plans.find(p => p.code === selectedCode);
+  const periods = availablePlanPeriods(selectedPlan, currency);
 
   const onFinish = async (values) => {
     try {
@@ -51,13 +56,11 @@ export default function CreateOrganization() {
         name: values.name.trim(),
         slug,
         planCode: values.planCode,
-        billingInterval: values.billingInterval,
-        currency: values.currency,
-        billingMode: values.billingMode,
-        billingCountry: values.billingCountry?.trim().toUpperCase() || "UNKNOWN",
-        billingState: values.billingState?.trim() || null,
-        gstin: values.gstin?.trim() || null,
-        subscriptionEndsOn: values.billingMode === "platform_managed" && values.subscriptionEndsOn
+        billingInterval: customSelected ? "monthly" : values.billingInterval,
+        currency,
+        billingMode: customSelected ? "platform_managed" : "unpaid",
+        billingCountry: "IN",
+        subscriptionEndsOn: customSelected && values.subscriptionEndsOn
           ? values.subscriptionEndsOn.toISOString()
           : null,
         adminName: values.adminName.trim(),
@@ -91,7 +94,7 @@ export default function CreateOrganization() {
           <Form
             form={form}
             layout="vertical"
-            initialValues={{ billingInterval: "monthly", currency: "INR" }}
+            initialValues={{ billingInterval: "monthly" }}
             onFinish={onFinish}
             requiredMark="optional"
           >
@@ -144,52 +147,54 @@ export default function CreateOrganization() {
                 <Form.Item
                   name="planCode"
                   label="Plan"
-                  rules={[{ required: true, message: "Select a plan" }]}
+                  dependencies={["billingInterval"]}
+                  rules={[
+                    { required: true, message: "Select a plan" },
+                    { validator: (_, code) => !code || hasPlatformPlanPrice(plans.find(p => p.code === code), currency, billingInterval)
+                      ? Promise.resolve() : Promise.reject(new Error("Select a plan with a price for this period and currency.")) },
+                  ]}
                 >
                   <Select
                     placeholder="Select plan"
                     options={planOptions}
+                    optionRender={renderPlatformPlanOption}
+                    listHeight={360}
                     loading={plansLoading}
                     onChange={(code) => {
                       const plan = plans.find(p => p.code === code);
+                      const custom = isPlatformCustomPlan(plan);
+                      const available = availablePlanPeriods(plan, currency);
                       form.setFieldsValue({
-                        billingMode: plan?.monthlyPriceInr === 0 ? "platform_managed" : "unpaid",
-                        subscriptionEndsOn: null,
+                        billingInterval: custom || available.includes(billingInterval) ? billingInterval : available[0],
+                        subscriptionEndsOn: custom ? dayjs().add(1, "year") : null,
                       });
                     }}
                   />
                 </Form.Item>
               </Col>
-              <Col xs={24} md={12}>
-                <Form.Item name="billingMode" label="Billing mode">
-                  <Select placeholder="Choose provisioning mode" options={[
-                    { value: "unpaid", label: "Unpaid — require checkout" },
-                    { value: "platform_managed", label: "Platform managed / offline" },
-                  ]} />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item name="billingInterval" label="Billing period">
-                  <Select options={[{ value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }]} />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item name="currency" label="Currency">
-                  <Select options={["INR", "USD", "EUR", "GBP", "JPY"].map(value => ({ value, label: value }))} />
-                </Form.Item>
-              </Col>
-              {billingMode === "platform_managed" && <Col xs={24} md={12}>
+              {!customSelected && <Col xs={24} md={12}>
+                {selectedCode ? <Form.Item name="billingInterval" label="Billing period" rules={[{ required: true }]}>
+                  <Select options={platformPeriodOptions(selectedPlan, currency)} />
+                </Form.Item> : <Form.Item label="Billing period">
+                  <Select disabled placeholder="Select a plan first" />
+                </Form.Item>}
+              </Col>}
+              {customSelected && <Col xs={24} md={12}>
                 <Form.Item
                   name="subscriptionEndsOn"
-                  label="Subscription validity ends on (optional)"
-                  extra="₹0 plans default to one year. Set a date for a different validity period."
+                  label="Validity end date"
+                  rules={[{ required: true, message: "Select a validity end date" }]}
                 >
                   <DatePicker
                     style={{ width: "100%" }}
                     placeholder="Select expiration date"
                     format="DD MMM YYYY"
+                    disabledDate={date => !date.isAfter(dayjs(), "day")}
                   />
                 </Form.Item>
+              </Col>}
+              {selectedCode && !customSelected && periods.includes(billingInterval) && <Col span={24}>
+                <PlatformPlanPriceSummary planCode={selectedCode} billingInterval={billingInterval} currency={currency} country="IN" />
               </Col>}
             </Row>
 

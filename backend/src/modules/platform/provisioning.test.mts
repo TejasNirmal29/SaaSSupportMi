@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveProvisioningTerms } from "./provisioning.mts";
 
 const now = new Date("2026-12-19T12:00:00Z");
-const base = { plan: { isActive: true, isPublic: true, monthlyPriceInr: 2499 },
+const base = { plan: { code: "BUSINESS", isActive: true, isPublic: true, monthlyPriceInr: 2499 },
   price: { amount: 28488 }, currency: "INR", billingInterval: "yearly", now };
 
 describe("platform provisioning terms", () => {
@@ -10,7 +10,7 @@ describe("platform provisioning terms", () => {
     expect(resolveProvisioningTerms(base)).toEqual({ amount: 28488, billingMode: "unpaid", end: null });
   });
   it("defaults a free custom organization to one year on creation", () => {
-    expect(resolveProvisioningTerms({ ...base, plan: { isActive: true, isPublic: false, monthlyPriceInr: 0 },
+    expect(resolveProvisioningTerms({ ...base, plan: { code: "CUSTOMIZE", isActive: true, isPublic: false, monthlyPriceInr: 0 },
       price: null, defaultFreeYear: true })).toEqual({
       amount: 0, billingMode: "platform_managed", end: new Date("2027-12-19T12:00:00Z"),
     });
@@ -26,5 +26,11 @@ describe("platform provisioning terms", () => {
     expect(() => resolveProvisioningTerms({ ...base, price: { amount: 0 }, billingMode: "unpaid" })).toThrow();
     expect(() => resolveProvisioningTerms({ ...base, price: null })).toThrow();
     expect(() => resolveProvisioningTerms({ ...base, plan: { ...base.plan, isActive: false } })).toThrow();
+  });
+  it("uses the selected price for a foreign currency even when the legacy INR field is zero", () => {
+    expect(resolveProvisioningTerms({ ...base, plan: { ...base.plan, monthlyPriceInr: 0 },
+      currency: "USD", price: { amount: 100 } })).toEqual({ amount: 100, billingMode: "unpaid", end: null });
+    expect(() => resolveProvisioningTerms({ ...base, plan: { ...base.plan, code: "ENT_OLD", monthlyPriceInr: 0 },
+      price: null })).toThrow();
   });
 });

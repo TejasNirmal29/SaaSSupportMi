@@ -82,7 +82,7 @@ export default function AuditTrailView() {
                         color={ACTION_COLORS[auditLog?.action] || "default"}
                         style={{ marginTop: 4 }}
                       >
-                        {formatAction(auditLog?.action)}
+                        {formatAction(auditLog?.action, auditLog?.entityType)}
                       </Tag>
                     </div>
                     <Space wrap>
@@ -115,7 +115,7 @@ export default function AuditTrailView() {
                       </Text>
                     </Descriptions.Item>
                     <Descriptions.Item label="Action">
-                      {formatAction(auditLog?.action)}
+                      {formatAction(auditLog?.action, auditLog?.entityType)}
                     </Descriptions.Item>
                     <Descriptions.Item label="Entity Type">
                       {formatEntityType(auditLog?.entityType)}

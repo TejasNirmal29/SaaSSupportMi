@@ -1,21 +1,36 @@
 import { expect } from "@playwright/test";
 
+// Authenticated smoke flows share the same seeded test identities across many
+// specs. Reusing one short-lived session per identity keeps the suite below
+// the application login throttle without weakening the production limiter.
+const sessionsByIdentity = new Map();
+
 async function getSession(apiBase, email, password) {
-  const response = await fetch(`${apiBase.replace(/\/$/, "")}/auth/org/login`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ orgSlug: "igi-demo", email, password }),
-  });
-  const body = await response.json();
-  if (!response.ok || !body?.data?.token || !body?.data?.user) {
-    throw new Error(`Isolated E2E login failed with HTTP ${response.status}: ${body?.message ?? "invalid session response"}`);
+  const key = `${apiBase.replace(/\/$/, "")}\u0000${email.toLowerCase()}`;
+  if (!sessionsByIdentity.has(key)) {
+    const login = (async () => {
+      const response = await fetch(`${apiBase.replace(/\/$/, "")}/auth/org/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ orgSlug: "igi-demo", email, password }),
+      });
+      const body = await response.json();
+      if (!response.ok || !body?.data?.token || !body?.data?.user) {
+        throw new Error(`Isolated E2E login failed with HTTP ${response.status}: ${body?.message ?? "invalid session response"}`);
+      }
+      return {
+        token: body.data.token,
+        user: body.data.user,
+        clockLog: body.data.clockLog ?? null,
+        clockedIn: Boolean(body.data.clockedIn),
+      };
+    })().catch((error) => {
+      sessionsByIdentity.delete(key);
+      throw error;
+    });
+    sessionsByIdentity.set(key, login);
   }
-  return {
-    token: body.data.token,
-    user: body.data.user,
-    clockLog: body.data.clockLog ?? null,
-    clockedIn: Boolean(body.data.clockedIn),
-  };
+  return sessionsByIdentity.get(key);
 }
 
 export async function loginAsOrgUser(page, {

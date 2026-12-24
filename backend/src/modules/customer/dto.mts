@@ -123,9 +123,14 @@ export const UpdateCustomerDto = z
 export type UpdateCustomerDtoType = z.infer<typeof UpdateCustomerDto>;
 
 // ─── Soft delete ─────────────────────────────────────────────────────────────
-export const SoftDeleteCustomerDto = z.object({
-  reason: z.string().max(500).trim().optional(),
-});
+// DELETE requests without a reason legitimately have no JSON body. Express
+// leaves req.body undefined in that case, so normalize it before validation.
+export const SoftDeleteCustomerDto = z.preprocess(
+  (value) => value ?? {},
+  z.object({
+    reason: z.string().max(500).trim().optional(),
+  }),
+);
 export type SoftDeleteCustomerDtoType = z.infer<typeof SoftDeleteCustomerDto>;
 
 // ─── List query ──────────────────────────────────────────────────────────────

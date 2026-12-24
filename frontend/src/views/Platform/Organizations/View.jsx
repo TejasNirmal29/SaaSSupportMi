@@ -36,6 +36,8 @@ import {
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { availablePlanPeriods, hasPlatformPlanPrice, isPlatformCustomPlan, platformProvisioningOptions, platformPeriodOptions } from "@helpers/platformPlanPricing";
+import PlatformPlanPriceSummary, { renderPlatformPlanOption } from "@components/PlatformPlanPriceSummary";
 
 const { Text, Title } = Typography;
 
@@ -80,15 +82,17 @@ export default function OrganizationView() {
   const [assignPlan, { isLoading: assigningPlan }] = useAssignPlanMutation();
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [assignForm] = Form.useForm();
-  const assignBillingMode = Form.useWatch("billingMode", assignForm);
+  const assignInterval = Form.useWatch("billingInterval", assignForm) ?? "monthly";
+  const assignCode = Form.useWatch("planCode", assignForm);
   const org = data?.data;
+  const assignCurrency = org?.subscription?.currency ?? "INR";
+  const selectedPlan = (plansRes?.data ?? []).find(p => p.code === assignCode);
+  const customSelected = isPlatformCustomPlan(selectedPlan);
+  const assignPeriods = availablePlanPeriods(selectedPlan, assignCurrency);
   const suspended = org?.status === "SUSPENDED";
 
   const plans = (plansRes?.data ?? []).filter((p) => p.isActive !== false);
-  const planOptions = plans.map((p) => ({
-    label: `${p.name} (${p.code})${p.monthlyPriceInr === 0 ? " · ₹0 / Custom" : ` · ₹${Number(p.monthlyPriceInr).toLocaleString("en-IN")}/mo`}`,
-    value: p.code,
-  }));
+  const planOptions = platformProvisioningOptions(plans, assignCurrency, org?.plan?.code);
 
   const adminColumns = useMemo(
     () => [
@@ -156,11 +160,11 @@ export default function OrganizationView() {
       await assignPlan({
         id,
         planCode: values.planCode,
-        billingInterval: values.billingInterval,
-        currency: values.currency,
-        billingMode: values.billingMode,
+        billingInterval: customSelected ? "monthly" : values.billingInterval,
+        currency: assignCurrency,
+        billingMode: customSelected ? "platform_managed" : "unpaid",
         forcePlanOverride: Boolean(values.forcePlanOverride),
-        subscriptionEndsOn: values.billingMode === "platform_managed" && values.subscriptionEndsOn
+        subscriptionEndsOn: customSelected && values.subscriptionEndsOn
           ? values.subscriptionEndsOn.toISOString()
           : null,
       }).unwrap();
@@ -203,11 +207,11 @@ export default function OrganizationView() {
                   assignForm.setFieldsValue({
                     planCode: plan.code,
                     billingInterval: org.subscription?.billingInterval ?? "monthly",
-                    currency: org.subscription?.currency ?? "INR",
-                    billingMode: org.subscription?.status === "unpaid" ? "unpaid" : "platform_managed",
                     forcePlanOverride: false,
-                    subscriptionEndsOn: (org.subscription?.currentEnd ?? org.subscriptionEndsOn)
-                      ? dayjs(org.subscription?.currentEnd ?? org.subscriptionEndsOn)
+                    subscriptionEndsOn: isPlatformCustomPlan(plan)
+                      ? ((org.subscription?.currentEnd ?? org.subscriptionEndsOn) &&
+                          dayjs(org.subscription?.currentEnd ?? org.subscriptionEndsOn).isAfter(dayjs())
+                        ? dayjs(org.subscription?.currentEnd ?? org.subscriptionEndsOn) : dayjs().add(1, "year"))
                       : null,
                   });
                   setAssignModalOpen(true);
@@ -263,8 +267,8 @@ export default function OrganizationView() {
                   <Tag color="blue">
                     {plan.name ?? plan.code ?? "—"}
                   </Tag>
-                  {plan.monthlyPriceInr === 0 && (
-                    <Tag color="purple">₹0 / Custom</Tag>
+                  {isPlatformCustomPlan(plan) && (
+                    <Tag color="purple">Platform managed</Tag>
                   )}
                 </Descriptions.Item>
                 <Descriptions.Item label="Validity">
@@ -351,41 +355,53 @@ export default function OrganizationView() {
         <Form
           form={assignForm}
           layout="vertical"
-          initialValues={{ billingInterval: "monthly", currency: "INR", billingMode: "platform_managed", forcePlanOverride: false }}
+          initialValues={{ billingInterval: "monthly", forcePlanOverride: false }}
           onFinish={handleAssignPlan}
         >
           <Form.Item
             name="planCode"
             label="Plan"
-            rules={[{ required: true, message: "Select a plan" }]}
+            dependencies={["billingInterval"]}
+            rules={[
+              { required: true, message: "Select a plan" },
+              { validator: (_, code) => !code || (plans.find(p => p.code === code)?.isPublic !== false || isPlatformCustomPlan({ code })) && hasPlatformPlanPrice(plans.find(p => p.code === code), assignCurrency, assignInterval)
+                ? Promise.resolve() : Promise.reject(new Error("Select a plan with a price for this period and currency.")) },
+            ]}
           >
             <Select
               placeholder="Select plan"
               options={planOptions}
+              optionRender={renderPlatformPlanOption}
+              listHeight={360}
               loading={plansLoading}
+              onChange={(code) => {
+                const plan = plans.find(p => p.code === code);
+                const periods = availablePlanPeriods(plan, assignCurrency);
+                assignForm.setFieldsValue({
+                  billingInterval: periods.includes(assignInterval) ? assignInterval : periods[0] ?? "monthly",
+                  subscriptionEndsOn: isPlatformCustomPlan(plan) ? dayjs().add(1, "year") : null,
+                });
+              }}
             />
           </Form.Item>
-          <Form.Item name="billingInterval" label="Billing period">
-            <Select options={[{ value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }]} />
-          </Form.Item>
-          <Form.Item name="currency" label="Currency">
-            <Select options={["INR", "USD", "EUR", "GBP", "JPY"].map(value => ({ value, label: value }))} />
-          </Form.Item>
-          <Form.Item name="billingMode" label="Billing mode">
-            <Select options={[{ value: "platform_managed", label: "Platform managed / offline" }, { value: "unpaid", label: "Unpaid — require checkout" }]} />
-          </Form.Item>
+          {!customSelected && (assignCode ? <Form.Item name="billingInterval" label="Billing period" rules={[{ required: true }]}>
+            <Select options={platformPeriodOptions(selectedPlan, assignCurrency)} />
+          </Form.Item> : <Form.Item label="Billing period"><Select disabled placeholder="Select a plan first" /></Form.Item>)}
+          {assignCode && !customSelected && assignPeriods.includes(assignInterval) && selectedPlan?.isPublic !== false &&
+            <PlatformPlanPriceSummary planCode={assignCode} billingInterval={assignInterval} currency={assignCurrency} country={org?.billingCountry ?? "UNKNOWN"} />}
           <Form.Item name="forcePlanOverride" label="Force plan override" valuePropName="checked" extra="Cancels any active Razorpay mandate immediately before assigning the plan.">
             <Switch />
           </Form.Item>
-          {assignBillingMode === "platform_managed" && <Form.Item
+          {customSelected && <Form.Item
             name="subscriptionEndsOn"
-            label="Subscription validity ends on (optional)"
-            extra="Set any expiration date for this organization. Leave blank for ongoing / perpetual customized access without Razorpay."
+            label="Validity end date"
+            rules={[{ required: true, message: "Select a validity end date" }]}
           >
             <DatePicker
               style={{ width: "100%" }}
               placeholder="Select expiration date"
               format="DD MMM YYYY"
+              disabledDate={date => !date.isAfter(dayjs(), "day")}
             />
           </Form.Item>}
         </Form>

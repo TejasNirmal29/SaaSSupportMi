@@ -75,6 +75,9 @@ function parseError(messages, status) {
       messages: Array.isArray(normalized) ? normalized : [normalized],
       ...(Array.isArray(messages.violations) ? { violations: messages.violations } : {}),
       ...(messages.billingOnly === true ? { billingOnly: true } : {}),
+      ...(Number.isFinite(Number(messages.retryAfter)) && Number(messages.retryAfter) > 0
+        ? { retryAfter: Math.ceil(Number(messages.retryAfter)) }
+        : {}),
     };
   } else {
     payload = { messages: ["Something went wrong!"] };

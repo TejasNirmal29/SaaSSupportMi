@@ -107,5 +107,36 @@ test.describe("Unified Ticket Management E2E", () => {
     await page.getByRole("button", { name: "Vendor Tickets" }).click();
     await expect(page.getByRole("row").filter({ hasText: ticket.ticketNo })).toBeVisible({ timeout: 10000 });
     await page.screenshot({ path: "e2e/screenshots/tickets-vendor-populated.png", fullPage: true });
+    await page.goto(`/super-admin/tickets/${ticket.id}`);
+    await expect(page.getByText("Branch Head Approval Pending for Vendor: Apex CCTV & Security Systems")).toBeVisible();
+
+    // Exercise the approval-to-vendor handoff when local SMTP testing is enabled.
+    // The test fixture temporarily routes the approver and vendor contacts to
+    // the user's authorized test inboxes; normal runs remain skipped by default.
+    const approveResponse = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return response.request().method() === "POST" &&
+        url.pathname.endsWith(`/api/v1/tickets/${ticket.id}/approve-vendor`);
+    });
+    const vendorDetailsResponse = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return response.request().method() === "GET" &&
+        url.pathname.endsWith(`/api/v1/tickets/${ticket.id}/vendor-details`);
+    });
+    await page.getByRole("button", { name: "Approve", exact: true }).click();
+    await page.getByRole("button", { name: "OK", exact: true }).click();
+    const approved = await approveResponse;
+    expect(approved.status(), await approved.text()).toBe(200);
+
+    const detailsResponse = await vendorDetailsResponse;
+    expect(detailsResponse.status()).toBe(200);
+    const detailsPayload = await detailsResponse.json();
+    const details = detailsPayload.data?.data ?? detailsPayload.data;
+    expect(details.vendorAssignments?.some((assignment) => assignment.isActive)).toBe(true);
+    expect(details.accessGrants?.length).toBeGreaterThan(0);
+    if (process.env.VENDOR_E2E_RECIPIENT_EMAIL) {
+      expect(details.vendorAssignments.find((assignment) => assignment.isActive)?.recipientEmails)
+        .toContain(process.env.VENDOR_E2E_RECIPIENT_EMAIL.toLowerCase());
+    }
   });
 });

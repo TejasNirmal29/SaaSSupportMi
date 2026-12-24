@@ -105,7 +105,7 @@ export default function AdminTicketView() {
   const [assignModal, setAssignModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
 
-  const { data: res, isLoading, isError, refetch } = useGetTicketQuery(id);
+  const { data: res, isLoading, isError, error, refetch } = useGetTicketQuery(id);
   const { data: histRes, isLoading: loadHist } = useGetTicketHistoryQuery(id);
   const [deleteTicket, { isLoading: isDeleting }] = useDeleteTicketMutation();
 
@@ -134,15 +134,19 @@ export default function AdminTicketView() {
 
   if (isLoading) return <Spin fullscreen tip="Loading ticket..." />;
   if (isError || !ticket) {
+    const statusCode = Number(error?.status ?? error?.originalStatus ?? error?.response?.status);
+    const isNotFound = statusCode === 404 || (!isError && !ticket);
     return (
       <AppLayout>
         <Result
-          status="404"
-          title="Ticket Not Found"
+          status={isNotFound ? "404" : "error"}
+          title={isNotFound ? "Ticket Not Found" : "Unable to load ticket"}
+          subTitle={isNotFound ? undefined : Helper.errorHandler(error)}
           extra={
-            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>
-              Go Back
-            </Button>
+            <Flex gap={8} justify="center">
+              {!isNotFound && <Button onClick={() => refetch()}>Retry</Button>}
+              <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>Go Back</Button>
+            </Flex>
           }
         />
       </AppLayout>
@@ -223,7 +227,7 @@ export default function AdminTicketView() {
             >
               {ticket.ticketNo}
             </span>
-            <TicketChannelTag channel={ticket.channel} />
+            <TicketChannelTag channel={ticket.channel} fulfillmentType={ticket.fulfillmentType} vendorAssignments={ticket.vendorAssignments} />
           </Flex>
         }
         subtitle={
@@ -358,7 +362,7 @@ export default function AdminTicketView() {
                         {ticket.category.name}
                       </Tag>
                     )}
-                    <TicketChannelTag channel={ticket.channel} />
+                    <TicketChannelTag channel={ticket.channel} fulfillmentType={ticket.fulfillmentType} vendorAssignments={ticket.vendorAssignments} />
                   </Flex>
                 }
               >
@@ -617,7 +621,7 @@ export default function AdminTicketView() {
                   <KV label="Department" value={ticket.department?.name ?? "—"} />
                   <KV
                     label="Channel"
-                    value={<TicketChannelTag channel={ticket.channel} />}
+                    value={<TicketChannelTag channel={ticket.channel} fulfillmentType={ticket.fulfillmentType} vendorAssignments={ticket.vendorAssignments} />}
                   />
                   <KV
                     label="Priority"

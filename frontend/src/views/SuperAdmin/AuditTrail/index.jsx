@@ -228,9 +228,9 @@ const AuditTrailPage = () => {
         title: "Action",
         dataIndex: "action",
         width: 180,
-        render: (value) => (
+        render: (value, row) => (
           <Tag color={ACTION_COLORS[value] || "default"} style={{ borderRadius: 999, fontWeight: 600 }}>
-            {formatAction(value)}
+            {formatAction(value, row.entityType)}
           </Tag>
         ),
       },

@@ -220,6 +220,9 @@ function BillingWorkspace() {
     new Date(renewalOperation.startAt) > new Date();
   const renewalNeedsReconciliation =
     renewalOperation?.status === "reconciliation_required";
+  const checkoutReconciliation = billing?.operations?.find(
+    (operation) => operation.status === "reconciliation_required" && operation.quotaViolations?.length > 0,
+  );
   const pendingUpgrade = billing?.operations?.find(
     (operation) =>
       operation.operation === "upgrade_now" &&
@@ -1065,6 +1068,14 @@ function BillingWorkspace() {
         backPath={Constants.Paths.ADMIN_SETTINGS}
       >
         <Space direction="vertical" size={20} style={{ width: "100%" }}>
+          {checkoutReconciliation && <Alert type="warning" showIcon
+            message="Payment received. Plan activation needs review."
+            description={<>
+              <p>Current usage exceeded the selected plan when payment was confirmed. Do not pay again. Contact your administrator to reduce usage or SupportMi for payment assistance. Refresh Billing to retry eligible checkouts.</p>
+              {checkoutReconciliation.quotaViolations?.length > 0 && <ul>
+                {checkoutReconciliation.quotaViolations.map(item => <li key={item.resource}>{item.resource} — {item.used} / {item.limit} {item.unit ?? ""}</li>)}
+              </ul>}
+            </>} />}
           {quotaViolations.length > 0 && <Alert type="warning" showIcon message="Current usage exceeds this plan" description={<ul style={{ marginBottom: 0 }}>
             {quotaViolations.map(item => <li key={item.resource}>{item.resource} — using {item.used} / limit {item.limit} {item.unit ?? ""}</li>)}
           </ul>} />}

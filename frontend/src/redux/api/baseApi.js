@@ -26,11 +26,14 @@ const axiosBaseQuery =
       }
 
       // Normalized shape for RTK Query + existing Helpers.errorHandler call sites
+      const responseData = err?.response?.data;
       return {
         error: {
           status: err?.status || err?.statusCode || err?.response?.status,
           messages: err?.messages ?? [toUserMessage(err)],
-          data: err,
+          // Keep the server body intact so structured values such as retryAfter
+          // survive Axios -> RTK Query normalization.
+          data: responseData ?? err,
         },
       };
     }

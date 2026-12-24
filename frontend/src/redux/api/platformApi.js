@@ -2,6 +2,9 @@ import { baseApi } from "@redux/api/baseApi";
 
 export const platformApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getPlanPricePreview: builder.query({
+      query: (params) => ({ url: "/platform/plan-price-preview", params }),
+    }),
     getPlatformDashboard: builder.query({
       query: () => ({ url: "/platform/dashboard", method: "GET" }),
       providesTags: ["PlatformDashboard"],
@@ -191,6 +194,7 @@ export const platformApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetPlanPricePreviewQuery,
   useGetPlatformDashboardQuery,
   useListPlansQuery,
   useCreatePlanMutation,

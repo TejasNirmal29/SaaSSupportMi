@@ -74,7 +74,9 @@ export const customerApi = baseApi.injectEndpoints({
         return {
           url: `/customers/${id}`,
           method: "DELETE",
-          body: reason ? { reason } : undefined,
+          // DELETE route validates an optional reason object. Always send an
+          // object so Express does not leave req.body undefined on this call.
+          body: reason ? { reason } : {},
         };
       },
       invalidatesTags: ["Customers"],

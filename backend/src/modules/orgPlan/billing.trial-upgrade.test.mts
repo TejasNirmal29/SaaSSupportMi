@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
-  organization: { findUnique: vi.fn(), update: vi.fn() }, plan: { findFirst: vi.fn() },
+  organization: { findUnique: vi.fn(), update: vi.fn() }, plan: { findFirst: vi.fn(), findUniqueOrThrow: vi.fn() },
   planPrice: { findUnique: vi.fn() },
   organizationSubscription: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
   organizationBillingOperation: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
-  $transaction: vi.fn(), $executeRaw: vi.fn(),
+  $transaction: vi.fn(), $executeRaw: vi.fn(), $queryRaw: vi.fn(),
 }));
 vi.mock("@/lib/prisma.mts", () => ({ prisma: db }));
 vi.mock("@/modules/public/signup.mts", () => ({ finalizePublicSignupFromWebhook: vi.fn() }));

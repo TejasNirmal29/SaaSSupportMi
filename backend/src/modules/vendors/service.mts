@@ -83,7 +83,7 @@ export class VendorService {
     });
 
     await AuditService.log({
-      action: "USER_CREATED",
+      action: "VENDOR_CREATED",
       entityType: "Vendor",
       entityId: vendor.id,
       actorName: actor.name ?? actor.id,
@@ -162,7 +162,7 @@ export class VendorService {
     });
 
     await AuditService.log({
-      action: "USER_UPDATED",
+      action: "VENDOR_UPDATED",
       entityType: "Vendor",
       entityId: id,
       actorName: actor.name ?? actor.id,
@@ -187,7 +187,7 @@ export class VendorService {
     });
 
     await AuditService.log({
-      action: "USER_UPDATED",
+      action: "VENDOR_DEACTIVATED",
       entityType: "Vendor",
       entityId: id,
       actorName: actor.name ?? actor.id,

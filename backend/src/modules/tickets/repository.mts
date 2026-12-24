@@ -53,6 +53,10 @@ export const ticketInclude = {
       assignedBy: { select: { id: true, name: true } },
     },
   },
+  vendorAssignments: {
+    where: { isActive: true },
+    select: { id: true, isActive: true },
+  },
   createdByUser: { select: { id: true, name: true } },
   assignedBy: { select: { id: true, name: true } },
 } satisfies Prisma.TicketInclude;

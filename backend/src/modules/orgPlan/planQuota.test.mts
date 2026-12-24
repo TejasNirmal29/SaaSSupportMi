@@ -22,6 +22,28 @@ beforeEach(() => {
   db.customer.count.mockResolvedValue(11);
 });
 describe("plan quota preflight", () => {
+  it("accepts exact limits and unlimited limits", async () => {
+    await expect(assertPlanQuota("org-a", {
+      maxAgents: 6, maxOrgAdmins: 3, maxBranches: 2, maxContacts: 11,
+      maxTicketsMonth: 51, storageMb: 101,
+    })).resolves.toBeUndefined();
+    db.user.count.mockResolvedValue(1000);
+    await expect(assertPlanQuota("org-a", {
+      maxAgents: null, maxOrgAdmins: null, maxBranches: null, maxContacts: null,
+      maxTicketsMonth: null, storageMb: null,
+    })).resolves.toBeUndefined();
+  });
+  it("uses the supplied transaction for all quota reads", async () => {
+    const tx = {
+      organization: { findUnique: vi.fn().mockResolvedValue({ storageUsedBytes: 0n, ticketCountMonth: 0, monthKey: 0 }) },
+      user: { count: vi.fn().mockResolvedValue(0) },
+      branch: { count: vi.fn().mockResolvedValue(0) },
+      customer: { count: vi.fn().mockResolvedValue(0) },
+    };
+    await expect(assertPlanQuota("org-a", plan, tx as any)).resolves.toBeUndefined();
+    expect(tx.user.count).toHaveBeenCalledTimes(2);
+    expect(db.organization.findUnique).not.toHaveBeenCalled();
+  });
   it("reports each exceeded resource without changing data", async () => {
     const error = await assertPlanQuota("org-a", plan).catch(e => e);
     expect(error).toBeInstanceOf(PlanQuotaError);

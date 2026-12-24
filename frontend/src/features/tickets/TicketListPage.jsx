@@ -453,7 +453,9 @@ export default function TicketListPage({ variant = "admin" }) {
               : null,
         render: (channel, row) => (
           <TicketChannelTag
-            channel={row.fulfillmentType === "EXTERNAL_VENDOR" ? "VENDOR" : channel}
+            channel={channel}
+            fulfillmentType={row.fulfillmentType}
+            vendorAssignments={row.vendorAssignments}
           />
         ),
       },

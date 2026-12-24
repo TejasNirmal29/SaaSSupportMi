@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const db = vi.hoisted(() => ({
   organizationBillingOperation: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
   organizationSubscription: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), update: vi.fn(), create: vi.fn() },
-  organization: { update: vi.fn() }, organizationSubscriptionCharge: { upsert: vi.fn() },
-  $transaction: vi.fn(), $executeRaw: vi.fn(),
+  organization: { update: vi.fn(), findUnique: vi.fn() }, organizationSubscriptionCharge: { upsert: vi.fn() },
+  plan: { findUniqueOrThrow: vi.fn() }, user: { count: vi.fn() }, branch: { count: vi.fn() }, customer: { count: vi.fn() },
+  $transaction: vi.fn(), $executeRaw: vi.fn(), $queryRaw: vi.fn(),
 }));
 vi.mock("@/lib/prisma.mts", () => ({ prisma: db }));
 vi.mock("@/modules/public/signup.mts", () => ({ finalizePublicSignupFromWebhook: vi.fn() }));
@@ -32,6 +33,9 @@ beforeEach(() => {
   db.organizationSubscription.findUnique.mockImplementation(async ({ where }) =>
     where.razorpaySubscriptionId === "trial_org" ? { id: "trial", organizationId: "org_1", razorpaySubscriptionId: "trial_org" } : null);
   db.organizationSubscription.findUniqueOrThrow.mockResolvedValue({ id: "new" });
+  db.plan.findUniqueOrThrow.mockResolvedValue({ maxAgents: null, maxOrgAdmins: null, maxBranches: null, maxContacts: null, maxTicketsMonth: null, storageMb: null });
+  db.organization.findUnique.mockResolvedValue({ storageUsedBytes: 0n, ticketCountMonth: 0, monthKey: 0 });
+  db.user.count.mockResolvedValue(0); db.branch.count.mockResolvedValue(0); db.customer.count.mockResolvedValue(0);
   db.$transaction.mockImplementation(async (callback) => callback(db));
   vi.stubGlobal("fetch", vi.fn(async (url: string) => {
     const path = String(url);

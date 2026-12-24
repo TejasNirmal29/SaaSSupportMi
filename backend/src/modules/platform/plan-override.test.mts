@@ -26,6 +26,7 @@ beforeEach(() => {
   mocks.pending.mockResolvedValue([]);
   mocks.transaction.mockImplementation(async callback => callback({
     $queryRaw: mocks.lock, organization: { findUnique: mocks.org, update: mocks.orgUpdate },
+    plan: { findUniqueOrThrow: mocks.plan },
     organizationBillingOperation: { findFirst: mocks.open },
     organizationSubscription: { findFirst: mocks.current, findMany: mocks.pending, update: mocks.update, create: mocks.create },
     auditLog: { create: mocks.audit },

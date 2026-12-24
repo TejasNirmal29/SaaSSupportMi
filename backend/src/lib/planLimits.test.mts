@@ -24,6 +24,10 @@ vi.mock("@/lib/prisma.mts", () => ({
     user: { count: userCountMock },
     customer: { count: customerCountMock },
     $executeRaw: executeRawMock,
+    $transaction: async (callback: (tx: any) => Promise<void>) => callback({
+      $queryRaw: vi.fn(), $executeRaw: executeRawMock,
+      organization: { findUnique: findUniqueMock, update: updateMock },
+    }),
   },
 }));
 

@@ -52,6 +52,8 @@ describe("Vendor import on isolated PostgreSQL", () => {
     });
     expect(vendor.contacts.map(c => c.email).sort()).toEqual(["backup@example.test", "primary@example.test"]);
     expect(await prisma.vendorAccessGrant.count({ where: { vendorId: vendor.id } })).toBe(0);
+    expect(await prisma.auditLog.findFirst({ where: { entityId: vendor.id, entityType: "Vendor" } }))
+      .toMatchObject({ action: "VENDOR_IMPORTED" });
   });
 
   it("handles concurrent requests, duplicate rows and tenant isolation", async () => {
@@ -83,6 +85,8 @@ describe("Vendor import on isolated PostgreSQL", () => {
     const edited = await vendorService.update(actor, created.id, { contactPerson: "Updated Contact" });
     expect(edited.contactPerson).toBe("Updated Contact");
     expect((await vendorService.deactivate(actor, created.id)).isActive).toBe(false);
+    const actions = await prisma.auditLog.findMany({ where: { entityId: created.id, entityType: "Vendor" }, orderBy: { createdAt: "asc" } });
+    expect(actions.map(row => row.action).sort()).toEqual(["VENDOR_CREATED", "VENDOR_DEACTIVATED", "VENDOR_UPDATED"]);
   });
 
   it("protects templates, preview and commit over HTTP", async () => {

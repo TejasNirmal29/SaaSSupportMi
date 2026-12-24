@@ -97,7 +97,7 @@ export async function importVendors(input: VendorImportCommit, actor: JWTPayload
         ...v.additionalEmails.map(email => ({ vendorId: v.id, name: email.split("@")[0] || email, email, isPrimary: false })),
       ]) });
       await tx.auditLog.createMany({ data: inserted.map(v => ({
-        organizationId, action: "USER_CREATED", entityType: "Vendor", entityId: v.id,
+        organizationId, action: "VENDOR_IMPORTED", entityType: "Vendor", entityId: v.id,
         actorName: actor.name, actorType: "USER", performedByUserId: actor.id,
         detail: { code: v.code, name: v.name, source: "vendor-import" },
       })) });

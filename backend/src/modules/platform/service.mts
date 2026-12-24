@@ -39,6 +39,19 @@ function currentUtcMonthKey(): number {
 }
 
 class PlatformService {
+  async planPricePreview(input: { planCode: string; billingInterval: string; currency: string; country: string }) {
+    const plan = await prisma.plan.findUnique({ where: { code: input.planCode } });
+    if (!plan?.isActive || plan.code === "CUSTOMIZE") throw new AppError("Paid plan not found.", 404);
+    const price = await prisma.planPrice.findUnique({ where: { planId_billingInterval_currency: {
+      planId: plan.id, billingInterval: input.billingInterval, currency: input.currency,
+    } } });
+    if (!price || Number(price.amount) <= 0) throw new AppError("The selected price is unavailable.", 409);
+    return {
+      ...calculateSubscriptionTax({ baseAmount: Number(price.amount), currency: input.currency, country: input.country }),
+      currency: input.currency, billingInterval: input.billingInterval,
+    };
+  }
+
   async listPlans() {
     return prisma.plan.findMany({
       orderBy: [{ sortOrder: "asc" }, { isActive: "desc" }, { code: "asc" }],
@@ -839,6 +852,8 @@ class PlatformService {
       await tx.$queryRaw`SELECT "id" FROM "organizations" WHERE "id" = ${id} FOR UPDATE`;
       const org = await tx.organization.findUnique({ where: { id } });
       if (!org) throw new AppError("Organization not found", 404);
+      const lockedPlan = await tx.plan.findUniqueOrThrow({ where: { id: plan.id } });
+      await assertPlanQuota(id, lockedPlan, tx);
       const open = await tx.organizationBillingOperation.findFirst({ where: { organizationId: id, status: { in: ["creating", "pending", "authorized", "payment_captured", "reconciliation_required"] } } });
       if (open) throw new AppError("Resolve open billing operations before assigning a plan.", 409);
       const current = await tx.organizationSubscription.findFirst({ where: { organizationId: id, status: { notIn: ["created", "failed"] } }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });

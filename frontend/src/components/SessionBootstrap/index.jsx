@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { refreshSession } from "@redux/features/auth/slice";
 import { baseApi } from "@redux/api/baseApi";
@@ -11,6 +11,7 @@ import {
 /** Keeps Redux user/plan/features in sync with the server on app load. */
 export default function SessionBootstrap({ children }) {
   const dispatch = useDispatch();
+  const store = useStore();
   const navigate = useNavigate();
   const location = useLocation();
   const token = useSelector((state) => state.auth.token);
@@ -32,17 +33,38 @@ export default function SessionBootstrap({ children }) {
     }
   }, [dispatch, token, onAuthPage]);
 
-  // Billing webhooks can apply a scheduled plan change while this tab is
-  // idle. Refresh the plan features and cached limits when the user returns.
+  // Billing changes can affect other users while their tabs remain open.
   useEffect(() => {
     if (!token || onAuthPage) return undefined;
-    const refreshPlan = () => {
-      dispatch(refreshSession());
-      dispatch(baseApi.util.invalidateTags(["OrgPlan"]));
+    let refreshing = false;
+    let disposed = false;
+    const planSnapshot = (sessionUser) => JSON.stringify([
+      sessionUser?.planCode, sessionUser?.features, sessionUser?.billingOnly,
+    ]);
+    const refreshPlan = async () => {
+      if (refreshing || document.visibilityState === "hidden") return;
+      refreshing = true;
+      const before = planSnapshot(store.getState().auth.user);
+      try {
+        const result = await dispatch(refreshSession());
+        if (!disposed && refreshSession.fulfilled.match(result) &&
+            before !== planSnapshot(store.getState().auth.user)) {
+          dispatch(baseApi.util.invalidateTags(["OrgPlan", "OrgBilling", "ReportCapabilities"]));
+        }
+      } finally {
+        refreshing = false;
+      }
     };
     window.addEventListener("focus", refreshPlan);
-    return () => window.removeEventListener("focus", refreshPlan);
-  }, [dispatch, token, onAuthPage]);
+    document.addEventListener("visibilitychange", refreshPlan);
+    const interval = window.setInterval(refreshPlan, 60_000);
+    return () => {
+      disposed = true;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshPlan);
+      document.removeEventListener("visibilitychange", refreshPlan);
+    };
+  }, [dispatch, store, token, onAuthPage]);
 
   // If DB role was repaired, move off the wrong portal (e.g. agent → org admin)
   useEffect(() => {

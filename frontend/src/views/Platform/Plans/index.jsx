@@ -40,6 +40,7 @@ import {
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
+import { formatPlanAmount, isPlatformCustomPlan } from "@helpers/platformPlanPricing";
 import {
   PLAN_FEATURE_DEFS,
   SUPPORT_TIER_OPTIONS,
@@ -184,7 +185,12 @@ function PlanViewDrawer({ plan, open, onClose, onEdit }) {
             Billing
           </Divider>
           <Descriptions size="small" column={1} bordered labelStyle={{ width: 160, background: "#fafafa" }}>
-            <Descriptions.Item label="Price / month">₹{Number(plan.monthlyPriceInr ?? 0).toLocaleString("en-IN")}</Descriptions.Item>
+            <Descriptions.Item label="Billing prices">
+              {isPlatformCustomPlan(plan) ? "Platform managed" : (plan.prices ?? []).length
+                ? <Space direction="vertical" size={0}>{plan.prices.map(price =>
+                  <Text key={price.id}>{formatPlanAmount(price.amount, price.currency)} / {price.billingInterval === "yearly" ? "year" : "month"}</Text>
+                )}</Space> : "No prices configured"}
+            </Descriptions.Item>
             <Descriptions.Item label="Free trial">{plan.trialDays ? `${plan.trialDays} days` : "None"}</Descriptions.Item>
             <Descriptions.Item label="Visibility">{plan.isPublic ? "Public catalog" : "Private"}</Descriptions.Item>
             <Descriptions.Item label="Razorpay mappings">
@@ -405,20 +411,14 @@ export default function PlatformPlans() {
         width: 180,
         align: "right",
         render: (_, row) => {
-          const monthlyInr = Number(row.monthlyPriceInr ?? 0);
-          const configuredPrices = monthlyInr > 0
-            ? [{ currency: "INR", billingInterval: "monthly", amount: monthlyInr }]
-            : row.prices ?? [];
-          if (!configuredPrices.length) return <Text type="secondary">—</Text>;
+          if (isPlatformCustomPlan(row)) return <Text type="secondary">Platform managed</Text>;
+          const configuredPrices = row.prices ?? [];
+          if (!configuredPrices.length) return <Text type="secondary">No prices configured</Text>;
           return (
             <Space direction="vertical" size={0} align="end">
               {configuredPrices.map((price) => (
                 <Text key={`${price.currency}-${price.billingInterval}`}>
-                  {new Intl.NumberFormat("en-IN", {
-                    style: "currency",
-                    currency: price.currency,
-                    maximumFractionDigits: price.currency === "JPY" ? 0 : 2,
-                  }).format(Number(price.amount))} / {price.billingInterval === "yearly" ? "year" : "month"}
+                  {formatPlanAmount(price.amount, price.currency)} / {price.billingInterval === "yearly" ? "year" : "month"}
                 </Text>
               ))}
             </Space>
@@ -430,17 +430,20 @@ export default function PlatformPlans() {
         key: "razorpay",
         width: 190,
         render: (_, row) => {
-          const configured = row.prices ?? [];
+          const configured = (row.prices ?? []).filter((price) => Number(price.amount) > 0);
           const linked = configured.filter((price) => price.razorpayPlanId);
           const taxMappings = row.taxPlanMappings ?? [];
-          const label = configured.length === 0
-            ? row.razorpayPlanId ? "Legacy link only" : "No prices"
+          const missingPeriods = configured.some(price => !configured.some(other =>
+            other.currency === price.currency && other.billingInterval !== price.billingInterval));
+          const label = isPlatformCustomPlan(row) ? "Not applicable" : configured.length === 0
+            ? "No paid prices"
+            : missingPeriods ? "Missing billing period"
             : linked.length === configured.length
-              ? "All base prices linked"
+              ? "Base prices linked"
               : linked.length > 0
                 ? `${linked.length} / ${configured.length} base linked`
                 : taxMappings.length > 0 ? "Tax plans linked" : "Not linked";
-          const color = configured.length > 0 && linked.length === configured.length
+          const color = !isPlatformCustomPlan(row) && !missingPeriods && configured.length > 0 && linked.length === configured.length
             ? "green"
             : linked.length > 0 || taxMappings.length > 0 || row.razorpayPlanId ? "gold" : "default";
           return (

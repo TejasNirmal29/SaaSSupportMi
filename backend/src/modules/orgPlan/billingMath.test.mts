@@ -2,6 +2,20 @@ import { describe, expect, it } from "vitest";
 import { addBillingInterval, amountToRazorpaySubunits, calculateProratedUpgradeAmount } from "./billingMath.mts";
 
 describe("Razorpay billing math", () => {
+  it.each([
+    ["monthly", 999, 2499, 750],
+    ["monthly", 999, 4999, 2000],
+    ["monthly", 2499, 4999, 1250],
+    ["yearly", 11388.6, 28488.6, 8550],
+    ["yearly", 11388.6, 56988.6, 22800],
+    ["yearly", 28488.6, 56988.6, 14250],
+  ] as const)("prorates %s upgrade from %s to %s at half period", (interval, currentPrice, targetPrice, expected) => {
+    expect(calculateProratedUpgradeAmount({
+      currentPrice, targetPrice, currentInterval: interval, targetInterval: interval,
+      currentStart: new Date("2026-01-01T00:00:00Z"), currentEnd: new Date("2026-01-31T00:00:00Z"),
+      now: new Date("2026-01-16T00:00:00Z"), currency: "INR",
+    })).toBe(expected);
+  });
   it("derives the next annual renewal boundary from a future subscription start", () => {
     expect(addBillingInterval(new Date("2026-12-01T00:00:00Z"), "yearly").toISOString()).toBe("2027-12-01T00:00:00.000Z");
   });

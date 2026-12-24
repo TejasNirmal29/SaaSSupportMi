@@ -100,6 +100,20 @@ function extractStatus(err) {
 export function toUserMessage(err) {
   const status = extractStatus(err);
   const raw = extractRawMessage(err).trim();
+  const retryAfter = Number(
+    err?.retryAfter ??
+    err?.data?.retryAfter ??
+    err?.data?.response?.data?.retryAfter ??
+    err?.response?.data?.retryAfter,
+  );
+
+  if (status === 429) {
+    if (Number.isFinite(retryAfter) && retryAfter > 0) {
+      const wait = Math.ceil(retryAfter);
+      return `Too many requests. Please try again in about ${wait} ${wait === 1 ? "second" : "seconds"}.`;
+    }
+    return "Too many requests. Please wait a moment and try again.";
+  }
 
   // Pattern matches first so login/deactivated messages beat generic status mapping
   for (const { test, message } of FRIENDLY_BY_PATTERN) {
@@ -123,9 +137,6 @@ export function toUserMessage(err) {
   }
   if (status === 404) {
     return "We couldn't find what you were looking for.";
-  }
-  if (status === 429) {
-    return "Too many attempts. Please wait a moment and try again.";
   }
   if (status >= 500) {
     return "Something went wrong on our side. Please try again.";

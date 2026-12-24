@@ -15,7 +15,8 @@ describe("subscription access windows", () => {
   it("handles trial, grace, indefinite managed access and unpaid accounts", () => {
     expect(hasSubscriptionAccess({ status: "cancelled", currentEnd: null, trialEndsAt: after }, now)).toBe(true);
     expect(hasSubscriptionAccess({ status: "pending", currentEnd: before, trialEndsAt: null }, now)).toBe(true);
-    expect(hasSubscriptionAccess({ status: "active", currentEnd: null, trialEndsAt: null }, now)).toBe(true);
+    expect(hasSubscriptionAccess({ status: "active", currentEnd: null, trialEndsAt: null, paymentMethod: "platform_managed" }, now)).toBe(true);
+    expect(hasSubscriptionAccess({ status: "active", currentEnd: null, trialEndsAt: null, paymentMethod: "card" }, now)).toBe(false);
     expect(hasSubscriptionAccess({ status: "unpaid", currentEnd: null, trialEndsAt: null }, now)).toBe(false);
     expect(hasSubscriptionAccess({ status: "expired", currentEnd: after, trialEndsAt: null }, now)).toBe(false);
   });

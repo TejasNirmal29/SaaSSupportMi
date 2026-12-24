@@ -52,7 +52,7 @@ export async function assertOrganizationSubscriptionAccess(organizationId: strin
     prisma.organizationSubscription.findFirst({
     where: { organizationId, status: { notIn: ["created", "failed"] } },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { status: true, trialEndsAt: true, currentEnd: true },
+    select: { status: true, trialEndsAt: true, currentEnd: true, paymentMethod: true },
     }),
     prisma.organization.findUnique({
       where: { id: organizationId },

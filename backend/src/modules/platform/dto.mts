@@ -16,6 +16,13 @@ const supportTierSchema = z
   .optional()
   .nullable();
 
+export const PlanPricePreviewDto = z.object({
+  planCode: planCodeSchema,
+  billingInterval: z.enum(["monthly", "yearly"]),
+  currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY"]).default("INR"),
+  country: z.string().trim().max(60).default("IN"),
+});
+
 export const CreateOrganizationDto = z.object({
   name: z.string().min(2).max(120).trim(),
   slug: z

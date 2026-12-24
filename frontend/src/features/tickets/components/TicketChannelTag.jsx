@@ -4,10 +4,15 @@ import { TICKET_CHANNEL } from "@constants/tickets";
 /** Friendly channel tag for lists and ticket detail. */
 export default function TicketChannelTag({
   channel,
+  fulfillmentType,
+  vendorAssignments,
   style,
   showTooltip = true,
 }) {
-  const cfg = (channel === "VENDOR"
+  const isVendorTicket = channel === "VENDOR"
+    || fulfillmentType === "EXTERNAL_VENDOR"
+    || (Array.isArray(vendorAssignments) && vendorAssignments.some((assignment) => assignment?.isActive !== false));
+  const cfg = (isVendorTicket
     ? { label: "Vendor", color: "purple", hint: "Ticket assigned to an external vendor" }
     : TICKET_CHANNEL[channel]) ?? {
     label: channel || "—",

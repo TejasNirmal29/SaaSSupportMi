@@ -1,4 +1,8 @@
 export const ACTION_COLORS = {
+  VENDOR_CREATED: "green",
+  VENDOR_UPDATED: "blue",
+  VENDOR_DEACTIVATED: "orange",
+  VENDOR_IMPORTED: "cyan",
   ADMIN_CREATED: "green",
   ADMIN_UPDATED: "blue",
   ADMIN_DELETED: "red",
@@ -37,6 +41,7 @@ export const ACTION_COLORS = {
 };
 
 export const ENTITY_COLORS = {
+  Vendor: "purple",
   User: "purple",
   Technician: "geekblue", // legacy entity type
   Ticket: "blue",
@@ -79,7 +84,14 @@ function toWords(input) {
     .join(" ");
 }
 
-export function formatAction(action) {
+export function formatAction(action, entityType) {
+  if (entityType === "Vendor") {
+    if (action === "USER_CREATED") return "Vendor Created";
+    if (action === "USER_UPDATED") return "Vendor Updated";
+    if (action === "USER_DELETED") return "Vendor Deleted";
+  }
+  if (action === "VENDOR_DEACTIVATED") return "Vendor Deactivated";
+  if (action === "VENDOR_IMPORTED") return "Vendors Imported";
   return toWords(action);
 }
 

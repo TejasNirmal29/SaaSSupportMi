@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import platformService from "./service.mts";
 import HttpResponse from "@/utils/response.mts";
 import type { AuthRequest } from "@/middlewares/authMiddleware.mts";
+import { PlanPricePreviewDto } from "./dto.mts";
 import type {
   CreateOrganizationDtoType,
   UpdateOrganizationDtoType,
@@ -24,6 +25,11 @@ class PlatformController {
   listPlans = async (_req: Request, res: Response) => {
     const plans = await platformService.listPlans();
     HttpResponse.ok(res, plans, "Plans retrieved");
+  };
+
+  planPricePreview = async (req: Request, res: Response) => {
+    const input = PlanPricePreviewDto.parse(req.query);
+    HttpResponse.ok(res, await platformService.planPricePreview(input), "Plan price preview");
   };
 
   listEnterpriseQuotes = async (_req: Request, res: Response) => {

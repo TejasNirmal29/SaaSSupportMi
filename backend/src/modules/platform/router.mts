@@ -8,6 +8,7 @@ import { validate } from "@/lib/validator.mts";
 import asyncHandler from "@/lib/asyncHandler.mts";
 import {
   CreateOrganizationDto,
+  PlanPricePreviewDto,
   UpdateOrganizationDto,
   IdParamDto,
   CreatePlanDto,
@@ -29,6 +30,7 @@ router.use(authMiddleware, requireRole("PLATFORM_SUPER_ADMIN"));
 router.get("/dashboard", asyncHandler(platformController.getDashboard));
 
 router.get("/plans", asyncHandler(platformController.listPlans));
+router.get("/plan-price-preview", validate(PlanPricePreviewDto, "query"), asyncHandler(platformController.planPricePreview));
 router.get("/enterprise-quotes", asyncHandler(platformController.listEnterpriseQuotes));
 router.patch("/enterprise-quotes/:id", validate(IdParamDto, "params"), validate(EnterpriseQuoteStatusDto), asyncHandler(platformController.updateEnterpriseQuoteStatus));
 router.get("/enterprise-offers", asyncHandler(platformController.listEnterpriseOffers));

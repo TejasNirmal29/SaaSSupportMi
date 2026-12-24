@@ -158,6 +158,8 @@ export async function reserveTicketSlot(
   organizationId: string,
   tx: Prisma.TransactionClient,
 ): Promise<void> {
+  // Read the plan only after the same lock used by plan activation.
+  await tx.$queryRaw`SELECT "id" FROM "organizations" WHERE "id" = ${organizationId} FOR UPDATE`;
   const monthKey = currentMonthKey();
   await tx.organization.updateMany({
     where: { id: organizationId, monthKey: { not: monthKey } },
@@ -255,31 +257,27 @@ export async function reserveStorageBytes(
   additionalBytes: number,
 ): Promise<void> {
   if (additionalBytes <= 0) return;
-  const org = await loadOrgWithPlan(organizationId);
   const delta = BigInt(additionalBytes);
-
-  if (org.plan.storageMb == null) {
-    await prisma.organization.update({
-      where: { id: organizationId },
-      data: { storageUsedBytes: { increment: delta } },
-    });
-    return;
-  }
-
-  const max = BigInt(org.plan.storageMb) * BYTES_PER_MB;
-  const updated = await prisma.$executeRaw`
-    UPDATE "organizations"
-    SET "storageUsedBytes" = "storageUsedBytes" + ${delta}
-    WHERE "id" = ${organizationId}
-      AND "storageUsedBytes" + ${delta} <= ${max}
-  `;
-
-  if (Number(updated) === 0) {
-    throw new AppError(
-      `Storage quota exceeded (${org.plan.storageMb} MB on ${org.plan.name}).`,
-      403,
-    );
-  }
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT "id" FROM "organizations" WHERE "id" = ${organizationId} FOR UPDATE`;
+    const org = await loadOrgWithPlan(organizationId, tx);
+    if (org.plan.storageMb == null) {
+      await tx.organization.update({
+        where: { id: organizationId }, data: { storageUsedBytes: { increment: delta } },
+      });
+      return;
+    }
+    const max = BigInt(org.plan.storageMb) * BYTES_PER_MB;
+    const updated = await tx.$executeRaw`
+      UPDATE "organizations"
+      SET "storageUsedBytes" = "storageUsedBytes" + ${delta}
+      WHERE "id" = ${organizationId}
+        AND "storageUsedBytes" + ${delta} <= ${max}
+    `;
+    if (Number(updated) === 0) {
+      throw new AppError(`Storage quota exceeded (${org.plan.storageMb} MB on ${org.plan.name}).`, 403);
+    }
+  });
 }
 
 export async function decrementStorageUsed(

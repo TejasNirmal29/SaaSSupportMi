@@ -45,7 +45,11 @@ describe("subscription access", () => {
     await expect(assertOrganizationSubscriptionAccess("org")).rejects.toMatchObject({ statusCode: 403 });
   });
   it("allows platform-managed access with no end date", async () => {
-    db.organizationSubscription.findFirst.mockResolvedValue({ status: "active", trialEndsAt: null, currentEnd: null });
+    db.organizationSubscription.findFirst.mockResolvedValue({ status: "active", trialEndsAt: null, currentEnd: null, paymentMethod: "platform_managed" });
     await expect(assertOrganizationSubscriptionAccess("org")).resolves.toBeUndefined();
+  });
+  it("requires a verified end date for paid subscriptions", async () => {
+    db.organizationSubscription.findFirst.mockResolvedValue({ status: "active", trialEndsAt: null, currentEnd: null, paymentMethod: "card" });
+    await expect(assertOrganizationSubscriptionAccess("org")).rejects.toMatchObject({ statusCode: 403 });
   });
 });
