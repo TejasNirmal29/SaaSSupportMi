@@ -45,7 +45,12 @@ console.log(
 app.set("trust proxy", 1);
 
 app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN ?? "*" }));
+app.use(cors({
+  origin: process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(",").map((o) => o.trim())
+    : true,
+  credentials: true,
+}));
 app.use(express.json({
   limit: "1mb",
   verify: (req, _res, buffer) => {

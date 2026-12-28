@@ -5,7 +5,8 @@ import { Alert, Button, Card, Empty, Input, Pagination, Result, Select, Space, S
 import { ArrowLeftOutlined, LogoutOutlined, SearchOutlined } from "@ant-design/icons";
 import TrackShell from "../../components/TrackShell";
 
-const api = axios.create({ baseURL: "/api/v1/external-tickets", withCredentials: true });
+const API_ROOT = String(import.meta.env.VITE_BASE_URL || "/api/v1").replace(/\/+$/, "");
+const api = axios.create({ baseURL: `${API_ROOT}/external-tickets`, withCredentials: true });
 const { Title, Text, Paragraph } = Typography;
 
 const statusColor = {

@@ -32,7 +32,7 @@ const detailSelect = {
 async function findTicket(query: TrackTicketQueryDtoType) {
   if (!query.publicId && (!query.orgSlug || !query.ticketNo)) throw notFound();
   const ticket = await prisma.ticket.findFirst({ where: {
-    deletedAt: null, organization: { status: { not: "SUSPENDED" }, ...(query.publicId ? {} : { slug: query.orgSlug }) },
+    deletedAt: null, channel: "EXTERNAL", organization: { status: { not: "SUSPENDED" }, ...(query.publicId ? {} : { slug: query.orgSlug }) },
     ...(query.publicId ? { publicId: query.publicId } : { ticketNo: query.ticketNo }),
   }, select: summarySelect });
   if (!ticket) throw notFound();

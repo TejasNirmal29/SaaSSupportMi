@@ -293,7 +293,7 @@ export default function OrganizationView() {
               <Row gutter={[12, 12]}>
                 <Col xs={12} md={8} lg={4}>
                   <UsageStat
-                    label="Users"
+                    label="Agents"
                     used={usage.agents}
                     limit={plan.maxAgents}
                   />

@@ -30,7 +30,7 @@ describe("public ticket tracking", () => {
     expect(result.organizationName).toBe("Acme");
     for (const field of ["subject", "description", "comments", "timeline", "customer"]) expect(result).not.toHaveProperty(field);
     expect(mocks.find).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({
-      ticketNo: "TKT-1", organization: { slug: "acme", status: { not: "SUSPENDED" } },
+      channel: "EXTERNAL", ticketNo: "TKT-1", organization: { slug: "acme", status: { not: "SUSPENDED" } },
     }) }));
   });
   it("looks up a globally unique public ID and returns generic not found", async () => {

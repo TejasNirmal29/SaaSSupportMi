@@ -99,7 +99,7 @@ const AgentList = () => {
         width: 100,
         render: (_, row) => (<>
           <Text strong>{row.employeeId ?? row.techId}</Text><br/>
-          <Text>{row.branch.name}</Text></>
+          <Text type={row.branch?.name ? undefined : "secondary"}>{row.branch?.name ?? "—"}</Text></>
         ),
       },
       {

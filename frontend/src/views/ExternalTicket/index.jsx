@@ -36,7 +36,8 @@ import { formatUploadLimit } from "@features/helpdesk/helpdeskUtils";
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
-const EXTERNAL_TICKET_API_BASE = "/api/v1/external-tickets";
+const API_ROOT = String(import.meta.env.VITE_BASE_URL || "/api/v1").replace(/\/+$/, "");
+const EXTERNAL_TICKET_API_BASE = `${API_ROOT}/external-tickets`;
 const EXTERNAL_TICKET_TOKEN_STORAGE_KEY = "supportmi.externalTicket.accessToken";
 
 const api = axios.create({
