@@ -1,4 +1,5 @@
-import { lazy } from "react";
+import { createElement, lazy } from "react";
+import { Navigate } from "react-router-dom";
 import {
   RedirectToLoginHub,
   RedirectToOrgLogin,
@@ -18,6 +19,11 @@ const authRoutes = [
   { path: "/auth", component: RedirectToLoginHub, protected: false },
   { path: "/auth/login", component: LoginHub, protected: false },
   { path: "/auth/signup", component: SignupPage, protected: false },
+  {
+    path: "/signup",
+    component: () => createElement(Navigate, { to: "/auth/signup", replace: true }),
+    protected: false,
+  },
 
   { path: "/auth/org", component: OrgLogin, protected: false },
   { path: "/auth/org/:orgSlug", component: OrgLogin, protected: false },

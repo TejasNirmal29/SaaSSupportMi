@@ -605,6 +605,8 @@ export default function PlatformPlans() {
         confirmLoading={creating || saving}
         destroyOnClose
         width={720}
+        centered
+        styles={{ body: { maxHeight: "68vh", overflowY: "auto", paddingRight: 8 } }}
         okButtonProps={{ style: { background: PRIMARY } }}
       >
         <Form form={form} layout="vertical" onValuesChange={(changed, values) => {

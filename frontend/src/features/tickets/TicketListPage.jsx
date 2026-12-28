@@ -63,7 +63,7 @@ import {
 } from "@redux/api/helpdeskApi";
 import { useGetTicketCategoryOptionsQuery } from "@redux/api/serviceApi";
 import Helpers from "@helpers/common";
-import { hasPlanFeature } from "@helpers/permissions";
+import { hasPermission, hasPlanFeature, P } from "@helpers/permissions";
 import { useBranch } from "@contexts/BranchContext";
 import TicketChannelTag, {
   formatTicketParty,
@@ -581,21 +581,30 @@ export default function TicketListPage({ variant = "admin" }) {
               : []),
             ...(!isAdmin && row.status !== "CLOSED"
               ? [
-                  {
-                    key: "partial",
-                    label: "Mark In Progress",
-                    icon: <SyncOutlined />,
-                    onClick: (e) =>
-                      handleStop(e.domEvent, () => setPartialTarget(row)),
-                  },
-                  {
-                    key: "close",
-                    label: "Close Ticket",
-                    danger: true,
-                    icon: <CheckCircleOutlined />,
-                    onClick: (e) =>
-                      handleStop(e.domEvent, () => setCloseTarget(row)),
-                  },
+                  ...(hasPermission(user, P.TICKETS_UPDATE)
+                    ? [
+                        {
+                          key: "partial",
+                          label: "Mark In Progress",
+                          icon: <SyncOutlined />,
+                          onClick: (e) =>
+                            handleStop(e.domEvent, () => setPartialTarget(row)),
+                        },
+                      ]
+                    : []),
+                  ...(hasPermission(user, P.TICKETS_RESOLVE) ||
+                  hasPermission(user, P.TICKETS_CLOSE)
+                    ? [
+                        {
+                          key: "close",
+                          label: "Close Ticket",
+                          danger: true,
+                          icon: <CheckCircleOutlined />,
+                          onClick: (e) =>
+                            handleStop(e.domEvent, () => setCloseTarget(row)),
+                        },
+                      ]
+                    : []),
                 ]
               : []),
             ...(!isAdmin &&
@@ -673,9 +682,9 @@ export default function TicketListPage({ variant = "admin" }) {
       wrapTable={false}
       isLoading={
         !hydrated ||
-        isTicketsLoading ||
-        isSavedViewsLoading ||
-        branchQueryParam === undefined
+        (!membershipError &&
+          (isTicketsLoading || branchQueryParam === undefined)) ||
+        isSavedViewsLoading
       }
       isError={membershipError || isError}
       error={

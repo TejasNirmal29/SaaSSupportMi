@@ -232,16 +232,11 @@ export default function PlatformAuditTrail() {
             rowKey="id"
             columns={columns}
             dataSource={rows}
+            meta={meta}
             loading={isFetching}
-            pagination={{
-              current: page,
-              pageSize: limit,
-              total: meta?.total ?? 0,
-              showSizeChanger: true,
-              onChange: (p, ps) => {
-                setPage(p);
-                setLimit(ps);
-              },
+            onChange={(p, ps) => {
+              setPage(p);
+              setLimit(ps);
             }}
             scroll={{ x: 960 }}
           />
