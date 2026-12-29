@@ -858,21 +858,41 @@ class PlatformService {
       if (open) throw new AppError("Resolve open billing operations before assigning a plan.", 409);
       const current = await tx.organizationSubscription.findFirst({ where: { organizationId: id, status: { notIn: ["created", "failed"] } }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
       const pending = await tx.organizationSubscription.findMany({ where: { organizationId: id, status: "created" } });
+      const liveRazorpaySubs = await tx.organizationSubscription.findMany({
+        where: {
+          organizationId: id,
+          status: { notIn: ["created", "cancelled", "completed", "expired", "failed"] },
+          razorpaySubscriptionId: { startsWith: "sub_" },
+        },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      });
       const active = hasSubscriptionAccess(current);
       if (active && !options.forcePlanOverride) throw new AppError("An active subscription exists. Enable Force plan override to replace it.", 409);
       if (pending.length && !options.forcePlanOverride) throw new AppError("A checkout is open. Cancel it or enable Force plan override.", 409);
+      if (liveRazorpaySubs.length && !options.forcePlanOverride) throw new AppError("Force plan override is required to cancel the existing mandate.", 409);
+      const retiredIds = new Set<string>();
       for (const checkout of pending) {
         if (checkout.razorpaySubscriptionId.startsWith("sub_")) await cancelRazorpayForPlatformOverride(checkout.razorpaySubscriptionId);
         await tx.organizationSubscription.update({ where: { id: checkout.id }, data: {
           status: "cancelled", paymentMethod: "platform_override_retired", checkoutExpiresAt: null,
         } });
+        retiredIds.add(checkout.id);
       }
+      const subsToCancel = [...liveRazorpaySubs];
       if (current?.razorpaySubscriptionId.startsWith("sub_") &&
-          (!["cancelled", "completed", "expired"].includes(current.status) || options.forcePlanOverride)) {
-        if (!options.forcePlanOverride) throw new AppError("Force plan override is required to cancel the existing mandate.", 409);
-        await cancelRazorpayForPlatformOverride(current.razorpaySubscriptionId);
+          (!["cancelled", "completed", "expired"].includes(current.status) || options.forcePlanOverride) &&
+          !subsToCancel.some(s => s.id === current.id)) {
+        subsToCancel.push(current);
       }
-      if (current) await tx.organizationSubscription.update({ where: { id: current.id }, data: {
+      for (const sub of subsToCancel) {
+        if (retiredIds.has(sub.id)) continue;
+        await cancelRazorpayForPlatformOverride(sub.razorpaySubscriptionId);
+        await tx.organizationSubscription.update({ where: { id: sub.id }, data: {
+          status: "cancelled", paymentMethod: "platform_override_retired", trialEndsAt: null, currentEnd: null, cancelAtCycleEnd: false, lastWebhookAt: new Date(),
+        } });
+        retiredIds.add(sub.id);
+      }
+      if (current && !retiredIds.has(current.id)) await tx.organizationSubscription.update({ where: { id: current.id }, data: {
         status: "cancelled", paymentMethod: "platform_override_retired", trialEndsAt: null, currentEnd: null, cancelAtCycleEnd: false, lastWebhookAt: new Date(),
       } });
       const tax = calculateSubscriptionTax({ baseAmount: amount, currency: options.currency, country: org.billingCountry });

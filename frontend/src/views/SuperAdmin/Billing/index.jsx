@@ -1292,11 +1292,18 @@ function BillingWorkspace() {
                     description="Contact SupportMi before starting another renewal checkout."
                   />
                 )}
-                {current.cancelAtCycleEnd && !renewalScheduled && (
+                {current.cancelAtCycleEnd && !renewalScheduled && isActive && (
                   <Alert
                     type="info"
                     showIcon
                     message="Your plan remains available until the current period ends."
+                  />
+                )}
+                {!isActive && current.status === "expired" && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    message="Your plan has expired. Renew or choose a plan below to restore access."
                   />
                 )}
                 {isPlatformManaged && <Alert type="info" showIcon style={{ marginTop: 12 }}
@@ -1313,7 +1320,7 @@ function BillingWorkspace() {
                       Update payment method
                     </Button>
                   )}
-                {!isComplimentaryPlan && isActive &&
+                {!isComplimentaryPlan && !isCurrentTrial && isActive &&
                   current.paymentMethod &&
                   current.paymentMethod !== "card" && (
                     <Alert
@@ -1370,6 +1377,17 @@ function BillingWorkspace() {
                     </Button>
                   )}
               </>
+            ) : billing?.assignedPlan?.code === "CUSTOMIZE" ? (
+              <Alert
+                type="success"
+                showIcon
+                message={`Current plan: ${billing?.assignedPlan?.name ?? "Customize"} (Platform managed)`}
+                description={
+                  billing?.subscriptionEndsOn
+                    ? `Active through ${date(billing.subscriptionEndsOn)}. Contact your platform administrator to change these billing terms.`
+                    : "Your workspace is active under a platform-managed Customize plan."
+                }
+              />
             ) : (
               <Alert
                 type="info"
@@ -1824,6 +1842,7 @@ function BillingWorkspace() {
             )}
           </div>
           <Modal
+            styles={{ content: { backgroundColor: "#ffffff" } }}
             title={
               checkoutReview?.checkout?.trialDeferred
                 ? "Review paid plan after trial"
@@ -1886,8 +1905,12 @@ function BillingWorkspace() {
                 const recurringTotal = immediate
                   ? checkout.recurringGrossAmount
                   : checkout.plan?.grossAmount;
+                const resolvedInterval =
+                  checkout.billingInterval ??
+                  checkout.plan?.billingInterval ??
+                  billingInterval;
                 const intervalLabel =
-                  checkout.billingInterval === "yearly" ? "year" : "month";
+                  resolvedInterval === "yearly" ? "year" : "month";
                 const fullTermCharge = immediate && checkout.fullTermCharge;
                 const trialProration = immediate && checkout.trialProration;
                 return (
@@ -2013,6 +2036,7 @@ function BillingWorkspace() {
             </Paragraph>
           </Modal>
           <Modal
+            styles={{ content: { backgroundColor: "#ffffff" } }}
             title={
               authenticatedFutureStart
                 ? "Cancel upcoming subscription?"
@@ -2063,6 +2087,7 @@ function BillingWorkspace() {
             </Card>
           </Modal>
           <Modal
+            styles={{ content: { backgroundColor: "#ffffff" } }}
             title={
               renewalOperation?.status === "pending"
                 ? "Resume your renewal?"

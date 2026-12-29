@@ -14,7 +14,10 @@ export function normalizeTaxCountry(country: unknown): string {
 
 export function calculateSubscriptionTax(input: { baseAmount: number; currency: string; country: unknown }) {
   const baseMinor = toMinor(input.baseAmount, input.currency);
-  const taxJurisdiction = normalizeTaxCountry(input.country);
+  const normalizedCountry = normalizeTaxCountry(input.country);
+  const taxJurisdiction = normalizedCountry === "UNKNOWN" && String(input.currency ?? "").trim().toUpperCase() === "INR"
+    ? "IN"
+    : normalizedCountry;
   const taxRateBps = taxJurisdiction === "IN" ? INDIA_GST_RATE_BPS : 0;
   const taxMinor = roundRatio(baseMinor * BigInt(taxRateBps), 10_000n);
   return {

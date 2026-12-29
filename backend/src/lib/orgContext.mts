@@ -75,6 +75,10 @@ export async function assertOrganizationSubscriptionAccess(organizationId: strin
 
   if (hasSubscriptionAccess(subscription)) return;
 
+  if (subscription.status === "unpaid") {
+    throw new SubscriptionAccessError("Payment is required to activate your SupportMi plan. Open Billing to subscribe.");
+  }
+
   throw new SubscriptionAccessError("Your subscription period has ended. Open Billing to renew your SupportMi plan.");
 }
 
