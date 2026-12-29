@@ -8,9 +8,10 @@ describe("subscription GST policy", () => {
     expect(calculateSubscriptionTax({ baseAmount: 999, currency: "USD", country: "IN" }).grossAmount).toBe(1178.82);
     expect(calculateSubscriptionTax({ baseAmount: 999, currency: "INR", country: "US" }).taxAmount).toBe(0);
   });
-  it("keeps unknown jurisdiction tax-free until billing country is known", () => {
+  it("keeps unknown jurisdiction tax-free for non-INR and defaults INR to IN GST", () => {
     expect(normalizeTaxCountry(null)).toBe("UNKNOWN");
     expect(calculateSubscriptionTax({ baseAmount: 12.34, currency: "EUR", country: null })).toMatchObject({ taxRateBps: 0, taxAmount: 0, grossAmount: 12.34, taxJurisdiction: "UNKNOWN" });
+    expect(calculateSubscriptionTax({ baseAmount: 999, currency: "INR", country: "UNKNOWN" })).toEqual({ taxableAmount: 999, taxRateBps: 1800, taxAmount: 179.82, grossAmount: 1178.82, taxJurisdiction: "IN" });
   });
   it("rounds at currency minor-unit precision, not whole rupees", () => {
     expect(calculateSubscriptionTax({ baseAmount: 999, currency: "INR", country: "IN" }).grossAmount).toBe(1178.82);

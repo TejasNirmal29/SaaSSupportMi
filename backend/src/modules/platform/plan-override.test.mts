@@ -65,4 +65,15 @@ describe("platform plan override", () => {
     expect(mocks.update).toHaveBeenCalledWith({ where: { id: "pending" }, data: expect.objectContaining({ paymentMethod: "platform_override_retired" }) });
     expect(mocks.create).toHaveBeenCalledWith({ data: expect.objectContaining({ status: "unpaid", currentEnd: null }) });
   });
+  it("cancels orphaned older active Razorpay mandates during force override", async () => {
+    mocks.pending
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        { id: "old", planId: "business", status: "authenticated", razorpaySubscriptionId: "sub_old" },
+        { id: "older", planId: "basic", status: "active", razorpaySubscriptionId: "sub_older_active" },
+      ]);
+    await platformService.assignPlan("org", "CUSTOMIZE", "2028-01-01", actor, undefined, terms);
+    expect(mocks.cancel).toHaveBeenCalledWith("sub_old");
+    expect(mocks.cancel).toHaveBeenCalledWith("sub_older_active");
+  });
 });

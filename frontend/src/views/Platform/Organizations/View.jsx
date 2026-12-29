@@ -259,8 +259,8 @@ export default function OrganizationView() {
                 <Descriptions.Item label="Name">{org.name}</Descriptions.Item>
                 <Descriptions.Item label="Slug">{org.slug}</Descriptions.Item>
                 <Descriptions.Item label="Subscription">
-                  <Tag color={STATUS_COLORS[org.status] ?? "default"}>
-                    {org.status}
+                  <Tag color={org.subscription?.status === "unpaid" ? "orange" : (STATUS_COLORS[org.status] ?? "default")}>
+                    {org.subscription?.status === "unpaid" ? "UNPAID" : org.status}
                   </Tag>
                 </Descriptions.Item>
                 <Descriptions.Item label="Plan">
@@ -316,7 +316,7 @@ export default function OrganizationView() {
                   <UsageStat
                     label="Users"
                     used={org._count?.users ?? usage.users}
-                    limit={null}
+                    limit={plan.maxAgents}
                   />
                 </Col>
                 <Col xs={12} md={8} lg={4}>

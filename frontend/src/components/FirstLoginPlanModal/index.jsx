@@ -19,7 +19,7 @@ function planFeatures(plan) {
   const storage = plan.storageMb == null ? "Customized secure storage" : `${plan.storageMb >= 1024 ? plan.storageMb / 1024 : plan.storageMb} ${plan.storageMb >= 1024 ? "GB" : "MB"} secure storage`;
   return [
     limit(plan.maxAgents, "users"),
-    limit(plan.maxOrgAdmins, "organization admins"),
+    limit(plan.maxOrgAdmins, "super admins"),
     limit(plan.maxTicketsMonth, "tickets/month"),
     limit(plan.maxContacts, "customers"),
     storage,
@@ -55,7 +55,7 @@ export default function FirstLoginPlanModal() {
   };
 
   return (
-    <Modal open={open} onCancel={close} closable={!dismissing} maskClosable={!dismissing} footer={null} width={1360} centered destroyOnClose closeIcon={<CloseOutlined />} className="first-login-plan-modal">
+    <Modal open={open} onCancel={close} closable={!dismissing} maskClosable={!dismissing} footer={null} width={1180} style={{ top: 24 }} styles={{ body: { maxHeight: "calc(100vh - 120px)", overflowY: "auto" } }} destroyOnClose closeIcon={<CloseOutlined />} className="first-login-plan-modal">
       <div style={{ textAlign: "center", padding: "8px 0 18px" }}>
         <Title level={2} style={{ margin: 0, color: "#24243a", fontFamily: "Georgia, serif" }}>Welcome to SupportMi! 🎉</Title>
         <Paragraph style={{ maxWidth: 760, margin: "14px auto 18px", color: "#596178", fontSize: 16 }}>Your 30-day Basic trial is active until {new Date(welcome?.data?.trialEndsAt).toLocaleDateString("en-IN")}. Continue the trial or review a paid plan.</Paragraph>

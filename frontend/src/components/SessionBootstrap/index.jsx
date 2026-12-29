@@ -20,8 +20,9 @@ export default function SessionBootstrap({ children }) {
   const onAuthPage = location.pathname.startsWith("/auth");
 
   useEffect(() => {
+    const recoveryAllowed = /^\/super-admin\/(?:billing|agents|teams|users|branches)(?:\/|$)/.test(location.pathname);
     if (token && !onAuthPage && user?.role === "ORG_ADMIN" && user.isSystemAdmin &&
-        user.billingOnly && location.pathname !== "/super-admin/billing") {
+        user.billingOnly && !recoveryAllowed) {
       navigate("/super-admin/billing", { replace: true });
     }
   }, [token, onAuthPage, user?.role, user?.isSystemAdmin, user?.billingOnly, location.pathname, navigate]);

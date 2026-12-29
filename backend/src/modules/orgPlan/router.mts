@@ -164,7 +164,8 @@ router.post("/billing/payment-method/verify", requireRole("ORG_ADMIN"), validate
 
 router.post("/billing/cancel", requireRole("ORG_ADMIN"), asyncHandler(async (req, res) => {
   const orgId = requireOrganizationId((req as AuthRequest).user.organizationId);
-  HttpResponse.ok(res, await cancelOrganizationSubscription(orgId), "Cancellation scheduled");
+  const result = await cancelOrganizationSubscription(orgId);
+  HttpResponse.ok(res, result, result.cancelledDuringTrial ? "Trial cancelled" : "Cancellation scheduled");
 }));
 
 export default router;
