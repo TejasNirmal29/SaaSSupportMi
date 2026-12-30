@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { NotificationType } from "@prisma/client.ts";
 import { prisma } from "@/lib/prisma.mts";
 import { AppError } from "@/middlewares/error.middleware.mts";
 import { finalizePublicSignupFromWebhook } from "@/modules/public/signup.mts";
@@ -294,13 +295,36 @@ export function matchesCapturedPayment(payment: any, gross: number, currency: st
     Number(payment.amount) === amountToRazorpaySubunits(gross, currency));
 }
 
-async function endSourceForScheduledChange(source: { id: string; razorpaySubscriptionId: string; trialEndsAt: Date | null; status: string }) {
-  const trial = Boolean(source.trialEndsAt && source.trialEndsAt > new Date());
-  if (source.razorpaySubscriptionId.startsWith("sub_")) {
-    await razorpayRequest(`/subscriptions/${encodeURIComponent(source.razorpaySubscriptionId)}/cancel`, "POST", { cancel_at_cycle_end: !trial });
+async function confirmImmediateSourceCancel(subscriptionId: string, failureMessage: string): Promise<"cancelled" | "expired"> {
+  let remote: any;
+  try {
+    remote = await razorpayRequest<any>(`/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, "POST", { cancel_at_cycle_end: false });
+  } catch {
+    remote = await fetchRazorpaySubscription(subscriptionId).catch(() => null);
   }
+  if (!["cancelled", "expired"].includes(String(remote?.status))) {
+    remote = await fetchRazorpaySubscription(subscriptionId).catch(() => null);
+  }
+  if (["cancelled", "expired"].includes(String(remote?.status))) {
+    return String(remote.status) as "cancelled" | "expired";
+  }
+  throw new AppError(failureMessage, 503);
+}
+
+async function endSourceForScheduledChange(source: { id: string; organizationId: string; razorpaySubscriptionId: string; trialEndsAt: Date | null; currentEnd: Date | null; status: string }) {
+  let terminalStatus: "cancelled" | "expired" = "cancelled";
+  if (source.razorpaySubscriptionId.startsWith("sub_")) {
+    // Cancel the replaced source immediately so Razorpay cannot double-charge
+    // alongside the replacement. source.currentEnd and source.trialEndsAt stay
+    // intact so hasSubscriptionAccess preserves access until the new cycle starts.
+    terminalStatus = await confirmImmediateSourceCancel(
+      source.razorpaySubscriptionId,
+      "Razorpay has not confirmed immediate cancellation of the replaced subscription. Retry verification or reconciliation.",
+    );
+  }
+  const status = terminalStatus === "expired" && source.currentEnd && source.currentEnd > new Date() ? "cancelled" : terminalStatus;
   await prisma.organizationSubscription.update({ where: { id: source.id }, data: {
-    ...(trial ? { status: "cancelled" } : {}), cancelAtCycleEnd: !trial,
+    status, cancelAtCycleEnd: false,
   } });
 }
 
@@ -1847,18 +1871,21 @@ async function finalizeImmediatePlanUpgrade(input: { organizationId: string; ope
       return error;
     }
     const sourceIsLocalTrial = source.razorpaySubscriptionId.startsWith("trial_");
-    const sourceIsPrepaidFuture = metadata.sourcePrepaidFuture === true && Boolean(source.currentStart && source.currentStart > new Date());
-    if (!sourceIsLocalTrial && !source.cancelAtCycleEnd && source.status !== "cancelled" && source.status !== "expired") {
-      try { await razorpayRequest(`/subscriptions/${encodeURIComponent(source.razorpaySubscriptionId)}/cancel`, "POST", { cancel_at_cycle_end: !(sourceIsFreeTrial || sourceIsPrepaidFuture) }); }
-      catch (error) {
-        const currentRemote = await fetchRazorpaySubscription(source.razorpaySubscriptionId).catch(() => null);
-        if (sourceIsFreeTrial || sourceIsPrepaidFuture ? currentRemote?.status !== "cancelled" : !currentRemote?.cancel_at_cycle_end) throw new AppError("The replacement is authorized and its proration is captured, but the current subscription could not be ended. Retry verification; do not authorize another payment.", 503);
-      }
+    let sourceTerminalStatus: "cancelled" | "expired" = "cancelled";
+    if (!sourceIsLocalTrial && source.status !== "cancelled" && source.status !== "expired") {
+      // Cancel the replaced source immediately once the replacement is authorized
+      // and proration is captured. source.currentEnd stays intact so paid access
+      // continues until the replacement cycle begins.
+      sourceTerminalStatus = await confirmImmediateSourceCancel(
+        source.razorpaySubscriptionId,
+        "The replacement is authorized and its proration is captured, but the current subscription could not be cancelled. Retry verification; do not authorize another payment.",
+      );
     }
     // Keep the mandate authorization payment on the operation. The separate
     // proration payment is recorded in OrganizationSubscriptionCharge.
     await tx.organizationBillingOperation.update({ where: { id: operation.id }, data: { status: "completed", paymentId: input.subscriptionPaymentId } });
-    await tx.organizationSubscription.update({ where: { id: source.id }, data: { ...(sourceIsFreeTrial || sourceIsPrepaidFuture ? { status: "cancelled" } : {}), cancelAtCycleEnd: !(sourceIsFreeTrial || sourceIsPrepaidFuture) } });
+    const sourceStatus = sourceTerminalStatus === "expired" && source.currentEnd && source.currentEnd > new Date() ? "cancelled" : sourceTerminalStatus;
+    await tx.organizationSubscription.update({ where: { id: source.id }, data: { status: sourceStatus, cancelAtCycleEnd: false } });
     const replacementRow = await tx.organizationSubscription.findUnique({ where: { razorpaySubscriptionId: input.subscriptionId } });
     const replacementData = {
       organizationId: input.organizationId, planId: operation.targetPlanId!, razorpaySubscriptionId: input.subscriptionId,
@@ -2363,7 +2390,15 @@ export async function verifyBillingOperation(input: { organizationId: string; op
   if (!verifySubscriptionSignature(input.paymentId, input.subscriptionId, input.signature)) throw new AppError("Razorpay could not verify this subscription authorization.", 400);
   const operation = await prisma.organizationBillingOperation.findUnique({ where: { id: input.operationId }, include: { targetPlan: true } });
   if (!operation || operation.organizationId !== input.organizationId || operation.razorpaySubscriptionId !== input.subscriptionId) throw new AppError("Billing operation was not found.", 404);
-  if (operation.status === "authorized") return { status: operation.status, startAt: operation.startAt };
+  if (operation.status === "authorized") {
+    if (operation.operation === "scheduled_plan_change" && operation.sourceSubscriptionId && operation.startAt && operation.startAt > new Date()) {
+      const source = await prisma.organizationSubscription.findUnique({ where: { razorpaySubscriptionId: operation.sourceSubscriptionId } });
+      if (source && source.organizationId === input.organizationId && !["cancelled", "expired", "completed"].includes(source.status)) {
+        await endSourceForScheduledChange(source);
+      }
+    }
+    return { status: operation.status, startAt: operation.startAt };
+  }
   if (operation.expiresAt && operation.expiresAt < new Date()) throw new AppError("This checkout expired. Start again from Billing.", 410);
   const remote = await fetchRazorpaySubscription(input.subscriptionId);
   if (remote.notes?.supportmi_operation_id !== operation.id || remote.plan_id !== operation.razorpayPlanId) throw new AppError("Razorpay subscription does not match this billing operation.", 400);
@@ -2404,7 +2439,7 @@ export async function verifyBillingOperation(input: { organizationId: string; op
   return { status: "authorized", startAt: operation.startAt, planName: operation.targetPlan?.name };
 }
 
-export async function handleRazorpayWebhook(rawBody: Buffer | undefined, signature: string | undefined, _eventHeader: string | undefined) {
+export async function handleRazorpayWebhook(rawBody: Buffer | undefined, signature: string | undefined, eventHeader: string | undefined) {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
   if (!webhookSecret) throw new AppError("Razorpay webhook secret is not configured.", 503);
   if (!rawBody?.length || !signature) throw new AppError("Invalid Razorpay webhook request.", 400);
@@ -2417,7 +2452,8 @@ export async function handleRazorpayWebhook(rawBody: Buffer | undefined, signatu
   const event = String(payload?.event ?? "");
   const subscription = payload?.payload?.subscription?.entity;
   if (!event || !subscription?.id) return { received: true, ignored: true };
-  const eventId = crypto.createHash("sha256").update(rawBody).digest("hex");
+  const eventId = eventHeader && /^[A-Za-z0-9_-]{1,200}$/.test(eventHeader)
+    ? eventHeader : crypto.createHash("sha256").update(rawBody).digest("hex");
   const statusByEvent: Record<string, string> = {
     "subscription.authenticated": "authenticated",
     "subscription.activated": "active",
@@ -2624,24 +2660,68 @@ export async function handleRazorpayWebhook(rawBody: Buffer | undefined, signatu
     }
     await queueSubscriptionNotice(tx, local.organizationId, subscription.id, event, status, payload?.payload?.payment?.entity?.id);
   });
-  const scheduledOperation = await prisma.organizationBillingOperation.findUnique({ where: { razorpaySubscriptionId: subscription.id } });
-  if (scheduledOperation?.operation === "scheduled_plan_change" && scheduledOperation.status === "authorized" && scheduledOperation.sourceSubscriptionId && scheduledOperation.startAt && scheduledOperation.startAt > new Date()) {
-    const source = await prisma.organizationSubscription.findUnique({ where: { razorpaySubscriptionId: scheduledOperation.sourceSubscriptionId } });
-    const sourceHasNotStarted = Boolean(source?.status === "authenticated" && source.currentStart && source.currentStart > new Date());
-    if (source && !sourceHasNotStarted && !source.cancelAtCycleEnd && source.status !== "cancelled" && source.status !== "expired") {
+  // Guard A: when a replacement subscription is authorized, activated, or charged,
+  // immediately cancel ONLY the exact source subscription proven to have been
+  // replaced by that operation (never unrelated or legitimate pending subs).
+  const replacementOperation = await prisma.organizationBillingOperation.findUnique({ where: { razorpaySubscriptionId: subscription.id } });
+  if (replacementOperation &&
+      ["scheduled_plan_change", "upgrade_now"].includes(replacementOperation.operation) &&
+      (replacementOperation.operation === "upgrade_now" ? replacementOperation.status === "completed" : ["authorized", "completed"].includes(replacementOperation.status)) &&
+      replacementOperation.sourceSubscriptionId &&
+      replacementOperation.sourceSubscriptionId !== subscription.id &&
+      (replacementOperation.operation === "upgrade_now" || Boolean(replacementOperation.startAt && replacementOperation.startAt > new Date()) || ["subscription.activated", "subscription.charged"].includes(event))) {
+    const source = await prisma.organizationSubscription.findUnique({ where: { razorpaySubscriptionId: replacementOperation.sourceSubscriptionId } });
+    const sameOrg = source && source.organizationId === replacementOperation.organizationId;
+    const sourceHasNotStarted = Boolean(replacementOperation.operation === "scheduled_plan_change" && !["subscription.activated", "subscription.charged"].includes(event) && source?.status === "authenticated" && source.currentStart && source.currentStart > new Date());
+    if (sameOrg && !sourceHasNotStarted && !["cancelled", "expired", "completed"].includes(source.status)) {
       await endSourceForScheduledChange(source);
     }
   }
+  // Guard B: if a subscription proven to have been replaced unexpectedly fires
+  // subscription.activated or subscription.charged, cancel it immediately and
+  // record a duplicate-charge alert on the replacement operation.
   if (["subscription.activated", "subscription.charged"].includes(event)) {
-    const scheduledChange = await prisma.organizationBillingOperation.findFirst({ where: {
-      sourceSubscriptionId: subscription.id, operation: "scheduled_plan_change", status: "authorized", startAt: { gt: new Date() },
+    const replacedBy = await prisma.organizationBillingOperation.findFirst({ where: {
+      sourceSubscriptionId: subscription.id,
+      operation: { in: ["scheduled_plan_change", "upgrade_now"] },
+      status: { in: ["authorized", "completed"] },
+      razorpaySubscriptionId: { not: subscription.id },
     }, orderBy: { createdAt: "desc" } });
-    if (scheduledChange) {
+    if (replacedBy) {
       const source = await prisma.organizationSubscription.findUnique({ where: { razorpaySubscriptionId: subscription.id } });
-      if (source && !source.cancelAtCycleEnd && source.status !== "cancelled" && source.status !== "expired") {
-        const remote = await razorpayRequest<any>(`/subscriptions/${encodeURIComponent(subscription.id)}/cancel`, "POST", { cancel_at_cycle_end: true });
-        if (!remote?.cancel_at_cycle_end) throw new AppError("Razorpay did not confirm that the current subscription will end at the scheduled plan change.", 503);
-        await prisma.organizationSubscription.update({ where: { id: source.id }, data: { cancelAtCycleEnd: true } });
+      if (source && source.organizationId === replacedBy.organizationId) {
+        if (!["cancelled", "expired", "completed"].includes(source.status)) {
+          await endSourceForScheduledChange(source);
+        }
+        if (event === "subscription.charged" && replacedBy.startAt && eventAt >= replacedBy.startAt) {
+          const dupPaymentId = payload?.payload?.payment?.entity?.id ?? null;
+          const prevMeta = (replacedBy.metadata ?? {}) as Record<string, unknown>;
+          await prisma.organizationBillingOperation.update({ where: { id: replacedBy.id }, data: {
+            metadata: {
+              ...prevMeta,
+              duplicateChargeDetectedAt: new Date().toISOString(),
+              duplicateChargeSourceSubscriptionId: subscription.id,
+              duplicateChargePaymentId: dupPaymentId,
+              duplicateChargeEventId: eventId,
+              duplicateChargeRefundReview: "required",
+            },
+          } });
+          const platformAdmins = await prisma.user.findMany({
+            where: { role: "PLATFORM_SUPER_ADMIN", isActive: true }, select: { id: true },
+          });
+          if (platformAdmins.length) {
+            const organization = await prisma.organization.findUnique({ where: { id: replacedBy.organizationId }, select: { name: true } });
+            await prisma.notification.createMany({
+              data: platformAdmins.map(({ id }) => ({
+                recipientId: id, organizationId: null, type: NotificationType.BILLING_DUPLICATE_CHARGE,
+                title: "Possible duplicate subscription charge",
+                body: `A replaced subscription for ${organization?.name ?? replacedBy.organizationId} reported a charge. Review payment ${dupPaymentId ?? "(ID unavailable)"} and subscription ${subscription.id}; refund review is required.`,
+                entityType: "OrganizationSubscriptionRisk", entityId: replacedBy.organizationId,
+                eventKey: `billing-risk:${eventId}:${id}`,
+              })), skipDuplicates: true,
+            });
+          }
+        }
       }
     }
   }
