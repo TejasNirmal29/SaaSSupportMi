@@ -170,7 +170,10 @@ export async function notificationScope(actor: JWTPayload): Promise<Prisma.Notif
   const base = { recipientId: actor.id, organizationId: actor.organizationId ?? null,
     NOT: { title: { startsWith: "[REMINDER_EMAIL_SENT]" } } };
   if (actor.role === "PLATFORM_SUPER_ADMIN") {
-    return { ...base, entityType: "EnterpriseQuoteRequest" };
+    return { ...base, OR: [
+      { entityType: "EnterpriseQuoteRequest" },
+      { type: "BILLING_DUPLICATE_CHARGE", entityType: "OrganizationSubscriptionRisk" },
+    ] };
   }
   if (!actor.organizationId) return { ...base, id: { in: [] } };
   const allowed: Prisma.NotificationWhereInput[] = [{ type: "USER_UNASSIGNED", entityType: null }];

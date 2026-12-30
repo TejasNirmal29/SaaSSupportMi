@@ -20,6 +20,7 @@ export const notificationKinds = {
   VENDOR_COMPLETION_SUBMITTED: ["Completion review", "warning"],
   VENDOR_COMPLETION_REJECTED: ["Completion rejected", "warning"],
   SUBSCRIPTION_EXPIRING: ["Subscription", "warning"],
+  BILLING_DUPLICATE_CHARGE: ["Billing risk", "warning"],
   ENTERPRISE_QUOTE_REQUEST: ["Enterprise quote", "new"],
 };
 
@@ -33,5 +34,7 @@ export function notificationPath(user, item) {
   if (item.type === "SUBSCRIPTION_EXPIRING" && user.role === "ORG_ADMIN") return "/super-admin/billing";
   if (item.type === "ENTERPRISE_QUOTE_REQUEST" && user.role === "PLATFORM_SUPER_ADMIN")
     return Constants.Paths.PLATFORM_PLANS;
+  if (item.type === "BILLING_DUPLICATE_CHARGE" && user.role === "PLATFORM_SUPER_ADMIN" && item.entityId)
+    return `${Constants.Paths.PLATFORM_ORG_DETAIL}/${encodeURIComponent(item.entityId)}`;
   return null;
 }
