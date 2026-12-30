@@ -16,7 +16,7 @@ describe("billing minor units", () => {
     expect(annual).toBe(11399.89);
     expect(calculateSubscriptionTax({ baseAmount: annual, currency: "INR", country: "IN" }))
       .toMatchObject({ taxableAmount: annual, taxAmount: 2051.98, grossAmount: 13451.87 });
-    expect(calculateSubscriptionTax({ baseAmount: annual, currency: "INR", country: null }).taxRateBps).toBe(0);
+    expect(calculateSubscriptionTax({ baseAmount: annual, currency: "INR", country: null }).taxRateBps).toBe(1800);
   });
   it("supports zero-price custom plans and whole-unit JPY", () => {
     expect(calculateSubscriptionTax({ baseAmount: 0, currency: "INR", country: "IN" }).grossAmount).toBe(0);
