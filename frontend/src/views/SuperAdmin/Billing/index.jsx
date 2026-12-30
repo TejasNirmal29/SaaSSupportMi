@@ -1676,7 +1676,6 @@ function BillingWorkspace() {
                 );
                 const isPreparing = operation.status === "creating";
                 const isAuthorized = operation.status === "authorized";
-                const needsReconciliation = operation.status === "reconciliation_required";
                 const targetInterval =
                   operation.billingInterval === "yearly" ? "yearly" : "monthly";
                 return (
@@ -1696,9 +1695,7 @@ function BillingWorkspace() {
                           ? `Preparing ${operation.planName} ${targetInterval} at renewal`
                           : isAuthorized
                             ? `${operation.planName} ${targetInterval} starts ${date(operation.startAt) ?? "at renewal"}`
-                            : needsReconciliation
-                              ? `${operation.planName} ${targetInterval} change needs provider status confirmation`
-                              : `${operation.planName} ${targetInterval} plan-change checkout is open`}
+                            : `${operation.planName} ${targetInterval} plan-change checkout is open`}
                       </Text>
                       <Space wrap>
                         {isPreparing && (
@@ -1725,25 +1722,6 @@ function BillingWorkspace() {
                             }
                           >
                             Continue checkout
-                          </Button>
-                        )}
-                        {needsReconciliation && operation.inPlaceScheduled && target && (
-                          <Button
-                            size="small"
-                            loading={changingPlan && selectedPlan === target.code}
-                            disabled={changingPlan}
-                            onClick={() =>
-                              void beginOperationCheckout(
-                                {
-                                  ...target,
-                                  currency: operation.currency,
-                                  billingInterval: operation.billingInterval,
-                                },
-                                "renewal",
-                              )
-                            }
-                          >
-                            Check status &amp; continue
                           </Button>
                         )}
                         {["pending", "authorized"].includes(
