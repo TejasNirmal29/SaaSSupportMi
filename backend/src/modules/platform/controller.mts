@@ -74,6 +74,15 @@ class PlatformController {
     HttpResponse.ok(res, plan, "Plan updated");
   };
 
+  syncPlanRazorpayMappings = async (req: Request, res: Response) => {
+    const result = await platformService.syncPlanRazorpayMappings(
+      String(req.params.code),
+      (req as AuthRequest).user,
+      req.ip,
+    );
+    HttpResponse.ok(res, result, "Razorpay plan mappings synchronized");
+  };
+
   listOrganizations = async (_req: Request, res: Response) => {
     const orgs = await platformService.listOrganizations();
     HttpResponse.ok(res, orgs, "Organizations retrieved");

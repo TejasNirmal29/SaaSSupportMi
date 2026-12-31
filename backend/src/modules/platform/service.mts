@@ -9,7 +9,7 @@ import { seedOrgCategories } from "@/lib/orgCategorySeed.mts";
 import { seedOrgRoles, seedOrgStructure } from "@/lib/orgRoleSeed.mts";
 import { amountToRazorpaySubunits } from "@/modules/orgPlan/billingMath.mts";
 import { calculateSubscriptionTax } from "@/modules/orgPlan/subscriptionTax.mts";
-import { cancelRazorpayForPlatformOverride, createRazorpayPlanPrice, verifyRazorpayPlanPrice } from "@/modules/orgPlan/billing.mts";
+import { cancelRazorpayForPlatformOverride, createRazorpayPlanPrice, ensureRazorpayPlanPrice, ensureTaxedRazorpayPlanPrice, verifyRazorpayPlanPrice } from "@/modules/orgPlan/billing.mts";
 import { assertPlanQuota } from "@/modules/orgPlan/planQuota.mts";
 import { hasSubscriptionAccess } from "@/lib/subscriptionAccess.mts";
 import { resolveProvisioningTerms } from "./provisioning.mts";
@@ -57,6 +57,71 @@ class PlatformService {
       orderBy: [{ sortOrder: "asc" }, { isActive: "desc" }, { code: "asc" }],
       include: { prices: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] }, taxPlanMappings: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] } },
     });
+  }
+
+  async syncPlanRazorpayMappings(code: string, actor: JWTPayload, ip?: string) {
+    const plan = await prisma.plan.findUnique({
+      where: { code: code.toUpperCase() },
+      include: { prices: { orderBy: [{ billingInterval: "asc" }, { currency: "asc" }] } },
+    });
+    if (!plan) throw new AppError("Plan not found", 404);
+
+    const prices = plan.prices.filter((price) => Number(price.amount) > 0);
+    const results = [];
+    for (const price of prices) {
+      try {
+        const basePlanId = await ensureRazorpayPlanPrice(plan, price);
+        const taxed = await ensureTaxedRazorpayPlanPrice(plan, { ...price, razorpayPlanId: basePlanId }, "IN");
+        results.push({
+          currency: price.currency,
+          billingInterval: price.billingInterval,
+          basePlanId,
+          checkoutPlanId: taxed.razorpayPlanId,
+          baseAmount: Number(price.amount),
+          checkoutAmount: taxed.grossAmount,
+          status: "synced" as const,
+        });
+      } catch (error) {
+        results.push({
+          currency: price.currency,
+          billingInterval: price.billingInterval,
+          status: "failed" as const,
+          message: error instanceof AppError
+            ? error.message
+            : "Could not verify or repair this mapping with the configured Razorpay account.",
+        });
+      }
+    }
+
+    void AuditService.log({
+      action: AuditAction.PLAN_UPDATED,
+      entityType: "Plan",
+      entityId: plan.id,
+      actorName: actor.name,
+      actorType: ActorType.USER,
+      performedByUserId: actor.id,
+      organizationId: null,
+      detail: {
+        code: plan.code,
+        action: "razorpay_mapping_sync",
+        synced: results.filter((row) => row.status === "synced").length,
+        failed: results.filter((row) => row.status === "failed").length,
+      },
+      ipAddress: ip,
+    }).catch(console.error);
+
+    return {
+      planCode: plan.code,
+      configuredMode: process.env.RAZORPAY_KEY_ID?.trim().startsWith("rzp_live_")
+        ? "live"
+        : process.env.RAZORPAY_KEY_ID?.trim().startsWith("rzp_test_")
+          ? "test"
+          : "not configured",
+      total: prices.length,
+      synced: results.filter((row) => row.status === "synced").length,
+      failed: results.filter((row) => row.status === "failed").length,
+      results,
+    };
   }
 
   async listEnterpriseQuotes() {

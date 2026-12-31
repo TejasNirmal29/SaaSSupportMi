@@ -47,6 +47,11 @@ router.patch(
   validate(UpdatePlanDto),
   asyncHandler(platformController.updatePlan),
 );
+router.post(
+  "/plans/:code/sync-razorpay-mappings",
+  validate(PlanCodeParamDto, "params"),
+  asyncHandler(platformController.syncPlanRazorpayMappings),
+);
 
 router.get("/organizations", asyncHandler(platformController.listOrganizations));
 
