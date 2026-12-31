@@ -12,6 +12,12 @@ const RAZORPAY_API = "https://api.razorpay.com/v1";
 const CHECKOUT_TTL_MS = 30 * 60 * 1000;
 const NEW_ORGANIZATION_WINDOW_MS = 30 * 86_400_000;
 
+class RazorpayApiError extends AppError {
+  constructor(message: string, statusCode: number, readonly providerStatus: number) {
+    super(message, statusCode);
+  }
+}
+
 function getNewOrganizationWindowEnd(createdAt: Date): Date {
   return new Date(createdAt.getTime() + NEW_ORGANIZATION_WINDOW_MS);
 }
@@ -104,7 +110,7 @@ async function razorpayRequest<T = any>(path: string, method = "GET", body?: unk
   if (!response.ok) {
     const message = String(result?.error?.description ?? "Razorpay could not process this request.")
       .trim().slice(0, 180);
-    throw new AppError(message, response.status >= 400 && response.status < 500 ? 409 : 502);
+    throw new RazorpayApiError(message, response.status >= 400 && response.status < 500 ? 409 : 502, response.status);
   }
   return result as T;
 }
@@ -214,14 +220,21 @@ export async function ensureRazorpayPlanPrice(plan: { id: string; code: string; 
     const current = await tx.planPrice.findUnique({ where: { id: price.id } });
     if (!current) throw new AppError("The local plan price no longer exists.", 409);
     if (current.razorpayPlanId) {
-      const linked = await razorpayRequest<RazorpayPlan>(`/plans/${encodeURIComponent(current.razorpayPlanId)}`);
-      if (!providerPlanMatches(linked, amountSubunits, current.currency, current.billingInterval)) {
-        throw new AppError("The linked Razorpay plan does not match this local price. Update the mapping before checkout.", 409);
+      try {
+        const linked = await razorpayRequest<RazorpayPlan>(`/plans/${encodeURIComponent(current.razorpayPlanId)}`);
+        if (providerPlanMatches(linked, amountSubunits, current.currency, current.billingInterval)) {
+          return current.razorpayPlanId;
+        }
+      } catch (error) {
+        if (!(error instanceof RazorpayApiError) || error.providerStatus !== 404) throw error;
+        // An ID from another Razorpay mode/account is stale here. Reconcile it
+        // against this server's configured account before rejecting checkout.
       }
-      return current.razorpayPlanId;
     }
     const id = await getOrCreateRazorpayPlan({ plan, amountSubunits, currency: current.currency, billingInterval: current.billingInterval });
-    await tx.planPrice.update({ where: { id: current.id }, data: { razorpayPlanId: id } });
+    if (id !== current.razorpayPlanId) {
+      await tx.planPrice.update({ where: { id: current.id }, data: { razorpayPlanId: id } });
+    }
     return id;
   });
 }
@@ -254,11 +267,16 @@ export async function ensureTaxedRazorpayPlanPrice(
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`;
     const prior = await tx.razorpayTaxPlanMapping.findUnique({ where });
     if (prior && Number(prior.taxableAmount) === tax.taxableAmount && Number(prior.taxAmount) === tax.taxAmount && Number(prior.grossAmount) === tax.grossAmount) {
-      const linked = await razorpayRequest<RazorpayPlan>(`/plans/${encodeURIComponent(prior.razorpayPlanId)}`);
-      if (!providerPlanMatches(linked, amountToRazorpaySubunits(tax.grossAmount, price.currency), price.currency, price.billingInterval)) {
-        throw new AppError("The linked tax-inclusive Razorpay plan no longer matches this checkout price.", 409);
+      try {
+        const linked = await razorpayRequest<RazorpayPlan>(`/plans/${encodeURIComponent(prior.razorpayPlanId)}`);
+        if (providerPlanMatches(linked, amountToRazorpaySubunits(tax.grossAmount, price.currency), price.currency, price.billingInterval)) {
+          return { razorpayPlanId: prior.razorpayPlanId, ...tax };
+        }
+      } catch (error) {
+        if (!(error instanceof RazorpayApiError) || error.providerStatus !== 404) throw error;
+        // Repair stale mode/account IDs by finding or creating the exact plan
+        // in the Razorpay account configured for this SupportMi server.
       }
-      return { razorpayPlanId: prior.razorpayPlanId, ...tax };
     }
     const razorpayPlanId = await getOrCreateRazorpayPlan({
       plan, amountSubunits: amountToRazorpaySubunits(tax.grossAmount, price.currency), currency: price.currency,

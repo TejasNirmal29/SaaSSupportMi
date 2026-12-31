@@ -35,6 +35,13 @@ export const platformApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [{ type: "Plans", id: "LIST" }, "PlatformDashboard"],
     }),
+    syncPlanRazorpayMappings: builder.mutation({
+      query: (code) => ({
+        url: `/platform/plans/${code}/sync-razorpay-mappings`,
+        method: "POST",
+      }),
+      invalidatesTags: [{ type: "Plans", id: "LIST" }],
+    }),
     listEnterpriseQuotes: builder.query({
       query: () => ({ url: "/platform/enterprise-quotes" }),
       providesTags: ["EnterpriseQuotes"],
@@ -199,6 +206,7 @@ export const {
   useListPlansQuery,
   useCreatePlanMutation,
   useUpdatePlanMutation,
+  useSyncPlanRazorpayMappingsMutation,
   useListEnterpriseQuotesQuery,
   useUpdateEnterpriseQuoteMutation,
   useListEnterpriseOffersQuery,

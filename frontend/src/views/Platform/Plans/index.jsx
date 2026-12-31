@@ -19,6 +19,7 @@ import {
   Tag,
   Tooltip,
   Typography,
+  Popconfirm,
 } from "antd";
 import {
   CheckCircleFilled,
@@ -26,6 +27,7 @@ import {
   EditOutlined,
   EyeOutlined,
   PlusOutlined,
+  SyncOutlined,
 } from "@ant-design/icons";
 import AppLayout from "@layouts/index";
 import PageShell from "@layouts/PageShell";
@@ -37,6 +39,7 @@ import {
   useListPlansQuery,
   useCreatePlanMutation,
   useUpdatePlanMutation,
+  useSyncPlanRazorpayMappingsMutation,
 } from "@redux/api/platformApi";
 import { useNotifier } from "@components/NotificationProvider";
 import Helpers from "@helpers/common";
@@ -128,7 +131,7 @@ const FEATURE_GROUPS = PLAN_FEATURE_DEFS.reduce((acc, def) => {
   return acc;
 }, {});
 
-function PlanViewDrawer({ plan, open, onClose, onEdit }) {
+function PlanViewDrawer({ plan, open, onClose, onEdit, onSyncMappings, syncingMappings }) {
   return (
     <Drawer
       title={null}
@@ -202,6 +205,24 @@ function PlanViewDrawer({ plan, open, onClose, onEdit }) {
               </Space>
             </Descriptions.Item>
           </Descriptions>
+          {!isPlatformCustomPlan(plan) && (plan.prices ?? []).some((price) => Number(price.amount) > 0) && (
+            <Flex vertical gap={6} style={{ marginTop: 12 }}>
+              <Popconfirm
+                title="Sync Razorpay plan mappings?"
+                description="SupportMi will verify or repair this plan’s base and GST-inclusive catalog mappings using the Razorpay account configured on the server. Existing subscriptions and charges will not be changed."
+                okText="Sync mappings"
+                cancelText="Cancel"
+                onConfirm={() => onSyncMappings(plan.code)}
+              >
+                <Button icon={<SyncOutlined />} loading={syncingMappings}>
+                  Sync Razorpay mappings
+                </Button>
+              </Popconfirm>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                Uses the server’s configured Razorpay mode. This action does not start or cancel subscriptions.
+              </Text>
+            </Flex>
+          )}
 
           <Divider orientation="left" style={{ marginTop: 8 }}>
             Limits
@@ -275,6 +296,7 @@ export default function PlatformPlans() {
     useListPlansQuery();
   const [createPlan, { isLoading: creating }] = useCreatePlanMutation();
   const [updatePlan, { isLoading: saving }] = useUpdatePlanMutation();
+  const [syncPlanMappings, { isLoading: syncingMappings }] = useSyncPlanRazorpayMappingsMutation();
   const [mode, setMode] = useState(null);
   const [editing, setEditing] = useState(null);
   const [viewing, setViewing] = useState(null);
@@ -373,6 +395,30 @@ export default function PlatformPlans() {
       notify("error", {
         message: mode === "create" ? "Create failed" : "Update failed",
         description: Helpers.errorHandler(err),
+      });
+    }
+  };
+
+  const onSyncMappings = async (code) => {
+    try {
+      const response = await syncPlanMappings(code).unwrap();
+      const result = response?.data;
+      if (result?.failed) {
+        notify("warning", {
+          message: "Some Razorpay mappings could not be synchronized",
+          description: `${result.synced} succeeded, ${result.failed} failed. Server Razorpay mode: ${result.configuredMode}. Check the configured account and try again.`,
+        });
+      } else {
+        notify("success", {
+          message: "Razorpay mappings synchronized",
+          description: `${result?.synced ?? 0} billing price mappings were verified in ${result?.configuredMode ?? "the configured"} mode. Existing subscriptions and charges were not changed.`,
+        });
+      }
+      setViewing(null);
+    } catch (error) {
+      notify("error", {
+        message: "Could not synchronize Razorpay mappings",
+        description: error?.data?.message || "Check the server’s Razorpay configuration and try again.",
       });
     }
   };
@@ -595,6 +641,8 @@ export default function PlatformPlans() {
         open={Boolean(viewing)}
         onClose={() => setViewing(null)}
         onEdit={openEdit}
+        onSyncMappings={onSyncMappings}
+        syncingMappings={syncingMappings}
       />
 
       <Modal
